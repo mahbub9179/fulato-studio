@@ -18,6 +18,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from fulato_studio import voices
+
 ROOT = Path(__file__).resolve().parent
 WIN = os.name == "nt"
 PY = ROOT / ".venv" / ("Scripts/python.exe" if WIN else "bin/python")
@@ -26,15 +28,13 @@ BROWSER = ROOT / "tools" / "browser"  # draws the films
 CHROME = "158.0.8127.107"  # Chrome for Testing, the small build without a window
 CHROME_FROM = os.environ.get("FULATO_BROWSER_FROM") or "https://storage.googleapis.com/chrome-for-testing-public"
 CHROME_SHA = {"win64": "aee9722746aeb07693b43bde860e393ef4f1507bc39508676ab24cbdc8b88f9c"}  # of the program itself
-KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 FACE = "https://storage.googleapis.com/mediapipe-models/"
 FILES = [  # (where, address, size, sha256)
-    ("data/models/tts/kokoro/kokoro-v1.0.onnx", KOKORO + "kokoro-v1.0.onnx", 325532387, "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5"),
-    ("data/models/tts/kokoro/voices-v1.0.bin", KOKORO + "voices-v1.0.bin", 28214398, "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"),
     ("data/models/mediapipe/blaze_face_short_range.tflite", FACE + "face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite", 229746, ""),
     ("data/models/mediapipe/face_landmarker.task", FACE + "face_landmarker/face_landmarker/float16/latest/face_landmarker.task", 3758596, ""),
     ("data/models/mediapipe/selfie_multiclass_256x256.tflite", FACE + "image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite", 16371837, ""),
 ]
+VOICES = [(f"{voices.DIR}/{n}", f"{voices.FROM}/{n}", size, sha) for n, size, sha in voices.FILES]
 PROGRAMS = [  # (command, name, winget, brew, apt)
     ("node", "Node.js 22 or newer", "OpenJS.NodeJS.LTS", "node", "nodejs npm"),
     ("ffmpeg", "FFmpeg", "Gyan.FFmpeg", "ffmpeg", "ffmpeg"),
@@ -178,6 +178,7 @@ def main() -> None:
     ap.add_argument("--plan", action="store_true", help="only say what would be done")
     ap.add_argument("--ai", action="store_true", help="also the large AI packages (about 3 GB)")
     ap.add_argument("--gpu", action="store_true", help="speech to text on an NVIDIA card, without the large AI packages (about 1.3 GB)")
+    ap.add_argument("--voices", action="store_true", help="also the speaking voices (354 MB), which load by themselves the first time you use them")
     a = ap.parse_args()
     nvidia = bool(shutil.which("nvidia-smi")) and sys.platform != "darwin"
     a.gpu = a.gpu and nvidia and not a.ai  # the large packages bring the same libraries
@@ -186,15 +187,17 @@ def main() -> None:
     card = stamp("card", ROOT / "requirements-gpu.txt")
     page = stamp("page", app / "package-lock.json", *sorted(f for f in (app / "src").rglob("*") if f.is_file()))
     tool = stamp("scenes", SCENES / "package-lock.json")
-    left = [f for f in FILES if not whole(f[0], f[2])]
+    left = [f for f in FILES + (VOICES if a.ai or a.voices else []) if not whole(f[0], f[2])]
     print("Fulato Studio setup\n\nPrograms")
     programs(a.plan)
     if a.plan:
         for name, ok, what in (("Python packages", done(pip), "about 400 MB"), ("Editor page", done(page) and (app / "dist" / "index.html").is_file(), "about 60 MB"),
-                               ("Browser for drawing films", browser_ready(), "about 120 MB"), ("Scene builder", done(tool), "about 12 MB"), ("Voice and face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
+                               ("Browser for drawing films", browser_ready(), "about 120 MB"), ("Scene builder", done(tool), "about 12 MB"), ("Face models and voices" if a.ai or a.voices else "Face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
                                *([("Speech on the graphics card", done(card), "about 1.3 GB")] if a.gpu else []), *([("Large AI packages", done(ai), "about 3 GB")] if a.ai else [])):
             print(f"  {name}: {'ready' if ok else 'to do, ' + what}")
         print("  Speech recognition: loads by itself with the first captions (0.5 GB, or 3 GB with an NVIDIA card and --gpu or --ai)")
+        if not (a.ai or a.voices or voices.ready(ROOT / voices.DIR)):
+            print("  Speaking voices: load by themselves with the first voice you make (354 MB)")
         return
     if not done(pip) or not PY.is_file():
         print("\nPython packages")
@@ -224,7 +227,7 @@ def main() -> None:
         print("\nBrowser for drawing films")
         browser()
     if left:
-        print("\nVoice and face models")
+        print("\nFace models" if len(left) <= 3 else "\nFace models and voices")
         for f in left:
             fetch(*f)
     print("\nChecking")

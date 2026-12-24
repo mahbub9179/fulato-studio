@@ -118,15 +118,21 @@ class Speaker:
             self.bn_ready.set()
 
     def _preload_kokoro(self) -> None:
+        from . import voices
         try:
-            self._load_kokoro()
+            if voices.ready(path(self.cfg["tts"]["en"]["model"])):  # what is not there yet loads when somebody wants to hear it
+                self._load_kokoro()
         except Exception as e:
             log.warning("Kokoro voice preload skipped: %s", e)
 
     def _load_kokoro(self):
         if self.kokoro is None:
             from kokoro_onnx import Kokoro
+
+            from . import studio, voices
             d = path(self.cfg["tts"]["en"]["model"])
+            if says := voices.need(d):
+                raise studio.Problem(says)
             self.kokoro = Kokoro(str(d / "kokoro-v1.0.onnx"), str(d / "voices-v1.0.bin"))
         return self.kokoro
 

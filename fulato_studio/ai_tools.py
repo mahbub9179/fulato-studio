@@ -488,12 +488,12 @@ def _reframe(app, who, a: dict) -> dict:
 
 
 def _voice(a: dict) -> dict:
-    from . import studio_tools
+    from . import studio_tools, voices
     v = str(a.get("voice") or "auto")
     if v == "clone":
         raise Problem("Copying a real person's voice is only possible by hand, in the editor.")
-    if not (studio.ROOT / "data" / "models" / "tts" / "kokoro" / "voices-v1.0.bin").is_file():
-        raise Problem("The voices are not on this computer yet. Ask the person to run Install again; it adds only what is missing.")
+    if v != "bn" and (says := voices.need(studio.ROOT / voices.DIR, 40)):
+        raise Problem(says)
     m = studio_tools.speak(a.get("text"), ai_edit.pick(v, studio_tools.VOICES, "voice"), "", float(a.get("speed") or 1), UID, ADMIN)
     return {"media": _media(m["id"], m), "next": "Place it with edit_project: add_audio."}
 

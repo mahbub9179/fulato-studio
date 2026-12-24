@@ -59,7 +59,7 @@ They all work on the same project. Let the AI make the first cut, grade it yours
 
 ## Quick start
 
-Everything is installed inside the folder you clone, except Node.js, FFmpeg and uv, which you may already have. Setup downloads about 1.1 GB. The [install guide](docs/install.md) has every detail, updates, removal and fixes.
+Everything is installed inside the folder you clone, except Node.js, FFmpeg and uv, which you may already have. Setup downloads about 0.6 GB. Speech recognition, speaking voices and the large AI models load only when you use them. The [install guide](docs/install.md) has every detail, updates, removal and fixes.
 
 ### Windows
 

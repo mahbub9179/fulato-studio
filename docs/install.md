@@ -21,8 +21,10 @@ Fulato Studio is made and tested on Windows 11. For macOS and Linux we checked t
 | --- | --- |
 | Python packages | about 400 MB |
 | The editor page | about 60 MB |
-| The export tool and its browser | about 250 MB |
-| Voice and face models | 374 MB |
+| The browser that draws films | about 120 MB |
+| The builder for scenes | about 12 MB |
+| Face models | 20 MB |
+| Speaking voices, with the first voice you make | 354 MB |
 | Speech recognition, with your first captions | 0.5 GB |
 
 `--plan` shows this list for your computer and changes nothing. If setup stops, run it again: finished steps are skipped.
@@ -129,7 +131,9 @@ Different from Windows: the spelling check is not there, because it uses the one
 | | |
 | --- | --- |
 | `Install.bat --plan`, `./install.sh --plan` | Shows what is missing and how much it would download |
-| `Install.bat --ai`, `./install.sh --ai` | Adds the large AI packages, about 3 GB. **This step does not finish at the moment**, because two of the packages ask for different versions of a third. The studio works without it |
+| `Install.bat --ai`, `./install.sh --ai` | Adds the large AI packages, about 3 GB, and the speaking voices. The versions were corrected; the full download has not been repeated since then |
+| `Install.bat --gpu`, `./install.sh --gpu` | Speech to text on an NVIDIA card, about 1.3 GB, without the large AI packages |
+| `Install.bat --voices`, `./install.sh --voices` | Loads the speaking voices now, 354 MB, for work without the internet |
 | `Start.bat --port 9000`, `./start.sh --port 9000` | Uses another port |
 
 The AI packages are for background removal, smooth slow motion, voice and music separation, AI remove and upscaling.

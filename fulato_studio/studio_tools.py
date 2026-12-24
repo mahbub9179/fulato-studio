@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from .config import DATA, ROOT
-from . import studio
+from . import studio, voices
 
 log = logging.getLogger(__name__)
 MODELS = ROOT / "data" / "models"
@@ -62,7 +62,7 @@ def status() -> dict:
     for k in FOLDERS:
         out[k] = {**_fstate[k], "installed": _fhave(k), "size": _fsize(k), "done": _fdone(k) if _fstate[k]["downloading"] else 0,
                   "about": FOLDERS[k][4]}
-    out["speak"] = {"installed": True, "about": "Kokoro and the on-device Bengali voice (already on this PC)"}
+    out["speak"] = {"installed": True, "ready": voices.ready(studio.ROOT / voices.DIR), "size": voices.SIZE, **voices.state, "about": "Voices that speak your text on this PC"}
     return out
 
 

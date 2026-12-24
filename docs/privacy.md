@@ -16,8 +16,9 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 
 | When | What is loaded | From |
 | --- | --- | --- |
-| Setup | Packages, the export browser, voice and face models | PyPI, npm, GitHub, Google |
+| Setup | Packages, the browser that draws films, face models | PyPI, npm, GitHub, Google |
 | The first captions | The speech model | Hugging Face |
+| The first voice made from text | The speaking voices | GitHub |
 | You or your AI search free media | Your search words are sent, files you choose are loaded | Openverse and Wikimedia Commons; Pexels and Pixabay only with your own free key |
 | You add a font by name | That font | Google Fonts |
 | You add a sticker pack | That pack | GitHub |
@@ -27,7 +28,7 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 | You set up a message for when an export is done | The message you wrote is sent | Discord, Slack or Telegram, whichever you chose |
 | You press **Check for Updates** | The number of the newest version | GitHub |
 
-After setup, and once the speech model is there, you can edit, caption and export without the internet.
+After setup, and once the speech model and the voices you use are there, you can edit, caption and export without the internet.
 
 ## Other devices
 
