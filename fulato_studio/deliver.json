@@ -1,0 +1,59 @@
+{
+  "containers": {
+    "mp4": {"name": "MP4", "ext": ".mp4", "video": ["h264", "h265", "av1"], "audio": ["aac", "mp3", "flac", "opus"], "subs": "mov_text", "chapters": true},
+    "mov": {"name": "QuickTime / MOV", "ext": ".mov", "video": ["h264", "h265", "prores", "dnxhr"], "audio": ["pcm", "aac", "mp3"], "subs": "mov_text", "chapters": true},
+    "mkv": {"name": "MKV", "ext": ".mkv", "video": ["h264", "h265", "av1", "vp9", "prores"], "audio": ["aac", "pcm", "mp3", "flac", "opus"], "subs": "srt", "chapters": true},
+    "webm": {"name": "WebM", "ext": ".webm", "video": ["vp9", "av1"], "audio": ["opus"], "subs": "webvtt", "chapters": true},
+    "mxf": {"name": "MXF", "ext": ".mxf", "video": ["dnxhr", "h264"], "audio": ["pcm"], "subs": "", "chapters": false},
+    "gif": {"name": "GIF", "ext": ".gif", "video": ["gif"], "audio": [], "subs": "", "chapters": false},
+    "seq": {"name": "Image Sequence", "ext": "", "video": ["png", "tiff", "exr", "dpx"], "audio": [], "subs": "", "chapters": false}
+  },
+  "sound": {"aac": ".m4a", "pcm": ".wav", "mp3": ".mp3", "flac": ".flac", "opus": ".opus"},
+  "video": {"h264": "H.264", "h265": "H.265 / HEVC", "prores": "Apple ProRes", "dnxhr": "DNxHR", "av1": "AV1", "vp9": "VP9", "gif": "GIF", "png": "PNG", "tiff": "TIFF", "exr": "OpenEXR", "dpx": "DPX 10-bit"},
+  "audio": {"aac": "AAC", "pcm": "Linear PCM", "mp3": "MP3", "flac": "FLAC", "opus": "Opus"},
+  "profiles": {
+    "prores": {"proxy": "422 Proxy", "lt": "422 LT", "422": "422", "hq": "422 HQ", "4444": "4444"},
+    "dnxhr": {"lb": "LB", "sq": "SQ", "hq": "HQ", "hqx": "HQX 10-bit"},
+    "h264": {"": "Auto", "baseline": "Baseline", "main": "Main", "high": "High", "high10": "High 10"},
+    "h265": {"": "Auto", "main": "Main", "main10": "Main 10"}
+  },
+  "encoders": {
+    "h264": {"nvenc": "h264_nvenc", "amf": "h264_amf", "qsv": "h264_qsv", "vt": "h264_videotoolbox", "cpu": "libx264"},
+    "h265": {"nvenc": "hevc_nvenc", "amf": "hevc_amf", "qsv": "hevc_qsv", "vt": "hevc_videotoolbox", "cpu": "libx265"},
+    "av1": {"nvenc": "av1_nvenc", "amf": "av1_amf", "qsv": "av1_qsv", "cpu": "libsvtav1"}
+  },
+  "encoderNames": {"auto": "Auto", "nvenc": "NVIDIA NVENC", "amf": "AMD AMF", "qsv": "Intel QuickSync", "vt": "Apple VideoToolbox", "cpu": "Software / CPU"},
+  "fps": [24, 25, 30, 50, 60],
+  "kbps": [128, 192, 256, 320],
+  "rates": {"aac": [44100, 48000, 96000], "pcm": [44100, 48000, 96000], "mp3": [44100, 48000], "flac": [44100, 48000, 96000], "opus": [48000]},
+  "bits": {"pcm": [16, 24, 32], "flac": [16, 24]},
+  "alpha": {"mov": ["prores"], "webm": ["vp9"], "seq": ["png", "tiff", "exr"]},
+  "space": {"": "Same as Project", "709": "Rec.709", "2020": "Rec.2020", "p3": "P3-D65", "srgb": "sRGB"},
+  "gamma": {"": "Same as Project", "709a": "Rec.709-A", "22": "Gamma 2.2", "24": "Gamma 2.4", "pq": "PQ", "hlg": "HLG"},
+  "levels": {"": "Auto", "video": "Video", "full": "Full"},
+  "scale": {"fill": "Scale full frame with crop", "fit": "Scale entire image to fit", "center": "Center crop with no resizing", "stretch": "Stretch frame to all corners"},
+  "names": {"h264": "H.264 Master", "h265": "H.265 Master", "prores": "Apple ProRes 422 HQ"},
+  "sizes": [[1920, 1080, "Full HD"], [3840, 2160, "Ultra HD"], [2560, 1440, "QHD"], [1280, 720, "HD"], [4096, 2160, "DCI 4K"], [7680, 4320, "8K Ultra HD"], [8192, 4320, "DCI 8K"], [6144, 3240, "6K"], [4096, 1716, "Cinema 2.39:1"], [3996, 2160, "Cinema 1.85:1"], [2048, 1080, "DCI 2K"], [2048, 858, "2K 2.39:1"], [1998, 1080, "2K 1.85:1"], [1080, 1920, "Vertical"], [2160, 3840, "Vertical 4K"], [720, 1280, "Vertical HD"], [1080, 1080, "Square"], [1080, 1350, "Portrait 4:5"]],
+  "bpp": {"h264": 0.11, "h265": 0.07, "av1": 0.05, "vp9": 0.06, "gif": 0.9, "png": 12, "tiff": 24, "exr": 28, "dpx": 32, "prores": {"proxy": 0.72, "lt": 1.64, "422": 2.36, "hq": 3.54, "4444": 5.3}, "dnxhr": {"lb": 0.72, "sq": 2.33, "hq": 3.54, "hqx": 3.54}},
+  "presets": [
+    {"id": "custom", "name": "Custom Export", "icon": "film", "job": {}},
+    {"id": "h264", "name": "H.264", "text": "H.264", "quick": true, "job": {"fmt": "mp4", "codec": "h264"}},
+    {"id": "h265", "name": "H.265", "text": "H.265", "quick": true, "job": {"fmt": "mp4", "codec": "h265"}},
+    {"id": "prores", "name": "ProRes", "text": "ProRes", "quick": true, "job": {"fmt": "mov", "codec": "prores", "prof": "hq", "ac": "pcm", "bits": 24}},
+    {"id": "youtube", "name": "YouTube", "icon": "play", "color": "#ff3d3d", "quick": true, "shape": "wide", "job": {"fmt": "mp4", "codec": "h264", "norm": {"i": -14, "tp": -1}, "std": "youtube", "site": "youtube"}},
+    {"id": "vimeo", "name": "Vimeo", "icon": "clip", "color": "#22b8ee", "quick": true, "shape": "wide", "job": {"fmt": "mp4", "codec": "h264", "kbps": 20000, "norm": {"i": -14, "tp": -1}, "std": "custom", "site": "vimeo"}},
+    {"id": "tiktok", "name": "TikTok", "icon": "note", "color": "#2de2dc", "quick": true, "shape": "tall", "job": {"fmt": "mp4", "codec": "h264", "fps": 60, "norm": {"i": -14, "tp": -1}, "std": "tiktok", "site": "tiktok"}},
+    {"id": "audio", "name": "Audio Only", "icon": "sound", "job": {"on": false, "ac": "pcm", "bits": 24}},
+    {"id": "reels", "name": "Reels, Shorts", "icon": "phone", "shape": "tall", "job": {"fmt": "mp4", "codec": "h264", "kbps": 12000, "norm": {"i": -14, "tp": -1}, "std": "tiktok"}},
+    {"id": "feed", "name": "Feed 4:5", "icon": "phone", "job": {"fmt": "mp4", "codec": "h264", "w": 1080, "h": 1350, "kbps": 10000, "norm": {"i": -14, "tp": -1}, "std": "custom"}},
+    {"id": "x", "name": "X", "icon": "globe", "shape": "wide", "job": {"fmt": "mp4", "codec": "h264", "kbps": 10000, "norm": {"i": -14, "tp": -1}, "std": "custom"}},
+    {"id": "small", "name": "Small File", "icon": "globe", "job": {"fmt": "mp4", "codec": "h265", "w": 1280, "h": 720, "kbps": 2500, "ac": "aac", "akbps": 128}},
+    {"id": "review", "name": "Review Copy", "icon": "film", "job": {"fmt": "mp4", "codec": "h264", "w": 1280, "h": 720, "q": "draft", "burn": [{"k": "tc", "at": "bc"}, {"k": "clip", "at": "bl"}], "size": 2.6}}
+  ],
+  "youtube": {"visibility": ["Public", "Unlisted", "Private"], "category": ["Film & Animation", "Education", "Entertainment", "Gaming", "People & Blogs", "Science & Technology", "Music", "Howto & Style", "News & Politics", "Sports", "Travel & Events"]},
+  "tiktok": {"visibility": ["Public", "Friends Only", "Private"]},
+  "loudness": {
+    "youtube": {"name": "YouTube", "i": -14, "tp": -1}, "tiktok": {"name": "TikTok", "i": -14, "tp": -1}, "netflix": {"name": "Netflix", "i": -27, "tp": -2},
+    "ebu": {"name": "Broadcast EBU R128", "i": -23, "tp": -1}, "podcast": {"name": "Podcast", "i": -16, "tp": -1}, "spotify": {"name": "Spotify", "i": -14, "tp": -1}, "custom": {"name": "Custom", "i": -14, "tp": -1}
+  }
+}

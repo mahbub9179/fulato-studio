@@ -1,0 +1,3312 @@
+{
+ "_about": "Fulato transitions (original). GSAP properties on the incoming clip, from -> to; the preview (Editor.tsx txCss) and the export (studio.py) read this same file. filter / clipPath strings must have the same numbers in from and to.",
+ "iris-left": {
+  "name": "Circle from left",
+  "cats": [
+   "shape",
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 0% 50%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 0% 50%)"
+  }
+ },
+ "iris-bottom": {
+  "name": "Circle from bottom",
+  "cats": [
+   "shape",
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 50% 100%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 50% 100%)"
+  }
+ },
+ "slash": {
+  "name": "Slash open",
+  "cats": [
+   "shape",
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(60% 0%, 60% 0%, 40% 100%, 40% 100%)"
+  },
+  "to": {
+   "clipPath": "polygon(-40% 0%, 160% 0%, 140% 100%, -60% 100%)"
+  }
+ },
+ "round-box": {
+  "name": "Rounded box",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "inset(42% 42% 42% 42% round 50%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0% round 0%)"
+  }
+ },
+ "triangle": {
+  "name": "Triangle",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(50% -120%, 230% 160%, -130% 160%)"
+  }
+ },
+ "star": {
+  "name": "Star",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.in",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(50% -120%, 97% -14.7%, 211.7% -2.5%, 126.1% 74.7%, 149.9% 187.5%, 50% 130%, -49.9% 187.5%, -26.1% 74.7%, -111.7% -2.5%, 3% -14.7%)"
+  }
+ },
+ "pull-up": {
+  "name": "Pull up",
+  "cats": [
+   "camera",
+   "slide"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "scale": 0.3,
+   "yPercent": 40,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "zoom-spin": {
+  "name": "Zoom spin",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "scale": 2,
+   "rotation": 30,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "dolly": {
+  "name": "Dolly in",
+  "cats": [
+   "camera",
+   "blur"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "scale": 1.3,
+   "filter": "blur(8px)",
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "filter": "blur(0px)",
+   "opacity": 1
+  }
+ },
+ "roll-in": {
+  "name": "Roll in",
+  "cats": [
+   "slide",
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "xPercent": -100,
+   "rotation": -180
+  },
+  "to": {
+   "xPercent": 0,
+   "rotation": 0
+  }
+ },
+ "flip-up": {
+  "name": "Flip up",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "rotationX": 90,
+   "opacity": 0,
+   "transformPerspective": 900
+  },
+  "to": {
+   "rotationX": 0,
+   "opacity": 1,
+   "transformPerspective": 900
+  }
+ },
+ "door": {
+  "name": "Door open",
+  "cats": [
+   "camera",
+   "shape"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "rotationY": -100,
+   "transformPerspective": 900
+  },
+  "to": {
+   "rotationY": 0,
+   "transformPerspective": 900
+  },
+  "origin": "0% 50%"
+ },
+ "swing-in": {
+  "name": "Swing in",
+  "cats": [
+   "camera",
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "rotation": -40,
+   "opacity": 0
+  },
+  "to": {
+   "rotation": 0,
+   "opacity": 1
+  },
+  "origin": "0% 0%"
+ },
+ "shake": {
+  "name": "Shake",
+  "cats": [
+   "camera",
+   "glitch"
+  ],
+  "ease": "elastic.out(1,0.15)",
+  "from": {
+   "xPercent": 9
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "flash-in": {
+  "name": "Flash in",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "filter": "brightness(4)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "brightness(1)"
+  }
+ },
+ "light-leak": {
+  "name": "Light leak",
+  "cats": [
+   "light"
+  ],
+  "ease": "power1.out",
+  "from": {
+   "opacity": 0,
+   "filter": "brightness(2.4) sepia(0.8) saturate(2.2)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "brightness(1) sepia(0) saturate(1)"
+  }
+ },
+ "burn": {
+  "name": "Burn",
+  "cats": [
+   "light",
+   "blur"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "filter": "brightness(3) contrast(2) blur(10px)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "brightness(1) contrast(1) blur(0px)"
+  }
+ },
+ "mono-fade": {
+  "name": "Mono fade",
+  "cats": [
+   "basic",
+   "light"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "grayscale(1)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "grayscale(0)"
+  }
+ },
+ "colour-shift": {
+  "name": "Colour shift",
+  "cats": [
+   "light",
+   "glitch"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "filter": "hue-rotate(180deg) saturate(2)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "rgb-glitch": {
+  "name": "RGB glitch",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "xPercent": 6,
+   "opacity": 0,
+   "filter": "hue-rotate(90deg) saturate(3)"
+  },
+  "to": {
+   "xPercent": 0,
+   "opacity": 1,
+   "filter": "hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "pixelate": {
+  "name": "Pixel steps",
+  "cats": [
+   "glitch",
+   "blur"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "opacity": 0,
+   "filter": "blur(26px)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "blur(0px)"
+  }
+ },
+ "snap-zoom": {
+  "name": "Snap zoom",
+  "cats": [
+   "glitch",
+   "camera"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "scale": 1.3
+  },
+  "to": {
+   "scale": 1
+  }
+ },
+ "blur-slide": {
+  "name": "Blur slide",
+  "cats": [
+   "blur",
+   "slide"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "xPercent": 30,
+   "opacity": 0,
+   "filter": "blur(20px)"
+  },
+  "to": {
+   "xPercent": 0,
+   "opacity": 1,
+   "filter": "blur(0px)"
+  }
+ },
+ "spin-blur": {
+  "name": "Spin blur",
+  "cats": [
+   "blur",
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "rotation": 45,
+   "scale": 1.3,
+   "opacity": 0,
+   "filter": "blur(18px)"
+  },
+  "to": {
+   "rotation": 0,
+   "scale": 1,
+   "opacity": 1,
+   "filter": "blur(0px)"
+  }
+ },
+ "blur-pop": {
+  "name": "Blur pop",
+  "cats": [
+   "blur"
+  ],
+  "ease": "back.out(1.6)",
+  "from": {
+   "scale": 0.5,
+   "opacity": 0,
+   "filter": "blur(20px)"
+  },
+  "to": {
+   "scale": 1,
+   "opacity": 1,
+   "filter": "blur(0px)"
+  }
+ },
+ "squeeze": {
+  "name": "Squeeze",
+  "cats": [
+   "shape"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "scaleY": 0.02
+  },
+  "to": {
+   "scaleY": 1
+  }
+ },
+ "skew-slide": {
+  "name": "Skew slide",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "xPercent": 100,
+   "skewX": -30
+  },
+  "to": {
+   "xPercent": 0,
+   "skewX": 0
+  }
+ },
+ "drop-spin": {
+  "name": "Drop spin",
+  "cats": [
+   "slide",
+   "camera"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "yPercent": -100,
+   "rotation": 20
+  },
+  "to": {
+   "yPercent": 0,
+   "rotation": 0
+  }
+ },
+ "sl-left": {
+  "name": "Slide from left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "xPercent": 100
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "bo-left": {
+  "name": "Bounce from left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "xPercent": 100
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "el-left": {
+  "name": "Spring from left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "xPercent": 100
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "sf-left": {
+  "name": "Slide fade from left",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "xPercent": 30.0,
+   "opacity": 0
+  },
+  "to": {
+   "xPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-right": {
+  "name": "Slide from right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "xPercent": -100
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "bo-right": {
+  "name": "Bounce from right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "xPercent": -100
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "el-right": {
+  "name": "Spring from right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "xPercent": -100
+  },
+  "to": {
+   "xPercent": 0
+  }
+ },
+ "sf-right": {
+  "name": "Slide fade from right",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "xPercent": -30.0,
+   "opacity": 0
+  },
+  "to": {
+   "xPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-top": {
+  "name": "Slide from top",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "yPercent": -100
+  },
+  "to": {
+   "yPercent": 0
+  }
+ },
+ "bo-top": {
+  "name": "Bounce from top",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "yPercent": -100
+  },
+  "to": {
+   "yPercent": 0
+  }
+ },
+ "el-top": {
+  "name": "Spring from top",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "yPercent": -100
+  },
+  "to": {
+   "yPercent": 0
+  }
+ },
+ "sf-top": {
+  "name": "Slide fade from top",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "yPercent": -30.0,
+   "opacity": 0
+  },
+  "to": {
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-bottom": {
+  "name": "Slide from bottom",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "yPercent": 100
+  },
+  "to": {
+   "yPercent": 0
+  }
+ },
+ "bo-bottom": {
+  "name": "Bounce from bottom",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "yPercent": 100
+  },
+  "to": {
+   "yPercent": 0
+  }
+ },
+ "el-bottom": {
+  "name": "Spring from bottom",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "yPercent": 100
+  },
+  "to": {
+   "yPercent": 0
+  }
+ },
+ "sf-bottom": {
+  "name": "Slide fade from bottom",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "yPercent": 30.0,
+   "opacity": 0
+  },
+  "to": {
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-top-left": {
+  "name": "Slide from top left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "xPercent": -100,
+   "yPercent": -100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "bo-top-left": {
+  "name": "Bounce from top left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "xPercent": -100,
+   "yPercent": -100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "el-top-left": {
+  "name": "Spring from top left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "xPercent": -100,
+   "yPercent": -100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "sf-top-left": {
+  "name": "Slide fade from top left",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "xPercent": -30.0,
+   "yPercent": -30.0,
+   "opacity": 0
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-top-right": {
+  "name": "Slide from top right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "xPercent": 100,
+   "yPercent": -100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "bo-top-right": {
+  "name": "Bounce from top right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "xPercent": 100,
+   "yPercent": -100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "el-top-right": {
+  "name": "Spring from top right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "xPercent": 100,
+   "yPercent": -100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "sf-top-right": {
+  "name": "Slide fade from top right",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "xPercent": 30.0,
+   "yPercent": -30.0,
+   "opacity": 0
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-bottom-left": {
+  "name": "Slide from bottom left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "xPercent": -100,
+   "yPercent": 100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "bo-bottom-left": {
+  "name": "Bounce from bottom left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "xPercent": -100,
+   "yPercent": 100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "el-bottom-left": {
+  "name": "Spring from bottom left",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "xPercent": -100,
+   "yPercent": 100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "sf-bottom-left": {
+  "name": "Slide fade from bottom left",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "xPercent": -30.0,
+   "yPercent": 30.0,
+   "opacity": 0
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "sl-bottom-right": {
+  "name": "Slide from bottom right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "xPercent": 100,
+   "yPercent": 100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "bo-bottom-right": {
+  "name": "Bounce from bottom right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "xPercent": 100,
+   "yPercent": 100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "el-bottom-right": {
+  "name": "Spring from bottom right",
+  "cats": [
+   "slide"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "xPercent": 100,
+   "yPercent": 100
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "sf-bottom-right": {
+  "name": "Slide fade from bottom right",
+  "cats": [
+   "slide",
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "xPercent": 30.0,
+   "yPercent": 30.0,
+   "opacity": 0
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "wp-left": {
+  "name": "Wipe from left",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 0% 0% 100%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpf-left": {
+  "name": "Fast wipe from left",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "clipPath": "inset(0% 0% 0% 100%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpb-left": {
+  "name": "Blur wipe from left",
+  "cats": [
+   "wipe",
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 0% 0% 100%)",
+   "filter": "blur(14px)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "filter": "blur(0px)"
+  }
+ },
+ "wp-right": {
+  "name": "Wipe from right",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 100% 0% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpf-right": {
+  "name": "Fast wipe from right",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "clipPath": "inset(0% 100% 0% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpb-right": {
+  "name": "Blur wipe from right",
+  "cats": [
+   "wipe",
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 100% 0% 0%)",
+   "filter": "blur(14px)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "filter": "blur(0px)"
+  }
+ },
+ "wp-top": {
+  "name": "Wipe from top",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 0% 100% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpf-top": {
+  "name": "Fast wipe from top",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "clipPath": "inset(0% 0% 100% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpb-top": {
+  "name": "Blur wipe from top",
+  "cats": [
+   "wipe",
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 0% 100% 0%)",
+   "filter": "blur(14px)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "filter": "blur(0px)"
+  }
+ },
+ "wp-bottom": {
+  "name": "Wipe from bottom",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(100% 0% 0% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpf-bottom": {
+  "name": "Fast wipe from bottom",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "clipPath": "inset(100% 0% 0% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpb-bottom": {
+  "name": "Blur wipe from bottom",
+  "cats": [
+   "wipe",
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(100% 0% 0% 0%)",
+   "filter": "blur(14px)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "filter": "blur(0px)"
+  }
+ },
+ "wp-centre-sideways": {
+  "name": "Wipe from centre sideways",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 50% 0% 50%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpf-centre-sideways": {
+  "name": "Fast wipe from centre sideways",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "clipPath": "inset(0% 50% 0% 50%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpb-centre-sideways": {
+  "name": "Blur wipe from centre sideways",
+  "cats": [
+   "wipe",
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(0% 50% 0% 50%)",
+   "filter": "blur(14px)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "filter": "blur(0px)"
+  }
+ },
+ "wp-centre-up-and-down": {
+  "name": "Wipe from centre up and down",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(50% 0% 50% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpf-centre-up-and-down": {
+  "name": "Fast wipe from centre up and down",
+  "cats": [
+   "wipe"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "clipPath": "inset(50% 0% 50% 0%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)"
+  }
+ },
+ "wpb-centre-up-and-down": {
+  "name": "Blur wipe from centre up and down",
+  "cats": [
+   "wipe",
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "inset(50% 0% 50% 0%)",
+   "filter": "blur(14px)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "filter": "blur(0px)"
+  }
+ },
+ "wc-top-left": {
+  "name": "Wipe from top left corner",
+  "cats": [
+   "wipe",
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)"
+  },
+  "to": {
+   "clipPath": "polygon(0% 0%, 200% 0%, 200% 200%, 0% 200%)"
+  }
+ },
+ "wc-top-right": {
+  "name": "Wipe from top right corner",
+  "cats": [
+   "wipe",
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(100% 0%, 100% 0%, 100% 0%, 100% 0%)"
+  },
+  "to": {
+   "clipPath": "polygon(100% 0%, -100% 0%, -100% 200%, 100% 200%)"
+  }
+ },
+ "wc-bottom-left": {
+  "name": "Wipe from bottom left corner",
+  "cats": [
+   "wipe",
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(0% 100%, 0% 100%, 0% 100%, 0% 100%)"
+  },
+  "to": {
+   "clipPath": "polygon(0% 100%, 200% 100%, 200% -100%, 0% -100%)"
+  }
+ },
+ "wc-bottom-right": {
+  "name": "Wipe from bottom right corner",
+  "cats": [
+   "wipe",
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%)"
+  },
+  "to": {
+   "clipPath": "polygon(100% 100%, -100% 100%, -100% -100%, 100% -100%)"
+  }
+ },
+ "ci-centre": {
+  "name": "Circle from centre",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 50% 50%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 50% 50%)"
+  }
+ },
+ "el-centre": {
+  "name": "Oval from centre",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 50% 50%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 50% 50%)"
+  }
+ },
+ "ci-top": {
+  "name": "Circle from top",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 50% 0%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 50% 0%)"
+  }
+ },
+ "el-top-x": {
+  "name": "Oval from top",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 50% 0%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 50% 0%)"
+  }
+ },
+ "ci-right": {
+  "name": "Circle from right",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 100% 50%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 100% 50%)"
+  }
+ },
+ "el-right-x": {
+  "name": "Oval from right",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 100% 50%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 100% 50%)"
+  }
+ },
+ "ci-top-left": {
+  "name": "Circle from top left",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 0% 0%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 0% 0%)"
+  }
+ },
+ "el-top-left-x": {
+  "name": "Oval from top left",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 0% 0%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 0% 0%)"
+  }
+ },
+ "ci-top-right": {
+  "name": "Circle from top right",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 100% 0%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 100% 0%)"
+  }
+ },
+ "el-top-right-x": {
+  "name": "Oval from top right",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 100% 0%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 100% 0%)"
+  }
+ },
+ "ci-bottom-left": {
+  "name": "Circle from bottom left",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 0% 100%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 0% 100%)"
+  }
+ },
+ "el-bottom-left-x": {
+  "name": "Oval from bottom left",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 0% 100%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 0% 100%)"
+  }
+ },
+ "ci-bottom-right": {
+  "name": "Circle from bottom right",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "circle(0% at 100% 100%)"
+  },
+  "to": {
+   "clipPath": "circle(150% at 100% 100%)"
+  }
+ },
+ "el-bottom-right-x": {
+  "name": "Oval from bottom right",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "ellipse(0% 0% at 100% 100%)"
+  },
+  "to": {
+   "clipPath": "ellipse(160% 90% at 100% 100%)"
+  }
+ },
+ "shs-triangle": {
+  "name": "Triangle spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(50% -110%, 188.6% 130%, -88.6% 130%)",
+   "rotation": 0
+  }
+ },
+ "sh-square-turn": {
+  "name": "Square turn",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 50% 210%, -110% 50%, 50% -110%)"
+  }
+ },
+ "shs-square-turn": {
+  "name": "Square turn spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 50% 210%, -110% 50%, 50% -110%)",
+   "rotation": 0
+  }
+ },
+ "sh-pentagon": {
+  "name": "Pentagon",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(50% -110%, 202.2% 0.6%, 144% 179.4%, -44% 179.4%, -102.2% 0.6%)"
+  }
+ },
+ "shs-pentagon": {
+  "name": "Pentagon spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(50% -110%, 202.2% 0.6%, 144% 179.4%, -44% 179.4%, -102.2% 0.6%)",
+   "rotation": 0
+  }
+ },
+ "sh-hexagon": {
+  "name": "Hexagon",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 130% 188.6%, -30% 188.6%, -110% 50%, -30% -88.6%, 130% -88.6%)"
+  }
+ },
+ "shs-hexagon": {
+  "name": "Hexagon spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 130% 188.6%, -30% 188.6%, -110% 50%, -30% -88.6%, 130% -88.6%)",
+   "rotation": 0
+  }
+ },
+ "sh-octagon": {
+  "name": "Octagon",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(197.8% 111.2%, 111.2% 197.8%, -11.2% 197.8%, -97.8% 111.2%, -97.8% -11.2%, -11.2% -97.8%, 111.2% -97.8%, 197.8% -11.2%)"
+  }
+ },
+ "shs-octagon": {
+  "name": "Octagon spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(197.8% 111.2%, 111.2% 197.8%, -11.2% 197.8%, -97.8% 111.2%, -97.8% -11.2%, -11.2% -97.8%, 111.2% -97.8%, 197.8% -11.2%)",
+   "rotation": 0
+  }
+ },
+ "shs-star": {
+  "name": "Star spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(50% -110%, 92.3% -8.2%, 202.2% 0.6%, 118.5% 72.2%, 144% 179.4%, 50% 122%, -44% 179.4%, -18.5% 72.2%, -102.2% 0.6%, 7.7% -8.2%)",
+   "rotation": 0
+  }
+ },
+ "sh-burst": {
+  "name": "Burst",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 131.3% 83.7%, 163.1% 163.1%, 83.7% 131.3%, 50% 210%, 16.3% 131.3%, -63.1% 163.1%, -31.3% 83.7%, -110% 50%, -31.3% 16.3%, -63.1% -63.1%, 16.3% -31.3%, 50% -110%, 83.7% -31.3%, 163.1% -63.1%, 131.3% 16.3%)"
+  }
+ },
+ "shs-burst": {
+  "name": "Burst spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 131.3% 83.7%, 163.1% 163.1%, 83.7% 131.3%, 50% 210%, 16.3% 131.3%, -63.1% 163.1%, -31.3% 83.7%, -110% 50%, -31.3% 16.3%, -63.1% -63.1%, 16.3% -31.3%, 50% -110%, 83.7% -31.3%, 163.1% -63.1%, 131.3% 16.3%)",
+   "rotation": 0
+  }
+ },
+ "sh-sparkle": {
+  "name": "Sparkle",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(50% -110%, 89.6% 10.4%, 210% 50%, 89.6% 89.6%, 50% 210%, 10.4% 89.6%, -110% 50%, 10.4% 10.4%)"
+  }
+ },
+ "shs-sparkle": {
+  "name": "Sparkle spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(50% -110%, 89.6% 10.4%, 210% 50%, 89.6% 89.6%, 50% 210%, 10.4% 89.6%, -110% 50%, 10.4% 10.4%)",
+   "rotation": 0
+  }
+ },
+ "sh-sun": {
+  "name": "Sun",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 165.9% 81.1%, 188.6% 130%, 134.9% 134.9%, 130% 188.6%, 81.1% 165.9%, 50% 210%, 18.9% 165.9%, -30% 188.6%, -34.9% 134.9%, -88.6% 130%, -65.9% 81.1%, -110% 50%, -65.9% 18.9%, -88.6% -30%, -34.9% -34.9%, -30% -88.6%, 18.9% -65.9%, 50% -110%, 81.1% -65.9%, 130% -88.6%, 134.9% -34.9%, 188.6% -30%, 165.9% 18.9%)"
+  }
+ },
+ "shs-sun": {
+  "name": "Sun spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 165.9% 81.1%, 188.6% 130%, 134.9% 134.9%, 130% 188.6%, 81.1% 165.9%, 50% 210%, 18.9% 165.9%, -30% 188.6%, -34.9% 134.9%, -88.6% 130%, -65.9% 81.1%, -110% 50%, -65.9% 18.9%, -88.6% -30%, -34.9% -34.9%, -30% -88.6%, 18.9% -65.9%, 50% -110%, 81.1% -65.9%, 130% -88.6%, 134.9% -34.9%, 188.6% -30%, 165.9% 18.9%)",
+   "rotation": 0
+  }
+ },
+ "sh-flower": {
+  "name": "Flower",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 147% 106%, 130% 188.6%, 50% 162%, -30% 188.6%, -47% 106%, -110% 50%, -47% -6%, -30% -88.6%, 50% -62%, 130% -88.6%, 147% -6%)"
+  }
+ },
+ "shs-flower": {
+  "name": "Flower spin",
+  "cats": [
+   "shape",
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+   "rotation": -90
+  },
+  "to": {
+   "clipPath": "polygon(210% 50%, 147% 106%, 130% 188.6%, 50% 162%, -30% 188.6%, -47% 106%, -110% 50%, -47% -6%, -30% -88.6%, 50% -62%, 130% -88.6%, 147% -6%)",
+   "rotation": 0
+  }
+ },
+ "ib-pill": {
+  "name": "Pill open",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "inset(40% 30% 40% 30% round 50%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0% round 0%)"
+  }
+ },
+ "ib-soft-box": {
+  "name": "Soft box open",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "inset(40% 30% 40% 30% round 18%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0% round 0%)"
+  }
+ },
+ "ib-card": {
+  "name": "Card open",
+  "cats": [
+   "shape"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "clipPath": "inset(40% 30% 40% 30% round 8%)"
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0% round 0%)"
+  }
+ },
+ "cam-push-in": {
+  "name": "Push in",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "scale": 0.6,
+   "rotation": 0,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-pull-back": {
+  "name": "Pull back",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "scale": 1.6,
+   "rotation": 0,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-crash-zoom": {
+  "name": "Crash zoom",
+  "cats": [
+   "camera"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "scale": 2.4,
+   "rotation": 0,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-roll-left": {
+  "name": "Roll left",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "scale": 1.3,
+   "rotation": -25,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-roll-right": {
+  "name": "Roll right",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "scale": 1.3,
+   "rotation": 25,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-barrel-roll": {
+  "name": "Barrel roll",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "scale": 0.5,
+   "rotation": 360,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-spin-out": {
+  "name": "Spin out",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.inOut",
+  "from": {
+   "scale": 0.2,
+   "rotation": -360,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-tilt-zoom": {
+  "name": "Tilt zoom",
+  "cats": [
+   "camera"
+  ],
+  "ease": "back.out(1.6)",
+  "from": {
+   "scale": 1.4,
+   "rotation": 8,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-pop-zoom": {
+  "name": "Pop zoom",
+  "cats": [
+   "camera"
+  ],
+  "ease": "back.out(1.6)",
+  "from": {
+   "scale": 0.3,
+   "rotation": 0,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-spring-zoom": {
+  "name": "Spring zoom",
+  "cats": [
+   "camera"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "scale": 0.5,
+   "rotation": 0,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-twist-zoom": {
+  "name": "Twist zoom",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "scale": 0.4,
+   "rotation": 90,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "cam-lean-in": {
+  "name": "Lean in",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "scale": 1.2,
+   "rotation": -6,
+   "opacity": 0
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "opacity": 1
+  }
+ },
+ "3d-flip-down": {
+  "name": "Flip down",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "rotationX": -90,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationX": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "3d-flip-left": {
+  "name": "Flip left",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "rotationY": 90,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationY": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "3d-cube-turn": {
+  "name": "Cube turn",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "rotationY": -70,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationY": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "3d-door-swing": {
+  "name": "Door swing",
+  "cats": [
+   "camera"
+  ],
+  "ease": "back.out(1.6)",
+  "from": {
+   "rotationY": 80,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationY": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "3d-page-fall": {
+  "name": "Page fall",
+  "cats": [
+   "camera"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "rotationX": -80,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationX": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "3d-coin-flip": {
+  "name": "Coin flip",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "rotationY": 180,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationY": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "3d-fold-up": {
+  "name": "Fold up",
+  "cats": [
+   "camera"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "rotationX": 120,
+   "transformPerspective": 900,
+   "opacity": 0
+  },
+  "to": {
+   "rotationX": 0,
+   "transformPerspective": 900,
+   "opacity": 1
+  }
+ },
+ "bl-soft-blur": {
+  "name": "Soft blur",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "filter": "blur(10px)",
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "opacity": 1
+  }
+ },
+ "bl-heavy-blur": {
+  "name": "Heavy blur",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "blur(30px)",
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "opacity": 1
+  }
+ },
+ "bl-blur-zoom-in": {
+  "name": "Blur zoom in",
+  "cats": [
+   "blur"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "blur(20px)",
+   "scale": 1.4,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "scale": 1,
+   "opacity": 1
+  }
+ },
+ "bl-blur-zoom-out": {
+  "name": "Blur zoom out",
+  "cats": [
+   "blur"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "blur(20px)",
+   "scale": 0.6,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "scale": 1,
+   "opacity": 1
+  }
+ },
+ "bl-blur-spin": {
+  "name": "Blur spin",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "filter": "blur(18px)",
+   "rotation": -45,
+   "scale": 1.3,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "rotation": 0,
+   "scale": 1,
+   "opacity": 1
+  }
+ },
+ "bl-dream-blur": {
+  "name": "Dream blur",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "filter": "blur(16px) brightness(1.6)",
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px) brightness(1)",
+   "opacity": 1
+  }
+ },
+ "bl-blur-drop": {
+  "name": "Blur drop",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "filter": "blur(14px)",
+   "yPercent": -40,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "bl-blur-rise": {
+  "name": "Blur rise",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "filter": "blur(14px)",
+   "yPercent": 40,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "yPercent": 0,
+   "opacity": 1
+  }
+ },
+ "bl-blur-stretch": {
+  "name": "Blur stretch",
+  "cats": [
+   "blur"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "blur(12px)",
+   "scaleX": 1.6,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "scaleX": 1,
+   "opacity": 1
+  }
+ },
+ "bl-focus-pull": {
+  "name": "Focus pull",
+  "cats": [
+   "blur"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "filter": "blur(24px)"
+  },
+  "to": {
+   "filter": "blur(0px)"
+  }
+ },
+ "bl-smear-left": {
+  "name": "Smear left",
+  "cats": [
+   "blur"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "blur(16px)",
+   "xPercent": 60,
+   "skewX": -20,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "xPercent": 0,
+   "skewX": 0,
+   "opacity": 1
+  }
+ },
+ "bl-smear-right": {
+  "name": "Smear right",
+  "cats": [
+   "blur"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "blur(16px)",
+   "xPercent": -60,
+   "skewX": 20,
+   "opacity": 0
+  },
+  "to": {
+   "filter": "blur(0px)",
+   "xPercent": 0,
+   "skewX": 0,
+   "opacity": 1
+  }
+ },
+ "li-overexpose": {
+  "name": "Overexpose",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(4)"
+  },
+  "to": {
+   "filter": "brightness(1)"
+  }
+ },
+ "li-burn-in": {
+  "name": "Burn in",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(3) saturate(3) sepia(0.6)"
+  },
+  "to": {
+   "filter": "brightness(1) saturate(1) sepia(0)"
+  }
+ },
+ "li-flash-zoom": {
+  "name": "Flash zoom",
+  "cats": [
+   "light"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "brightness(3.5)",
+   "scale": 1.3
+  },
+  "to": {
+   "filter": "brightness(1)",
+   "scale": 1
+  }
+ },
+ "li-fade-from-white": {
+  "name": "Fade from white",
+  "cats": [
+   "light"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "filter": "brightness(5) contrast(0.3)"
+  },
+  "to": {
+   "filter": "brightness(1) contrast(1)"
+  }
+ },
+ "li-shadow-fade": {
+  "name": "Shadow fade",
+  "cats": [
+   "light"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "filter": "brightness(0) contrast(2)"
+  },
+  "to": {
+   "filter": "brightness(1) contrast(1)"
+  }
+ },
+ "li-neon-pulse": {
+  "name": "Neon pulse",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(2.5) saturate(4) hue-rotate(120deg)"
+  },
+  "to": {
+   "filter": "brightness(1) saturate(1) hue-rotate(0deg)"
+  }
+ },
+ "li-sunrise": {
+  "name": "Sunrise",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "filter": "brightness(2.2) sepia(0.8) saturate(2)"
+  },
+  "to": {
+   "filter": "brightness(1) sepia(0) saturate(1)"
+  }
+ },
+ "li-cold-flash": {
+  "name": "Cold flash",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(3) hue-rotate(180deg)"
+  },
+  "to": {
+   "filter": "brightness(1) hue-rotate(0deg)"
+  }
+ },
+ "li-strobe-in": {
+  "name": "Strobe in",
+  "cats": [
+   "light"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "filter": "brightness(4)"
+  },
+  "to": {
+   "filter": "brightness(1)"
+  }
+ },
+ "li-glow-in": {
+  "name": "Glow in",
+  "cats": [
+   "light",
+   "blur"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(1.8) blur(8px)"
+  },
+  "to": {
+   "filter": "brightness(1) blur(0px)"
+  }
+ },
+ "li-spotlight": {
+  "name": "Spotlight",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "filter": "brightness(3)",
+   "clipPath": "circle(0% at 50% 50%)"
+  },
+  "to": {
+   "filter": "brightness(1)",
+   "clipPath": "circle(150% at 50% 50%)"
+  }
+ },
+ "li-colour-wash": {
+  "name": "Colour wash",
+  "cats": [
+   "light"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "filter": "saturate(5) hue-rotate(-90deg)"
+  },
+  "to": {
+   "filter": "saturate(1) hue-rotate(0deg)"
+  }
+ },
+ "li-film-flash": {
+  "name": "Film flash",
+  "cats": [
+   "light"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "filter": "brightness(3) sepia(1)"
+  },
+  "to": {
+   "filter": "brightness(1) sepia(0)"
+  }
+ },
+ "li-exposure-pop": {
+  "name": "Exposure pop",
+  "cats": [
+   "light"
+  ],
+  "ease": "back.out(1.6)",
+  "from": {
+   "filter": "brightness(2.5) contrast(1.6)",
+   "scale": 0.85
+  },
+  "to": {
+   "filter": "brightness(1) contrast(1)",
+   "scale": 1
+  }
+ },
+ "li-invert-flash": {
+  "name": "Invert flash",
+  "cats": [
+   "light"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "filter": "invert(1)"
+  },
+  "to": {
+   "filter": "invert(0)"
+  }
+ },
+ "li-lens-flare-in": {
+  "name": "Lens flare in",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(2.4) saturate(1.6)",
+   "xPercent": 8
+  },
+  "to": {
+   "filter": "brightness(1) saturate(1)",
+   "xPercent": 0
+  }
+ },
+ "li-dawn": {
+  "name": "Dawn",
+  "cats": [
+   "light"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "filter": "brightness(0.2) sepia(1)"
+  },
+  "to": {
+   "filter": "brightness(1) sepia(0)"
+  }
+ },
+ "li-bloom-in": {
+  "name": "Bloom in",
+  "cats": [
+   "light",
+   "blur"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "filter": "brightness(2) blur(4px) saturate(1.5)"
+  },
+  "to": {
+   "filter": "brightness(1) blur(0px) saturate(1)"
+  }
+ },
+ "li-night-to-day": {
+  "name": "Night to day",
+  "cats": [
+   "light"
+  ],
+  "ease": "power2.inOut",
+  "from": {
+   "filter": "brightness(0.3) hue-rotate(200deg) saturate(0.5)"
+  },
+  "to": {
+   "filter": "brightness(1) hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "li-golden-flash": {
+  "name": "Golden flash",
+  "cats": [
+   "light"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "filter": "brightness(2.6) sepia(0.9) saturate(2.5)"
+  },
+  "to": {
+   "filter": "brightness(1) sepia(0) saturate(1)"
+  }
+ },
+ "gl-jitter-left": {
+  "name": "Jitter left",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "xPercent": -12,
+   "skewX": 18
+  },
+  "to": {
+   "xPercent": 0,
+   "skewX": 0
+  }
+ },
+ "gl-jitter-right": {
+  "name": "Jitter right",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "xPercent": 12,
+   "skewX": -18
+  },
+  "to": {
+   "xPercent": 0,
+   "skewX": 0
+  }
+ },
+ "gl-jitter-up": {
+  "name": "Jitter up",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "yPercent": -10,
+   "skewX": 10
+  },
+  "to": {
+   "yPercent": 0,
+   "skewX": 0
+  }
+ },
+ "gl-signal-drop": {
+  "name": "Signal drop",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "yPercent": 8,
+   "filter": "hue-rotate(90deg) saturate(3)"
+  },
+  "to": {
+   "yPercent": 0,
+   "filter": "hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "gl-static-in": {
+  "name": "Static in",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "filter": "contrast(3) grayscale(1) brightness(1.6)"
+  },
+  "to": {
+   "filter": "contrast(1) grayscale(0) brightness(1)"
+  }
+ },
+ "gl-rgb-jump": {
+  "name": "RGB jump",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "xPercent": 6,
+   "filter": "hue-rotate(160deg) saturate(4)"
+  },
+  "to": {
+   "xPercent": 0,
+   "filter": "hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "gl-data-glitch": {
+  "name": "Data glitch",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "scaleY": 1.3,
+   "skewX": 30,
+   "filter": "invert(1)"
+  },
+  "to": {
+   "scaleY": 1,
+   "skewX": 0,
+   "filter": "invert(0)"
+  }
+ },
+ "gl-pixel-jump": {
+  "name": "Pixel jump",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "scale": 1.25,
+   "filter": "contrast(2.5) saturate(3)"
+  },
+  "to": {
+   "scale": 1,
+   "filter": "contrast(1) saturate(1)"
+  }
+ },
+ "gl-scan-glitch": {
+  "name": "Scan glitch",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "clipPath": "inset(45% 0% 45% 0%)",
+   "xPercent": 10
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "xPercent": 0
+  }
+ },
+ "gl-broken-screen": {
+  "name": "Broken screen",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "skewX": -35,
+   "scaleX": 1.4,
+   "filter": "hue-rotate(-120deg)"
+  },
+  "to": {
+   "skewX": 0,
+   "scaleX": 1,
+   "filter": "hue-rotate(0deg)"
+  }
+ },
+ "gl-error": {
+  "name": "Error",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "xPercent": -20,
+   "filter": "invert(1) contrast(2)"
+  },
+  "to": {
+   "xPercent": 0,
+   "filter": "invert(0) contrast(1)"
+  }
+ },
+ "gl-tape-glitch": {
+  "name": "Tape glitch",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "yPercent": -6,
+   "skewX": 12,
+   "filter": "saturate(0.3) brightness(1.5)"
+  },
+  "to": {
+   "yPercent": 0,
+   "skewX": 0,
+   "filter": "saturate(1) brightness(1)"
+  }
+ },
+ "gl-cyber-shift": {
+  "name": "Cyber shift",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "xPercent": 15,
+   "filter": "hue-rotate(260deg) saturate(3)"
+  },
+  "to": {
+   "xPercent": 0,
+   "filter": "hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "gl-shake-in": {
+  "name": "Shake in",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "elastic.out(1,0.15)",
+  "from": {
+   "xPercent": -8,
+   "rotation": 4
+  },
+  "to": {
+   "xPercent": 0,
+   "rotation": 0
+  }
+ },
+ "gl-jolt": {
+  "name": "Jolt",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "elastic.out(1,0.15)",
+  "from": {
+   "yPercent": 12,
+   "rotation": -3
+  },
+  "to": {
+   "yPercent": 0,
+   "rotation": 0
+  }
+ },
+ "gl-glitch-zoom": {
+  "name": "Glitch zoom",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "scale": 1.6,
+   "skewX": 20,
+   "filter": "hue-rotate(90deg)"
+  },
+  "to": {
+   "scale": 1,
+   "skewX": 0,
+   "filter": "hue-rotate(0deg)"
+  }
+ },
+ "gl-slice": {
+  "name": "Slice",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "clipPath": "inset(0% 0% 70% 0%)",
+   "xPercent": -15
+  },
+  "to": {
+   "clipPath": "inset(0% 0% 0% 0%)",
+   "xPercent": 0
+  }
+ },
+ "gl-datamosh": {
+  "name": "Datamosh",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "scaleX": 2,
+   "filter": "blur(6px) saturate(4)"
+  },
+  "to": {
+   "scaleX": 1,
+   "filter": "blur(0px) saturate(1)"
+  }
+ },
+ "gl-flicker": {
+  "name": "Flicker",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "opacity": 0
+  },
+  "to": {
+   "opacity": 1
+  }
+ },
+ "gl-vhs-in": {
+  "name": "VHS in",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "skewX": 8,
+   "filter": "saturate(0.2) contrast(1.8) blur(2px)"
+  },
+  "to": {
+   "skewX": 0,
+   "filter": "saturate(1) contrast(1) blur(0px)"
+  }
+ },
+ "gl-noise-cut": {
+  "name": "Noise cut",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "filter": "grayscale(1) contrast(4)"
+  },
+  "to": {
+   "filter": "grayscale(0) contrast(1)"
+  }
+ },
+ "gl-warp-glitch": {
+  "name": "Warp glitch",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "scaleY": 0.6,
+   "skewX": -25
+  },
+  "to": {
+   "scaleY": 1,
+   "skewX": 0
+  }
+ },
+ "gl-hue-glitch": {
+  "name": "Hue glitch",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(7)",
+  "from": {
+   "filter": "hue-rotate(300deg) saturate(5)"
+  },
+  "to": {
+   "filter": "hue-rotate(0deg) saturate(1)"
+  }
+ },
+ "gl-byte-shift": {
+  "name": "Byte shift",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "xPercent": 25,
+   "yPercent": -5
+  },
+  "to": {
+   "xPercent": 0,
+   "yPercent": 0
+  }
+ },
+ "gl-crash": {
+  "name": "Crash",
+  "cats": [
+   "glitch"
+  ],
+  "ease": "steps(3)",
+  "from": {
+   "scale": 0.7,
+   "rotation": 8,
+   "filter": "invert(1)"
+  },
+  "to": {
+   "scale": 1,
+   "rotation": 0,
+   "filter": "invert(0)"
+  }
+ },
+ "ba-quick-fade": {
+  "name": "Quick fade",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0
+  },
+  "to": {
+   "opacity": 1
+  }
+ },
+ "ba-slow-fade": {
+  "name": "Slow fade",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0
+  },
+  "to": {
+   "opacity": 1
+  }
+ },
+ "ba-fade-grow": {
+  "name": "Fade grow",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "scale": 0.9
+  },
+  "to": {
+   "opacity": 1,
+   "scale": 1
+  }
+ },
+ "ba-fade-shrink": {
+  "name": "Fade shrink",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "scale": 1.1
+  },
+  "to": {
+   "opacity": 1,
+   "scale": 1
+  }
+ },
+ "ba-dissolve": {
+  "name": "Dissolve",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "contrast(0.6)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "contrast(1)"
+  }
+ },
+ "ba-fade-grey": {
+  "name": "Fade grey",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "grayscale(1)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "grayscale(0)"
+  }
+ },
+ "ba-fade-warm": {
+  "name": "Fade warm",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "sepia(1)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "sepia(0)"
+  }
+ },
+ "ba-soft-pop": {
+  "name": "Soft pop",
+  "cats": [
+   "basic"
+  ],
+  "ease": "back.out(1.6)",
+  "from": {
+   "opacity": 0,
+   "scale": 0.8
+  },
+  "to": {
+   "opacity": 1,
+   "scale": 1
+  }
+ },
+ "ba-gentle-rise": {
+  "name": "Gentle rise",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "yPercent": 6
+  },
+  "to": {
+   "opacity": 1,
+   "yPercent": 0
+  }
+ },
+ "ba-gentle-drop": {
+  "name": "Gentle drop",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "yPercent": -6
+  },
+  "to": {
+   "opacity": 1,
+   "yPercent": 0
+  }
+ },
+ "ba-step-fade": {
+  "name": "Step fade",
+  "cats": [
+   "basic"
+  ],
+  "ease": "steps(5)",
+  "from": {
+   "opacity": 0
+  },
+  "to": {
+   "opacity": 1
+  }
+ },
+ "ba-fade-turn": {
+  "name": "Fade turn",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "rotation": -5
+  },
+  "to": {
+   "opacity": 1,
+   "rotation": 0
+  }
+ },
+ "ba-fade-left": {
+  "name": "Fade left",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "xPercent": 6
+  },
+  "to": {
+   "opacity": 1,
+   "xPercent": 0
+  }
+ },
+ "ba-fade-right": {
+  "name": "Fade right",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "xPercent": -6
+  },
+  "to": {
+   "opacity": 1,
+   "xPercent": 0
+  }
+ },
+ "ba-fade-dark": {
+  "name": "Fade dark",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "brightness(0.3)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "brightness(1)"
+  }
+ },
+ "ba-fade-bright": {
+  "name": "Fade bright",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "brightness(1.8)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "brightness(1)"
+  }
+ },
+ "ba-fade-vivid": {
+  "name": "Fade vivid",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "saturate(3)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "saturate(1)"
+  }
+ },
+ "ba-fade-squeeze": {
+  "name": "Fade squeeze",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "scaleX": 0.85
+  },
+  "to": {
+   "opacity": 1,
+   "scaleX": 1
+  }
+ },
+ "ba-fade-tall": {
+  "name": "Fade tall",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "scaleY": 0.85
+  },
+  "to": {
+   "opacity": 1,
+   "scaleY": 1
+  }
+ },
+ "ba-fade-soft-focus": {
+  "name": "Fade soft focus",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "blur(4px)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "blur(0px)"
+  }
+ },
+ "ba-fade-lean": {
+  "name": "Fade lean",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "skewX": 8
+  },
+  "to": {
+   "opacity": 1,
+   "skewX": 0
+  }
+ },
+ "ba-fade-spring": {
+  "name": "Fade spring",
+  "cats": [
+   "basic"
+  ],
+  "ease": "elastic.out(1,0.45)",
+  "from": {
+   "opacity": 0,
+   "scale": 0.9
+  },
+  "to": {
+   "opacity": 1,
+   "scale": 1
+  }
+ },
+ "ba-fade-bounce": {
+  "name": "Fade bounce",
+  "cats": [
+   "basic"
+  ],
+  "ease": "bounce.out",
+  "from": {
+   "opacity": 0,
+   "yPercent": -10
+  },
+  "to": {
+   "opacity": 1,
+   "yPercent": 0
+  }
+ },
+ "ba-fade-cool": {
+  "name": "Fade cool",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power1.inOut",
+  "from": {
+   "opacity": 0,
+   "filter": "hue-rotate(40deg)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "hue-rotate(0deg)"
+  }
+ },
+ "ba-fade-punch": {
+  "name": "Fade punch",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "filter": "contrast(1.8)"
+  },
+  "to": {
+   "opacity": 1,
+   "filter": "contrast(1)"
+  }
+ },
+ "ba-fade-pull": {
+  "name": "Fade pull",
+  "cats": [
+   "basic"
+  ],
+  "ease": "expo.out",
+  "from": {
+   "opacity": 0,
+   "scale": 1.25
+  },
+  "to": {
+   "opacity": 1,
+   "scale": 1
+  }
+ },
+ "ba-fade-twist": {
+  "name": "Fade twist",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power3.out",
+  "from": {
+   "opacity": 0,
+   "rotation": 12,
+   "scale": 0.9
+  },
+  "to": {
+   "opacity": 1,
+   "rotation": 0,
+   "scale": 1
+  }
+ },
+ "ba-fade-tilt": {
+  "name": "Fade tilt",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "rotationX": 20,
+   "transformPerspective": 900
+  },
+  "to": {
+   "opacity": 1,
+   "rotationX": 0,
+   "transformPerspective": 900
+  }
+ },
+ "ba-fade-turn-3d": {
+  "name": "Fade turn 3D",
+  "cats": [
+   "basic"
+  ],
+  "ease": "power2.out",
+  "from": {
+   "opacity": 0,
+   "rotationY": 25,
+   "transformPerspective": 900
+  },
+  "to": {
+   "opacity": 1,
+   "rotationY": 0,
+   "transformPerspective": 900
+  }
+ }
+}

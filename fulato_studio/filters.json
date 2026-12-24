@@ -1,0 +1,5994 @@
+{
+ "_about": "Fulato filter recipes (original). Shared by the editor preview (app/src/Editor.tsx) and the export (fulato_studio/studio.py). Values add to the clip's own colour settings, scaled by the filter strength. wheels: zone -> [hue 0-360, amount 0-1].",
+ "glow-skin": {
+  "name": "Glow skin",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.08,
+   "contrast": -0.06,
+   "highlights": -0.1,
+   "shadows": 0.14,
+   "temperature": 0.1,
+   "saturation": 0.04
+  },
+  "wheels": {
+   "highlights": [
+    35,
+    0.12
+   ]
+  }
+ },
+ "peach": {
+  "name": "Peach",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "temperature": 0.14,
+   "tint": 0.08,
+   "saturation": -0.04,
+   "shadows": 0.1
+  },
+  "wheels": {
+   "midtones": [
+    20,
+    0.1
+   ]
+  }
+ },
+ "porcelain": {
+  "name": "Porcelain",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.1,
+   "contrast": -0.08,
+   "temperature": -0.08,
+   "saturation": -0.12,
+   "highlights": -0.12,
+   "blacks": 0.06
+  }
+ },
+ "honey": {
+  "name": "Honey",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "temperature": 0.24,
+   "tint": 0.04,
+   "vibrance": 0.08,
+   "contrast": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    30,
+    0.12
+   ]
+  }
+ },
+ "rosy": {
+  "name": "Rosy",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "tint": 0.14,
+   "temperature": 0.04,
+   "exposure": 0.04,
+   "saturation": 0.04
+  },
+  "wheels": {
+   "highlights": [
+    340,
+    0.1
+   ]
+  }
+ },
+ "fresh": {
+  "name": "Fresh",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.08,
+   "contrast": 0.08,
+   "vibrance": 0.18,
+   "temperature": -0.04,
+   "whites": 0.06
+  }
+ },
+ "picnic": {
+  "name": "Picnic",
+  "cats": [
+   "life",
+   "landscape"
+  ],
+  "adjust": {
+   "temperature": 0.12,
+   "vibrance": 0.16,
+   "saturation": 0.08,
+   "shadows": 0.08,
+   "contrast": 0.04
+  }
+ },
+ "candy": {
+  "name": "Candy",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "saturation": 0.28,
+   "vibrance": 0.1,
+   "contrast": 0.1,
+   "tint": 0.06,
+   "exposure": 0.04
+  }
+ },
+ "airy": {
+  "name": "Airy",
+  "cats": [
+   "life",
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.16,
+   "contrast": -0.12,
+   "highlights": -0.16,
+   "shadows": 0.2,
+   "saturation": -0.08,
+   "blacks": 0.08
+  }
+ },
+ "green-valley": {
+  "name": "Green valley",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "vibrance": 0.2,
+   "contrast": 0.1,
+   "temperature": -0.02,
+   "tint": -0.08
+  },
+  "wheels": {
+   "midtones": [
+    110,
+    0.08
+   ]
+  }
+ },
+ "golden-hour": {
+  "name": "Golden hour",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "temperature": 0.32,
+   "exposure": 0.04,
+   "highlights": -0.1,
+   "vibrance": 0.12,
+   "contrast": 0.06
+  },
+  "wheels": {
+   "highlights": [
+    40,
+    0.18
+   ]
+  }
+ },
+ "blue-sky": {
+  "name": "Blue sky",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "temperature": -0.14,
+   "vibrance": 0.18,
+   "highlights": -0.18,
+   "contrast": 0.08
+  },
+  "wheels": {
+   "highlights": [
+    210,
+    0.1
+   ]
+  }
+ },
+ "desert": {
+  "name": "Desert",
+  "cats": [
+   "landscape",
+   "movies"
+  ],
+  "adjust": {
+   "temperature": 0.28,
+   "saturation": -0.12,
+   "contrast": 0.12,
+   "tint": 0.04
+  },
+  "wheels": {
+   "shadows": [
+    25,
+    0.14
+   ]
+  }
+ },
+ "misty": {
+  "name": "Misty",
+  "cats": [
+   "landscape",
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.2,
+   "blacks": 0.16,
+   "saturation": -0.18,
+   "exposure": 0.06,
+   "temperature": -0.06
+  }
+ },
+ "neon-night": {
+  "name": "Neon night",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.16,
+   "saturation": 0.24,
+   "temperature": -0.12,
+   "tint": 0.12,
+   "shadows": 0.08
+  },
+  "wheels": {
+   "shadows": [
+    250,
+    0.2
+   ],
+   "highlights": [
+    320,
+    0.12
+   ]
+  }
+ },
+ "city-lights": {
+  "name": "City lights",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": 0.1,
+   "shadows": 0.18,
+   "highlights": -0.2,
+   "temperature": 0.08,
+   "vibrance": 0.1
+  },
+  "details": {
+   "vignette": 0.14
+  }
+ },
+ "midnight": {
+  "name": "Midnight",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.12,
+   "temperature": -0.28,
+   "saturation": -0.1,
+   "contrast": 0.1
+  },
+  "wheels": {
+   "shadows": [
+    225,
+    0.22
+   ]
+  },
+  "details": {
+   "vignette": 0.2
+  }
+ },
+ "noir": {
+  "name": "Noir",
+  "cats": [
+   "mono",
+   "movies"
+  ],
+  "adjust": {
+   "saturation": -1,
+   "contrast": 0.32,
+   "blacks": -0.14,
+   "highlights": -0.06
+  },
+  "details": {
+   "vignette": 0.3
+  }
+ },
+ "silver": {
+  "name": "Silver",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1,
+   "contrast": 0.08,
+   "exposure": 0.08,
+   "whites": 0.1,
+   "blacks": 0.06
+  }
+ },
+ "sepia-tone": {
+  "name": "Sepia",
+  "cats": [
+   "mono",
+   "retro"
+  ],
+  "adjust": {
+   "saturation": -0.85,
+   "contrast": 0.04
+  },
+  "wheels": {
+   "midtones": [
+    35,
+    0.3
+   ],
+   "shadows": [
+    25,
+    0.2
+   ]
+  }
+ },
+ "cyanotype": {
+  "name": "Cyanotype",
+  "cats": [
+   "mono",
+   "retro"
+  ],
+  "adjust": {
+   "saturation": -0.9,
+   "contrast": 0.12
+  },
+  "wheels": {
+   "midtones": [
+    205,
+    0.32
+   ],
+   "shadows": [
+    215,
+    0.24
+   ]
+  }
+ },
+ "teal-orange": {
+  "name": "Teal & orange",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.14,
+   "saturation": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    190,
+    0.24
+   ],
+   "highlights": [
+    30,
+    0.2
+   ]
+  }
+ },
+ "blockbuster": {
+  "name": "Blockbuster",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.22,
+   "blacks": -0.1,
+   "highlights": -0.08,
+   "saturation": -0.04
+  },
+  "wheels": {
+   "shadows": [
+    200,
+    0.18
+   ],
+   "highlights": [
+    38,
+    0.12
+   ]
+  },
+  "details": {
+   "vignette": 0.16
+  }
+ },
+ "bleach": {
+  "name": "Bleach",
+  "cats": [
+   "movies",
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.42,
+   "contrast": 0.26,
+   "whites": 0.08,
+   "blacks": -0.08
+  }
+ },
+ "matrix": {
+  "name": "Code green",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "tint": -0.22,
+   "contrast": 0.16,
+   "saturation": -0.1
+  },
+  "wheels": {
+   "shadows": [
+    130,
+    0.2
+   ],
+   "midtones": [
+    120,
+    0.1
+   ]
+  }
+ },
+ "faded-film": {
+  "name": "Faded film",
+  "cats": [
+   "film",
+   "retro"
+  ],
+  "adjust": {
+   "blacks": 0.2,
+   "contrast": -0.12,
+   "saturation": -0.16,
+   "temperature": 0.06
+  },
+  "details": {
+   "grain": 0.18
+  }
+ },
+ "kodak-warm": {
+  "name": "Warm print",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "temperature": 0.16,
+   "contrast": 0.1,
+   "vibrance": 0.06,
+   "blacks": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    20,
+    0.1
+   ]
+  },
+  "details": {
+   "grain": 0.12
+  }
+ },
+ "cool-print": {
+  "name": "Cool print",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "temperature": -0.12,
+   "contrast": 0.08,
+   "blacks": 0.08,
+   "saturation": -0.06
+  },
+  "wheels": {
+   "highlights": [
+    190,
+    0.08
+   ]
+  },
+  "details": {
+   "grain": 0.12
+  }
+ },
+ "polaroid": {
+  "name": "Instant",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "exposure": 0.08,
+   "contrast": -0.1,
+   "blacks": 0.14,
+   "temperature": 0.1,
+   "tint": 0.06,
+   "saturation": -0.08
+  },
+  "wheels": {
+   "highlights": [
+    55,
+    0.1
+   ]
+  },
+  "details": {
+   "vignette": 0.18
+  }
+ },
+ "seventies": {
+  "name": "70s",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "temperature": 0.26,
+   "saturation": -0.08,
+   "contrast": -0.04,
+   "blacks": 0.12
+  },
+  "wheels": {
+   "shadows": [
+    30,
+    0.18
+   ],
+   "highlights": [
+    45,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.2
+  }
+ },
+ "eighties": {
+  "name": "80s",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "saturation": 0.18,
+   "contrast": 0.1,
+   "tint": 0.12
+  },
+  "wheels": {
+   "shadows": [
+    270,
+    0.18
+   ],
+   "highlights": [
+    330,
+    0.12
+   ]
+  }
+ },
+ "lomo": {
+  "name": "Lomo",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.24,
+   "saturation": 0.2,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    200,
+    0.14
+   ]
+  },
+  "details": {
+   "vignette": 0.42
+  }
+ },
+ "magazine": {
+  "name": "Magazine",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": 0.12,
+   "highlights": -0.12,
+   "shadows": 0.06,
+   "saturation": -0.1,
+   "whites": 0.06
+  }
+ },
+ "matte": {
+  "name": "Matte",
+  "cats": [
+   "editorial",
+   "film"
+  ],
+  "adjust": {
+   "blacks": 0.22,
+   "contrast": -0.08,
+   "saturation": -0.06
+  }
+ },
+ "cool-minimal": {
+  "name": "Cool minimal",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "temperature": -0.16,
+   "saturation": -0.2,
+   "exposure": 0.06,
+   "contrast": 0.04
+  }
+ },
+ "moody": {
+  "name": "Moody",
+  "cats": [
+   "editorial",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.1,
+   "contrast": 0.14,
+   "saturation": -0.16,
+   "highlights": -0.12,
+   "shadows": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    210,
+    0.12
+   ]
+  },
+  "details": {
+   "vignette": 0.2
+  }
+ },
+ "autumn": {
+  "name": "Autumn",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "temperature": 0.22,
+   "tint": 0.06,
+   "saturation": 0.08,
+   "contrast": 0.08
+  },
+  "wheels": {
+   "midtones": [
+    28,
+    0.16
+   ]
+  }
+ },
+ "winter-cool": {
+  "name": "Winter cool",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "temperature": -0.25,
+   "exposure": 0.06,
+   "saturation": -0.12,
+   "whites": 0.1
+  },
+  "wheels": {
+   "highlights": [
+    205,
+    0.12
+   ]
+  }
+ },
+ "tropical": {
+  "name": "Tropical",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "vibrance": 0.32,
+   "saturation": 0.12,
+   "temperature": 0.06,
+   "tint": -0.06,
+   "contrast": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    170,
+    0.1
+   ]
+  }
+ },
+ "cyberpunk": {
+  "name": "Cyberpunk",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.2,
+   "saturation": 0.18,
+   "tint": 0.22,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    200,
+    0.3
+   ],
+   "highlights": [
+    310,
+    0.26
+   ]
+  },
+  "details": {
+   "vignette": 0.2
+  }
+ },
+ "vaporwave": {
+  "name": "Vaporwave",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "tint": 0.28,
+   "saturation": 0.15,
+   "contrast": -0.06,
+   "blacks": 0.1
+  },
+  "wheels": {
+   "shadows": [
+    260,
+    0.22
+   ],
+   "highlights": [
+    180,
+    0.18
+   ]
+  }
+ },
+ "spooky": {
+  "name": "Spooky",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.18,
+   "saturation": -0.4,
+   "temperature": -0.16,
+   "tint": -0.12,
+   "contrast": 0.12
+  },
+  "wheels": {
+   "shadows": [
+    140,
+    0.14
+   ]
+  },
+  "details": {
+   "vignette": 0.4
+  }
+ },
+ "sci-fi": {
+  "name": "Sci-fi",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "temperature": -0.2,
+   "contrast": 0.16,
+   "saturation": -0.1,
+   "highlights": -0.1
+  },
+  "wheels": {
+   "midtones": [
+    190,
+    0.18
+   ]
+  }
+ },
+ "bronze": {
+  "name": "Bronze",
+  "cats": [
+   "mono",
+   "retro"
+  ],
+  "adjust": {
+   "saturation": -0.7,
+   "contrast": 0.12
+  },
+  "wheels": {
+   "midtones": [
+    32,
+    0.3
+   ],
+   "shadows": [
+    20,
+    0.2
+   ]
+  }
+ },
+ "walnut": {
+  "name": "Walnut",
+  "cats": [
+   "film",
+   "editorial"
+  ],
+  "adjust": {
+   "temperature": 0.16,
+   "saturation": -0.1,
+   "contrast": 0.1,
+   "blacks": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    25,
+    0.18
+   ]
+  }
+ },
+ "mint-haze": {
+  "name": "Mint haze",
+  "cats": [
+   "life",
+   "film"
+  ],
+  "adjust": {
+   "tint": -0.16,
+   "exposure": 0.06,
+   "contrast": -0.1,
+   "blacks": 0.12,
+   "saturation": -0.06
+  },
+  "wheels": {
+   "highlights": [
+    150,
+    0.12
+   ]
+  }
+ },
+ "linen": {
+  "name": "Linen",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.1,
+   "contrast": -0.12,
+   "saturation": -0.18,
+   "temperature": 0.08,
+   "blacks": 0.1
+  }
+ },
+ "aquamarine": {
+  "name": "Aquamarine",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "temperature": -0.12,
+   "tint": -0.08,
+   "vibrance": 0.2,
+   "contrast": 0.06
+  },
+  "wheels": {
+   "midtones": [
+    175,
+    0.16
+   ]
+  }
+ },
+ "wet-street": {
+  "name": "Wet street",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.18,
+   "highlights": 0.14,
+   "shadows": -0.1,
+   "saturation": -0.05,
+   "temperature": -0.08
+  },
+  "wheels": {
+   "shadows": [
+    210,
+    0.2
+   ]
+  }
+ },
+ "after-hours": {
+  "name": "After hours",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.08,
+   "temperature": 0.14,
+   "saturation": 0.1,
+   "contrast": 0.12
+  },
+  "wheels": {
+   "shadows": [
+    260,
+    0.12
+   ],
+   "highlights": [
+    35,
+    0.18
+   ]
+  },
+  "details": {
+   "vignette": 0.22
+  }
+ },
+ "window-seat": {
+  "name": "Window seat",
+  "cats": [
+   "life",
+   "film"
+  ],
+  "adjust": {
+   "exposure": 0.12,
+   "highlights": -0.18,
+   "contrast": -0.08,
+   "temperature": 0.1,
+   "saturation": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    40,
+    0.1
+   ]
+  }
+ },
+ "landscape-pop": {
+  "name": "Landscape pop",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "vibrance": 0.35,
+   "contrast": 0.14,
+   "highlights": -0.16,
+   "shadows": 0.12
+  }
+ },
+ "cloudless-sky": {
+  "name": "Cloudless sky",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "temperature": -0.14,
+   "highlights": -0.2,
+   "vibrance": 0.24,
+   "exposure": 0.04
+  },
+  "wheels": {
+   "highlights": [
+    210,
+    0.14
+   ]
+  }
+ },
+ "delicious": {
+  "name": "Delicious",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "temperature": 0.12,
+   "saturation": 0.24,
+   "contrast": 0.1,
+   "exposure": 0.05,
+   "tint": 0.04
+  }
+ },
+ "indie": {
+  "name": "Indie",
+  "cats": [
+   "film",
+   "retro"
+  ],
+  "adjust": {
+   "contrast": -0.1,
+   "blacks": 0.14,
+   "saturation": -0.12,
+   "temperature": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    170,
+    0.12
+   ],
+   "highlights": [
+    45,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.18
+  }
+ },
+ "luminous": {
+  "name": "Luminous",
+  "cats": [
+   "portrait",
+   "editorial"
+  ],
+  "adjust": {
+   "exposure": 0.16,
+   "highlights": -0.12,
+   "shadows": 0.2,
+   "contrast": -0.06,
+   "vibrance": 0.08
+  }
+ },
+ "whitewash": {
+  "name": "Whitewash",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "exposure": 0.24,
+   "contrast": -0.2,
+   "saturation": -0.25,
+   "blacks": 0.18,
+   "whites": 0.1
+  }
+ },
+ "super-8": {
+  "name": "Super 8",
+  "cats": [
+   "film",
+   "retro"
+  ],
+  "adjust": {
+   "temperature": 0.2,
+   "contrast": 0.14,
+   "saturation": 0.06,
+   "blacks": 0.08
+  },
+  "wheels": {
+   "shadows": [
+    30,
+    0.14
+   ]
+  },
+  "details": {
+   "grain": 0.4,
+   "vignette": 0.35
+  }
+ },
+ "classic-chrome": {
+  "name": "Classic chrome",
+  "cats": [
+   "film",
+   "editorial"
+  ],
+  "adjust": {
+   "saturation": -0.2,
+   "contrast": 0.14,
+   "shadows": -0.08,
+   "temperature": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    50,
+    0.06
+   ],
+   "shadows": [
+    200,
+    0.1
+   ]
+  }
+ },
+ "point-shoot": {
+  "name": "Point & shoot",
+  "cats": [
+   "retro",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.08,
+   "contrast": 0.18,
+   "saturation": 0.14,
+   "temperature": 0.08
+  },
+  "details": {
+   "vignette": 0.25,
+   "grain": 0.15
+  }
+ },
+ "pink-fuzz": {
+  "name": "Pink fuzz",
+  "cats": [
+   "portrait",
+   "retro"
+  ],
+  "adjust": {
+   "tint": 0.2,
+   "exposure": 0.08,
+   "contrast": -0.12,
+   "blacks": 0.12
+  },
+  "wheels": {
+   "highlights": [
+    330,
+    0.16
+   ]
+  }
+ },
+ "cartoon": {
+  "name": "Cartoon",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "saturation": 0.45,
+   "contrast": 0.3,
+   "shadows": 0.1,
+   "highlights": -0.1
+  }
+ },
+ "vivid": {
+  "name": "Vivid",
+  "cats": [
+   "life",
+   "landscape"
+  ],
+  "adjust": {
+   "saturation": 0.3,
+   "vibrance": 0.2,
+   "contrast": 0.12
+  }
+ },
+ "natural": {
+  "name": "Natural",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "vibrance": 0.08,
+   "shadows": 0.06,
+   "highlights": -0.06
+  }
+ },
+ "tasty": {
+  "name": "Tasty",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "contrast": 0.1,
+   "saturation": 0.2,
+   "temperature": 0.1,
+   "vibrance": 0.15
+  }
+ },
+ "fresh-greens": {
+  "name": "Fresh greens",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.08,
+   "saturation": 0.12,
+   "vibrance": 0.22,
+   "tint": -0.06,
+   "shadows": 0.08
+  }
+ },
+ "bakery": {
+  "name": "Bakery",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "temperature": 0.2,
+   "contrast": 0.04,
+   "highlights": -0.1,
+   "saturation": 0.06
+  },
+  "wheels": {
+   "highlights": [
+    40,
+    0.12
+   ]
+  }
+ },
+ "coffee": {
+  "name": "Coffee",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "contrast": 0.14,
+   "temperature": 0.14,
+   "saturation": -0.08,
+   "shadows": -0.06,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "shadows": [
+    30,
+    0.14
+   ]
+  }
+ },
+ "berry": {
+  "name": "Berry",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "saturation": 0.16,
+   "tint": 0.1,
+   "contrast": 0.08,
+   "vibrance": 0.1
+  },
+  "wheels": {
+   "midtones": [
+    340,
+    0.1
+   ]
+  }
+ },
+ "street-food": {
+  "name": "Street food",
+  "cats": [
+   "food",
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.16,
+   "saturation": 0.18,
+   "temperature": 0.16,
+   "shadows": 0.1,
+   "highlights": -0.12
+  }
+ },
+ "dessert": {
+  "name": "Dessert",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.1,
+   "contrast": -0.06,
+   "tint": 0.08,
+   "saturation": 0.04,
+   "highlights": -0.08
+  },
+  "wheels": {
+   "highlights": [
+    330,
+    0.1
+   ]
+  }
+ },
+ "grill": {
+  "name": "Grill",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "contrast": 0.2,
+   "temperature": 0.22,
+   "saturation": 0.1,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    20,
+    0.16
+   ]
+  }
+ },
+ "juicy": {
+  "name": "Juicy",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "saturation": 0.26,
+   "vibrance": 0.18,
+   "contrast": 0.1,
+   "exposure": 0.04
+  }
+ },
+ "brunch": {
+  "name": "Brunch",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.12,
+   "contrast": -0.04,
+   "temperature": 0.06,
+   "whites": 0.06,
+   "saturation": 0.04
+  }
+ },
+ "ocean-blue": {
+  "name": "Ocean blue",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "temperature": -0.16,
+   "saturation": 0.14,
+   "contrast": 0.08,
+   "vibrance": 0.12
+  },
+  "wheels": {
+   "shadows": [
+    200,
+    0.14
+   ]
+  }
+ },
+ "forest": {
+  "name": "Forest",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.1,
+   "saturation": -0.04,
+   "tint": -0.1,
+   "shadows": 0.06
+  },
+  "wheels": {
+   "midtones": [
+    120,
+    0.1
+   ]
+  }
+ },
+ "dusk": {
+  "name": "Dusk",
+  "cats": [
+   "landscape",
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.06,
+   "temperature": 0.08,
+   "tint": 0.1,
+   "contrast": 0.1
+  },
+  "wheels": {
+   "highlights": [
+    25,
+    0.14
+   ],
+   "shadows": [
+    260,
+    0.16
+   ]
+  }
+ },
+ "neon-pink": {
+  "name": "Neon pink",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.14,
+   "saturation": 0.2,
+   "tint": 0.18,
+   "shadows": 0.06
+  },
+  "wheels": {
+   "highlights": [
+    320,
+    0.16
+   ]
+  }
+ },
+ "soft-skin": {
+  "name": "Soft skin",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "contrast": -0.1,
+   "highlights": -0.08,
+   "shadows": 0.12,
+   "saturation": -0.04,
+   "temperature": 0.06
+  }
+ },
+ "film-noir-warm": {
+  "name": "Warm noir",
+  "cats": [
+   "mono",
+   "movies"
+  ],
+  "adjust": {
+   "saturation": -1,
+   "contrast": 0.24,
+   "temperature": 0.2,
+   "blacks": -0.06
+  }
+ },
+ "silk": {
+  "name": "Silk",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": -0.1,
+   "highlights": -0.04,
+   "temperature": -0.02,
+   "saturation": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    36,
+    0.09
+   ],
+   "highlights": [
+    216,
+    0.1
+   ]
+  }
+ },
+ "blush": {
+  "name": "Blush",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": -0.08,
+   "shadows": 0.15,
+   "highlights": -0.11,
+   "temperature": 0.05,
+   "saturation": 0.02
+  },
+  "wheels": {
+   "highlights": [
+    25,
+    0.07
+   ]
+  }
+ },
+ "cream": {
+  "name": "Cream",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": -0.08,
+   "highlights": -0.1,
+   "temperature": 0.02,
+   "tint": 0.03
+  },
+  "wheels": {
+   "shadows": [
+    15,
+    0.18
+   ]
+  }
+ },
+ "velvet": {
+  "name": "Velvet",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.04,
+   "contrast": -0.03,
+   "shadows": 0.14,
+   "temperature": 0.02,
+   "tint": 0.04
+  },
+  "wheels": {
+   "shadows": [
+    15,
+    0.08
+   ]
+  }
+ },
+ "apricot": {
+  "name": "Apricot",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.09,
+   "contrast": -0.1,
+   "shadows": 0.1,
+   "temperature": 0.08
+  },
+  "wheels": {
+   "highlights": [
+    33,
+    0.06
+   ]
+  }
+ },
+ "pearl": {
+  "name": "Pearl",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": -0.07,
+   "shadows": 0.16,
+   "highlights": -0.14,
+   "temperature": 0.09,
+   "tint": 0.04,
+   "saturation": -0.03
+  },
+  "wheels": {
+   "highlights": [
+    13,
+    0.14
+   ]
+  }
+ },
+ "satin": {
+  "name": "Satin",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.07,
+   "contrast": -0.03,
+   "shadows": 0.16,
+   "highlights": -0.06,
+   "temperature": 0.03,
+   "saturation": -0.06
+  },
+  "wheels": {
+   "highlights": [
+    38,
+    0.17
+   ]
+  }
+ },
+ "sunlit-face": {
+  "name": "Sunlit face",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": -0.08,
+   "shadows": 0.09,
+   "highlights": -0.12,
+   "saturation": -0.08
+  },
+  "wheels": {
+   "midtones": [
+    34,
+    0.13
+   ]
+  }
+ },
+ "soft-pink": {
+  "name": "Soft pink",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.07,
+   "shadows": 0.07,
+   "temperature": 0.11,
+   "tint": 0.04
+  },
+  "wheels": {
+   "shadows": [
+    28,
+    0.18
+   ],
+   "highlights": [
+    208,
+    0.11
+   ]
+  }
+ },
+ "warm-cheek": {
+  "name": "Warm cheek",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "tint": 0.06,
+   "saturation": -0.02
+  },
+  "wheels": {
+   "midtones": [
+    29,
+    0.06
+   ]
+  }
+ },
+ "clean-skin": {
+  "name": "Clean skin",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.07,
+   "contrast": 0.02,
+   "shadows": 0.12,
+   "tint": 0.09
+  },
+  "wheels": {
+   "midtones": [
+    21,
+    0.08
+   ]
+  }
+ },
+ "studio-light": {
+  "name": "Studio light",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.04,
+   "contrast": 0.03,
+   "temperature": 0.09
+  },
+  "wheels": {
+   "shadows": [
+    17,
+    0.14
+   ]
+  }
+ },
+ "daylight-face": {
+  "name": "Daylight face",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.04,
+   "shadows": 0.12,
+   "temperature": 0.13,
+   "tint": 0.09,
+   "saturation": -0.02
+  },
+  "wheels": {
+   "midtones": [
+    20,
+    0.17
+   ]
+  }
+ },
+ "ivory": {
+  "name": "Ivory",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": -0.02
+  },
+  "wheels": {
+   "highlights": [
+    18,
+    0.08
+   ]
+  }
+ },
+ "rose-gold": {
+  "name": "Rose gold",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": -0.05,
+   "shadows": 0.09,
+   "highlights": -0.09,
+   "tint": 0.07,
+   "saturation": 0.04
+  },
+  "wheels": {
+   "midtones": [
+    27,
+    0.13
+   ]
+  }
+ },
+ "bare": {
+  "name": "Bare",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": -0.03,
+   "tint": 0.09,
+   "saturation": 0.03
+  },
+  "wheels": {
+   "midtones": [
+    16,
+    0.11
+   ]
+  }
+ },
+ "petal": {
+  "name": "Petal",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "highlights": -0.08,
+   "saturation": -0.03
+  },
+  "wheels": {
+   "midtones": [
+    38,
+    0.06
+   ],
+   "shadows": [
+    218,
+    0.08
+   ]
+  }
+ },
+ "cashmere": {
+  "name": "Cashmere",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": -0.04,
+   "shadows": 0.06,
+   "temperature": 0.04,
+   "saturation": 0.02
+  },
+  "wheels": {
+   "shadows": [
+    28,
+    0.14
+   ]
+  }
+ },
+ "morning-face": {
+  "name": "Morning face",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "contrast": -0.03,
+   "shadows": 0.14,
+   "temperature": 0.03,
+   "tint": 0.06,
+   "saturation": -0.04
+  },
+  "wheels": {
+   "midtones": [
+    24,
+    0.13
+   ]
+  }
+ },
+ "mild-glow": {
+  "name": "Mild glow",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "shadows": 0.13,
+   "temperature": 0.12,
+   "tint": 0.06,
+   "saturation": -0.08
+  },
+  "wheels": {
+   "highlights": [
+    26,
+    0.13
+   ],
+   "shadows": [
+    206,
+    0.08
+   ]
+  }
+ },
+ "cotton": {
+  "name": "Cotton",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "contrast": 0.02,
+   "shadows": 0.09,
+   "temperature": 0.11,
+   "tint": 0.02,
+   "saturation": 0.03
+  },
+  "wheels": {
+   "midtones": [
+    16,
+    0.16
+   ],
+   "shadows": [
+    196,
+    0.09
+   ]
+  }
+ },
+ "golden-skin": {
+  "name": "Golden skin",
+  "cats": [
+   "portrait",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": -0.05,
+   "shadows": 0.11,
+   "temperature": 0.15,
+   "tint": 0.06,
+   "saturation": -0.09
+  },
+  "wheels": {
+   "midtones": [
+    36,
+    0.12
+   ],
+   "shadows": [
+    216,
+    0.1
+   ]
+  }
+ },
+ "bright-eyes": {
+  "name": "Bright eyes",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.07,
+   "highlights": -0.04,
+   "tint": 0.09
+  },
+  "wheels": {
+   "highlights": [
+    30,
+    0.1
+   ]
+  }
+ },
+ "nude": {
+  "name": "Nude",
+  "cats": [
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.08,
+   "contrast": -0.06,
+   "shadows": 0.05,
+   "highlights": -0.1,
+   "temperature": 0.15,
+   "tint": 0.08,
+   "saturation": 0.03
+  },
+  "wheels": {
+   "highlights": [
+    13,
+    0.06
+   ]
+  }
+ },
+ "weekend": {
+  "name": "Weekend",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.02,
+   "contrast": 0.1,
+   "vibrance": 0.16,
+   "temperature": 0.11,
+   "shadows": 0.03
+  },
+  "wheels": {
+   "midtones": [
+    146,
+    0.17
+   ]
+  }
+ },
+ "sunday": {
+  "name": "Sunday",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.06,
+   "temperature": -0.03
+  },
+  "wheels": {
+   "midtones": [
+    214,
+    0.11
+   ]
+  }
+ },
+ "holiday": {
+  "name": "Holiday",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "vibrance": 0.1,
+   "temperature": -0.08
+  },
+  "wheels": {
+   "highlights": [
+    299,
+    0.1
+   ]
+  }
+ },
+ "beach-day": {
+  "name": "Beach day",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.07,
+   "contrast": 0.12,
+   "vibrance": 0.13
+  },
+  "wheels": {
+   "midtones": [
+    127,
+    0.16
+   ],
+   "shadows": [
+    307,
+    0.06
+   ]
+  }
+ },
+ "park-walk": {
+  "name": "Park walk",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "contrast": -0.02,
+   "temperature": 0.11,
+   "saturation": 0.12,
+   "shadows": 0.05
+  },
+  "wheels": {
+   "shadows": [
+    283,
+    0.09
+   ],
+   "highlights": [
+    103,
+    0.1
+   ]
+  }
+ },
+ "road-trip": {
+  "name": "Road trip",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.04,
+   "contrast": -0.04,
+   "vibrance": 0.04,
+   "temperature": 0.13,
+   "saturation": 0.02,
+   "shadows": 0.05
+  },
+  "wheels": {
+   "shadows": [
+    307,
+    0.12
+   ],
+   "highlights": [
+    127,
+    0.1
+   ]
+  }
+ },
+ "daydream": {
+  "name": "Daydream",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.07,
+   "contrast": 0.04,
+   "vibrance": 0.1,
+   "saturation": 0.06,
+   "shadows": 0.09
+  },
+  "wheels": {
+   "highlights": [
+    193,
+    0.16
+   ],
+   "shadows": [
+    13,
+    0.11
+   ]
+  }
+ },
+ "breeze": {
+  "name": "Breeze",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": 0.04,
+   "vibrance": 0.08,
+   "temperature": 0.13,
+   "shadows": 0.06
+  },
+  "wheels": {
+   "highlights": [
+    92,
+    0.15
+   ]
+  }
+ },
+ "lemonade": {
+  "name": "Lemonade",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "temperature": 0.05,
+   "saturation": 0.04
+  },
+  "wheels": {
+   "midtones": [
+    32,
+    0.16
+   ]
+  }
+ },
+ "playground": {
+  "name": "Playground",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.04,
+   "vibrance": 0.1,
+   "temperature": 0.07,
+   "saturation": -0.03,
+   "shadows": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    120,
+    0.1
+   ]
+  }
+ },
+ "backyard": {
+  "name": "Backyard",
+  "cats": [
+   "life"
+  ],
+  "adjust": {
+   "vibrance": 0.06,
+   "shadows": 0.09
+  },
+  "wheels": {
+   "shadows": [
+    167,
+    0.11
+   ],
+   "highlights": [
+    347,
+    0.07
+   ]
+  }
+ },
+ "highland": {
+  "name": "Highland",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.15,
+   "vibrance": 0.24,
+   "saturation": 0.07,
+   "highlights": -0.3,
+   "shadows": 0.08,
+   "temperature": 0.07
+  },
+  "wheels": {
+   "shadows": [
+    110,
+    0.15
+   ],
+   "highlights": [
+    290,
+    0.12
+   ]
+  }
+ },
+ "meadow": {
+  "name": "Meadow",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.19,
+   "vibrance": 0.18,
+   "saturation": 0.06,
+   "highlights": -0.13,
+   "shadows": 0.16,
+   "temperature": -0.11
+  },
+  "wheels": {
+   "midtones": [
+    174,
+    0.1
+   ],
+   "shadows": [
+    354,
+    0.08
+   ]
+  }
+ },
+ "glacier": {
+  "name": "Glacier",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.1,
+   "vibrance": 0.08,
+   "saturation": -0.02,
+   "highlights": -0.2,
+   "shadows": 0.15,
+   "temperature": -0.08
+  },
+  "wheels": {
+   "midtones": [
+    98,
+    0.11
+   ],
+   "shadows": [
+    278,
+    0.05
+   ]
+  }
+ },
+ "canyon": {
+  "name": "Canyon",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "highlights": -0.22,
+   "temperature": -0.19,
+   "blacks": -0.05
+  },
+  "wheels": {
+   "midtones": [
+    78,
+    0.11
+   ]
+  }
+ },
+ "fjord": {
+  "name": "Fjord",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.17,
+   "vibrance": 0.17,
+   "highlights": -0.08,
+   "shadows": 0.05,
+   "temperature": 0.17,
+   "blacks": -0.05
+  },
+  "wheels": {
+   "highlights": [
+    195,
+    0.11
+   ]
+  }
+ },
+ "prairie": {
+  "name": "Prairie",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "vibrance": 0.13,
+   "saturation": 0.06,
+   "shadows": 0.1,
+   "temperature": -0.05,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "shadows": [
+    86,
+    0.08
+   ],
+   "highlights": [
+    266,
+    0.11
+   ]
+  }
+ },
+ "lagoon": {
+  "name": "Lagoon",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "vibrance": 0.14,
+   "saturation": 0.11,
+   "highlights": -0.25,
+   "temperature": 0.11,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    203,
+    0.12
+   ],
+   "shadows": [
+    23,
+    0.11
+   ]
+  }
+ },
+ "alpine": {
+  "name": "Alpine",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "vibrance": 0.14,
+   "highlights": -0.17,
+   "shadows": 0.07
+  },
+  "wheels": {
+   "highlights": [
+    123,
+    0.13
+   ],
+   "shadows": [
+    303,
+    0.06
+   ]
+  }
+ },
+ "savanna": {
+  "name": "Savanna",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.07,
+   "vibrance": 0.21,
+   "highlights": -0.25,
+   "shadows": 0.18,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    124,
+    0.17
+   ]
+  }
+ },
+ "rainforest": {
+  "name": "Rainforest",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "saturation": 0.08,
+   "highlights": -0.13,
+   "shadows": 0.11,
+   "temperature": 0.2
+  },
+  "wheels": {
+   "midtones": [
+    101,
+    0.15
+   ]
+  }
+ },
+ "coastline": {
+  "name": "Coastline",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.11,
+   "vibrance": 0.25,
+   "highlights": -0.3,
+   "shadows": 0.09,
+   "temperature": 0.17,
+   "blacks": -0.08
+  },
+  "wheels": {
+   "midtones": [
+    131,
+    0.13
+   ],
+   "shadows": [
+    311,
+    0.12
+   ]
+  }
+ },
+ "valley-mist": {
+  "name": "Valley mist",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "saturation": 0.09,
+   "highlights": -0.17,
+   "shadows": 0.19,
+   "temperature": -0.16,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    192,
+    0.14
+   ]
+  }
+ },
+ "summit": {
+  "name": "Summit",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.12,
+   "vibrance": 0.13,
+   "highlights": -0.15,
+   "shadows": 0.11,
+   "temperature": 0.18
+  },
+  "wheels": {
+   "shadows": [
+    176,
+    0.13
+   ],
+   "highlights": [
+    356,
+    0.06
+   ]
+  }
+ },
+ "dune": {
+  "name": "Dune",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.11,
+   "vibrance": 0.25,
+   "saturation": 0.11,
+   "highlights": -0.24,
+   "shadows": 0.17,
+   "temperature": 0.17,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "shadows": [
+    203,
+    0.14
+   ]
+  }
+ },
+ "tundra": {
+  "name": "Tundra",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "vibrance": 0.11,
+   "saturation": -0.02,
+   "highlights": -0.21,
+   "shadows": 0.06,
+   "temperature": -0.02,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "highlights": [
+    211,
+    0.12
+   ]
+  }
+ },
+ "riverbank": {
+  "name": "Riverbank",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.1,
+   "vibrance": 0.26,
+   "saturation": 0.02,
+   "highlights": -0.27,
+   "shadows": 0.11,
+   "temperature": -0.02,
+   "blacks": -0.03
+  },
+  "wheels": {
+   "highlights": [
+    211,
+    0.14
+   ]
+  }
+ },
+ "waterfall": {
+  "name": "Waterfall",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.1,
+   "vibrance": 0.19,
+   "highlights": -0.3,
+   "shadows": 0.08,
+   "temperature": 0.12,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    134,
+    0.14
+   ]
+  }
+ },
+ "volcano": {
+  "name": "Volcano",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.08,
+   "vibrance": 0.11,
+   "shadows": 0.05,
+   "temperature": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    179,
+    0.12
+   ],
+   "shadows": [
+    359,
+    0.09
+   ]
+  }
+ },
+ "lavender-field": {
+  "name": "Lavender field",
+  "cats": [
+   "landscape",
+   "life"
+  ],
+  "adjust": {
+   "vibrance": 0.17,
+   "saturation": 0.06,
+   "shadows": 0.07,
+   "temperature": 0.13,
+   "blacks": -0.02
+  },
+  "wheels": {
+   "shadows": [
+    213,
+    0.08
+   ],
+   "highlights": [
+    33,
+    0.08
+   ]
+  }
+ },
+ "rice-terrace": {
+  "name": "Rice terrace",
+  "cats": [
+   "landscape"
+  ],
+  "adjust": {
+   "contrast": 0.19,
+   "saturation": 0.03,
+   "highlights": -0.25,
+   "shadows": 0.05
+  },
+  "wheels": {
+   "highlights": [
+    62,
+    0.17
+   ]
+  }
+ },
+ "moonlight": {
+  "name": "Moonlight",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.11,
+   "tint": 0.14,
+   "saturation": 0.06,
+   "blacks": -0.07,
+   "highlights": -0.07
+  },
+  "wheels": {
+   "highlights": [
+    190,
+    0.1
+   ],
+   "shadows": [
+    10,
+    0.11
+   ]
+  },
+  "details": {
+   "vignette": 0.19
+  }
+ },
+ "starlight": {
+  "name": "Starlight",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.03,
+   "contrast": 0.15,
+   "temperature": -0.28,
+   "saturation": 0.18,
+   "blacks": -0.05,
+   "highlights": -0.1
+  },
+  "wheels": {
+   "highlights": [
+    284,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.09
+  }
+ },
+ "late-train": {
+  "name": "Late train",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.04,
+   "contrast": 0.11,
+   "temperature": -0.07,
+   "tint": 0.15,
+   "saturation": -0.07,
+   "highlights": -0.16
+  },
+  "wheels": {
+   "shadows": [
+    216,
+    0.13
+   ],
+   "highlights": [
+    36,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.13
+  }
+ },
+ "rooftop": {
+  "name": "Rooftop",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "temperature": -0.23,
+   "tint": 0.09,
+   "saturation": 0.13,
+   "blacks": -0.02,
+   "highlights": -0.1
+  },
+  "wheels": {
+   "midtones": [
+    283,
+    0.11
+   ],
+   "shadows": [
+    103,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.08
+  }
+ },
+ "underpass": {
+  "name": "Underpass",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.02,
+   "contrast": 0.23,
+   "temperature": -0.06,
+   "saturation": -0.08,
+   "highlights": -0.09
+  },
+  "wheels": {
+   "midtones": [
+    194,
+    0.07
+   ]
+  },
+  "details": {
+   "vignette": 0.19
+  }
+ },
+ "taxi": {
+  "name": "Taxi",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.22,
+   "tint": 0.04,
+   "saturation": 0.11,
+   "highlights": -0.17
+  },
+  "wheels": {
+   "midtones": [
+    234,
+    0.07
+   ],
+   "shadows": [
+    54,
+    0.11
+   ]
+  },
+  "details": {
+   "vignette": 0.18
+  }
+ },
+ "night-market": {
+  "name": "Night market",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.02,
+   "contrast": 0.12,
+   "temperature": -0.21,
+   "saturation": -0.09,
+   "highlights": -0.04
+  },
+  "wheels": {
+   "midtones": [
+    304,
+    0.08
+   ],
+   "shadows": [
+    124,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.23
+  }
+ },
+ "blue-hour": {
+  "name": "Blue hour",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "tint": 0.09,
+   "blacks": -0.08,
+   "highlights": -0.11
+  },
+  "wheels": {
+   "highlights": [
+    265,
+    0.14
+   ],
+   "shadows": [
+    85,
+    0.07
+   ]
+  },
+  "details": {
+   "vignette": 0.18
+  }
+ },
+ "lamp-post": {
+  "name": "Lamp post",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.1,
+   "contrast": 0.13,
+   "temperature": -0.16,
+   "tint": 0.07,
+   "blacks": -0.09,
+   "highlights": -0.02
+  },
+  "wheels": {
+   "midtones": [
+    238,
+    0.11
+   ],
+   "shadows": [
+    58,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.12
+  }
+ },
+ "night-drive": {
+  "name": "Night drive",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": 0.02,
+   "contrast": 0.21,
+   "tint": 0.15,
+   "saturation": 0.13,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "midtones": [
+    211,
+    0.08
+   ],
+   "shadows": [
+    31,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.23
+  }
+ },
+ "arcade": {
+  "name": "Arcade",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.07,
+   "contrast": 0.17,
+   "temperature": -0.11,
+   "saturation": 0.06,
+   "blacks": -0.09
+  },
+  "wheels": {
+   "midtones": [
+    269,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.14
+  }
+ },
+ "harbour-lights": {
+  "name": "Harbour lights",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.12,
+   "temperature": 0.05,
+   "tint": 0.1,
+   "saturation": 0.11,
+   "highlights": -0.07
+  },
+  "wheels": {
+   "midtones": [
+    281,
+    0.18
+   ],
+   "shadows": [
+    101,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.21
+  }
+ },
+ "club": {
+  "name": "Club",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.1,
+   "contrast": 0.09,
+   "temperature": -0.26,
+   "highlights": -0.09
+  },
+  "wheels": {
+   "midtones": [
+    214,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.2
+  }
+ },
+ "subway": {
+  "name": "Subway",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.05,
+   "contrast": 0.21,
+   "temperature": -0.09,
+   "tint": 0.14,
+   "saturation": -0.06,
+   "blacks": -0.02
+  },
+  "wheels": {
+   "shadows": [
+    242,
+    0.15
+   ],
+   "highlights": [
+    62,
+    0.1
+   ]
+  }
+ },
+ "night-owl": {
+  "name": "Night owl",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.06,
+   "temperature": -0.29,
+   "blacks": -0.05,
+   "highlights": -0.08
+  },
+  "wheels": {
+   "midtones": [
+    260,
+    0.07
+   ]
+  },
+  "details": {
+   "vignette": 0.24
+  }
+ },
+ "streetlamp": {
+  "name": "Streetlamp",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.1,
+   "temperature": -0.05,
+   "tint": 0.08,
+   "saturation": 0.15,
+   "highlights": -0.17
+  },
+  "wheels": {
+   "highlights": [
+    272,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.1
+  }
+ },
+ "afterglow": {
+  "name": "Afterglow",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "tint": 0.02,
+   "saturation": 0.17,
+   "blacks": -0.06,
+   "highlights": -0.16
+  },
+  "wheels": {
+   "shadows": [
+    195,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.23
+  }
+ },
+ "twilight": {
+  "name": "Twilight",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.17,
+   "blacks": -0.05,
+   "highlights": -0.09
+  },
+  "wheels": {
+   "shadows": [
+    233,
+    0.09
+   ]
+  }
+ },
+ "insomnia": {
+  "name": "Insomnia",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.06,
+   "contrast": 0.18,
+   "temperature": -0.27,
+   "tint": 0.11,
+   "highlights": -0.17
+  },
+  "wheels": {
+   "highlights": [
+    262,
+    0.12
+   ],
+   "shadows": [
+    82,
+    0.06
+   ]
+  },
+  "details": {
+   "vignette": 0.18
+  }
+ },
+ "laser": {
+  "name": "Laser",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.04,
+   "tint": -0.02,
+   "blacks": -0.06,
+   "highlights": -0.18
+  },
+  "wheels": {
+   "shadows": [
+    283,
+    0.1
+   ]
+  },
+  "details": {
+   "vignette": 0.18
+  }
+ },
+ "lantern": {
+  "name": "Lantern",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.07,
+   "contrast": 0.21,
+   "tint": 0.13,
+   "saturation": 0.02
+  },
+  "wheels": {
+   "shadows": [
+    288,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.22
+  }
+ },
+ "night-rain": {
+  "name": "Night rain",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": 0.04,
+   "contrast": 0.16,
+   "blacks": -0.08,
+   "highlights": -0.1
+  },
+  "wheels": {
+   "midtones": [
+    184,
+    0.14
+   ],
+   "shadows": [
+    4,
+    0.05
+   ]
+  },
+  "details": {
+   "vignette": 0.19
+  }
+ },
+ "downtown": {
+  "name": "Downtown",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.21,
+   "temperature": -0.22,
+   "tint": -0.02,
+   "blacks": -0.03,
+   "highlights": -0.12
+  },
+  "wheels": {
+   "highlights": [
+    201,
+    0.11
+   ]
+  }
+ },
+ "dark-alley": {
+  "name": "Dark alley",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "contrast": 0.23,
+   "temperature": -0.12,
+   "saturation": 0.05,
+   "blacks": -0.09
+  },
+  "wheels": {
+   "midtones": [
+    278,
+    0.13
+   ],
+   "shadows": [
+    98,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.13
+  }
+ },
+ "electric": {
+  "name": "Electric",
+  "cats": [
+   "night",
+   "movies"
+  ],
+  "adjust": {
+   "exposure": -0.05,
+   "temperature": -0.15,
+   "tint": -0.04,
+   "saturation": 0.07,
+   "blacks": -0.1,
+   "highlights": -0.19
+  },
+  "wheels": {
+   "highlights": [
+    203,
+    0.15
+   ],
+   "shadows": [
+    23,
+    0.09
+   ]
+  },
+  "details": {
+   "vignette": 0.17
+  }
+ },
+ "midnight-blue": {
+  "name": "Midnight blue",
+  "cats": [
+   "night"
+  ],
+  "adjust": {
+   "exposure": -0.02,
+   "contrast": 0.22,
+   "temperature": -0.15,
+   "tint": 0.11,
+   "saturation": 0.05,
+   "blacks": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    275,
+    0.06
+   ]
+  },
+  "details": {
+   "vignette": 0.13
+  }
+ },
+ "graphite": {
+  "name": "Graphite",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.14,
+   "whites": 0.06,
+   "temperature": -0.19
+  },
+  "details": {
+   "grain": 0.09
+  }
+ },
+ "charcoal": {
+  "name": "Charcoal",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.34,
+   "exposure": 0.05,
+   "blacks": -0.06,
+   "whites": 0.07,
+   "temperature": 0.07
+  },
+  "details": {
+   "grain": 0.05
+  }
+ },
+ "ink": {
+  "name": "Ink",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.08,
+   "exposure": 0.03,
+   "blacks": -0.03,
+   "temperature": 0.28
+  },
+  "details": {
+   "grain": 0.08
+  }
+ },
+ "chalk": {
+  "name": "Chalk",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.32,
+   "temperature": 0.05
+  },
+  "details": {
+   "grain": 0.17
+  }
+ },
+ "slate": {
+  "name": "Slate",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "blacks": -0.1,
+   "whites": 0.09,
+   "temperature": 0.19
+  }
+ },
+ "ash": {
+  "name": "Ash",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "blacks": -0.08,
+   "whites": 0.06,
+   "temperature": 0.08
+  }
+ },
+ "pewter": {
+  "name": "Pewter",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.21,
+   "blacks": 0.08,
+   "whites": 0.08,
+   "temperature": -0.13
+  }
+ },
+ "platinum": {
+  "name": "Platinum",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.24,
+   "exposure": -0.07,
+   "blacks": -0.07
+  },
+  "details": {
+   "grain": 0.19
+  }
+ },
+ "newsprint": {
+  "name": "Newsprint",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "temperature": -0.13
+  }
+ },
+ "smoke": {
+  "name": "Smoke",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.33,
+   "exposure": 0.02,
+   "blacks": -0.11,
+   "whites": 0.08
+  }
+ },
+ "steel": {
+  "name": "Steel",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.23,
+   "exposure": -0.05,
+   "blacks": -0.11,
+   "whites": 0.05,
+   "temperature": -0.12
+  },
+  "details": {
+   "grain": 0.14
+  }
+ },
+ "carbon": {
+  "name": "Carbon",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "temperature": 0.17
+  }
+ },
+ "granite": {
+  "name": "Granite",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "blacks": 0.03,
+   "temperature": -0.26
+  },
+  "details": {
+   "grain": 0.05
+  }
+ },
+ "tin": {
+  "name": "Tin",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.14,
+   "exposure": 0.08,
+   "whites": 0.08,
+   "temperature": -0.09
+  }
+ },
+ "selenium": {
+  "name": "Selenium",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.15,
+   "blacks": -0.11,
+   "temperature": 0.08
+  },
+  "details": {
+   "grain": 0.06
+  }
+ },
+ "gelatin": {
+  "name": "Gelatin",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.07,
+   "exposure": 0.03,
+   "blacks": -0.06
+  },
+  "details": {
+   "grain": 0.1
+  }
+ },
+ "paper-white": {
+  "name": "Paper white",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "exposure": 0.06,
+   "blacks": 0.03,
+   "temperature": 0.19
+  }
+ },
+ "shadowplay": {
+  "name": "Shadowplay",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.16,
+   "blacks": -0.11,
+   "whites": 0.02,
+   "temperature": 0.06
+  }
+ },
+ "high-key": {
+  "name": "High key",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.37,
+   "exposure": 0.04,
+   "whites": -0.06,
+   "temperature": 0.13
+  },
+  "details": {
+   "grain": 0.16
+  }
+ },
+ "low-key": {
+  "name": "Low key",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.04,
+   "exposure": -0.08,
+   "blacks": 0.05,
+   "whites": 0.09,
+   "temperature": -0.02
+  },
+  "details": {
+   "grain": 0.06
+  }
+ },
+ "gritty": {
+  "name": "Gritty",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "exposure": 0.06,
+   "whites": 0.04
+  },
+  "details": {
+   "grain": 0.14
+  }
+ },
+ "soft-grey": {
+  "name": "Soft grey",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.19,
+   "exposure": 0.04,
+   "temperature": 0.05
+  }
+ },
+ "pencil": {
+  "name": "Pencil",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "exposure": 0.06,
+   "whites": 0.03,
+   "temperature": -0.16
+  },
+  "details": {
+   "grain": 0.1
+  }
+ },
+ "dust": {
+  "name": "Dust",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "exposure": -0.03,
+   "blacks": 0.02,
+   "whites": 0.08,
+   "temperature": -0.2
+  },
+  "details": {
+   "grain": 0.09
+  }
+ },
+ "storm-grey": {
+  "name": "Storm grey",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.13,
+   "blacks": -0.03,
+   "whites": 0.07,
+   "temperature": 0.25
+  }
+ },
+ "concrete": {
+  "name": "Concrete",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": -0.04,
+   "blacks": 0.06,
+   "whites": 0.04,
+   "temperature": 0.16
+  }
+ },
+ "coal": {
+  "name": "Coal",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "contrast": 0.08,
+   "exposure": -0.08,
+   "whites": 0.06,
+   "temperature": -0.25
+  },
+  "details": {
+   "grain": 0.13
+  }
+ },
+ "fog-grey": {
+  "name": "Fog grey",
+  "cats": [
+   "mono"
+  ],
+  "adjust": {
+   "saturation": -1.0,
+   "blacks": -0.07,
+   "whites": 0.02,
+   "temperature": -0.19
+  },
+  "details": {
+   "grain": 0.13
+  }
+ },
+ "thriller": {
+  "name": "Thriller",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.12,
+   "saturation": 0.06,
+   "temperature": -0.08
+  },
+  "wheels": {
+   "shadows": [
+    197,
+    0.11
+   ]
+  }
+ },
+ "heist": {
+  "name": "Heist",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {},
+  "wheels": {
+   "highlights": [
+    171,
+    0.17
+   ]
+  }
+ },
+ "western": {
+  "name": "Western",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.15,
+   "shadows": 0.05
+  },
+  "wheels": {
+   "highlights": [
+    184,
+    0.12
+   ]
+  }
+ },
+ "space-opera": {
+  "name": "Space opera",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "saturation": 0.06,
+   "temperature": 0.04
+  },
+  "wheels": {
+   "shadows": [
+    179,
+    0.12
+   ]
+  }
+ },
+ "war-film": {
+  "name": "War film",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.14,
+   "temperature": 0.14,
+   "highlights": -0.15,
+   "shadows": 0.04,
+   "blacks": 0.02
+  },
+  "wheels": {
+   "midtones": [
+    189,
+    0.16
+   ],
+   "shadows": [
+    9,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.08
+  }
+ },
+ "detective": {
+  "name": "Detective",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.1,
+   "saturation": -0.22,
+   "temperature": -0.07,
+   "highlights": -0.18,
+   "shadows": 0.03,
+   "blacks": -0.02
+  },
+  "wheels": {
+   "shadows": [
+    179,
+    0.08
+   ],
+   "highlights": [
+    359,
+    0.06
+   ]
+  },
+  "details": {
+   "vignette": 0.08
+  }
+ },
+ "drama": {
+  "name": "Drama",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.08,
+   "saturation": 0.06,
+   "temperature": 0.11
+  },
+  "wheels": {
+   "highlights": [
+    208,
+    0.11
+   ]
+  },
+  "details": {
+   "vignette": 0.05
+  }
+ },
+ "epic": {
+  "name": "Epic",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.13,
+   "saturation": -0.17,
+   "shadows": 0.05,
+   "blacks": 0.03
+  },
+  "wheels": {
+   "shadows": [
+    208,
+    0.11
+   ],
+   "highlights": [
+    28,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.15
+  }
+ },
+ "romance-film": {
+  "name": "Romance film",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "saturation": -0.14,
+   "temperature": 0.04
+  },
+  "wheels": {
+   "shadows": [
+    171,
+    0.16
+   ]
+  },
+  "details": {
+   "vignette": 0.16
+  }
+ },
+ "spy": {
+  "name": "Spy",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "temperature": 0.07,
+   "highlights": -0.09,
+   "blacks": 0.04
+  },
+  "wheels": {
+   "highlights": [
+    185,
+    0.14
+   ]
+  },
+  "details": {
+   "vignette": 0.16
+  }
+ },
+ "dystopia": {
+  "name": "Dystopia",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "saturation": 0.03,
+   "temperature": 0.15,
+   "highlights": -0.19
+  },
+  "wheels": {
+   "midtones": [
+    175,
+    0.08
+   ],
+   "shadows": [
+    355,
+    0.1
+   ]
+  },
+  "details": {
+   "vignette": 0.17
+  }
+ },
+ "desert-war": {
+  "name": "Desert war",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.18,
+   "temperature": -0.08,
+   "highlights": -0.13
+  },
+  "wheels": {
+   "midtones": [
+    195,
+    0.12
+   ]
+  },
+  "details": {
+   "vignette": 0.05
+  }
+ },
+ "monster": {
+  "name": "Monster",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "contrast": 0.17,
+   "temperature": -0.13,
+   "highlights": -0.06,
+   "blacks": 0.03
+  },
+  "wheels": {
+   "shadows": [
+    177,
+    0.15
+   ]
+  },
+  "details": {
+   "vignette": 0.08
+  }
+ },
+ "superhero": {
+  "name": "Superhero",
+  "cats": [
+   "movies"
+  ],
+  "adjust": {
+   "saturation": -0.11,
+   "temperature": 0.13,
+   "highlights": -0.19,
+   "blacks": -0.04
+  },
+  "wheels": {
+   "shadows": [
+    179,
+    0.12
+   ]
+  },
+  "details": {
+   "vignette": 0.09
+  }
+ },
+ "portra": {
+  "name": "Portra",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.03,
+   "saturation": -0.1,
+   "temperature": -0.07,
+   "blacks": 0.03,
+   "whites": -0.1
+  },
+  "wheels": {
+   "shadows": [
+    24,
+    0.16
+   ]
+  },
+  "details": {
+   "grain": 0.19
+  }
+ },
+ "ektar": {
+  "name": "Ektar",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.02,
+   "saturation": -0.04,
+   "temperature": -0.09,
+   "blacks": 0.09
+  },
+  "wheels": {
+   "highlights": [
+    116,
+    0.06
+   ]
+  },
+  "details": {
+   "grain": 0.09
+  }
+ },
+ "velvia": {
+  "name": "Velvia",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.03,
+   "blacks": 0.04,
+   "highlights": -0.06
+  },
+  "wheels": {
+   "highlights": [
+    179,
+    0.15
+   ]
+  },
+  "details": {
+   "grain": 0.2
+  }
+ },
+ "kodak-gold": {
+  "name": "Kodak gold",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.03,
+   "saturation": -0.19,
+   "temperature": 0.03,
+   "blacks": 0.03,
+   "whites": -0.08,
+   "highlights": -0.1
+  },
+  "wheels": {
+   "highlights": [
+    177,
+    0.14
+   ]
+  },
+  "details": {
+   "grain": 0.29
+  }
+ },
+ "fuji-400": {
+  "name": "Fuji 400",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.07,
+   "blacks": 0.11,
+   "whites": -0.02
+  },
+  "wheels": {
+   "midtones": [
+    33,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.14
+  }
+ },
+ "ilford": {
+  "name": "Ilford",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.15,
+   "highlights": -0.03
+  },
+  "wheels": {
+   "midtones": [
+    78,
+    0.1
+   ]
+  }
+ },
+ "slide-film": {
+  "name": "Slide film",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.03,
+   "saturation": -0.06,
+   "temperature": 0.13
+  },
+  "wheels": {
+   "midtones": [
+    117,
+    0.06
+   ]
+  }
+ },
+ "negative": {
+  "name": "Negative",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.02,
+   "temperature": -0.07,
+   "blacks": 0.04,
+   "highlights": -0.12
+  },
+  "wheels": {
+   "midtones": [
+    97,
+    0.08
+   ]
+  },
+  "details": {
+   "grain": 0.3
+  }
+ },
+ "expired": {
+  "name": "Expired",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.07,
+   "temperature": -0.02,
+   "blacks": 0.08,
+   "whites": -0.02,
+   "highlights": -0.03
+  },
+  "wheels": {
+   "shadows": [
+    82,
+    0.1
+   ]
+  },
+  "details": {
+   "grain": 0.18
+  }
+ },
+ "cross-process": {
+  "name": "Cross process",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.04,
+   "blacks": 0.08,
+   "whites": -0.07,
+   "highlights": -0.02
+  },
+  "wheels": {
+   "midtones": [
+    160,
+    0.14
+   ]
+  },
+  "details": {
+   "grain": 0.11
+  }
+ },
+ "push-2": {
+  "name": "Push 2",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.1,
+   "saturation": -0.02,
+   "blacks": 0.02,
+   "whites": -0.09,
+   "highlights": -0.12
+  },
+  "wheels": {
+   "highlights": [
+    70,
+    0.06
+   ],
+   "shadows": [
+    250,
+    0.1
+   ]
+  },
+  "details": {
+   "grain": 0.19
+  }
+ },
+ "pull-1": {
+  "name": "Pull 1",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.07,
+   "saturation": -0.11,
+   "blacks": 0.12,
+   "highlights": -0.04
+  },
+  "wheels": {
+   "highlights": [
+    147,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.24
+  }
+ },
+ "35-mm": {
+  "name": "35 mm",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.04,
+   "temperature": 0.12,
+   "blacks": 0.08
+  },
+  "wheels": {
+   "highlights": [
+    88,
+    0.14
+   ],
+   "shadows": [
+    268,
+    0.1
+   ]
+  },
+  "details": {
+   "grain": 0.23
+  }
+ },
+ "medium-format": {
+  "name": "Medium format",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.09,
+   "saturation": -0.09,
+   "temperature": 0.15,
+   "blacks": 0.09,
+   "whites": -0.05
+  },
+  "wheels": {
+   "highlights": [
+    56,
+    0.07
+   ],
+   "shadows": [
+    236,
+    0.07
+   ]
+  },
+  "details": {
+   "grain": 0.16
+  }
+ },
+ "half-frame": {
+  "name": "Half frame",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.05,
+   "temperature": 0.12,
+   "blacks": 0.06,
+   "whites": -0.09,
+   "highlights": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    126,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.12
+  }
+ },
+ "disposable": {
+  "name": "Disposable",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.13,
+   "temperature": 0.05,
+   "whites": -0.03
+  },
+  "wheels": {
+   "highlights": [
+    25,
+    0.14
+   ],
+   "shadows": [
+    205,
+    0.1
+   ]
+  }
+ },
+ "darkroom": {
+  "name": "Darkroom",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "saturation": -0.18,
+   "blacks": 0.03
+  },
+  "wheels": {
+   "midtones": [
+    52,
+    0.13
+   ]
+  },
+  "details": {
+   "grain": 0.19
+  }
+ },
+ "contact-sheet": {
+  "name": "Contact sheet",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.03,
+   "temperature": 0.09,
+   "blacks": 0.07
+  },
+  "wheels": {
+   "highlights": [
+    99,
+    0.09
+   ]
+  },
+  "details": {
+   "grain": 0.17
+  }
+ },
+ "light-leak": {
+  "name": "Light leak",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.03,
+   "saturation": -0.19,
+   "temperature": -0.03,
+   "whites": -0.1,
+   "highlights": -0.04
+  },
+  "wheels": {
+   "shadows": [
+    56,
+    0.18
+   ]
+  }
+ },
+ "film-stock": {
+  "name": "Film stock",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "saturation": -0.19,
+   "blacks": 0.04,
+   "highlights": -0.11
+  },
+  "wheels": {
+   "highlights": [
+    172,
+    0.17
+   ],
+   "shadows": [
+    352,
+    0.05
+   ]
+  },
+  "details": {
+   "grain": 0.21
+  }
+ },
+ "cinestill": {
+  "name": "Cinestill",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "blacks": 0.05,
+   "whites": -0.03
+  },
+  "wheels": {
+   "midtones": [
+    62,
+    0.08
+   ],
+   "shadows": [
+    242,
+    0.06
+   ]
+  },
+  "details": {
+   "grain": 0.21
+  }
+ },
+ "reversal": {
+  "name": "Reversal",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.1,
+   "temperature": -0.04,
+   "whites": -0.02,
+   "highlights": -0.07
+  },
+  "wheels": {
+   "shadows": [
+    63,
+    0.13
+   ],
+   "highlights": [
+    243,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.1
+  }
+ },
+ "agfa": {
+  "name": "Agfa",
+  "cats": [
+   "film"
+  ],
+  "adjust": {
+   "saturation": 0.03,
+   "blacks": 0.02,
+   "whites": -0.07,
+   "highlights": -0.04
+  },
+  "wheels": {
+   "midtones": [
+    181,
+    0.13
+   ]
+  },
+  "details": {
+   "grain": 0.15
+  }
+ },
+ "jukebox": {
+  "name": "Jukebox",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.04,
+   "saturation": -0.16,
+   "temperature": 0.17,
+   "blacks": 0.08,
+   "whites": -0.13
+  },
+  "wheels": {
+   "highlights": [
+    26,
+    0.07
+   ]
+  },
+  "details": {
+   "grain": 0.19,
+   "vignette": 0.19
+  }
+ },
+ "diner": {
+  "name": "Diner",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": -0.1,
+   "temperature": 0.25,
+   "blacks": 0.14
+  },
+  "wheels": {
+   "highlights": [
+    51,
+    0.08
+   ]
+  },
+  "details": {
+   "grain": 0.07,
+   "vignette": 0.17
+  }
+ },
+ "polka": {
+  "name": "Polka",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "temperature": 0.15,
+   "tint": 0.03,
+   "blacks": 0.1,
+   "whites": -0.09
+  },
+  "wheels": {
+   "highlights": [
+    43,
+    0.15
+   ]
+  },
+  "details": {
+   "grain": 0.2,
+   "vignette": 0.17
+  }
+ },
+ "disco": {
+  "name": "Disco",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.11,
+   "temperature": 0.14,
+   "tint": 0.05,
+   "blacks": 0.14,
+   "whites": -0.13
+  },
+  "wheels": {
+   "midtones": [
+    34,
+    0.07
+   ],
+   "shadows": [
+    214,
+    0.05
+   ]
+  },
+  "details": {
+   "grain": 0.08
+  }
+ },
+ "cassette": {
+  "name": "Cassette",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "saturation": -0.04,
+   "temperature": 0.26,
+   "blacks": 0.09,
+   "whites": -0.07
+  },
+  "wheels": {
+   "highlights": [
+    42,
+    0.12
+   ]
+  },
+  "details": {
+   "vignette": 0.11
+  }
+ },
+ "vhs": {
+  "name": "VHS",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "saturation": -0.09,
+   "tint": -0.06,
+   "blacks": 0.04,
+   "whites": -0.09
+  },
+  "wheels": {
+   "shadows": [
+    60,
+    0.14
+   ],
+   "highlights": [
+    240,
+    0.07
+   ]
+  },
+  "details": {
+   "grain": 0.14,
+   "vignette": 0.13
+  }
+ },
+ "arcade-90s": {
+  "name": "Arcade 90s",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.04,
+   "tint": -0.03,
+   "whites": -0.11
+  },
+  "wheels": {
+   "shadows": [
+    39,
+    0.15
+   ]
+  },
+  "details": {
+   "grain": 0.2
+  }
+ },
+ "postcard": {
+  "name": "Postcard",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.06,
+   "temperature": 0.06,
+   "tint": -0.02,
+   "blacks": 0.1,
+   "whites": -0.08
+  },
+  "wheels": {
+   "shadows": [
+    21,
+    0.11
+   ]
+  },
+  "details": {
+   "grain": 0.23
+  }
+ },
+ "old-album": {
+  "name": "Old album",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": -0.09,
+   "temperature": 0.05
+  },
+  "wheels": {
+   "shadows": [
+    23,
+    0.16
+   ]
+  },
+  "details": {
+   "grain": 0.13
+  }
+ },
+ "grandma": {
+  "name": "Grandma",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.09,
+   "tint": 0.09,
+   "blacks": 0.09
+  },
+  "wheels": {
+   "shadows": [
+    44,
+    0.08
+   ]
+  },
+  "details": {
+   "grain": 0.23,
+   "vignette": 0.14
+  }
+ },
+ "typewriter": {
+  "name": "Typewriter",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.07,
+   "saturation": -0.04,
+   "temperature": 0.08,
+   "tint": -0.05,
+   "whites": -0.11
+  },
+  "wheels": {
+   "shadows": [
+    56,
+    0.11
+   ]
+  },
+  "details": {
+   "grain": 0.19,
+   "vignette": 0.12
+  }
+ },
+ "vinyl": {
+  "name": "Vinyl",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.06,
+   "saturation": 0.03,
+   "temperature": 0.29,
+   "blacks": 0.05,
+   "whites": -0.06
+  },
+  "wheels": {
+   "midtones": [
+    59,
+    0.14
+   ],
+   "shadows": [
+    239,
+    0.06
+   ]
+  }
+ },
+ "radio": {
+  "name": "Radio",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.08,
+   "temperature": 0.29,
+   "blacks": 0.13,
+   "whites": -0.03
+  },
+  "wheels": {
+   "shadows": [
+    21,
+    0.17
+   ]
+  }
+ },
+ "drive-in": {
+  "name": "Drive-in",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.04,
+   "saturation": -0.16,
+   "temperature": 0.22,
+   "tint": -0.02,
+   "blacks": 0.05,
+   "whites": -0.13
+  },
+  "wheels": {
+   "midtones": [
+    22,
+    0.06
+   ],
+   "shadows": [
+    202,
+    0.07
+   ]
+  },
+  "details": {
+   "grain": 0.08,
+   "vignette": 0.17
+  }
+ },
+ "mod": {
+  "name": "Mod",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": -0.02,
+   "saturation": -0.13,
+   "blacks": 0.07,
+   "whites": -0.07
+  },
+  "wheels": {
+   "shadows": [
+    52,
+    0.09
+   ],
+   "highlights": [
+    232,
+    0.12
+   ]
+  },
+  "details": {
+   "grain": 0.19,
+   "vignette": 0.19
+  }
+ },
+ "groovy": {
+  "name": "Groovy",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "contrast": 0.04,
+   "saturation": 0.03,
+   "temperature": 0.14,
+   "tint": 0.02,
+   "blacks": 0.12,
+   "whites": -0.08
+  },
+  "wheels": {
+   "highlights": [
+    45,
+    0.06
+   ],
+   "shadows": [
+    225,
+    0.09
+   ]
+  },
+  "details": {
+   "grain": 0.19,
+   "vignette": 0.09
+  }
+ },
+ "atomic": {
+  "name": "Atomic",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.08,
+   "tint": -0.03,
+   "blacks": 0.07,
+   "whites": -0.07
+  },
+  "wheels": {
+   "shadows": [
+    52,
+    0.18
+   ],
+   "highlights": [
+    232,
+    0.1
+   ]
+  },
+  "details": {
+   "grain": 0.08,
+   "vignette": 0.15
+  }
+ },
+ "rotary": {
+  "name": "Rotary",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.11,
+   "saturation": 0.04,
+   "temperature": 0.23,
+   "tint": 0.12,
+   "blacks": 0.14
+  },
+  "wheels": {
+   "shadows": [
+    27,
+    0.11
+   ],
+   "highlights": [
+    207,
+    0.08
+   ]
+  },
+  "details": {
+   "vignette": 0.12
+  }
+ },
+ "kodachrome": {
+  "name": "Kodachrome",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "saturation": -0.08,
+   "temperature": 0.19,
+   "tint": 0.02,
+   "blacks": 0.1
+  },
+  "wheels": {
+   "midtones": [
+    35,
+    0.16
+   ]
+  }
+ },
+ "sunset-strip": {
+  "name": "Sunset strip",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "contrast": 0.02,
+   "saturation": -0.11,
+   "tint": 0.05,
+   "blacks": 0.07,
+   "whites": -0.09
+  },
+  "wheels": {
+   "shadows": [
+    31,
+    0.14
+   ],
+   "highlights": [
+    211,
+    0.06
+   ]
+  },
+  "details": {
+   "vignette": 0.13
+  }
+ },
+ "malt-shop": {
+  "name": "Malt shop",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "saturation": 0.02,
+   "temperature": 0.24,
+   "tint": 0.02,
+   "blacks": 0.11,
+   "whites": -0.09
+  },
+  "wheels": {
+   "shadows": [
+    43,
+    0.18
+   ]
+  },
+  "details": {
+   "grain": 0.19,
+   "vignette": 0.19
+  }
+ },
+ "retro-wave": {
+  "name": "Retro wave",
+  "cats": [
+   "retro",
+   "film"
+  ],
+  "adjust": {
+   "contrast": -0.06,
+   "saturation": -0.03,
+   "whites": -0.08
+  },
+  "wheels": {
+   "highlights": [
+    57,
+    0.14
+   ]
+  },
+  "details": {
+   "grain": 0.1,
+   "vignette": 0.18
+  }
+ },
+ "pastel-90s": {
+  "name": "Pastel 90s",
+  "cats": [
+   "retro"
+  ],
+  "adjust": {
+   "temperature": 0.17,
+   "blacks": 0.12,
+   "whites": -0.06
+  },
+  "wheels": {
+   "highlights": [
+    56,
+    0.16
+   ],
+   "shadows": [
+    236,
+    0.08
+   ]
+  },
+  "details": {
+   "grain": 0.23
+  }
+ },
+ "crispy": {
+  "name": "Crispy",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": 0.12,
+   "temperature": 0.04,
+   "shadows": 0.08
+  },
+  "wheels": {
+   "shadows": [
+    18,
+    0.15
+   ]
+  }
+ },
+ "spicy": {
+  "name": "Spicy",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "vibrance": 0.1,
+   "temperature": 0.07,
+   "saturation": 0.1
+  },
+  "wheels": {
+   "midtones": [
+    32,
+    0.09
+   ],
+   "shadows": [
+    212,
+    0.11
+   ]
+  }
+ },
+ "caramel": {
+  "name": "Caramel",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.09,
+   "temperature": 0.07,
+   "saturation": 0.14,
+   "shadows": 0.09
+  },
+  "wheels": {
+   "highlights": [
+    38,
+    0.12
+   ]
+  }
+ },
+ "butter": {
+  "name": "Butter",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "contrast": 0.06,
+   "temperature": 0.02
+  },
+  "wheels": {
+   "shadows": [
+    32,
+    0.12
+   ]
+  }
+ },
+ "citrus": {
+  "name": "Citrus",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.02,
+   "contrast": 0.12,
+   "vibrance": 0.23,
+   "saturation": 0.13,
+   "shadows": 0.1
+  },
+  "wheels": {
+   "midtones": [
+    49,
+    0.17
+   ]
+  }
+ },
+ "sushi": {
+  "name": "Sushi",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.1,
+   "vibrance": 0.2,
+   "temperature": 0.16,
+   "saturation": 0.06,
+   "shadows": 0.11
+  },
+  "wheels": {
+   "highlights": [
+    22,
+    0.16
+   ],
+   "shadows": [
+    202,
+    0.1
+   ]
+  }
+ },
+ "pizza": {
+  "name": "Pizza",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.04,
+   "vibrance": 0.17,
+   "temperature": 0.03,
+   "saturation": 0.08,
+   "shadows": 0.03
+  },
+  "wheels": {
+   "shadows": [
+    34,
+    0.07
+   ]
+  }
+ },
+ "noodle": {
+  "name": "Noodle",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "contrast": 0.07,
+   "shadows": 0.03
+  },
+  "wheels": {
+   "highlights": [
+    33,
+    0.11
+   ]
+  }
+ },
+ "curry": {
+  "name": "Curry",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "temperature": 0.07,
+   "saturation": 0.13,
+   "shadows": 0.12
+  },
+  "wheels": {
+   "shadows": [
+    47,
+    0.1
+   ],
+   "highlights": [
+    227,
+    0.07
+   ]
+  }
+ },
+ "barbecue": {
+  "name": "Barbecue",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.02,
+   "contrast": 0.12,
+   "vibrance": 0.16,
+   "saturation": 0.11,
+   "shadows": 0.12
+  },
+  "wheels": {
+   "highlights": [
+    38,
+    0.14
+   ],
+   "shadows": [
+    218,
+    0.09
+   ]
+  }
+ },
+ "bakery-fresh": {
+  "name": "Bakery fresh",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.09,
+   "contrast": 0.08,
+   "vibrance": 0.25,
+   "temperature": 0.18,
+   "saturation": 0.02,
+   "shadows": 0.08
+  },
+  "wheels": {
+   "midtones": [
+    34,
+    0.11
+   ],
+   "shadows": [
+    214,
+    0.07
+   ]
+  }
+ },
+ "pastry": {
+  "name": "Pastry",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.1,
+   "temperature": 0.02,
+   "saturation": 0.13,
+   "shadows": 0.04
+  },
+  "wheels": {
+   "midtones": [
+    39,
+    0.17
+   ],
+   "shadows": [
+    219,
+    0.1
+   ]
+  }
+ },
+ "chocolate": {
+  "name": "Chocolate",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "contrast": 0.11,
+   "vibrance": 0.23,
+   "shadows": 0.08
+  },
+  "wheels": {
+   "shadows": [
+    41,
+    0.14
+   ],
+   "highlights": [
+    221,
+    0.08
+   ]
+  }
+ },
+ "mango": {
+  "name": "Mango",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.09,
+   "contrast": 0.05,
+   "vibrance": 0.18,
+   "temperature": 0.06
+  },
+  "wheels": {
+   "midtones": [
+    37,
+    0.07
+   ],
+   "shadows": [
+    217,
+    0.09
+   ]
+  }
+ },
+ "tea-time": {
+  "name": "Tea time",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.06,
+   "vibrance": 0.25,
+   "temperature": 0.11
+  },
+  "wheels": {
+   "midtones": [
+    32,
+    0.13
+   ]
+  }
+ },
+ "salad": {
+  "name": "Salad",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "contrast": 0.05,
+   "vibrance": 0.09,
+   "temperature": 0.04,
+   "saturation": 0.06,
+   "shadows": 0.11
+  },
+  "wheels": {
+   "shadows": [
+    24,
+    0.16
+   ],
+   "highlights": [
+    204,
+    0.06
+   ]
+  }
+ },
+ "smoothie": {
+  "name": "Smoothie",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "vibrance": 0.19,
+   "temperature": 0.14,
+   "saturation": 0.11,
+   "shadows": 0.07
+  },
+  "wheels": {
+   "highlights": [
+    37,
+    0.06
+   ]
+  }
+ },
+ "taco": {
+  "name": "Taco",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "contrast": 0.09,
+   "vibrance": 0.11,
+   "temperature": 0.06,
+   "saturation": 0.14,
+   "shadows": 0.03
+  },
+  "wheels": {
+   "shadows": [
+    47,
+    0.14
+   ],
+   "highlights": [
+    227,
+    0.11
+   ]
+  }
+ },
+ "ramen": {
+  "name": "Ramen",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.06,
+   "contrast": 0.06,
+   "vibrance": 0.17,
+   "temperature": 0.19,
+   "saturation": 0.02
+  },
+  "wheels": {
+   "highlights": [
+    49,
+    0.13
+   ]
+  }
+ },
+ "pancake": {
+  "name": "Pancake",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "vibrance": 0.14,
+   "temperature": 0.09,
+   "saturation": 0.1,
+   "shadows": 0.11
+  },
+  "wheels": {
+   "midtones": [
+    22,
+    0.15
+   ],
+   "shadows": [
+    202,
+    0.11
+   ]
+  }
+ },
+ "honey-glaze": {
+  "name": "Honey glaze",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.05,
+   "vibrance": 0.1,
+   "temperature": 0.11,
+   "shadows": 0.09
+  },
+  "wheels": {
+   "highlights": [
+    23,
+    0.06
+   ],
+   "shadows": [
+    203,
+    0.11
+   ]
+  }
+ },
+ "roast": {
+  "name": "Roast",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.1,
+   "vibrance": 0.19,
+   "temperature": 0.19,
+   "shadows": 0.07
+  },
+  "wheels": {
+   "shadows": [
+    40,
+    0.13
+   ],
+   "highlights": [
+    220,
+    0.06
+   ]
+  }
+ },
+ "biryani": {
+  "name": "Biryani",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.09,
+   "contrast": 0.07,
+   "vibrance": 0.23,
+   "shadows": 0.1
+  },
+  "wheels": {
+   "highlights": [
+    21,
+    0.17
+   ]
+  }
+ },
+ "street-cart": {
+  "name": "Street cart",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "exposure": 0.09,
+   "contrast": 0.04,
+   "vibrance": 0.11,
+   "saturation": 0.04,
+   "shadows": 0.03
+  },
+  "wheels": {
+   "midtones": [
+    42,
+    0.17
+   ],
+   "shadows": [
+    222,
+    0.06
+   ]
+  }
+ },
+ "sweet-shop": {
+  "name": "Sweet shop",
+  "cats": [
+   "food",
+   "life"
+  ],
+  "adjust": {
+   "exposure": 0.03,
+   "contrast": 0.09,
+   "vibrance": 0.2,
+   "temperature": 0.08
+  },
+  "wheels": {
+   "highlights": [
+    24,
+    0.16
+   ],
+   "shadows": [
+    204,
+    0.12
+   ]
+  }
+ },
+ "fruit-bowl": {
+  "name": "Fruit bowl",
+  "cats": [
+   "food"
+  ],
+  "adjust": {
+   "contrast": 0.06,
+   "vibrance": 0.15,
+   "temperature": 0.17,
+   "saturation": 0.12
+  },
+  "wheels": {
+   "midtones": [
+    20,
+    0.1
+   ]
+  }
+ },
+ "vogue": {
+  "name": "Vogue",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": 0.07,
+   "saturation": -0.02,
+   "exposure": 0.06,
+   "blacks": 0.05,
+   "temperature": -0.11
+  },
+  "wheels": {
+   "shadows": [
+    321,
+    0.17
+   ]
+  }
+ },
+ "runway": {
+  "name": "Runway",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": -0.06,
+   "saturation": -0.27,
+   "exposure": 0.06,
+   "highlights": -0.03,
+   "blacks": 0.04
+  },
+  "wheels": {
+   "midtones": [
+    190,
+    0.1
+   ],
+   "shadows": [
+    10,
+    0.11
+   ]
+  }
+ },
+ "cover": {
+  "name": "Cover",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.05,
+   "saturation": -0.06,
+   "exposure": 0.08,
+   "blacks": 0.08,
+   "temperature": -0.05
+  },
+  "wheels": {
+   "highlights": [
+    296,
+    0.17
+   ],
+   "shadows": [
+    116,
+    0.08
+   ]
+  }
+ },
+ "gallery": {
+  "name": "Gallery",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "saturation": -0.13,
+   "exposure": -0.04
+  },
+  "wheels": {
+   "midtones": [
+    236,
+    0.17
+   ]
+  }
+ },
+ "muse": {
+  "name": "Muse",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.15,
+   "saturation": -0.25,
+   "exposure": -0.03,
+   "highlights": -0.1,
+   "blacks": 0.11
+  },
+  "wheels": {
+   "midtones": [
+    332,
+    0.07
+   ],
+   "shadows": [
+    152,
+    0.12
+   ]
+  }
+ },
+ "atelier": {
+  "name": "Atelier",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": -0.06,
+   "saturation": -0.29,
+   "blacks": 0.04
+  },
+  "wheels": {
+   "midtones": [
+    327,
+    0.17
+   ]
+  }
+ },
+ "lookbook": {
+  "name": "Lookbook",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "saturation": -0.12,
+   "exposure": 0.05,
+   "blacks": 0.03
+  },
+  "wheels": {
+   "shadows": [
+    312,
+    0.13
+   ]
+  }
+ },
+ "monochrome-chic": {
+  "name": "Monochrome chic",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "highlights": -0.13,
+   "blacks": 0.04,
+   "temperature": 0.04
+  },
+  "wheels": {
+   "shadows": [
+    300,
+    0.1
+   ]
+  }
+ },
+ "minimal": {
+  "name": "Minimal",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.07,
+   "exposure": -0.04,
+   "highlights": -0.02,
+   "blacks": 0.08
+  },
+  "wheels": {
+   "highlights": [
+    253,
+    0.1
+   ],
+   "shadows": [
+    73,
+    0.1
+   ]
+  }
+ },
+ "studio": {
+  "name": "Studio",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": 0.08,
+   "saturation": -0.28,
+   "exposure": -0.03,
+   "temperature": 0.1
+  },
+  "wheels": {
+   "shadows": [
+    6,
+    0.11
+   ]
+  }
+ },
+ "couture": {
+  "name": "Couture",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": -0.04,
+   "saturation": -0.22,
+   "exposure": 0.05,
+   "highlights": -0.02,
+   "blacks": 0.06,
+   "temperature": -0.13
+  },
+  "wheels": {
+   "highlights": [
+    224,
+    0.12
+   ],
+   "shadows": [
+    44,
+    0.12
+   ]
+  }
+ },
+ "avant": {
+  "name": "Avant",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "blacks": 0.02,
+   "temperature": -0.13
+  },
+  "wheels": {
+   "highlights": [
+    312,
+    0.16
+   ]
+  }
+ },
+ "haute": {
+  "name": "Haute",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": 0.15,
+   "saturation": -0.14,
+   "exposure": 0.07,
+   "blacks": 0.02,
+   "temperature": 0.09
+  },
+  "wheels": {
+   "highlights": [
+    202,
+    0.15
+   ]
+  }
+ },
+ "paris": {
+  "name": "Paris",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "exposure": 0.06,
+   "highlights": -0.07,
+   "blacks": 0.1
+  },
+  "wheels": {
+   "highlights": [
+    250,
+    0.13
+   ],
+   "shadows": [
+    70,
+    0.09
+   ]
+  }
+ },
+ "milan": {
+  "name": "Milan",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.09,
+   "saturation": -0.23,
+   "highlights": -0.09,
+   "blacks": 0.12,
+   "temperature": 0.03
+  },
+  "wheels": {
+   "highlights": [
+    32,
+    0.12
+   ]
+  }
+ },
+ "tokyo": {
+  "name": "Tokyo",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": -0.08,
+   "exposure": 0.04,
+   "highlights": -0.08,
+   "temperature": -0.12
+  },
+  "wheels": {
+   "midtones": [
+    295,
+    0.17
+   ],
+   "shadows": [
+    115,
+    0.1
+   ]
+  }
+ },
+ "gloss": {
+  "name": "Gloss",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.17,
+   "saturation": -0.29,
+   "highlights": -0.14,
+   "temperature": -0.07
+  },
+  "wheels": {
+   "midtones": [
+    209,
+    0.11
+   ]
+  }
+ },
+ "matte-print": {
+  "name": "Matte print",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "saturation": -0.2,
+   "exposure": 0.02,
+   "temperature": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    315,
+    0.08
+   ]
+  }
+ },
+ "modern": {
+  "name": "Modern",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "exposure": 0.05,
+   "blacks": 0.1,
+   "temperature": -0.06
+  },
+  "wheels": {
+   "shadows": [
+    352,
+    0.07
+   ]
+  }
+ },
+ "clean-edit": {
+  "name": "Clean edit",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": -0.07,
+   "saturation": -0.24
+  },
+  "wheels": {
+   "highlights": [
+    241,
+    0.14
+   ],
+   "shadows": [
+    61,
+    0.09
+   ]
+  }
+ },
+ "fashion": {
+  "name": "Fashion",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": -0.1,
+   "exposure": -0.03,
+   "highlights": -0.1,
+   "blacks": 0.06,
+   "temperature": -0.14
+  },
+  "wheels": {
+   "shadows": [
+    270,
+    0.09
+   ],
+   "highlights": [
+    90,
+    0.05
+   ]
+  }
+ },
+ "portfolio": {
+  "name": "Portfolio",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "saturation": -0.24,
+   "exposure": 0.06,
+   "blacks": 0.06,
+   "temperature": 0.08
+  },
+  "wheels": {
+   "highlights": [
+    245,
+    0.17
+   ]
+  }
+ },
+ "showroom": {
+  "name": "Showroom",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": -0.03,
+   "exposure": -0.03,
+   "highlights": -0.11,
+   "blacks": 0.06
+  },
+  "wheels": {
+   "shadows": [
+    199,
+    0.16
+   ]
+  }
+ },
+ "spread": {
+  "name": "Spread",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.04,
+   "saturation": -0.23,
+   "exposure": -0.03,
+   "highlights": -0.08,
+   "blacks": 0.05,
+   "temperature": 0.03
+  },
+  "wheels": {
+   "highlights": [
+    212,
+    0.06
+   ]
+  }
+ },
+ "column": {
+  "name": "Column",
+  "cats": [
+   "editorial",
+   "portrait"
+  ],
+  "adjust": {
+   "contrast": -0.08,
+   "exposure": -0.03,
+   "highlights": -0.03,
+   "blacks": 0.12,
+   "temperature": -0.09
+  },
+  "wheels": {
+   "shadows": [
+    3,
+    0.07
+   ],
+   "highlights": [
+    183,
+    0.12
+   ]
+  }
+ },
+ "feature": {
+  "name": "Feature",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "contrast": 0.14,
+   "saturation": -0.24,
+   "exposure": 0.07,
+   "highlights": -0.09,
+   "blacks": 0.08,
+   "temperature": 0.06
+  },
+  "wheels": {
+   "highlights": [
+    340,
+    0.12
+   ]
+  }
+ },
+ "quiet-luxury": {
+  "name": "Quiet luxury",
+  "cats": [
+   "editorial"
+  ],
+  "adjust": {
+   "saturation": -0.18,
+   "highlights": -0.08,
+   "temperature": 0.07
+  },
+  "wheels": {
+   "highlights": [
+    351,
+    0.1
+   ],
+   "shadows": [
+    171,
+    0.1
+   ]
+  }
+ }
+}

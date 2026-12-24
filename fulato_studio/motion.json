@@ -1,0 +1,1149 @@
+{
+ "_about": "Fulato text motion (original). Read by the preview (app/src/Editor.tsx) and the export (fulato_studio/studio.py) so both move the same. o opacity, x/y px, s scale, sx/sy, r/rx/ry degrees, sk skew, b blur px, clip inset % [top,right,bottom,left]. in: from-state; out: to-state; loop: to-state, d is half a cycle. br brightness (1 = normal). cat: the picker category (_cats).",
+ "in": {
+  "fade": {
+   "name": "Fade",
+   "d": 0.35,
+   "from": {
+    "o": 0
+   },
+   "ease": "power2.out",
+   "cat": "basic"
+  },
+  "pop": {
+   "name": "Pop",
+   "d": 0.35,
+   "from": {
+    "o": 0,
+    "s": 0.55
+   },
+   "ease": "back.out(2.2)",
+   "cat": "zoom"
+  },
+  "slide": {
+   "name": "Slide up",
+   "d": 0.4,
+   "from": {
+    "o": 0,
+    "y": 60
+   },
+   "ease": "power3.out",
+   "cat": "slide"
+  },
+  "slide-down": {
+   "name": "Slide down",
+   "d": 0.4,
+   "from": {
+    "o": 0,
+    "y": -60
+   },
+   "ease": "power3.out",
+   "cat": "slide"
+  },
+  "slide-left": {
+   "name": "Slide left",
+   "d": 0.4,
+   "from": {
+    "o": 0,
+    "x": 120
+   },
+   "ease": "power3.out",
+   "cat": "slide"
+  },
+  "slide-right": {
+   "name": "Slide right",
+   "d": 0.4,
+   "from": {
+    "o": 0,
+    "x": -120
+   },
+   "ease": "power3.out",
+   "cat": "slide"
+  },
+  "zoom": {
+   "name": "Zoom down",
+   "d": 0.4,
+   "from": {
+    "o": 0,
+    "s": 1.6
+   },
+   "ease": "power3.out",
+   "cat": "zoom"
+  },
+  "grow": {
+   "name": "Grow",
+   "d": 0.45,
+   "from": {
+    "o": 0,
+    "s": 0.2
+   },
+   "ease": "expo.out",
+   "cat": "zoom"
+  },
+  "bounce": {
+   "name": "Bounce",
+   "d": 0.7,
+   "from": {
+    "o": 0,
+    "y": -120
+   },
+   "ease": "bounce.out",
+   "cat": "bounce"
+  },
+  "blur": {
+   "name": "Blur",
+   "d": 0.45,
+   "from": {
+    "o": 0,
+    "b": 14
+   },
+   "ease": "power2.out",
+   "cat": "basic"
+  },
+  "drop": {
+   "name": "Drop",
+   "d": 0.55,
+   "from": {
+    "o": 0,
+    "y": -220
+   },
+   "ease": "back.out(1.6)",
+   "cat": "slide"
+  },
+  "rise": {
+   "name": "Rise",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "y": 90,
+    "b": 6
+   },
+   "ease": "expo.out",
+   "cat": "slide"
+  },
+  "spin": {
+   "name": "Spin",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "r": -200,
+    "s": 0.4
+   },
+   "ease": "back.out(1.4)",
+   "cat": "rotate"
+  },
+  "flip": {
+   "name": "Flip",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "ry": -90
+   },
+   "ease": "back.out(1.4)",
+   "cat": "3d"
+  },
+  "flip-up": {
+   "name": "Flip up",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "rx": 90
+   },
+   "ease": "back.out(1.4)",
+   "cat": "3d"
+  },
+  "swing": {
+   "name": "Swing",
+   "d": 0.8,
+   "from": {
+    "o": 0,
+    "r": -35
+   },
+   "ease": "elastic.out(1,0.4)",
+   "cat": "rotate"
+  },
+  "squash": {
+   "name": "Squash",
+   "d": 0.55,
+   "from": {
+    "o": 0,
+    "sx": 1.7,
+    "sy": 0.2
+   },
+   "ease": "back.out(2)",
+   "cat": "bounce"
+  },
+  "stretch": {
+   "name": "Stretch",
+   "d": 0.5,
+   "from": {
+    "o": 0,
+    "sx": 0.1,
+    "sy": 1.6
+   },
+   "ease": "back.out(1.8)",
+   "cat": "bounce"
+  },
+  "elastic": {
+   "name": "Elastic",
+   "d": 0.9,
+   "from": {
+    "o": 0,
+    "s": 0.3
+   },
+   "ease": "elastic.out(1,0.4)",
+   "cat": "bounce"
+  },
+  "skew": {
+   "name": "Skew",
+   "d": 0.45,
+   "from": {
+    "o": 0,
+    "x": -140,
+    "sk": 35
+   },
+   "ease": "power3.out",
+   "cat": "basic"
+  },
+  "roll": {
+   "name": "Roll",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "x": -220,
+    "r": -180
+   },
+   "ease": "power3.out",
+   "cat": "rotate"
+  },
+  "wipe": {
+   "name": "Wipe",
+   "d": 0.5,
+   "from": {
+    "clip": [
+     0,
+     100,
+     0,
+     0
+    ]
+   },
+   "ease": "power2.inOut",
+   "cat": "mask"
+  },
+  "reveal": {
+   "name": "Reveal",
+   "d": 0.5,
+   "from": {
+    "clip": [
+     100,
+     0,
+     0,
+     0
+    ],
+    "y": 30
+   },
+   "ease": "power3.out",
+   "cat": "mask"
+  },
+  "focus": {
+   "name": "Focus",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "s": 1.25,
+    "b": 18
+   },
+   "ease": "power2.out",
+   "cat": "zoom"
+  },
+  "tilt": {
+   "name": "Tilt",
+   "d": 0.5,
+   "from": {
+    "o": 0,
+    "r": 12,
+    "y": 40
+   },
+   "ease": "back.out(1.7)",
+   "cat": "rotate"
+  },
+  "fold": {
+   "name": "Fold",
+   "d": 0.55,
+   "from": {
+    "o": 0,
+    "rx": -90,
+    "y": -30
+   },
+   "ease": "power3.out",
+   "cat": "3d"
+  },
+  "flash-in": {
+   "name": "Flash in",
+   "cat": "light",
+   "d": 0.45,
+   "from": {
+    "o": 0,
+    "br": 3
+   },
+   "ease": "power2.out"
+  },
+  "glow-in": {
+   "name": "Glow in",
+   "cat": "light",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "br": 2,
+    "b": 10
+   },
+   "ease": "power2.out"
+  },
+  "sunrise": {
+   "name": "Sunrise",
+   "cat": "light",
+   "d": 0.8,
+   "from": {
+    "br": 0.1
+   },
+   "ease": "power1.out"
+  },
+  "glitch-in": {
+   "name": "Glitch",
+   "cat": "glitch",
+   "d": 0.45,
+   "from": {
+    "o": 0,
+    "x": -60,
+    "sk": 30
+   },
+   "ease": "steps(6)"
+  },
+  "glitch-jump": {
+   "name": "Glitch jump",
+   "cat": "glitch",
+   "d": 0.4,
+   "from": {
+    "o": 0,
+    "y": -50,
+    "sx": 1.3
+   },
+   "ease": "steps(5)"
+  },
+  "flicker-in": {
+   "name": "Flicker",
+   "cat": "glitch",
+   "d": 0.5,
+   "from": {
+    "o": 0,
+    "br": 2.5
+   },
+   "ease": "steps(8)"
+  },
+  "shake-in": {
+   "name": "Shake",
+   "cat": "shake",
+   "d": 0.7,
+   "from": {
+    "x": -50
+   },
+   "ease": "elastic.out(1,0.15)"
+  },
+  "shake-up": {
+   "name": "Shake up",
+   "cat": "shake",
+   "d": 0.7,
+   "from": {
+    "y": 40
+   },
+   "ease": "elastic.out(1,0.15)"
+  },
+  "jolt": {
+   "name": "Jolt",
+   "cat": "shake",
+   "d": 0.6,
+   "from": {
+    "r": -8,
+    "s": 1.1
+   },
+   "ease": "elastic.out(1,0.2)"
+  },
+  "wipe-up": {
+   "name": "Wipe up",
+   "cat": "mask",
+   "d": 0.5,
+   "from": {
+    "clip": [
+     100,
+     0,
+     0,
+     0
+    ]
+   },
+   "ease": "power3.out"
+  },
+  "wipe-down": {
+   "name": "Wipe down",
+   "cat": "mask",
+   "d": 0.5,
+   "from": {
+    "clip": [
+     0,
+     0,
+     100,
+     0
+    ]
+   },
+   "ease": "power3.out"
+  },
+  "open": {
+   "name": "Open",
+   "cat": "mask",
+   "d": 0.5,
+   "from": {
+    "clip": [
+     0,
+     50,
+     0,
+     50
+    ]
+   },
+   "ease": "power3.out"
+  },
+  "box-open": {
+   "name": "Box open",
+   "cat": "mask",
+   "d": 0.55,
+   "from": {
+    "clip": [
+     50,
+     50,
+     50,
+     50
+    ]
+   },
+   "ease": "power3.out"
+  },
+  "cube": {
+   "name": "Cube",
+   "cat": "3d",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "ry": 90,
+    "x": 200
+   },
+   "ease": "power3.out"
+  },
+  "tumble": {
+   "name": "Tumble",
+   "cat": "3d",
+   "d": 0.7,
+   "from": {
+    "o": 0,
+    "rx": 120,
+    "s": 0.6
+   },
+   "ease": "back.out(1.4)"
+  },
+  "zoom-spin": {
+   "name": "Zoom spin",
+   "cat": "rotate",
+   "d": 0.6,
+   "from": {
+    "o": 0,
+    "s": 2,
+    "r": 90
+   },
+   "ease": "power3.out"
+  },
+  "pull-in": {
+   "name": "Pull in",
+   "cat": "zoom",
+   "d": 0.5,
+   "from": {
+    "s": 1.4,
+    "b": 8
+   },
+   "ease": "expo.out"
+  }
+ },
+ "out": {
+  "fade": {
+   "name": "Fade",
+   "d": 0.25,
+   "to": {
+    "o": 0
+   },
+   "ease": "power1.in",
+   "cat": "basic"
+  },
+  "pop": {
+   "name": "Pop",
+   "d": 0.3,
+   "to": {
+    "o": 0,
+    "s": 0.5
+   },
+   "ease": "back.in(1.7)",
+   "cat": "zoom"
+  },
+  "slide-up": {
+   "name": "Slide up",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "y": -60
+   },
+   "ease": "power2.in",
+   "cat": "slide"
+  },
+  "slide-down": {
+   "name": "Slide down",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "y": 60
+   },
+   "ease": "power2.in",
+   "cat": "slide"
+  },
+  "slide-left": {
+   "name": "Slide left",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "x": -120
+   },
+   "ease": "power2.in",
+   "cat": "slide"
+  },
+  "slide-right": {
+   "name": "Slide right",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "x": 120
+   },
+   "ease": "power2.in",
+   "cat": "slide"
+  },
+  "zoom": {
+   "name": "Zoom in",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "s": 1.7
+   },
+   "ease": "power2.in",
+   "cat": "zoom"
+  },
+  "shrink": {
+   "name": "Shrink",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "s": 0.1
+   },
+   "ease": "back.in(1.4)",
+   "cat": "zoom"
+  },
+  "blur": {
+   "name": "Blur",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "b": 14
+   },
+   "ease": "power2.in",
+   "cat": "basic"
+  },
+  "drop": {
+   "name": "Drop",
+   "d": 0.45,
+   "to": {
+    "o": 0,
+    "y": 240
+   },
+   "ease": "back.in(1.4)",
+   "cat": "slide"
+  },
+  "fly": {
+   "name": "Fly away",
+   "d": 0.45,
+   "to": {
+    "o": 0,
+    "y": -260,
+    "s": 0.6
+   },
+   "ease": "expo.in",
+   "cat": "slide"
+  },
+  "spin": {
+   "name": "Spin",
+   "d": 0.45,
+   "to": {
+    "o": 0,
+    "r": 200,
+    "s": 0.3
+   },
+   "ease": "back.in(1.3)",
+   "cat": "rotate"
+  },
+  "flip": {
+   "name": "Flip",
+   "d": 0.4,
+   "to": {
+    "o": 0,
+    "ry": 90
+   },
+   "ease": "power2.in",
+   "cat": "3d"
+  },
+  "flip-down": {
+   "name": "Flip down",
+   "d": 0.4,
+   "to": {
+    "o": 0,
+    "rx": -90
+   },
+   "ease": "power2.in",
+   "cat": "3d"
+  },
+  "swing": {
+   "name": "Swing",
+   "d": 0.45,
+   "to": {
+    "o": 0,
+    "r": 30,
+    "y": 40
+   },
+   "ease": "power2.in",
+   "cat": "rotate"
+  },
+  "squash": {
+   "name": "Squash",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "sx": 1.7,
+    "sy": 0.15
+   },
+   "ease": "back.in(1.6)",
+   "cat": "bounce"
+  },
+  "skew": {
+   "name": "Skew",
+   "d": 0.35,
+   "to": {
+    "o": 0,
+    "x": 160,
+    "sk": -35
+   },
+   "ease": "power2.in",
+   "cat": "basic"
+  },
+  "roll": {
+   "name": "Roll",
+   "d": 0.45,
+   "to": {
+    "o": 0,
+    "x": 220,
+    "r": 180
+   },
+   "ease": "power2.in",
+   "cat": "rotate"
+  },
+  "wipe": {
+   "name": "Wipe",
+   "d": 0.4,
+   "to": {
+    "clip": [
+     0,
+     0,
+     0,
+     100
+    ]
+   },
+   "ease": "power2.inOut",
+   "cat": "mask"
+  },
+  "sink": {
+   "name": "Sink",
+   "d": 0.4,
+   "to": {
+    "clip": [
+     0,
+     0,
+     100,
+     0
+    ],
+    "y": 30
+   },
+   "ease": "power2.in",
+   "cat": "mask"
+  },
+  "fall": {
+   "name": "Fall",
+   "d": 0.6,
+   "to": {
+    "o": 0,
+    "y": 300,
+    "r": 25
+   },
+   "ease": "power2.in",
+   "cat": "slide"
+  },
+  "flash-out": {
+   "name": "Flash out",
+   "cat": "light",
+   "d": 0.4,
+   "to": {
+    "o": 0,
+    "br": 3
+   },
+   "ease": "power2.in"
+  },
+  "fade-dark": {
+   "name": "Fade dark",
+   "cat": "light",
+   "d": 0.5,
+   "to": {
+    "br": 0
+   },
+   "ease": "power1.in"
+  },
+  "glitch-out": {
+   "name": "Glitch",
+   "cat": "glitch",
+   "d": 0.4,
+   "to": {
+    "o": 0,
+    "x": 60,
+    "sk": -30
+   },
+   "ease": "steps(6)"
+  },
+  "flicker-out": {
+   "name": "Flicker",
+   "cat": "glitch",
+   "d": 0.45,
+   "to": {
+    "o": 0
+   },
+   "ease": "steps(8)"
+  },
+  "shake-out": {
+   "name": "Shake",
+   "cat": "shake",
+   "d": 0.6,
+   "to": {
+    "o": 0,
+    "x": -50
+   },
+   "ease": "elastic.in(1,0.15)"
+  },
+  "wipe-up": {
+   "name": "Wipe up",
+   "cat": "mask",
+   "d": 0.4,
+   "to": {
+    "clip": [
+     0,
+     0,
+     100,
+     0
+    ]
+   },
+   "ease": "power2.in"
+  },
+  "wipe-down": {
+   "name": "Wipe down",
+   "cat": "mask",
+   "d": 0.4,
+   "to": {
+    "clip": [
+     100,
+     0,
+     0,
+     0
+    ]
+   },
+   "ease": "power2.in"
+  },
+  "close": {
+   "name": "Close",
+   "cat": "mask",
+   "d": 0.4,
+   "to": {
+    "clip": [
+     0,
+     50,
+     0,
+     50
+    ]
+   },
+   "ease": "power2.in"
+  },
+  "box-close": {
+   "name": "Box close",
+   "cat": "mask",
+   "d": 0.45,
+   "to": {
+    "clip": [
+     50,
+     50,
+     50,
+     50
+    ]
+   },
+   "ease": "power2.in"
+  },
+  "cube": {
+   "name": "Cube",
+   "cat": "3d",
+   "d": 0.5,
+   "to": {
+    "o": 0,
+    "ry": -90,
+    "x": -200
+   },
+   "ease": "power2.in"
+  },
+  "tumble": {
+   "name": "Tumble",
+   "cat": "3d",
+   "d": 0.55,
+   "to": {
+    "o": 0,
+    "rx": -120,
+    "s": 0.6
+   },
+   "ease": "back.in(1.4)"
+  },
+  "zoom-spin": {
+   "name": "Zoom spin",
+   "cat": "rotate",
+   "d": 0.45,
+   "to": {
+    "o": 0,
+    "s": 2,
+    "r": -90
+   },
+   "ease": "power2.in"
+  },
+  "zoom-blur": {
+   "name": "Zoom blur",
+   "cat": "zoom",
+   "d": 0.4,
+   "to": {
+    "o": 0,
+    "s": 1.4,
+    "b": 8
+   },
+   "ease": "power2.in"
+  },
+  "melt": {
+   "name": "Melt",
+   "cat": "bounce",
+   "d": 0.55,
+   "to": {
+    "o": 0,
+    "sy": 1.6,
+    "y": 120,
+    "b": 6
+   },
+   "ease": "power2.in"
+  }
+ },
+ "loop": {
+  "pulse": {
+   "name": "Pulse",
+   "d": 0.4,
+   "to": {
+    "s": 1.08
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "heartbeat": {
+   "name": "Heartbeat",
+   "d": 0.18,
+   "to": {
+    "s": 1.14
+   },
+   "ease": "power2.out",
+   "yoyo": true
+  },
+  "float": {
+   "name": "Float",
+   "d": 0.9,
+   "to": {
+    "y": -14
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "wiggle": {
+   "name": "Wiggle",
+   "d": 0.12,
+   "to": {
+    "r": 6
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "sway": {
+   "name": "Sway",
+   "d": 0.8,
+   "to": {
+    "r": -7
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "jitter": {
+   "name": "Jitter",
+   "d": 0.05,
+   "to": {
+    "x": 4,
+    "y": -3
+   },
+   "ease": "none",
+   "yoyo": true
+  },
+  "spin": {
+   "name": "Spin",
+   "d": 1.2,
+   "to": {
+    "r": 360
+   },
+   "ease": "none",
+   "yoyo": false
+  },
+  "flicker": {
+   "name": "Flicker",
+   "d": 0.07,
+   "to": {
+    "o": 0.35
+   },
+   "ease": "none",
+   "yoyo": true
+  },
+  "breathe": {
+   "name": "Breathe",
+   "d": 1.1,
+   "to": {
+    "s": 1.05,
+    "o": 0.82
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "bob": {
+   "name": "Bob",
+   "d": 0.3,
+   "to": {
+    "y": -10
+   },
+   "ease": "power1.inOut",
+   "yoyo": true
+  },
+  "swing": {
+   "name": "Swing",
+   "d": 0.55,
+   "to": {
+    "r": 12
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "shake": {
+   "name": "Shake",
+   "d": 0.06,
+   "to": {
+    "x": 9
+   },
+   "ease": "none",
+   "yoyo": true
+  },
+  "tilt": {
+   "name": "Tilt",
+   "d": 0.7,
+   "to": {
+    "ry": 25
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "blink": {
+   "name": "Blink",
+   "d": 0.45,
+   "to": {
+    "o": 0.15
+   },
+   "ease": "power4.in",
+   "yoyo": true
+  },
+  "zoom": {
+   "name": "Zoom",
+   "d": 0.7,
+   "to": {
+    "s": 1.18
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "skew": {
+   "name": "Skew",
+   "d": 0.5,
+   "to": {
+    "sk": 12
+   },
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "combo": {
+  "pop-in-out": {
+   "name": "Pop in and out",
+   "in": "pop",
+   "out": "pop"
+  },
+  "zoom-through": {
+   "name": "Zoom through",
+   "in": "zoom",
+   "out": "zoom"
+  },
+  "slide-across": {
+   "name": "Slide across",
+   "in": "slide-left",
+   "out": "slide-left"
+  },
+  "rise-and-sink": {
+   "name": "Rise and sink",
+   "in": "rise",
+   "out": "sink"
+  },
+  "spin-show": {
+   "name": "Spin show",
+   "in": "spin",
+   "out": "spin"
+  },
+  "flip-card": {
+   "name": "Flip card",
+   "in": "flip",
+   "out": "flip"
+  },
+  "swing-by": {
+   "name": "Swing by",
+   "in": "swing",
+   "out": "swing"
+  },
+  "drop-and-fall": {
+   "name": "Drop and fall",
+   "in": "drop",
+   "out": "fall"
+  },
+  "blur-dream": {
+   "name": "Dream blur",
+   "in": "blur",
+   "out": "blur",
+   "loop": "breathe"
+  },
+  "bounce-party": {
+   "name": "Bounce party",
+   "in": "bounce",
+   "out": "pop",
+   "loop": "bob"
+  },
+  "shaky-cam": {
+   "name": "Shaky cam",
+   "in": "fade",
+   "out": "fade",
+   "loop": "jitter"
+  },
+  "heartbeat": {
+   "name": "Heartbeat",
+   "in": "pop",
+   "out": "fade",
+   "loop": "heartbeat"
+  },
+  "float-away": {
+   "name": "Float away",
+   "in": "rise",
+   "out": "fly",
+   "loop": "float"
+  },
+  "tilt-swing": {
+   "name": "Tilt and swing",
+   "in": "tilt",
+   "out": "swing",
+   "loop": "sway"
+  },
+  "wipe-reveal": {
+   "name": "Wipe reveal",
+   "in": "wipe",
+   "out": "wipe"
+  },
+  "squash-stretch": {
+   "name": "Squash and stretch",
+   "in": "squash",
+   "out": "squash",
+   "loop": "pulse"
+  },
+  "glitch-flicker": {
+   "name": "Glitch flicker",
+   "in": "skew",
+   "out": "skew",
+   "loop": "flicker"
+  },
+  "roll-in-out": {
+   "name": "Roll in and out",
+   "in": "roll",
+   "out": "roll"
+  }
+ },
+ "_cats": [
+  [
+   "basic",
+   "Basic"
+  ],
+  [
+   "slide",
+   "Slide"
+  ],
+  [
+   "zoom",
+   "Zoom"
+  ],
+  [
+   "rotate",
+   "Rotate"
+  ],
+  [
+   "3d",
+   "3D"
+  ],
+  [
+   "light",
+   "Light"
+  ],
+  [
+   "glitch",
+   "Glitch"
+  ],
+  [
+   "mask",
+   "Mask"
+  ],
+  [
+   "shake",
+   "Shake"
+  ],
+  [
+   "bounce",
+   "Bounce"
+  ]
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "fulato-studio",
+  "version": "1.0.0",
+  "description": "Edit real video by asking: cuts, captions, transitions, color, music and export in Fulato Studio, a free open-source editor on your own computer. Watch every change live and undo any of it.",
+  "contextFileName": "skills/fulato-studio/SKILL.md",
+  "mcpServers": {
+    "fulato-studio": {
+      "command": "node",
+      "args": [
+        "${extensionPath}${/}connect${/}bridge.mjs"
+      ]
+    }
+  }
+}

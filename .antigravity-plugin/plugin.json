@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "fulato-studio",
+  "version": "1.0.0",
+  "description": "Edit real video by asking: cuts, captions, transitions, color, music and export in Fulato Studio, a free open-source editor on your own computer. Watch every change live and undo any of it.",
+  "author": {
+    "name": "Fulato Studio",
+    "url": "https://github.com/mahbub9179/fulato-studio"
+  },
+  "homepage": "https://github.com/mahbub9179/fulato-studio",
+  "repository": "https://github.com/mahbub9179/fulato-studio",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video-editor",
+    "captions",
+    "subtitles",
+    "mcp",
+    "ffmpeg",
+    "reels",
+    "shorts",
+    "local-first"
+  ],
+  "displayName": "Fulato Studio",
+  "suggestedPrompts": [
+    "Make a 30 second vertical video from the clips in my Downloads folder",
+    "Cut the pauses from my newest project and add captions",
+    "Turn my 16:9 video into 9:16 and keep the speaker in the picture"
+  ]
+}

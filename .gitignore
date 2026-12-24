@@ -1,0 +1,11 @@
+# made on this computer
+data/
+logs/
+models/
+tools/hyperframes/node_modules/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+app/dist/
+.env

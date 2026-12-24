@@ -1,0 +1,735 @@
+{
+ "_cats": [
+  [
+   "glow",
+   "Glow"
+  ],
+  [
+   "metal",
+   "Metal"
+  ],
+  [
+   "gradient",
+   "Gradient"
+  ],
+  [
+   "3d",
+   "3D"
+  ],
+  [
+   "outline",
+   "Outline"
+  ],
+  [
+   "shadow",
+   "Shadow"
+  ]
+ ],
+ "glow": {
+  "name": "Glow",
+  "cat": "glow",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0 0 .06em $c,0 0 .2em $c,0 0 .45em $c"
+  }
+ },
+ "soft-glow": {
+  "name": "Soft glow",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .25em rgba(255,255,255,.75),0 0 .6em rgba(255,255,255,.35)"
+  }
+ },
+ "neon-pink": {
+  "name": "Neon pink",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #ff2bd6,0 0 .3em #ff2bd6,0 0 .6em #ff2bd6"
+  }
+ },
+ "neon-blue": {
+  "name": "Neon blue",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #22b8ff,0 0 .3em #22b8ff,0 0 .6em #22b8ff"
+  }
+ },
+ "neon-green": {
+  "name": "Neon green",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #39ff6a,0 0 .3em #39ff6a,0 0 .6em #39ff6a"
+  }
+ },
+ "neon-yellow": {
+  "name": "Neon yellow",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #ffe600,0 0 .3em #ffe600,0 0 .6em #ffe600"
+  }
+ },
+ "neon-red": {
+  "name": "Neon red",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #ff2a3d,0 0 .3em #ff2a3d,0 0 .6em #ff2a3d"
+  }
+ },
+ "neon-purple": {
+  "name": "Neon purple",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #9b5cff,0 0 .3em #9b5cff,0 0 .6em #9b5cff"
+  }
+ },
+ "neon-tube": {
+  "name": "Neon tube",
+  "cat": "glow",
+  "css": {
+   "color": "transparent",
+   "-webkit-text-stroke": ".03em #7df9ff",
+   "text-shadow": "0 0 .1em #00e5ff,0 0 .3em #00e5ff"
+  }
+ },
+ "sunlight": {
+  "name": "Sunlight",
+  "cat": "glow",
+  "css": {
+   "color": "#fff7d6",
+   "text-shadow": "0 0 .1em #ffd36b,0 0 .35em #ff9a3c,0 0 .7em #ff6a00"
+  }
+ },
+ "gold": {
+  "name": "Gold",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#fff6c9 0%,#f5c542 38%,#a86b00 52%,#ffe08a 72%,#b07a10 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "silver": {
+  "name": "Silver",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#ffffff 0%,#d8dce3 40%,#7d8592 52%,#eef1f5 72%,#8a919c 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "chrome": {
+  "name": "Chrome",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#e9f4ff 0%,#9fc3e6 45%,#1f2f45 50%,#b8d6f2 60%,#ffffff 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "rose-gold": {
+  "name": "Rose gold",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#ffe4dc 0%,#e8a597 42%,#9c5a4c 55%,#f6c4b6 78%,#b97564 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "bronze": {
+  "name": "Bronze",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#ffd9a8 0%,#c8823c 45%,#6b3a10 55%,#e1a160 80%,#8a4f1f 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "steel": {
+  "name": "Steel",
+  "cat": "metal",
+  "css": {
+   "background": "repeating-linear-gradient(90deg,#9aa3ad 0 .04em,#c9d0d8 .04em .08em),linear-gradient(#fff,#000)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "fire": {
+  "name": "Fire",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(180deg,#fff200 0%,#ff7a00 50%,#ff0040 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "ocean": {
+  "name": "Ocean",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(180deg,#a8fff3 0%,#2bc0e4 45%,#1b3cff 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "sunset": {
+  "name": "Sunset",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(90deg,#ff5f6d,#ffc371)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "rainbow": {
+  "name": "Rainbow",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(90deg,#ff3b3b,#ff9f1c,#ffe14d,#3ddc84,#2bb8ff,#8a5cff)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "candy": {
+  "name": "Candy",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(90deg,#ff7eb3,#ff758c,#ffb199)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "aurora": {
+  "name": "Aurora",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(120deg,#00f5a0,#00d9f5,#a35cff)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "mint": {
+  "name": "Mint",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(180deg,#e0fff4,#5ef2b5)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "lava": {
+  "name": "Lava",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(180deg,#ffef5a 0%,#ff4d00 55%,#6e0000 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "ice": {
+  "name": "Ice",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(180deg,#ffffff 0%,#bfefff 45%,#5bb8ff 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 0 .12em rgba(120,200,255,.8))",
+   "padding": "0 .06em"
+  }
+ },
+ "toxic": {
+  "name": "Toxic",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(180deg,#eaff00,#00ff6a)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 0 .15em rgba(120,255,80,.8))",
+   "padding": "0 .06em"
+  }
+ },
+ "berry": {
+  "name": "Berry",
+  "cat": "gradient",
+  "css": {
+   "background": "linear-gradient(90deg,#8e2de2,#ff4b8b)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "galaxy": {
+  "name": "Galaxy",
+  "cat": "gradient",
+  "css": {
+   "background": "radial-gradient(circle at 30% 30%,#fff 0 .02em,transparent .03em) 0 0/.3em .3em,linear-gradient(135deg,#2b1055,#7597de,#ff6ec7)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "3d-classic": {
+  "name": "3D classic",
+  "cat": "3d",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0.018em 0.018em 0 #8a8a8a,0.036em 0.036em 0 #8a8a8a,0.054em 0.054em 0 #8a8a8a,0.072em 0.072em 0 #8a8a8a,0.09em 0.09em 0 #8a8a8a,0.108em 0.108em 0 #8a8a8a,0.138em 0.158em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-pop": {
+  "name": "3D pop",
+  "cat": "3d",
+  "css": {
+   "color": "#ffe14d",
+   "text-shadow": "0.018em 0.018em 0 #e0457b,0.036em 0.036em 0 #e0457b,0.054em 0.054em 0 #e0457b,0.072em 0.072em 0 #e0457b,0.09em 0.09em 0 #e0457b,0.108em 0.108em 0 #e0457b,0.138em 0.158em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-blue": {
+  "name": "3D blue",
+  "cat": "3d",
+  "css": {
+   "color": "#7fd4ff",
+   "text-shadow": "0.018em 0.018em 0 #1a4fa0,0.036em 0.036em 0 #1a4fa0,0.054em 0.054em 0 #1a4fa0,0.072em 0.072em 0 #1a4fa0,0.09em 0.09em 0 #1a4fa0,0.108em 0.108em 0 #1a4fa0,0.138em 0.158em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-red": {
+  "name": "3D red",
+  "cat": "3d",
+  "css": {
+   "color": "#ff5a5a",
+   "text-shadow": "0.018em 0.018em 0 #7a0d0d,0.036em 0.036em 0 #7a0d0d,0.054em 0.054em 0 #7a0d0d,0.072em 0.072em 0 #7a0d0d,0.09em 0.09em 0 #7a0d0d,0.108em 0.108em 0 #7a0d0d,0.138em 0.158em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-green": {
+  "name": "3D green",
+  "cat": "3d",
+  "css": {
+   "color": "#9dff8a",
+   "text-shadow": "0.018em 0.018em 0 #1f7a2a,0.036em 0.036em 0 #1f7a2a,0.054em 0.054em 0 #1f7a2a,0.072em 0.072em 0 #1f7a2a,0.09em 0.09em 0 #1f7a2a,0.108em 0.108em 0 #1f7a2a,0.138em 0.158em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "long-shadow": {
+  "name": "Long shadow",
+  "cat": "3d",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0.02em 0.02em 0 rgba(0,0,0,.35),0.04em 0.04em 0 rgba(0,0,0,.35),0.06em 0.06em 0 rgba(0,0,0,.35),0.08em 0.08em 0 rgba(0,0,0,.35),0.1em 0.1em 0 rgba(0,0,0,.35),0.12em 0.12em 0 rgba(0,0,0,.35),0.14em 0.14em 0 rgba(0,0,0,.35),0.16em 0.16em 0 rgba(0,0,0,.35),0.18em 0.18em 0 rgba(0,0,0,.35),0.2em 0.2em 0 rgba(0,0,0,.35),0.22em 0.22em 0 rgba(0,0,0,.35),0.24em 0.24em 0 rgba(0,0,0,.35),0.26em 0.26em 0 rgba(0,0,0,.35),0.28em 0.28em 0 rgba(0,0,0,.35)"
+  }
+ },
+ "retro": {
+  "name": "Retro",
+  "cat": "3d",
+  "css": {
+   "color": "#ffd23f",
+   "text-shadow": ".05em .05em 0 #ee4266,.1em .1em 0 #3bceac"
+  }
+ },
+ "hollow-3d": {
+  "name": "Hollow 3D",
+  "cat": "3d",
+  "css": {
+   "color": "transparent",
+   "-webkit-text-stroke": ".025em #fff",
+   "text-shadow": ".04em .04em 0 #ff3e88,.08em .08em 0 #3ec5ff"
+  }
+ },
+ "outline": {
+  "name": "Outline",
+  "cat": "outline",
+  "css": {
+   "color": "transparent",
+   "-webkit-text-stroke": ".035em $c"
+  }
+ },
+ "thick-outline": {
+  "name": "Thick outline",
+  "cat": "outline",
+  "css": {
+   "color": "$c",
+   "-webkit-text-stroke": ".12em #000",
+   "paint-order": "stroke fill"
+  }
+ },
+ "double-outline": {
+  "name": "Double outline",
+  "cat": "outline",
+  "css": {
+   "color": "$c",
+   "-webkit-text-stroke": ".05em #000",
+   "paint-order": "stroke fill",
+   "text-shadow": "0.07em 0.0em 0 #ffffff,-0.07em 0.0em 0 #ffffff,0.0em 0.07em 0 #ffffff,0.0em -0.07em 0 #ffffff,0.049em 0.049em 0 #ffffff,-0.049em 0.049em 0 #ffffff,0.049em -0.049em 0 #ffffff,-0.049em -0.049em 0 #ffffff"
+  }
+ },
+ "sticker": {
+  "name": "Sticker",
+  "cat": "outline",
+  "css": {
+   "color": "$c",
+   "-webkit-text-stroke": ".14em #ffffff",
+   "paint-order": "stroke fill",
+   "filter": "drop-shadow(0 .05em .08em rgba(0,0,0,.5))"
+  }
+ },
+ "comic": {
+  "name": "Comic",
+  "cat": "outline",
+  "css": {
+   "color": "#ffeb3b",
+   "-webkit-text-stroke": ".06em #000",
+   "paint-order": "stroke fill",
+   "text-shadow": ".08em .08em 0 #000"
+  }
+ },
+ "white-edge": {
+  "name": "White edge",
+  "cat": "outline",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0.05em 0.0em 0 #ffffff,-0.05em 0.0em 0 #ffffff,0.0em 0.05em 0 #ffffff,0.0em -0.05em 0 #ffffff,0.035em 0.035em 0 #ffffff,-0.035em 0.035em 0 #ffffff,0.035em -0.035em 0 #ffffff,-0.035em -0.035em 0 #ffffff"
+  }
+ },
+ "black-edge": {
+  "name": "Black edge",
+  "cat": "outline",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0.05em 0.0em 0 #000000,-0.05em 0.0em 0 #000000,0.0em 0.05em 0 #000000,0.0em -0.05em 0 #000000,0.035em 0.035em 0 #000000,-0.035em 0.035em 0 #000000,0.035em -0.035em 0 #000000,-0.035em -0.035em 0 #000000"
+  }
+ },
+ "drop-shadow": {
+  "name": "Drop shadow",
+  "cat": "shadow",
+  "css": {
+   "color": "$c",
+   "text-shadow": ".06em .06em 0 rgba(0,0,0,.85)"
+  }
+ },
+ "soft-shadow": {
+  "name": "Soft shadow",
+  "cat": "shadow",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0 .06em .25em rgba(0,0,0,.8)"
+  }
+ },
+ "glitch": {
+  "name": "Glitch",
+  "cat": "shadow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "-.05em 0 #00f0ff,.05em 0 #ff00c8"
+  }
+ },
+ "emboss": {
+  "name": "Emboss",
+  "cat": "shadow",
+  "css": {
+   "color": "#c9c9c9",
+   "text-shadow": "-.02em -.02em 0 #ffffff,.025em .025em 0 #4a4a4a"
+  }
+ },
+ "letterpress": {
+  "name": "Letterpress",
+  "cat": "shadow",
+  "css": {
+   "color": "#3a3a3a",
+   "text-shadow": "0 .02em 0 rgba(255,255,255,.6)"
+  }
+ },
+ "shadow-color": {
+  "name": "Colour shadow",
+  "cat": "shadow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": ".07em .07em 0 $c"
+  }
+ },
+ "dreamy": {
+  "name": "Dreamy",
+  "cat": "shadow",
+  "css": {
+   "color": "#fff0fb",
+   "text-shadow": "0 0 .2em #ffb3ec,0 0 .5em #b3c7ff"
+  }
+ },
+ "neon-lime": {
+  "name": "Neon lime",
+  "cat": "glow",
+  "css": {
+   "color": "#f7ffe8",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #a3ff12,0 0 .3em #a3ff12,0 0 .62em #5fd400"
+  }
+ },
+ "neon-orange": {
+  "name": "Neon orange",
+  "cat": "glow",
+  "css": {
+   "color": "#fff4e6",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #ff8a1f,0 0 .3em #ff6a00,0 0 .6em #ff4d00"
+  }
+ },
+ "neon-violet": {
+  "name": "Neon violet",
+  "cat": "glow",
+  "css": {
+   "color": "#f6efff",
+   "text-shadow": "0 0 .04em #fff,0 0 .12em #b46bff,0 0 .3em #8a2be2,0 0 .62em #6a0dad"
+  }
+ },
+ "ice-glow": {
+  "name": "Ice",
+  "cat": "glow",
+  "css": {
+   "color": "#eafcff",
+   "text-shadow": "0 0 .05em #bff4ff,0 0 .18em #7fe3ff,0 0 .4em rgba(64,200,255,.7)"
+  }
+ },
+ "ember": {
+  "name": "Ember",
+  "cat": "glow",
+  "css": {
+   "color": "#ffe7c2",
+   "text-shadow": "0 0 .05em #ffd27a,0 -.04em .16em #ff7b1c,0 -.1em .34em #e8360e,0 -.16em .6em rgba(160,20,0,.7)"
+  }
+ },
+ "halo": {
+  "name": "Halo",
+  "cat": "glow",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0 0 .02em #fff,0 0 .5em rgba(255,255,255,.55),0 0 1em rgba(255,255,255,.25)"
+  }
+ },
+ "dual-neon": {
+  "name": "Dual neon",
+  "cat": "glow",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "-.03em 0 .08em #00e5ff,.03em 0 .08em #ff2bd6,0 0 .35em rgba(140,80,255,.7)"
+  }
+ },
+ "outline-glow": {
+  "name": "Neon tube",
+  "cat": "glow",
+  "css": {
+   "color": "transparent",
+   "-webkit-text-stroke": ".03em $c",
+   "text-shadow": "0 0 .1em $c,0 0 .3em $c"
+  }
+ },
+ "gold-bright": {
+  "name": "Bright gold",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#fffbe6 0%,#ffe27a 30%,#d99a00 50%,#fff1b0 66%,#c98a08 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "platinum": {
+  "name": "Platinum",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#ffffff 0%,#eef0f4 35%,#a4abb6 50%,#f7f8fa 68%,#b9bfc9 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "copper": {
+  "name": "Copper",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#ffd2b8 0%,#e0864f 42%,#8c3e16 54%,#f2a77a 76%,#a4532a 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "gunmetal": {
+  "name": "Gunmetal",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#c9ced6 0%,#7a828e 40%,#2b3038 52%,#8e96a2 74%,#3c424c 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "brushed": {
+  "name": "Brushed",
+  "cat": "metal",
+  "css": {
+   "background": "repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 .02em,rgba(0,0,0,.08) .02em .045em),linear-gradient(180deg,#f2f4f7,#9aa2ad 50%,#e3e6ea)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "blue-steel": {
+  "name": "Blue steel",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#e3f1ff 0%,#8fb4d9 42%,#243e5c 52%,#a8c8e8 72%,#3a5878 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "titanium": {
+  "name": "Titanium",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(180deg,#f4f1ea 0%,#c4bcae 40%,#5e574c 52%,#d8d1c4 72%,#7d7568 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "holo": {
+  "name": "Holographic",
+  "cat": "metal",
+  "css": {
+   "background": "linear-gradient(115deg,#ffd6f6 0%,#b6f0ff 25%,#d8ffc9 45%,#fff3b8 62%,#e0c6ff 80%,#b6f0ff 100%)",
+   "-webkit-background-clip": "text",
+   "background-clip": "text",
+   "color": "transparent",
+   "filter": "drop-shadow(0 .04em .05em rgba(0,0,0,.55))",
+   "padding": "0 .06em"
+  }
+ },
+ "3d-gold": {
+  "name": "3D gold",
+  "cat": "3d",
+  "css": {
+   "color": "#ffd84a",
+   "text-shadow": "0.016em 0.016em 0 #9a6a00,0.032em 0.032em 0 #9a6a00,0.048em 0.048em 0 #9a6a00,0.064em 0.064em 0 #9a6a00,0.08em 0.08em 0 #9a6a00,0.096em 0.096em 0 #9a6a00,0.112em 0.112em 0 #9a6a00,0.142em 0.162em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-purple": {
+  "name": "3D purple",
+  "cat": "3d",
+  "css": {
+   "color": "#e3c8ff",
+   "text-shadow": "0.016em 0.016em 0 #5b1f9e,0.032em 0.032em 0 #5b1f9e,0.048em 0.048em 0 #5b1f9e,0.064em 0.064em 0 #5b1f9e,0.08em 0.08em 0 #5b1f9e,0.096em 0.096em 0 #5b1f9e,0.112em 0.112em 0 #5b1f9e,0.142em 0.162em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-orange": {
+  "name": "3D orange",
+  "cat": "3d",
+  "css": {
+   "color": "#ffb057",
+   "text-shadow": "0.016em 0.016em 0 #a34800,0.032em 0.032em 0 #a34800,0.048em 0.048em 0 #a34800,0.064em 0.064em 0 #a34800,0.08em 0.08em 0 #a34800,0.096em 0.096em 0 #a34800,0.112em 0.112em 0 #a34800,0.142em 0.162em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-mint": {
+  "name": "3D mint",
+  "cat": "3d",
+  "css": {
+   "color": "#b8ffe4",
+   "text-shadow": "0.016em 0.016em 0 #0f7a5a,0.032em 0.032em 0 #0f7a5a,0.048em 0.048em 0 #0f7a5a,0.064em 0.064em 0 #0f7a5a,0.08em 0.08em 0 #0f7a5a,0.096em 0.096em 0 #0f7a5a,0.112em 0.112em 0 #0f7a5a,0.142em 0.162em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-black": {
+  "name": "3D on white",
+  "cat": "3d",
+  "css": {
+   "color": "#111111",
+   "-webkit-text-stroke": ".012em #ffffff",
+   "text-shadow": "0.016em 0.016em 0 #ffffff,0.032em 0.032em 0 #ffffff,0.048em 0.048em 0 #ffffff,0.064em 0.064em 0 #ffffff,0.08em 0.08em 0 #ffffff,0.096em 0.096em 0 #ffffff,0.126em 0.146em .08em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-deep": {
+  "name": "3D deep",
+  "cat": "3d",
+  "css": {
+   "color": "$c",
+   "text-shadow": "0.012em 0.012em 0 rgba(0,0,0,.55),0.024em 0.024em 0 rgba(0,0,0,.55),0.036em 0.036em 0 rgba(0,0,0,.55),0.048em 0.048em 0 rgba(0,0,0,.55),0.06em 0.06em 0 rgba(0,0,0,.55),0.072em 0.072em 0 rgba(0,0,0,.55),0.084em 0.084em 0 rgba(0,0,0,.55),0.096em 0.096em 0 rgba(0,0,0,.55),0.108em 0.108em 0 rgba(0,0,0,.55),0.12em 0.12em 0 rgba(0,0,0,.55),0.132em 0.132em 0 rgba(0,0,0,.55),0.144em 0.144em 0 rgba(0,0,0,.55),0.174em 0.194em .08em rgba(0,0,0,.6)"
+  }
+ },
+ "3d-up": {
+  "name": "3D up",
+  "cat": "3d",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": "0 0.014em 0 #6b7280,0 0.028em 0 #6b7280,0 0.042em 0 #6b7280,0 0.056em 0 #6b7280,0 0.07em 0 #6b7280,0 0.084em 0 #6b7280,0 0.098em 0 #6b7280,0 .14em .1em rgba(0,0,0,.5)"
+  }
+ },
+ "3d-split": {
+  "name": "3D split",
+  "cat": "3d",
+  "css": {
+   "color": "#ffffff",
+   "text-shadow": ".03em .03em 0 #ff3e6c,.06em .06em 0 #ff3e6c,-.03em -.03em 0 #22d3ee,-.06em -.06em 0 #22d3ee"
+  }
+ }
+}

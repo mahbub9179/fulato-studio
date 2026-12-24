@@ -1,0 +1,180 @@
+"""Sets up Fulato Studio in this folder. Run it again any time: finished steps are skipped.
+
+  Install.bat  or  ./install.sh     set everything up
+  ... --plan                        only say what would be done and how much it downloads
+  ... --ai                          also the large AI packages (about 3 GB)
+
+Nothing is installed outside this folder, except the programs it asks you about first (Node.js, FFmpeg).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+WIN = os.name == "nt"
+PY = ROOT / ".venv" / ("Scripts/python.exe" if WIN else "bin/python")
+HF = ROOT / "tools" / "hyperframes"
+HF_BIN = HF / "node_modules" / ".bin" / ("hyperframes.cmd" if WIN else "hyperframes")
+KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+FACE = "https://storage.googleapis.com/mediapipe-models/"
+FILES = [  # (where, address, size, sha256)
+    ("data/models/tts/kokoro/kokoro-v1.0.onnx", KOKORO + "kokoro-v1.0.onnx", 325532387, "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5"),
+    ("data/models/tts/kokoro/voices-v1.0.bin", KOKORO + "voices-v1.0.bin", 28214398, "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"),
+    ("data/models/mediapipe/blaze_face_short_range.tflite", FACE + "face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite", 229746, ""),
+    ("data/models/mediapipe/face_landmarker.task", FACE + "face_landmarker/face_landmarker/float16/latest/face_landmarker.task", 3758596, ""),
+    ("data/models/mediapipe/selfie_multiclass_256x256.tflite", FACE + "image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite", 16371837, ""),
+]
+PROGRAMS = [  # (command, name, winget, brew, apt)
+    ("node", "Node.js 22 or newer", "OpenJS.NodeJS.LTS", "node", "nodejs npm"),
+    ("ffmpeg", "FFmpeg", "Gyan.FFmpeg", "ffmpeg", "ffmpeg"),
+]
+
+
+def find(name: str) -> str | None:
+    """A program, also when it was installed a moment ago and this window does not know its folder yet."""
+    if hit := shutil.which(name):
+        return hit
+    if WIN:
+        import winreg
+        dirs = []
+        for root, key in ((winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"), (winreg.HKEY_CURRENT_USER, "Environment")):
+            try:
+                with winreg.OpenKey(root, key) as k:
+                    dirs.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
+            except OSError:
+                pass
+        if hit := shutil.which(name, path=os.pathsep.join(dirs)):
+            os.environ["PATH"] = str(Path(hit).parent) + os.pathsep + os.environ["PATH"]
+            return hit
+    return None
+
+
+def run(*cmd, cwd: Path = ROOT) -> None:
+    cmd = [str(c) for c in cmd]
+    exe = shutil.which(cmd[0]) or cmd[0]
+    if subprocess.run([exe, *cmd[1:]], cwd=cwd).returncode:
+        raise SystemExit(f"\nThis step failed: {' '.join(cmd)}\nThe reason is in the lines above. Run the setup again to continue from here.")
+
+
+def stamp(name: str, *of: Path) -> tuple[Path, str]:
+    """A step is done when it ran with exactly these files."""
+    h = hashlib.sha256()
+    for f in of:
+        h.update(f.read_bytes().replace(b"\r\n", b"\n"))
+    return ROOT / "data" / "setup" / name, h.hexdigest()
+
+
+def done(s: tuple[Path, str]) -> bool:
+    return s[0].is_file() and s[0].read_text() == s[1]
+
+
+def mark(s: tuple[Path, str]) -> None:
+    s[0].parent.mkdir(parents=True, exist_ok=True)
+    s[0].write_text(s[1])
+
+
+def whole(rel: str, size: int) -> bool:
+    f = ROOT / rel
+    return f.is_file() and (f.stat().st_size == size or "mediapipe" in rel and f.stat().st_size > 1000)
+
+
+def fetch(rel: str, url: str, size: int, sha: str) -> None:
+    dest = ROOT / rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    h, got = hashlib.sha256(), 0
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "fulato-studio-setup"}), timeout=60) as r, open(part, "wb") as f:
+        while b := r.read(1 << 20):
+            f.write(b)
+            h.update(b)
+            got += len(b)
+            print(f"\r  {dest.name}  {got / 1e6:.0f} of {size / 1e6:.0f} MB", end="", flush=True)
+    print()
+    if sha and h.hexdigest() != sha:
+        part.unlink()
+        raise SystemExit(f"{dest.name} is not the expected file (checksum), so it was not used.")
+    part.replace(dest)
+
+
+def programs(plan: bool) -> None:
+    for cmd, name, winget, brew, apt in PROGRAMS:
+        if find(cmd):
+            print(f"  {name}: found")
+            continue
+        how = f"winget install --id {winget} -e" if WIN else f"brew install {brew}" if sys.platform == "darwin" else f"sudo apt install {apt}"
+        if plan:
+            print(f"  {name}: missing. It would be installed with: {how}")
+            continue
+        if WIN and shutil.which("winget") and input(f"  {name} is missing. Install it now with winget? [Y/n] ").strip().lower() in ("", "y", "yes"):
+            subprocess.run(["winget", "install", "--id", winget, "-e", "--accept-source-agreements", "--accept-package-agreements"])
+        if not find(cmd):
+            raise SystemExit(f"\n{name} is needed. Install it with\n  {how}\nand run the setup again.")
+    if find("node"):
+        v = subprocess.run([find("node"), "-v"], capture_output=True, text=True).stdout.strip()
+        if int(v.lstrip("v").split(".")[0] or 0) < 22:
+            raise SystemExit(f"\nNode.js {v} is too old. Install version 22 or newer from https://nodejs.org and run the setup again.")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Sets up Fulato Studio in this folder.")
+    ap.add_argument("--plan", action="store_true", help="only say what would be done")
+    ap.add_argument("--ai", action="store_true", help="also the large AI packages (about 3 GB)")
+    a = ap.parse_args()
+    nvidia = bool(shutil.which("nvidia-smi"))
+    app = ROOT / "app"
+    pip, ai = stamp("python", ROOT / "requirements.txt"), stamp("ai", ROOT / "requirements-ai.txt")
+    page = stamp("page", app / "package-lock.json", *sorted(f for f in (app / "src").rglob("*") if f.is_file()))
+    tool = stamp("export", HF / "package-lock.json")
+    left = [f for f in FILES if not whole(f[0], f[2])]
+    print("Fulato Studio setup\n\nPrograms")
+    programs(a.plan)
+    if a.plan:
+        for name, ok, what in (("Python packages", done(pip), "about 400 MB"), ("Editor page", done(page) and (app / "dist" / "index.html").is_file(), "about 60 MB"),
+                               ("Export tool and its browser", done(tool), "about 250 MB"), ("Voice and face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
+                               *([("Large AI packages", done(ai), "about 3 GB")] if a.ai else [])):
+            print(f"  {name}: {'ready' if ok else 'to do, ' + what}")
+        print("  Speech recognition: loads by itself with the first captions (0.5 GB, or 3 GB with an NVIDIA card and --ai)")
+        return
+    if not done(pip) or not PY.is_file():
+        print("\nPython packages")
+        if not PY.is_file():
+            run("uv", "venv", "--python", "3.11", ".venv")
+        run("uv", "pip", "install", "--python", PY, "-r", "requirements.txt")
+        mark(pip)
+    if a.ai and not done(ai):
+        print("\nLarge AI packages")
+        extra = ["--index", "https://download.pytorch.org/whl/cu126", "--index-strategy", "unsafe-best-match"] if nvidia and sys.platform != "darwin" else []
+        run("uv", "pip", "install", "--python", PY, "-r", "requirements.txt", "-r", "requirements-ai.txt", *extra)
+        mark(ai)
+    if not done(page) or not (app / "dist" / "index.html").is_file():
+        print("\nEditor page")
+        run("npm", "ci", "--no-audit", "--no-fund", cwd=app)
+        run("npm", "run", "build", cwd=app)
+        mark(page)
+    if not done(tool) or not HF_BIN.is_file():
+        print("\nExport tool")
+        run("npm", "ci", "--no-audit", "--no-fund", cwd=HF)
+        run(HF_BIN, "browser", "ensure")
+        mark(tool)
+    if left:
+        print("\nVoice and face models")
+        for f in left:
+            fetch(*f)
+    print("\nChecking")
+    run(PY, "-c", "import fulato_studio.server, fulato_studio.studio_ai, cv2, mediapipe, librosa, faster_whisper, kokoro_onnx; print('  everything loads')")
+    print(f"\nReady. Start it with {'Start.bat' if WIN else './start.sh'}, then open Connect AI in the editor to add Claude Code, Codex, Cursor and others.")
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(line_buffering=True)  # this script's lines and the programs' lines in the right order
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nStopped. Run the setup again to continue.")

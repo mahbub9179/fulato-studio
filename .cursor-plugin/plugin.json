@@ -1,0 +1,34 @@
+{
+  "$schema": "https://cursor.com/schemas/cursor-plugin/plugin.json",
+  "name": "fulato-studio",
+  "version": "1.0.0",
+  "description": "Edit real video by asking: cuts, captions, transitions, color, music and export in Fulato Studio, a free open-source editor on your own computer. Watch every change live and undo any of it.",
+  "author": {
+    "name": "Fulato Studio",
+    "url": "https://github.com/mahbub9179/fulato-studio"
+  },
+  "homepage": "https://github.com/mahbub9179/fulato-studio",
+  "repository": "https://github.com/mahbub9179/fulato-studio",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video-editor",
+    "captions",
+    "subtitles",
+    "mcp",
+    "ffmpeg",
+    "reels",
+    "shorts",
+    "local-first"
+  ],
+  "displayName": "Fulato Studio",
+  "skills": "./skills/",
+  "mcpServers": {
+    "fulato-studio": {
+      "command": "node",
+      "args": [
+        "${CURSOR_PLUGIN_ROOT}/connect/bridge.mjs"
+      ]
+    }
+  }
+}

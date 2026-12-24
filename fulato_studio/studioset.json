@@ -1,0 +1,133 @@
+{
+  "project": [
+    {"id": "master", "name": "Master Settings", "groups": [
+      {"name": "Timeline format", "items": [
+        {"k": "res", "l": "Timeline resolution", "t": "res", "o": [["1920x1080", "1920 x 1080 Full HD"], ["3840x2160", "3840 x 2160 4K Ultra HD"], ["1080x1920", "1080 x 1920 Vertical 9:16 Reels"], ["2160x3840", "2160 x 3840 Vertical 4K"], ["1080x1080", "1080 x 1080 Square"], ["1080x1350", "1080 x 1350 Portrait 4:5"], ["2560x1440", "2560 x 1440 QHD"], ["1280x720", "1280 x 720 HD"], ["2048x1080", "2048 x 1080 2K DCI"], ["4096x2160", "4096 x 2160 4K DCI"], ["7680x4320", "7680 x 4320 8K Ultra HD"], ["8192x4320", "8192 x 4320 8K DCI"], ["6144x3240", "6144 x 3240 6K"], ["4096x1716", "4096 x 1716 Cinema 2.39:1"], ["3996x2160", "3996 x 2160 Cinema 1.85:1"], ["2048x858", "2048 x 858 2K 2.39:1"], ["1998x1080", "1998 x 1080 2K 1.85:1"], ["2560x1080", "2560 x 1080 Ultrawide"]]},
+        {"k": "fps", "l": "Timeline frame rate", "t": "sel", "n": true, "d": 30, "o": [[24, "24 fps"], [25, "25 fps"], [30, "30 fps"], [50, "50 fps"], [60, "60 fps"]], "note": "Sets the frame step, the timecode and the frame rate of exports."},
+        {"k": "tcm", "l": "Timecode", "t": "sel", "d": "", "o": [["", "Exact frame rate"], ["ndf", "23.976 / 29.97 / 59.94, non-drop frame"], ["df", "29.97 / 59.94, drop frame"]], "note": "American television runs a thousandth slower. Exports follow it; drop frame keeps the timecode equal to the clock."},
+        {"k": "par", "l": "Pixel aspect ratio", "t": "sel", "n": true, "d": 1, "o": [[1, "Square"], [1.3333, "16:9 anamorphic (1.33)"], [2, "Cinemascope (2.0)"], [1.4545, "PAL widescreen (1.45)"], [0.9091, "NTSC (0.91)"]], "note": "Written into the exported file; players stretch the picture back."}]},
+      {"name": "Optimized media and cache", "items": [
+        {"k": "proxy", "l": "Proxy resolution", "t": "sel", "d": "full", "o": [["full", "Full"], ["half", "Half"], ["quarter", "Quarter"]], "note": "How sharp effects are drawn while you edit. Exports are always full size."},
+        {"k": "opt", "l": "Optimized media format", "t": "sel", "d": "720", "o": [["540", "H.264 540p (smallest)"], ["720", "H.264 720p"], ["1080", "H.264 1080p"], ["720i", "H.264 720p, every frame a key frame (smoothest)"]], "note": "Used for new proxies."},
+        {"k": "cache", "l": "Cache files location", "t": "dir", "d": "", "ph": "The folder in Preferences"}]}]},
+    {"id": "scale", "name": "Image Scaling", "groups": [
+      {"name": "Input scaling", "items": [
+        {"k": "fit", "l": "Mismatched resolution files", "t": "radio", "d": "fill", "o": [["fit", "Scale entire image to fit"], ["fill", "Scale full frame with crop"], ["center", "Center crop with no resizing"], ["stretch", "Stretch frame to all corners"]], "note": "Clips that still follow the old setting change with it."}]},
+      {"name": "Output scaling", "items": [
+        {"k": "ofit", "l": "When the export has another shape", "t": "sel", "d": "fill", "o": [["fill", "Scale full frame with crop"], ["fit", "Scale entire image to fit"], ["center", "Center crop with no resizing"], ["stretch", "Stretch frame to all corners"]]}]}]},
+    {"id": "color", "name": "Color Management", "groups": [
+      {"name": "Color space and transforms", "items": [
+        {"k": "cm", "l": "Color science", "t": "sel", "d": "yrgb", "o": [["yrgb", "Standard YRGB"], ["managed", "Color Managed YRGB"], ["aces", "ACES"]], "note": "Standard writes the color tags only. Color Managed converts the picture to the output color space. ACES adds its film-like tone curve to the viewer and the export."},
+        {"k": "cs", "l": "Output color space", "t": "sel", "d": "709", "o": [["709", "Rec.709"], ["2020", "Rec.2020"], ["p3", "P3-D65"], ["srgb", "sRGB"]]},
+        {"k": "gm", "l": "Output gamma", "t": "sel", "d": "709a", "o": [["709a", "Rec.709-A"], ["22", "Gamma 2.2"], ["24", "Gamma 2.4"], ["pq", "PQ (HDR10)"], ["hlg", "HLG"]]}]},
+      {"name": "HDR", "items": [
+        {"k": "nits", "l": "HDR mastering brightness", "t": "num", "d": 1000, "min": 400, "max": 4000, "step": 50, "u": "nits", "if": ["gm", ["pq"]], "note": "Written into HDR10 files (H.265 and AV1). The Auto encoder then uses the CPU, because graphics cards leave it out."},
+        {"k": "white", "l": "Brightness of normal white", "t": "num", "d": 203, "min": 100, "max": 400, "step": 1, "u": "nits", "if": ["gm", ["pq", "hlg"]]}]}]},
+    {"id": "raw", "name": "Camera RAW", "groups": [
+      {"name": "Decode settings for RAW photos", "items": [
+        {"k": "rawon", "l": "Decode using", "t": "sel", "d": "camera", "o": [["camera", "Camera metadata"], ["project", "Project settings"]]},
+        {"k": "rawiso", "l": "ISO", "t": "sel", "n": true, "d": 0, "o": [[0, "As shot"], [100, "100"], [200, "200"], [400, "400"], [800, "800"], [1600, "1600"], [3200, "3200"], [6400, "6400"], [12800, "12800"]], "if": ["rawon", ["project"]]},
+        {"k": "rawwb", "l": "White balance", "t": "sel", "n": true, "d": 0, "o": [[0, "As shot"], [3200, "Tungsten 3200 K"], [4000, "Fluorescent 4000 K"], [5600, "Daylight 5600 K"], [6500, "Cloudy 6500 K"], [7500, "Shade 7500 K"]], "if": ["rawon", ["project"]]},
+        {"k": "rawtint", "l": "Tint", "t": "num", "d": 0, "min": -100, "max": 100, "step": 1, "if": ["rawon", ["project"]]},
+        {"k": "rawexp", "l": "Exposure", "t": "num", "d": 0, "min": -4, "max": 4, "step": 0.1, "u": "EV", "if": ["rawon", ["project"]]},
+        {"k": "rawhl", "l": "Highlight recovery", "t": "bool", "d": false, "if": ["rawon", ["project"]]}]}]},
+    {"id": "subs", "name": "Subtitles", "groups": [
+      {"name": "Format", "items": [
+        {"k": "subfmt", "l": "Default subtitle format", "t": "sel", "d": "burn", "o": [["burn", "Burn into video"], ["srt", "Separate .srt file"], ["vtt", "Separate .vtt file"], ["embed", "Embedded captions"]]}]},
+      {"name": "Limits for new subtitles", "items": [
+        {"k": "subchars", "l": "Maximum characters per line", "t": "num", "d": 42, "min": 12, "max": 80, "step": 1},
+        {"k": "sublines", "l": "Lines per subtitle", "t": "sel", "n": true, "d": 1, "o": [[1, "Single"], [2, "Double"]]},
+        {"k": "submin", "l": "Minimum duration", "t": "num", "d": 1, "min": 0.3, "max": 5, "step": 0.1, "u": "s"},
+        {"k": "subgap", "l": "Gap between subtitles", "t": "num", "d": 0, "min": 0, "max": 12, "step": 1, "u": "frames"}]},
+      {"name": "Style", "items": [
+        {"k": "subsize", "l": "Text size", "t": "num", "d": 58, "min": 24, "max": 160, "step": 1},
+        {"k": "subfont", "l": "Font", "t": "sel", "d": "bold", "o": [["sans", "Clean"], ["bold", "Bold"], ["serif", "Serif"], ["mono", "Mono"]]},
+        {"k": "subcol", "l": "Text color", "t": "col", "d": "#ffffff"},
+        {"k": "subbox", "l": "Background box", "t": "bool", "d": false},
+        {"k": "subpos", "l": "Position", "t": "sel", "d": "bottom", "o": [["bottom", "Bottom"], ["middle", "Middle"], ["top", "Top"]]}]}]},
+    {"id": "fairlight", "name": "Fairlight", "groups": [
+      {"name": "Timeline sound", "items": [
+        {"k": "sr", "l": "Timeline sample rate", "t": "sel", "n": true, "d": 48000, "o": [[44100, "44100 Hz"], [48000, "48000 Hz"], [96000, "96000 Hz"]], "note": "The sample rate of exported sound."}]},
+      {"name": "Loudness meter", "items": [
+        {"k": "std", "l": "Loudness standard", "t": "sel", "d": "youtube", "o": [["youtube", "YouTube"], ["tiktok", "TikTok"], ["netflix", "Netflix"], ["ebu", "Broadcast EBU R128"], ["podcast", "Podcast"], ["spotify", "Spotify"], ["custom", "Custom"]]},
+        {"k": "lufs", "l": "Target loudness", "t": "num", "d": -14, "min": -40, "max": -5, "step": 0.5, "u": "LKFS"},
+        {"k": "tp", "l": "Target peak level", "t": "num", "d": -1, "min": -9, "max": 0, "step": 0.1, "u": "dBTP"}]}]},
+    {"id": "trans", "name": "Transcription", "groups": [
+      {"name": "Speech to text", "items": [
+        {"k": "treng", "l": "Engine", "t": "sel", "d": "auto", "o": [["auto", "Auto (best for this PC)"], ["fast", "Fast"], ["exact", "Most accurate"]]},
+        {"k": "trlang", "l": "Default language", "t": "sel", "d": "auto", "o": [["auto", "Detect"], ["en", "English"], ["ar", "Arabic"], ["bn", "Bengali"], ["zh", "Chinese"], ["fr", "French"], ["de", "German"], ["hi", "Hindi"], ["id", "Indonesian"], ["it", "Italian"], ["ja", "Japanese"], ["ko", "Korean"], ["pt", "Portuguese"], ["ru", "Russian"], ["es", "Spanish"], ["tr", "Turkish"], ["ur", "Urdu"]]},
+        {"k": "trauto", "l": "Transcribe new clips in the background", "t": "bool", "d": false, "note": "Makes spoken words searchable on the Media page and captions instant."}]}]},
+    {"id": "sync", "name": "Cloud Sync", "groups": [
+      {"name": "Project copy", "items": [
+        {"k": "sync", "l": "Keep a copy of this project in a synced folder", "t": "bool", "d": false, "note": "Choose a folder that OneDrive, Google Drive or Dropbox keeps in the cloud. The project file is copied after every save; media files stay on this PC."},
+        {"k": "syncdir", "l": "Synced folder", "t": "dir", "d": "", "if": ["sync", [true]]},
+        {"k": "syncstate", "l": "Status", "t": "sync", "if": ["sync", [true]]}]}]},
+    {"id": "fusion", "name": "Fusion", "groups": [
+      {"name": "Compositions", "items": [
+        {"k": "fures", "l": "Composition resolution", "t": "sel", "d": "timeline", "o": [["timeline", "Same as timeline"], ["2160", "2160 (4K)"], ["1080", "1080"], ["720", "720"]], "note": "The size at which effects are drawn while you edit."},
+        {"k": "fudur", "l": "Default composition length", "t": "num", "d": 5, "min": 0.5, "max": 120, "step": 0.5, "u": "s"},
+        {"k": "fucache", "l": "Frame cache", "t": "sel", "d": "smart", "o": [["none", "None"], ["smart", "Smart"], ["user", "Only clips I mark"]], "note": "Keeps drawn frames in memory, so the second play is smooth."}]}]}
+  ],
+  "system": [
+    {"id": "mem", "name": "Memory and GPU", "groups": [
+      {"name": "Memory", "items": [
+        {"k": "ram", "l": "Limit memory use to", "t": "ram", "d": 0, "min": 0, "max": 512, "note": "Exports use fewer parallel workers when the limit is lower."},
+        {"k": "fmem", "l": "Limit Fusion memory cache to", "t": "range", "d": 1024, "min": 128, "max": 8192, "step": 128, "u": "MB"}]},
+      {"name": "GPU", "items": [
+        {"k": "gpu", "l": "GPU processing mode", "t": "sel", "d": "auto", "o": [["auto", "Auto"], ["cuda", "CUDA"], ["opencl", "OpenCL"], ["metal", "Metal"]], "note": "Decides which hardware encoders Deliver offers."},
+        {"k": "gpus", "l": "GPUs to use", "t": "gpus", "d": []}]}]},
+    {"id": "storage", "name": "Media Storage", "groups": [
+      {"name": "Media storage locations", "items": [
+        {"k": "roots", "l": "Folders shown on the Media page", "t": "dirs", "d": []}]},
+      {"name": "Cache", "items": [
+        {"k": "cachedir", "l": "Cache folder", "t": "dir", "d": "", "ph": "Inside Fulato Studio's own data folder"}]}]},
+    {"id": "decode", "name": "Decode Options", "groups": [
+      {"name": "Hardware accelerated decode", "items": [
+        {"k": "hwdec", "l": "Decode H.264 and H.265 with the graphics card", "t": "bool", "d": true, "note": "Used for proxies and for the final encode. The software decoder takes over when the card cannot read a file."},
+        {"k": "autoproxy", "l": "Make proxies for big videos automatically", "t": "bool", "d": true}]}]},
+    {"id": "io", "name": "Video and Audio I/O", "groups": [
+      {"name": "Audio", "items": [
+        {"k": "mic", "l": "Microphone", "t": "mic", "d": ""},
+        {"k": "spk", "l": "Speakers", "t": "spk", "d": ""}]},
+      {"name": "Monitoring", "items": [
+        {"k": "mon", "l": "Clean feed monitor", "t": "mon", "d": "", "note": "Where Workspace > Video Clean Feed opens."}]}]},
+    {"id": "panels", "name": "Control Panels", "groups": [
+      {"name": "MIDI controllers and color panels", "items": [
+        {"k": "midi", "l": "Use connected control panels", "t": "bool", "d": false},
+        {"k": "midimap", "l": "Mapping", "t": "midi", "d": {}, "if": ["midi", [true]]}]}]},
+    {"id": "accounts", "name": "Internet Accounts", "groups": [
+      {"name": "Accounts", "items": [
+        {"k": "acc", "l": "", "t": "acc", "d": {}}]}]},
+    {"id": "plugins", "name": "Audio Plugins", "groups": [
+      {"name": "VST3 and AU folders", "items": [
+        {"k": "vst", "l": "Plugin folders", "t": "dirs", "d": []},
+        {"k": "vstlist", "l": "Plugins found", "t": "vst"}]}]}
+  ],
+  "user": [
+    {"id": "lang", "name": "Working", "groups": [
+      {"name": "Working", "items": [
+        {"k": "chips", "l": "Show stage, date and length beside the menus", "t": "bool", "d": true},
+        {"k": "rest", "l": "Remind me to take a break", "t": "sel", "d": "0", "o": [["0", "Never"], ["25", "Every 25 minutes"], ["45", "Every 45 minutes"], ["60", "Every hour"], ["90", "Every 90 minutes"]], "note": "A small message for eyes and ears. It never stops playback."}]}]},
+    {"id": "save", "name": "Project Save and Load", "groups": [
+      {"name": "Save", "items": [
+        {"k": "live", "l": "Live save", "t": "bool", "d": true, "note": "Every change is saved at once. When it is off, use File > Save Project."},
+        {"k": "backup", "l": "Project backups", "t": "bool", "d": true},
+        {"k": "every", "l": "Make a backup every", "t": "num", "d": 2, "min": 1, "max": 120, "step": 1, "u": "minutes", "if": ["backup", [true]]},
+        {"k": "keep", "l": "Backups to keep", "t": "num", "d": 40, "min": 5, "max": 200, "step": 1, "if": ["backup", [true]]}]},
+      {"name": "Load", "items": [
+        {"k": "last", "l": "Open the last project when the studio opens", "t": "bool", "d": false}]}]},
+    {"id": "editing", "name": "Editing", "groups": [
+      {"name": "New timeline", "items": [
+        {"k": "tdur", "l": "Default transition duration", "t": "num", "d": 0.5, "min": 0.1, "max": 5, "step": 0.1, "u": "s"},
+        {"k": "tkind", "l": "Default transition", "t": "tkind", "d": "fade"},
+        {"k": "still", "l": "Default still image duration", "t": "num", "d": 3, "min": 0.2, "max": 60, "step": 0.1, "u": "s"},
+        {"k": "nudge", "l": "Fast nudge length", "t": "num", "d": 5, "min": 2, "max": 60, "step": 1, "u": "frames"},
+        {"k": "roll", "l": "Seconds before and after for Play Around", "t": "num", "d": 2, "min": 0.5, "max": 10, "step": 0.5, "u": "s"}]}]},
+    {"id": "ucolor", "name": "Color", "groups": [
+      {"name": "Panel", "items": [
+        {"k": "wheel", "l": "Color wheel sensitivity", "t": "range", "d": 100, "min": 25, "max": 300, "step": 5, "u": "%"},
+        {"k": "ring", "l": "Level ring sensitivity", "t": "range", "d": 100, "min": 25, "max": 300, "step": 5, "u": "%"},
+        {"k": "newnode", "l": "A new color change goes to", "t": "sel", "d": "same", "o": [["same", "The chosen node"], ["new", "A new serial node for every tool"]]},
+        {"k": "wheels", "l": "Wheels open as", "t": "sel", "d": "lgg", "o": [["lgg", "Lift, Gamma, Gain"], ["bars", "Bars"], ["log", "Log"]]}]}]}
+  ]
+}

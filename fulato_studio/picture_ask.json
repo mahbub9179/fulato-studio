@@ -1,0 +1,27 @@
+{
+  "background": "back\\s?ground|\\bbg\\b|b[ae]ckgr?[ao]u?nd|\\bb[ae]?(?:ck?|k)c?\\s?(?:g[rou]{1,5}n?ds?|gro[aou]?n|r[ou]{1,3}n?ds?)\\b|\u09ac\u09cd\u09af\u09be\u0995\u0997\u09cd\u09b0\u09be\u0989\u09a8\u09cd\u09a1|\u09ac\u09cd\u09af\u09be\u0995\u0997\u09cd\u09b0\u09be\u0989\u09a3\u09cd\u09a1|\u09ac\u09c7\u0995\u0997\u09cd\u09b0\u09be\u0989\u09a8\u09cd\u09a1|\u09aa\u099f\u09ad\u09c2\u09ae\u09bf|\u09aa\u09c7\u099b\u09a8\u09c7\u09b0|पृष्ठभूमि|बैकग्राउंड|बैकग्राउन्ड|fondo|arrière-plan|hintergrund|خلفية|الخلفية|پس\\s?منظر|фон|背景|배경|arka\\s?plan|latar\\s?belakang|sfondo",
+  "remove": "remov|\\br[ei]?mm?[oua]?v|\\bromve|\\bremoe\\b|\u09b0\u09bf\u09ae\u09c1\u09ac|\u09b0\u09bf\u09ae\u09cb\u09ad|eras|delet|clear|cut\\s?out|transparen|get rid|take (off|away|out)|without|\u09b0\u09bf\u09ae\u09c1\u09ad|\u09ae\u09c1\u099b|\u09ae\u09c1\u099b\u09c7|\u09b8\u09b0\u09be|\u09b8\u09b0\u09bf\u09af\u09bc\u09c7|\u09b8\u09b0\u09bf\u09af\u09bc\u09c7|\u09ac\u09be\u09a6 \u09a6|\u0995\u09c7\u099f\u09c7|\u099f\u09cd\u09b0\u09be\u09a8\u09cd\u09b8\u09aa\u09be\u09b0\u09c7\u09a8\u09cd\u099f|\\b(muche|mucho|soriye|sorao|bad dao|kete)\\b|हटा|निकाल|मिटा|quita|elimina|borra|supprim|enlev|entfern|freistell|أزل|إزالة|ازالة|احذف|ہٹا|убер|удал|去除|去掉|移除|删除|抠|削除|消して|切り抜|제거|지워|kaldır|sil\\b|hapus|rimuov",
+  "alone": "remove\\s?bg|bg\\s?remov|\\bcut\\s?out\\b (the|this|my)|抠图|切り抜いて|누끼",
+  "change": "chang|make|put|set|replac|turn|add|give|\u0995\u09b0\u09c7 \u09a6\u09be\u0993|\u0995\u09b0\u09cb|\u0995\u09b0|\u09a6\u09be\u0993|\u09ac\u09be\u09a8\u09be|\u099a\u09c7\u099e\u09cd\u099c|\u09ac\u09a6\u09b2|kore dao|koro|कर|बदल|cambia|pon|chang|mets|mach|اجعل|غير|сдела|замен|换|変え|바꿔|yap|ganti|jadikan",
+  "not": "(what|which|who|where|describe|explain)\\b.{0,40}(background|bg)|(don'?t|do not|never|keep|without (changing|removing))\\b.{0,30}(background|bg)|(noise|music|sound|audio)|how (do|can|to)\\b",
+  "done": {
+    "en": "The background is removed. Tap the picture to save it.",
+    "bn": "\u09ac\u09cd\u09af\u09be\u0995\u0997\u09cd\u09b0\u09be\u0989\u09a8\u09cd\u09a1 \u09ae\u09c1\u099b\u09c7 \u09a6\u09bf\u09af\u09bc\u09c7\u099b\u09bf। \u099b\u09ac\u09bf\u099f\u09be \u09b8\u09c7\u09ad \u0995\u09b0\u09a4\u09c7 \u099b\u09ac\u09bf\u09b0 \u0993\u09aa\u09b0 \u099a\u09be\u09aa \u09a6\u09bf\u09a8।",
+    "hi": "बैकग्राउंड हटा दिया है। तस्वीर सेव करने के लिए उस पर टैप करें।"
+  },
+  "colored": {
+    "en": "The background is changed. Tap the picture to save it.",
+    "bn": "\u09ac\u09cd\u09af\u09be\u0995\u0997\u09cd\u09b0\u09be\u0989\u09a8\u09cd\u09a1 \u09ac\u09a6\u09b2\u09c7 \u09a6\u09bf\u09af\u09bc\u09c7\u099b\u09bf। \u099b\u09ac\u09bf\u099f\u09be \u09b8\u09c7\u09ad \u0995\u09b0\u09a4\u09c7 \u099b\u09ac\u09bf\u09b0 \u0993\u09aa\u09b0 \u099a\u09be\u09aa \u09a6\u09bf\u09a8।",
+    "hi": "बैकग्राउंड बदल दिया है। तस्वीर सेव करने के लिए उस पर टैप करें।"
+  },
+  "colors": {
+    "#ffffff": "\\bwhite\\b|\u09b8\u09be\u09a6\u09be|\\bs[ha]*ada\\b|सफ़ेद|सफेद|blanco|blanc\\b|weiß|weiss|أبيض|ابيض|سفید|белый|белым|白|흰|beyaz|putih|bianco",
+    "#000000": "\\bblack\\b|\u0995\u09be\u09b2\u09cb|\\bkalo\\b|काला|काले|negro|noir\\b|schwarz|أسود|اسود|чёрн|черн|黑|黒|검은|siyah|hitam|nero",
+    "#1e66ff": "\\bblue\\b|\u09a8\u09c0\u09b2|\\bnil\\b|नीला|नीले|azul|bleu|blau|أزرق|ازرق|синий|蓝|青|파란|mavi|biru|\\bblu\\b",
+    "#e02424": "\\bred\\b|\u09b2\u09be\u09b2|\\blal\\b|लाल|rojo|rouge|\\brot\\b|أحمر|احمر|красн|红|赤|빨간|kırmızı|merah|rosso",
+    "#16a34a": "\\bgreen\\b|\u09b8\u09ac\u09c1\u099c|\\bsobuj\\b|हरा|हरे|verde|vert\\b|grün|أخضر|اخضر|зелён|зелен|绿|緑|초록|yeşil|hijau",
+    "#facc15": "\\byellow\\b|\u09b9\u09b2\u09c1\u09a6|\\bholud\\b|पीला|पीले|amarillo|jaune|gelb|أصفر|اصفر|жёлт|желт|黄|노란|sarı|kuning|giallo",
+    "#9ca3af": "\\bgr[ae]y\\b|\u09a7\u09c2\u09b8\u09b0|\u099b\u09be\u0987|धूसर|\\bgris\\b|grau|رمادي|серый|灰|회색|\\bgri\\b|abu-abu|grigio",
+    "#ec4899": "\\bpink\\b|\u0997\u09cb\u09b2\u09be\u09aa\u09bf|गुलाबी|rosado|\\brose\\b|\\brosa\\b|وردي|розов|粉|ピンク|분홍|pembe"
+  }
+}

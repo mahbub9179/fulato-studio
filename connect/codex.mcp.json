@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fulato-studio": {
+      "command": "node",
+      "args": [
+        "./connect/bridge.mjs"
+      ],
+      "cwd": "."
+    }
+  }
+}

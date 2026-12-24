@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "fulato-studio",
+  "owner": {
+    "name": "Fulato Studio",
+    "url": "https://github.com/mahbub9179/fulato-studio"
+  },
+  "description": "The Fulato Studio video editor for Claude Code",
+  "plugins": [
+    {
+      "name": "fulato-studio",
+      "source": "./",
+      "description": "Edit real video by asking: cuts, captions, transitions, color, music and export in Fulato Studio, a free open-source editor on your own computer. Watch every change live and undo any of it.",
+      "category": "creative"
+    }
+  ]
+}

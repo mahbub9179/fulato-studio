@@ -1,0 +1,8723 @@
+{
+ "_about": "Fulato effects (original). Read by the preview (app/src/Editor.tsx) and the export (fulato_studio/studio.py). f: CSS filter [fn, base, per-amount]; svg: a filter in _svg; ov: layers over the picture (bg CSS, {N} = N px at export size, o opacity x amount, loop o/bgp); loop: moves the picture like motion.json loops, scaled by amount. at: in/out plays a loop once at the start or end of the clip instead of repeating. fs: extra CSS filter with {N} px (body effects: drop-shadows that follow a cut-out person). body: needs the background removed.",
+ "_svg": "<filter id=\"fx-rgbsplit\" x=\"-5%\" y=\"-5%\" width=\"110%\" height=\"110%\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feColorMatrix in=\"SourceGraphic\" values=\"1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0\" result=\"r\"/><feOffset in=\"r\" dx=\"-0.0065\" result=\"r2\"/><feColorMatrix in=\"SourceGraphic\" values=\"0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0\" result=\"c\"/><feOffset in=\"c\" dx=\"0.0065\" result=\"c2\"/><feBlend in=\"r2\" in2=\"c2\" mode=\"screen\"/></filter><filter id=\"fx-posterize\" color-interpolation-filters=\"sRGB\"><feComponentTransfer><feFuncR type=\"discrete\" tableValues=\"0 .33 .66 1\"/><feFuncG type=\"discrete\" tableValues=\"0 .33 .66 1\"/><feFuncB type=\"discrete\" tableValues=\"0 .33 .66 1\"/></feComponentTransfer></filter><filter id=\"fx-duotone\" color-interpolation-filters=\"sRGB\"><feColorMatrix values=\".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0\"/><feComponentTransfer><feFuncR type=\"table\" tableValues=\".12 1\"/><feFuncG type=\"table\" tableValues=\".05 .42\"/><feFuncB type=\"table\" tableValues=\".36 .62\"/></feComponentTransfer></filter><filter id=\"fx-sharpen\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"0.0008 0.0014\" result=\"b\"/><feComposite in=\"SourceGraphic\" in2=\"b\" operator=\"arithmetic\" k1=\"0\" k2=\"2.4\" k3=\"-1.4\" k4=\"0\"/></filter><filter id=\"fx-mblur\" x=\"-5%\" width=\"110%\" primitiveUnits=\"objectBoundingBox\"><feGaussianBlur stdDeviation=\"0.011 0\"/></filter><filter id=\"fx-halation\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feColorMatrix in=\"SourceGraphic\" values=\"1 0 0 0 -.62 0 1 0 0 -.62 0 0 1 0 -.62 0 0 0 1 0\" result=\"hi\"/><feGaussianBlur in=\"hi\" stdDeviation=\"0.009\" result=\"bl\"/><feColorMatrix in=\"bl\" values=\"1.6 0 0 0 0 .35 .2 0 0 0 .1 0 .1 0 0 0 0 0 1 0\" result=\"red\"/><feBlend in=\"SourceGraphic\" in2=\"red\" mode=\"screen\"/></filter><filter id=\"fx-nightvision\" color-interpolation-filters=\"sRGB\"><feColorMatrix values=\".15 .35 .1 0 0 .4 1.05 .25 0 .04 .08 .2 .05 0 0 0 0 0 1 0\"/></filter><filter id=\"fx-thermal\" color-interpolation-filters=\"sRGB\"><feColorMatrix values=\".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0\"/><feComponentTransfer><feFuncR type=\"table\" tableValues=\"0 .15 .9 1 1\"/><feFuncG type=\"table\" tableValues=\"0 0 .25 .8 1\"/><feFuncB type=\"table\" tableValues=\".35 .85 .2 0 .7\"/></feComponentTransfer></filter><filter id=\"fx-emboss\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feColorMatrix values=\".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0\" result=\"g\"/><feOffset in=\"g\" dx=\"0.0014\" dy=\"0.0024\" result=\"a\"/><feOffset in=\"g\" dx=\"-0.0014\" dy=\"-0.0024\" result=\"b\"/><feComponentTransfer in=\"b\" result=\"n\"><feFuncR type=\"linear\" slope=\"-1\" intercept=\"1\"/><feFuncG type=\"linear\" slope=\"-1\" intercept=\"1\"/><feFuncB type=\"linear\" slope=\"-1\" intercept=\"1\"/></feComponentTransfer><feComposite in=\"a\" in2=\"n\" operator=\"arithmetic\" k1=\"0\" k2=\".5\" k3=\".5\" k4=\"0\"/><feComponentTransfer><feFuncR type=\"linear\" slope=\"3.4\" intercept=\"-1.2\"/><feFuncG type=\"linear\" slope=\"3.4\" intercept=\"-1.2\"/><feFuncB type=\"linear\" slope=\"3.4\" intercept=\"-1.2\"/></feComponentTransfer></filter><filter id=\"fx-sketch\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feColorMatrix values=\".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0\" result=\"g\"/><feGaussianBlur in=\"g\" stdDeviation=\"0.0016 0.0028\" result=\"b\"/><feComponentTransfer in=\"b\" result=\"n\"><feFuncR type=\"linear\" slope=\"-1\" intercept=\"1\"/><feFuncG type=\"linear\" slope=\"-1\" intercept=\"1\"/><feFuncB type=\"linear\" slope=\"-1\" intercept=\"1\"/></feComponentTransfer><feComposite in=\"g\" in2=\"n\" operator=\"arithmetic\" k1=\"0\" k2=\".5\" k3=\".5\" k4=\"0\"/><feComponentTransfer><feFuncR type=\"linear\" slope=\"-9\" intercept=\"5.5\"/><feFuncG type=\"linear\" slope=\"-9\" intercept=\"5.5\"/><feFuncB type=\"linear\" slope=\"-9\" intercept=\"5.5\"/></feComponentTransfer></filter><filter id=\"fx-wavy\" x=\"-3%\" y=\"-3%\" width=\"106%\" height=\"106%\" primitiveUnits=\"objectBoundingBox\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"6.5 45\" numOctaves=\"2\" seed=\"4\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"0.02\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter><filter id=\"fx-glow\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"0.012\" result=\"b\"/><feColorMatrix in=\"b\" values=\"1.2 0 0 0 0 0 1.2 0 0 0 0 0 1.2 0 0 0 0 0 1 0\" result=\"g\"/><feBlend in=\"SourceGraphic\" in2=\"g\" mode=\"screen\"/></filter><filter id=\"fx-ripple\" x=\"-3%\" y=\"-3%\" width=\"106%\" height=\"106%\" primitiveUnits=\"objectBoundingBox\"><feTurbulence type=\"turbulence\" baseFrequency=\"1.2 9\" numOctaves=\"1\" seed=\"7\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"0.025\" xChannelSelector=\"R\" yChannelSelector=\"B\"/></filter><filter id=\"fx-heat\" x=\"-3%\" y=\"-3%\" width=\"106%\" height=\"106%\" primitiveUnits=\"objectBoundingBox\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"18 40\" numOctaves=\"2\" seed=\"11\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"0.012\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter><filter id=\"fx-frost\" x=\"-2%\" y=\"-2%\" width=\"104%\" height=\"104%\" primitiveUnits=\"objectBoundingBox\"><feTurbulence type=\"fractalNoise\" baseFrequency=\"160\" numOctaves=\"1\" seed=\"3\"/><feDisplacementMap in=\"SourceGraphic\" scale=\"0.018\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter><filter id=\"fx-blocks\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"0.01\"/><feComponentTransfer result=\"s\"><feFuncA type=\"linear\" slope=\"20\"/></feComponentTransfer><feFlood x=\"0.014\" y=\"0.01\" width=\"0.012\" height=\"0.02\"/><feComposite width=\"0.04\" height=\"0.04\"/><feTile result=\"t\"/><feComposite in=\"s\" in2=\"t\" operator=\"in\"/><feMorphology operator=\"dilate\" radius=\"0.02\"/></filter>",
+ "chromatic": {
+  "name": "Colour split",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit"
+ },
+ "glitch": {
+  "name": "Glitch",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(255,0,150,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake": {
+  "name": "Prism shake",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "shake": {
+  "name": "Shake",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 10,
+    "y": -7,
+    "r": 0.8
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "earthquake": {
+  "name": "Earthquake",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 24,
+    "y": 18,
+    "r": 2.2
+   },
+   "d": 0.04,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "handheld": {
+  "name": "Handheld",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 7,
+    "y": 5,
+    "r": 0.7
+   },
+   "d": 1.3,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "zoom-pulse": {
+  "name": "Zoom pulse",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.06
+   },
+   "d": 0.5,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "beat-pulse": {
+  "name": "Beat pulse",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.23,
+   "ease": "power2.out",
+   "yoyo": true
+  }
+ },
+ "punch": {
+  "name": "Punch zoom",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.2
+   },
+   "d": 0.16,
+   "ease": "power4.out",
+   "yoyo": true
+  }
+ },
+ "sway": {
+  "name": "Camera sway",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "r": 2.5
+   },
+   "d": 1.2,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "strobe": {
+  "name": "Strobe",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "#ffffff",
+    "o": 0.85,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.07,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "flicker": {
+  "name": "Flicker",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "#000000",
+    "o": 0.4,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.05,
+     "ease": "none"
+    }
+   }
+  ]
+ },
+ "flash": {
+  "name": "Flash",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "#ffffff",
+    "o": 0.9,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.35,
+     "ease": "power2.in"
+    }
+   }
+  ]
+ },
+ "color-flash": {
+  "name": "Colour flash",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "linear-gradient(45deg,#ff00aa,#00e5ff)",
+    "blend": "screen",
+    "o": 0.6,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.25,
+     "ease": "power2.in"
+    }
+   }
+  ]
+ },
+ "crt": {
+  "name": "CRT",
+  "cat": "retro",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.2
+   ],
+   [
+    "saturate",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 1
+   }
+  ]
+ },
+ "scan-lines": {
+  "name": "Scan lines",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.8
+   }
+  ]
+ },
+ "vhs": {
+  "name": "VHS tracking",
+  "cat": "retro",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.3
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg, transparent 0%, rgba(255,255,255,.1) 44%, rgba(255,255,255,.3) 50%, rgba(255,255,255,.08) 53%, transparent 58%)",
+    "size": "100% 300%",
+    "o": 1,
+    "loop": {
+     "bgp": [
+      "0% 100%",
+      "0% 0%"
+     ],
+     "d": 3.2,
+     "ease": "none",
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.35
+   }
+  ]
+ },
+ "old-film": {
+  "name": "Old film",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.75
+   ],
+   [
+    "contrast",
+    1,
+    0.15
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(90deg, transparent 0 {180}, rgba(255,255,255,.3) {180} {182}, transparent {182} {430})",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "0px 0px",
+      "{430} 0px"
+     ],
+     "d": 2.6,
+     "ease": "steps(9)",
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "#000000",
+    "o": 0.25,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.06,
+     "ease": "none"
+    }
+   }
+  ]
+ },
+ "light-leak": {
+  "name": "Light leak",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 15% 20%, rgba(255,140,40,.8), transparent 45%), radial-gradient(circle at 85% 72%, rgba(255,60,120,.55), transparent 42%)",
+    "blend": "screen",
+    "size": "140% 140%",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ],
+     "d": 3,
+     "ease": "sine.inOut"
+    }
+   }
+  ]
+ },
+ "lens-flare": {
+  "name": "Lens flare",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 78% 22%, rgba(255,255,230,.95) 0 2%, rgba(255,200,120,.35) 6%, transparent 22%), radial-gradient(circle at 60% 45%, rgba(120,180,255,.3) 0 3%, transparent 7%), radial-gradient(circle at 40% 68%, rgba(255,150,220,.25) 0 5%, transparent 10%), radial-gradient(circle at 25% 85%, rgba(255,230,150,.2) 0 7%, transparent 13%)",
+    "blend": "screen",
+    "o": 1
+   }
+  ]
+ },
+ "halation": {
+  "name": "Halation",
+  "cat": "film",
+  "svg": "fx-halation"
+ },
+ "posterize": {
+  "name": "Posterize",
+  "cat": "art",
+  "svg": "fx-posterize"
+ },
+ "duotone": {
+  "name": "Duotone",
+  "cat": "art",
+  "svg": "fx-duotone"
+ },
+ "halftone": {
+  "name": "Halftone",
+  "cat": "art",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.6
+   ],
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,0,0,.6) 30%, transparent 33%)",
+    "size": "{7} {7}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "pop-art": {
+  "name": "Pop art",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.2
+   ],
+   [
+    "contrast",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,0,120,.45) 28%, transparent 31%)",
+    "size": "{9} {9}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "comic": {
+  "name": "Comic",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.45
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "sharpen": {
+  "name": "Sharpen",
+  "cat": "lens",
+  "svg": "fx-sharpen"
+ },
+ "motion-blur": {
+  "name": "Motion blur",
+  "cat": "lens",
+  "svg": "fx-mblur"
+ },
+ "snow": {
+  "name": "Snow",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "dust": {
+  "name": "Falling dust",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,235,200,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,220,170,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain": {
+  "name": "Rain",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(210,225,255,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "negative": {
+  "name": "Negative",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ]
+  ]
+ },
+ "neon": {
+  "name": "Neon",
+  "cat": "color",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.6
+   ],
+   [
+    "contrast",
+    1,
+    0.35
+   ],
+   [
+    "brightness",
+    1,
+    0.08
+   ]
+  ]
+ },
+ "infrared": {
+  "name": "Thermal",
+  "cat": "color",
+  "svg": "fx-thermal"
+ },
+ "night-vision": {
+  "name": "Night vision",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "sketch": {
+  "name": "Sketch",
+  "cat": "art",
+  "svg": "fx-sketch"
+ },
+ "emboss": {
+  "name": "Emboss",
+  "cat": "art",
+  "svg": "fx-emboss"
+ },
+ "wavy": {
+  "name": "Wavy",
+  "cat": "lens",
+  "svg": "fx-wavy"
+ },
+ "tilt-shift": {
+  "name": "Tilt shift",
+  "cat": "lens",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({7})",
+    "mask": "linear-gradient(180deg,#000 0%,transparent 34%,transparent 66%,#000 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "soft-edges": {
+  "name": "Soft edges",
+  "cat": "lens",
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({10})",
+    "mask": "radial-gradient(ellipse at center, transparent 45%, #000 85%)",
+    "o": 1
+   }
+  ]
+ },
+ "letterbox": {
+  "name": "Cinema bars",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ]
+ },
+ "fade-from-black": {
+  "name": "Fade from black",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "fade-from-white": {
+  "name": "Fade from white",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "flash-open": {
+  "name": "Flash open",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.5,
+   "ease": "power3.out",
+   "at": "in"
+  }
+ },
+ "iris-open": {
+  "name": "Iris open",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.in",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "zoom-open": {
+  "name": "Zoom open",
+  "cat": "intro",
+  "loop": {
+   "to": {
+    "s": 1.45
+   },
+   "d": 0.7,
+   "ease": "power3.out",
+   "at": "in"
+  }
+ },
+ "blur-open": {
+  "name": "Blur open",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "transparent",
+    "o": 1,
+    "bf": "blur({14})",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "slide-open": {
+  "name": "Curtain open",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 50%,transparent 50%)",
+    "o": 1,
+    "size": "200% 100%",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.inOut",
+     "bgp": [
+      "100% 0%",
+      "0% 0%"
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "film-burn-in": {
+  "name": "Film burn in",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 70% 40%, #fff 0 10%, rgba(255,170,60,.95) 30%, rgba(200,40,0,.9) 60%, #000 85%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.9,
+     "ease": "power1.in",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "glitch-open": {
+  "name": "Glitch open",
+  "cat": "intro",
+  "svg": "fx-rgbsplit",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.5,
+     "ease": "steps(5)",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "x": 30,
+    "sk": 10
+   },
+   "d": 0.5,
+   "ease": "steps(5)",
+   "at": "in"
+  }
+ },
+ "fade-to-black": {
+  "name": "Fade to black",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "fade-to-white": {
+  "name": "Fade to white",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "iris-close": {
+  "name": "Iris close",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "zoom-close": {
+  "name": "Zoom close",
+  "cat": "outro",
+  "loop": {
+   "to": {
+    "s": 1.45
+   },
+   "d": 0.7,
+   "ease": "power3.in",
+   "at": "out"
+  }
+ },
+ "blur-close": {
+  "name": "Blur close",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "transparent",
+    "o": 1,
+    "bf": "blur({14})",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "flash-close": {
+  "name": "Flash close",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "curtain-close": {
+  "name": "Curtain close",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 50%,transparent 50%)",
+    "o": 1,
+    "size": "200% 100%",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 0%"
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "tv-off": {
+  "name": "TV off",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse 60% 3% at center, #fff 0 40%, #000 100%)",
+    "o": 1,
+    "loop": {
+     "d": 0.45,
+     "ease": "power3.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "sy": 0.04
+   },
+   "d": 0.45,
+   "ease": "power3.in",
+   "at": "out"
+  }
+ },
+ "film-burn-out": {
+  "name": "Film burn out",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 30% 60%, #fff 0 10%, rgba(255,170,60,.95) 30%, rgba(200,40,0,.9) 60%, #000 85%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.9,
+     "ease": "power1.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "disco": {
+  "name": "Disco lights",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 20% 30%, rgba(255,0,140,.7), transparent 30%), radial-gradient(circle at 80% 25%, rgba(0,200,255,.7), transparent 30%), radial-gradient(circle at 50% 80%, rgba(255,220,0,.6), transparent 30%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "150% 150%",
+    "loop": {
+     "d": 1.2,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ]
+    }
+   }
+  ]
+ },
+ "rainbow": {
+  "name": "Rainbow wash",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#ff004c,#ff9900,#ffe600,#2bff00,#00c8ff,#7a00ff,#ff004c)",
+    "o": 0.45,
+    "blend": "soft-light",
+    "size": "300% 100%",
+    "loop": {
+     "d": 2.5,
+     "ease": "none",
+     "bgp": [
+      "0% 0%",
+      "100% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "colour-strobe": {
+  "name": "Colour strobe",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#ff0080 0 33%,#00e5ff 33% 66%,#ffe600 66%)",
+    "o": 0.55,
+    "blend": "screen",
+    "size": "300% 100%",
+    "loop": {
+     "d": 0.36,
+     "ease": "steps(3)",
+     "bgp": [
+      "0% 0%",
+      "150% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "spotlight": {
+  "name": "Spotlight",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 16%, rgba(0,0,0,.82) 30%)",
+    "o": 1,
+    "size": "200% 140%",
+    "loop": {
+     "d": 1.6,
+     "ease": "sine.inOut",
+     "bgp": [
+      "10% 50%",
+      "90% 50%"
+     ]
+    }
+   }
+  ]
+ },
+ "lasers": {
+  "name": "Lasers",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "repeating-conic-gradient(from 0deg at 50% 110%, rgba(0,255,120,.55) 0 1.2deg, transparent 1.2deg 9deg)",
+    "o": 0.8,
+    "blend": "screen",
+    "loop": {
+     "d": 0.6,
+     "ease": "steps(2)",
+     "o": [
+      0.4,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "confetti": {
+  "name": "Confetti",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 12% 10%, #ff3d7f 0 {13}, transparent {14}), radial-gradient(circle at 38% 30%, #ffd23d 0 {13}, transparent {14}), radial-gradient(circle at 66% 6%, #3dd6ff 0 {13}, transparent {14}), radial-gradient(circle at 86% 40%, #7dff5a 0 {13}, transparent {14}), radial-gradient(circle at 24% 70%, #b36bff 0 {13}, transparent {14}), radial-gradient(circle at 74% 76%, #ff8a3d 0 {13}, transparent {14})",
+    "o": 1,
+    "size": "{340} {340}",
+    "loop": {
+     "d": 2.2,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}",
+      "{50} {340}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "glitter": {
+  "name": "Glitter",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,255,255,.95) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,230,160,.9) 0 {1}, transparent {2})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{37} {41}, {53} {29}",
+    "loop": {
+     "d": 0.18,
+     "ease": "steps(1)",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "club-pulse": {
+  "name": "Club pulse",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 30%, rgba(255,0,170,.55) 100%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.25,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.07
+   },
+   "d": 0.25,
+   "ease": "power2.out",
+   "yoyo": true
+  }
+ },
+ "party-flash": {
+  "name": "Party flash",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(135deg,#ff00aa,#ffe600,#00e5ff)",
+    "o": 0.6,
+    "blend": "screen",
+    "loop": {
+     "d": 0.12,
+     "ease": "steps(1)",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "neon-beat": {
+  "name": "Neon beat",
+  "cat": "party",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(0deg, rgba(255,0,200,.5), transparent 40%, transparent 60%, rgba(0,220,255,.5))",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.3,
+     "ease": "power1.inOut",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "sun-rays": {
+  "name": "Sun rays",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "repeating-conic-gradient(from 200deg at 85% -10%, rgba(255,240,200,.32) 0 3deg, transparent 3deg 9deg)",
+    "o": 1,
+    "blend": "screen",
+    "mask": "linear-gradient(200deg,#000,transparent 75%)",
+    "loop": {
+     "d": 4,
+     "ease": "sine.inOut",
+     "o": [
+      0.6,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "light-sweep": {
+  "name": "Light sweep",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "linear-gradient(110deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%)",
+    "o": 1,
+    "blend": "screen",
+    "size": "300% 100%",
+    "loop": {
+     "d": 1.8,
+     "ease": "power1.inOut",
+     "bgp": [
+      "100% 0%",
+      "0% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "warm-leak": {
+  "name": "Warm leak",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 0% 50%, rgba(255,120,30,.85), transparent 55%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "160% 160%",
+    "loop": {
+     "d": 3.5,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 30%",
+      "0% 70%"
+     ]
+    }
+   }
+  ]
+ },
+ "cool-leak": {
+  "name": "Cool leak",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 100% 20%, rgba(60,160,255,.8), transparent 50%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "160% 160%",
+    "loop": {
+     "d": 3.5,
+     "ease": "sine.inOut",
+     "bgp": [
+      "100% 0%",
+      "100% 60%"
+     ]
+    }
+   }
+  ]
+ },
+ "rainbow-leak": {
+  "name": "Rainbow leak",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "linear-gradient(120deg, transparent 20%, rgba(255,0,80,.35) 35%, rgba(255,200,0,.35) 45%, rgba(0,255,150,.3) 55%, rgba(0,150,255,.35) 65%, transparent 80%)",
+    "o": 1,
+    "blend": "screen",
+    "size": "200% 200%",
+    "loop": {
+     "d": 3,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ]
+    }
+   }
+  ]
+ },
+ "bokeh": {
+  "name": "Bokeh",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,220,150,.55) 0 {14}, transparent {18}), radial-gradient(circle, rgba(255,150,200,.4) 0 {22}, transparent {27})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{190} {170}, {310} {260}",
+    "loop": {
+     "d": 6,
+     "ease": "sine.inOut",
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{60} {-40}, {-50} {30}"
+     ]
+    }
+   }
+  ]
+ },
+ "glow": {
+  "name": "Soft glow",
+  "cat": "light",
+  "svg": "fx-glow"
+ },
+ "backlight": {
+  "name": "Backlight",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at 50% 0%, rgba(255,245,220,.75), transparent 60%)",
+    "o": 1,
+    "blend": "screen"
+   }
+  ]
+ },
+ "prism": {
+  "name": "Prism",
+  "cat": "light",
+  "svg": "fx-rgbsplit",
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 30%, rgba(255,0,100,.25) 42%, rgba(0,255,200,.25) 52%, rgba(120,80,255,.25) 60%, transparent 72%)",
+    "o": 1,
+    "blend": "screen"
+   }
+  ]
+ },
+ "sparkle": {
+  "name": "Sparkle",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {1}, rgba(255,255,255,.4) {2}, transparent {4}), radial-gradient(circle, #fff 0 {1}, transparent {3})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{120} {140}, {170} {90}",
+    "loop": {
+     "d": 0.45,
+     "ease": "steps(2)",
+     "o": [
+      0.2,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "candle": {
+  "name": "Candle light",
+  "cat": "light",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.25
+   ],
+   [
+    "saturate",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 50% 70%, rgba(255,160,60,.45), transparent 60%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.15,
+     "ease": "none",
+     "o": [
+      0.6,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "god-rays": {
+  "name": "God rays",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(105deg, rgba(255,250,220,.22) 0 {16}, transparent {16} {60})",
+    "o": 1,
+    "blend": "screen",
+    "mask": "linear-gradient(180deg,#000,transparent 85%)",
+    "loop": {
+     "d": 5,
+     "ease": "sine.inOut",
+     "bgp": [
+      "{0} 0",
+      "{120} 0"
+     ]
+    }
+   }
+  ]
+ },
+ "tv-static": {
+  "name": "TV static",
+  "cat": "retro",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%222.8 0 0 0 -.9 2.8 0 0 0 -.9 2.8 0 0 0 -.9 0 0 0 0 1%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.6,
+    "blend": "hard-light",
+    "loop": {
+     "d": 0.12,
+     "ease": "steps(3)",
+     "bgp": [
+      "{0} {0}",
+      "{110} {70}"
+     ],
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.4
+   }
+  ]
+ },
+ "film-grain": {
+  "name": "Film grain",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%222.8 0 0 0 -.9 2.8 0 0 0 -.9 2.8 0 0 0 -.9 0 0 0 0 1%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.55,
+    "blend": "overlay",
+    "loop": {
+     "d": 0.16,
+     "ease": "steps(4)",
+     "bgp": [
+      "{0} {0}",
+      "{140} {90}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "super-8": {
+  "name": "Super 8",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ],
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "contrast",
+    1,
+    0.12
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%222.8 0 0 0 -.9 2.8 0 0 0 -.9 2.8 0 0 0 -.9 0 0 0 0 1%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.45,
+    "blend": "overlay",
+    "loop": {
+     "d": 0.16,
+     "ease": "steps(4)",
+     "bgp": [
+      "{0} {0}",
+      "{140} {90}"
+     ],
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75) 100%)",
+    "o": 1
+   },
+   {
+    "bg": "#000",
+    "o": 0.18,
+    "loop": {
+     "d": 0.08,
+     "ease": "none",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "x": 2,
+    "y": 3
+   },
+   "d": 0.08,
+   "ease": "steps(1)"
+  }
+ },
+ "scratches": {
+  "name": "Scratches",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg, transparent 0 {120}, rgba(255,255,255,.45) {120} {121}, transparent {121} {330}, rgba(0,0,0,.4) {330} {332}, transparent {332})",
+    "o": 1,
+    "size": "{520} 100%",
+    "loop": {
+     "d": 0.5,
+     "ease": "steps(5)",
+     "bgp": [
+      "{0} 0",
+      "{520} 0"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "camcorder": {
+  "name": "Camcorder",
+  "cat": "retro",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.2
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(#fff,#fff) {40} {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) {40} {40}/{4} {40} no-repeat, linear-gradient(#fff,#fff) right {40} top {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) right {40} top {40}/{4} {40} no-repeat, linear-gradient(#fff,#fff) left {40} bottom {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) left {40} bottom {40}/{4} {40} no-repeat, linear-gradient(#fff,#fff) right {40} bottom {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) right {40} bottom {40}/{4} {40} no-repeat",
+    "o": 0.85
+   },
+   {
+    "bg": "radial-gradient(circle at {70} {110}, #ff2a2a 0 {11}, transparent {12})",
+    "o": 1,
+    "loop": {
+     "d": 0.6,
+     "ease": "steps(1)",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "nineties": {
+  "name": "90s",
+  "cat": "retro",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.45
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.25
+   }
+  ]
+ },
+ "faded-print": {
+  "name": "Faded print",
+  "cat": "retro",
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.25
+   ],
+   [
+    "saturate",
+    1,
+    -0.35
+   ],
+   [
+    "sepia",
+    0,
+    0.25
+   ],
+   [
+    "brightness",
+    1,
+    0.06
+   ]
+  ]
+ },
+ "old-tv": {
+  "name": "Old TV",
+  "cat": "retro",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.7
+   ],
+   [
+    "contrast",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.85) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 1
+   },
+   {
+    "bg": "linear-gradient(180deg, transparent 45%, rgba(255,255,255,.18) 50%, transparent 55%)",
+    "o": 1,
+    "size": "100% 300%",
+    "loop": {
+     "d": 2.4,
+     "ease": "none",
+     "bgp": [
+      "0% 100%",
+      "0% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "sepia-dream": {
+  "name": "Sepia dream",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    -0.08
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, rgba(255,240,210,.25), transparent 70%)",
+    "o": 1,
+    "blend": "screen"
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75) 100%)",
+    "o": 0.8
+   }
+  ]
+ },
+ "ripple": {
+  "name": "Ripple",
+  "cat": "distort",
+  "svg": "fx-ripple"
+ },
+ "heat-haze": {
+  "name": "Heat haze",
+  "cat": "distort",
+  "svg": "fx-heat",
+  "loop": {
+   "to": {
+    "y": 2
+   },
+   "d": 0.3,
+   "ease": "sine.inOut"
+  }
+ },
+ "frosted": {
+  "name": "Frosted glass",
+  "cat": "distort",
+  "svg": "fx-frost",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.05
+   ]
+  ]
+ },
+ "jelly": {
+  "name": "Jelly",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sx": 1.06,
+    "sy": 0.95
+   },
+   "d": 0.22,
+   "ease": "sine.inOut"
+  }
+ },
+ "stretch": {
+  "name": "Stretch",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sy": 1.12
+   },
+   "d": 0.5,
+   "ease": "power2.inOut"
+  }
+ },
+ "wobble": {
+  "name": "Wobble",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "r": 3,
+    "sk": 4
+   },
+   "d": 0.18,
+   "ease": "sine.inOut"
+  }
+ },
+ "drunk": {
+  "name": "Drunk",
+  "cat": "distort",
+  "svg": "fx-mblur",
+  "loop": {
+   "to": {
+    "x": 18,
+    "r": 3
+   },
+   "d": 1.1,
+   "ease": "sine.inOut"
+  }
+ },
+ "squash": {
+  "name": "Squash",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sx": 1.12,
+    "sy": 0.9
+   },
+   "d": 0.3,
+   "ease": "power3.out"
+  }
+ },
+ "swing-cam": {
+  "name": "Swing cam",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "ry": 14
+   },
+   "d": 1.4,
+   "ease": "sine.inOut"
+  }
+ },
+ "tilt-cam": {
+  "name": "Tilt cam",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "rx": 12
+   },
+   "d": 1.4,
+   "ease": "sine.inOut"
+  }
+ },
+ "pixel-blocks": {
+  "name": "Pixel blocks",
+  "cat": "distort",
+  "svg": "fx-blocks"
+ },
+ "split-shift": {
+  "name": "Split shift",
+  "cat": "distort",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": -12
+   },
+   "d": 0.25,
+   "ease": "steps(1)"
+  }
+ },
+ "white-frame": {
+  "name": "White frame",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#fff,#fff) top/100% {28} no-repeat, linear-gradient(#fff,#fff) bottom/100% {28} no-repeat, linear-gradient(#fff,#fff) left/{28} 100% no-repeat, linear-gradient(#fff,#fff) right/{28} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "black-frame": {
+  "name": "Black frame",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#000,#000) top/100% {28} no-repeat, linear-gradient(#000,#000) bottom/100% {28} no-repeat, linear-gradient(#000,#000) left/{28} 100% no-repeat, linear-gradient(#000,#000) right/{28} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "polaroid": {
+  "name": "Polaroid",
+  "cat": "decor",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.15
+   ],
+   [
+    "contrast",
+    1,
+    -0.05
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(#f6f2ea,#f6f2ea) top/100% {34} no-repeat, linear-gradient(#f6f2ea,#f6f2ea) bottom/100% {150} no-repeat, linear-gradient(#f6f2ea,#f6f2ea) left/{34} 100% no-repeat, linear-gradient(#f6f2ea,#f6f2ea) right/{34} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "film-strip": {
+  "name": "Film strip",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#111,#111) left/{70} 100% no-repeat, linear-gradient(#111,#111) right/{70} 100% no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "repeating-linear-gradient(180deg, #e8e4d8 0 {26}, transparent {26} {60}) left {22} top 0/{26} 100% no-repeat, repeating-linear-gradient(180deg, #e8e4d8 0 {26}, transparent {26} {60}) right {22} top 0/{26} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "neon-frame": {
+  "name": "Neon frame",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#ff2bd6,#ff2bd6) top/100% {8} no-repeat, linear-gradient(#ff2bd6,#ff2bd6) bottom/100% {8} no-repeat, linear-gradient(#ff2bd6,#ff2bd6) left/{8} 100% no-repeat, linear-gradient(#ff2bd6,#ff2bd6) right/{8} 100% no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "linear-gradient(90deg, rgba(255,43,214,.55), transparent {50}, transparent calc(100% - {50}), rgba(255,43,214,.55)), linear-gradient(0deg, rgba(0,229,255,.55), transparent {50}, transparent calc(100% - {50}), rgba(0,229,255,.55))",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.8,
+     "ease": "sine.inOut",
+     "o": [
+      0.5,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "rounded-frame": {
+  "name": "Soft corners",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at {60} {60}, transparent {58}, #000 {60}) top left/{60} {60} no-repeat, radial-gradient(circle at 0 {60}, transparent {58}, #000 {60}) top right/{60} {60} no-repeat, radial-gradient(circle at {60} 0, transparent {58}, #000 {60}) bottom left/{60} {60} no-repeat, radial-gradient(circle at 0 0, transparent {58}, #000 {60}) bottom right/{60} {60} no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "viewfinder": {
+  "name": "Viewfinder",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 33.33% 0/{2} 100% no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 66.66% 0/{2} 100% no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 33.33%/100% {2} no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 66.66%/100% {2} no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "radial-gradient(circle at center, transparent {26}, rgba(255,255,255,.9) {27} {29}, transparent {30})",
+    "o": 1
+   }
+  ]
+ },
+ "stars": {
+  "name": "Twinkle stars",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "conic-gradient(from 45deg at 50% 50%, transparent 0 80deg, #fff 85deg 95deg, transparent 100deg 170deg, #fff 175deg 185deg, transparent 190deg 260deg, #fff 265deg 275deg, transparent 280deg 350deg, #fff 355deg 5deg, transparent 10deg)",
+    "o": 1,
+    "blend": "screen",
+    "size": "{140} {160}",
+    "mask": "radial-gradient(circle, #000 0 {6}, transparent {9})",
+    "loop": {
+     "d": 0.6,
+     "ease": "sine.inOut",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "hearts-glow": {
+  "name": "Pink glow",
+  "cat": "decor",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.15
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 15% 85%, rgba(255,90,160,.6), transparent 40%), radial-gradient(circle at 85% 15%, rgba(255,140,200,.5), transparent 40%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 1.5,
+     "ease": "sine.inOut",
+     "o": [
+      0.6,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "snow-globe": {
+  "name": "Snow globe",
+  "cat": "decor",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.04
+   ],
+   [
+    "saturate",
+    1,
+    -0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {3}, transparent {4}), radial-gradient(circle, rgba(255,255,255,.7) 0 {2}, transparent {3})",
+    "o": 0.9,
+    "size": "{160} {160}, {90} {110}",
+    "loop": {
+     "d": 4,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{-20} {160}, {15} {110}"
+     ],
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75) 100%)",
+    "o": 0.6
+   }
+  ]
+ },
+ "bubbles": {
+  "name": "Bubbles",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, transparent {9}, rgba(255,255,255,.7) {10} {11}, transparent {12}), radial-gradient(circle, transparent {5}, rgba(200,240,255,.6) {6} {7}, transparent {8})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{150} {170}, {90} {120}",
+    "loop": {
+     "d": 3.5,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {-170}, {-15} {-120}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "body-glow": {
+  "name": "Glow outline",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {6} #fff) drop-shadow(0 0 {16} rgba(120,200,255,.9))"
+ },
+ "body-neon": {
+  "name": "Neon outline",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {3} #fff) drop-shadow(0 0 {10} #ff2bd6) drop-shadow(0 0 {24} #ff2bd6)"
+ },
+ "body-aura": {
+  "name": "Aura",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {22} rgba(255,200,60,.95)) drop-shadow(0 0 {50} rgba(255,120,0,.7))",
+  "loop": {
+   "to": {
+    "s": 1.015
+   },
+   "d": 0.6,
+   "ease": "sine.inOut"
+  }
+ },
+ "body-shadow": {
+  "name": "Shadow copy",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({30} {14} 0 rgba(0,0,0,.6))"
+ },
+ "body-echo": {
+  "name": "Colour echo",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({-24} 0 0 rgba(255,0,140,.75)) drop-shadow({24} 0 0 rgba(0,220,255,.75))"
+ },
+ "body-fire": {
+  "name": "Fire aura",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 {-6} {8} #ffd23d) drop-shadow(0 {-14} {18} #ff6a00) drop-shadow(0 {-24} {30} rgba(220,30,0,.8))",
+  "loop": {
+   "to": {
+    "y": -2
+   },
+   "d": 0.12,
+   "ease": "none"
+  }
+ },
+ "body-ice": {
+  "name": "Ice outline",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {4} #e8fbff) drop-shadow(0 0 {14} #6fd3ff) drop-shadow(0 0 {30} rgba(40,120,255,.7))"
+ },
+ "body-pop": {
+  "name": "Sticker outline",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({4} 0 0 #fff) drop-shadow({-4} 0 0 #fff) drop-shadow(0 {4} 0 #fff) drop-shadow(0 {-4} 0 #fff) drop-shadow({8} {10} {6} rgba(0,0,0,.45))"
+ },
+ "chromatic-warm": {
+  "name": "Colour split warm",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "glitch-gold": {
+  "name": "Glitch gold",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(112,255,0,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-fast": {
+  "name": "Prism shake fast",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.03,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "chromatic-mono": {
+  "name": "Colour split mono",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "glitch-rose": {
+  "name": "Glitch rose",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(255,101,0,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-slow": {
+  "name": "Prism shake slow",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.085,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "chromatic-vivid": {
+  "name": "Colour split vivid",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "glitch-aqua": {
+  "name": "Glitch aqua",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(0,27,255,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-warm": {
+  "name": "Prism shake warm",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "chromatic-dim": {
+  "name": "Colour split dim",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "glitch-violet": {
+  "name": "Glitch violet",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(255,0,175,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-mono": {
+  "name": "Prism shake mono",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "chromatic-bright": {
+  "name": "Colour split bright",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "glitch-lime": {
+  "name": "Glitch lime",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(0,255,101,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-vivid": {
+  "name": "Prism shake vivid",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "chromatic-punchy": {
+  "name": "Colour split punchy",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "glitch-ember": {
+  "name": "Glitch ember",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(252,255,0,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-dim": {
+  "name": "Prism shake dim",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "chromatic-faded": {
+  "name": "Colour split faded",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "glitch-ice": {
+  "name": "Glitch ice",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(58,0,255,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-bright": {
+  "name": "Prism shake bright",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "glitch-mint": {
+  "name": "Glitch mint",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(0,176,255,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-punchy": {
+  "name": "Prism shake punchy",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "glitch-coral": {
+  "name": "Glitch coral",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(255,228,0,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "prism-shake-faded": {
+  "name": "Prism shake faded",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 9,
+    "y": -6
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "glitch-sky": {
+  "name": "Glitch sky",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.09,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(101,0,255,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.13,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "glitch-fast": {
+  "name": "Glitch fast",
+  "cat": "glitch",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": 16,
+    "sk": 7
+   },
+   "d": 0.054,
+   "ease": "steps(2)",
+   "yoyo": true
+  },
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, transparent 0 {34}, rgba(255,0,150,.22) {34} {38}, transparent {38} {96})",
+    "o": 1,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.078,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "shake-fast": {
+  "name": "Shake fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 10,
+    "y": -7,
+    "r": 0.8
+   },
+   "d": 0.03,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "earthquake-fast": {
+  "name": "Earthquake fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 24,
+    "y": 18,
+    "r": 2.2
+   },
+   "d": 0.024,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "handheld-fast": {
+  "name": "Handheld fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 7,
+    "y": 5,
+    "r": 0.7
+   },
+   "d": 0.78,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "zoom-pulse-fast": {
+  "name": "Zoom pulse fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.06
+   },
+   "d": 0.3,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "beat-pulse-fast": {
+  "name": "Beat pulse fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.138,
+   "ease": "power2.out",
+   "yoyo": true
+  }
+ },
+ "punch-fast": {
+  "name": "Punch zoom fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.2
+   },
+   "d": 0.096,
+   "ease": "power4.out",
+   "yoyo": true
+  }
+ },
+ "sway-fast": {
+  "name": "Camera sway fast",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "r": 2.5
+   },
+   "d": 0.72,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "shake-slow": {
+  "name": "Shake slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 10,
+    "y": -7,
+    "r": 0.8
+   },
+   "d": 0.085,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "earthquake-slow": {
+  "name": "Earthquake slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 24,
+    "y": 18,
+    "r": 2.2
+   },
+   "d": 0.068,
+   "ease": "none",
+   "yoyo": true
+  }
+ },
+ "handheld-slow": {
+  "name": "Handheld slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 7,
+    "y": 5,
+    "r": 0.7
+   },
+   "d": 2.21,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "zoom-pulse-slow": {
+  "name": "Zoom pulse slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.06
+   },
+   "d": 0.85,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "beat-pulse-slow": {
+  "name": "Beat pulse slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.391,
+   "ease": "power2.out",
+   "yoyo": true
+  }
+ },
+ "punch-slow": {
+  "name": "Punch zoom slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.2
+   },
+   "d": 0.272,
+   "ease": "power4.out",
+   "yoyo": true
+  }
+ },
+ "sway-slow": {
+  "name": "Camera sway slow",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "r": 2.5
+   },
+   "d": 2.04,
+   "ease": "sine.inOut",
+   "yoyo": true
+  }
+ },
+ "shake-warm": {
+  "name": "Shake warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 10,
+    "y": -7,
+    "r": 0.8
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "earthquake-warm": {
+  "name": "Earthquake warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 24,
+    "y": 18,
+    "r": 2.2
+   },
+   "d": 0.04,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "handheld-warm": {
+  "name": "Handheld warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 7,
+    "y": 5,
+    "r": 0.7
+   },
+   "d": 1.3,
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "zoom-pulse-warm": {
+  "name": "Zoom pulse warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.06
+   },
+   "d": 0.5,
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "beat-pulse-warm": {
+  "name": "Beat pulse warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.23,
+   "ease": "power2.out",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "punch-warm": {
+  "name": "Punch zoom warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "s": 1.2
+   },
+   "d": 0.16,
+   "ease": "power4.out",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "sway-warm": {
+  "name": "Camera sway warm",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "r": 2.5
+   },
+   "d": 1.2,
+   "ease": "sine.inOut",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "shake-mono": {
+  "name": "Shake mono",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 10,
+    "y": -7,
+    "r": 0.8
+   },
+   "d": 0.05,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "earthquake-mono": {
+  "name": "Earthquake mono",
+  "cat": "motion",
+  "loop": {
+   "to": {
+    "x": 24,
+    "y": 18,
+    "r": 2.2
+   },
+   "d": 0.04,
+   "ease": "none",
+   "yoyo": true
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "strobe-fast": {
+  "name": "Strobe fast",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "#ffffff",
+    "o": 0.85,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.042,
+     "ease": "steps(1)"
+    }
+   }
+  ]
+ },
+ "flicker-fast": {
+  "name": "Flicker fast",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "#000000",
+    "o": 0.4,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.03,
+     "ease": "none"
+    }
+   }
+  ]
+ },
+ "flash-fast": {
+  "name": "Flash fast",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "#ffffff",
+    "o": 0.9,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.21,
+     "ease": "power2.in"
+    }
+   }
+  ]
+ },
+ "color-flash-gold": {
+  "name": "Colour flash gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "linear-gradient(45deg,#73ff00,#c8ff00)",
+    "blend": "screen",
+    "o": 0.6,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.25,
+     "ease": "power2.in"
+    }
+   }
+  ]
+ },
+ "light-leak-gold": {
+  "name": "Light leak gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 15% 20%, rgba(255,216,40,.8), transparent 45%), radial-gradient(circle at 85% 72%, rgba(137,255,60,.55), transparent 42%)",
+    "blend": "screen",
+    "size": "140% 140%",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ],
+     "d": 3,
+     "ease": "sine.inOut"
+    }
+   }
+  ]
+ },
+ "lens-flare-gold": {
+  "name": "Lens flare gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 78% 22%, rgba(255,255,230,.95) 0 2%, rgba(255,233,120,.35) 6%, transparent 22%), radial-gradient(circle at 60% 45%, rgba(217,255,120,.3) 0 3%, transparent 7%), radial-gradient(circle at 40% 68%, rgba(197,255,150,.25) 0 5%, transparent 10%), radial-gradient(circle at 25% 85%, rgba(255,241,150,.2) 0 7%, transparent 13%)",
+    "blend": "screen",
+    "o": 1
+   }
+  ]
+ },
+ "sun-rays-gold": {
+  "name": "Sun rays gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "repeating-conic-gradient(from 200deg at 85% -10%, rgba(255,247,200,.32) 0 3deg, transparent 3deg 9deg)",
+    "o": 1,
+    "blend": "screen",
+    "mask": "linear-gradient(200deg,#000,transparent 75%)",
+    "loop": {
+     "d": 4,
+     "ease": "sine.inOut",
+     "o": [
+      0.6,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "light-sweep-fast": {
+  "name": "Light sweep fast",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "linear-gradient(110deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%)",
+    "o": 1,
+    "blend": "screen",
+    "size": "300% 100%",
+    "loop": {
+     "d": 1.08,
+     "ease": "power1.inOut",
+     "bgp": [
+      "100% 0%",
+      "0% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "warm-leak-gold": {
+  "name": "Warm leak gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 0% 50%, rgba(255,212,30,.85), transparent 55%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "160% 160%",
+    "loop": {
+     "d": 3.5,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 30%",
+      "0% 70%"
+     ]
+    }
+   }
+  ]
+ },
+ "cool-leak-gold": {
+  "name": "Cool leak gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 100% 20%, rgba(202,255,60,.8), transparent 50%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "160% 160%",
+    "loop": {
+     "d": 3.5,
+     "ease": "sine.inOut",
+     "bgp": [
+      "100% 0%",
+      "100% 60%"
+     ]
+    }
+   }
+  ]
+ },
+ "rainbow-leak-gold": {
+  "name": "Rainbow leak gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "linear-gradient(120deg, transparent 20%, rgba(101,255,0,.35) 35%, rgba(255,221,0,.35) 45%, rgba(220,255,0,.3) 55%, rgba(188,255,0,.35) 65%, transparent 80%)",
+    "o": 1,
+    "blend": "screen",
+    "size": "200% 200%",
+    "loop": {
+     "d": 3,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ]
+    }
+   }
+  ]
+ },
+ "bokeh-gold": {
+  "name": "Bokeh gold",
+  "cat": "light",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,239,150,.55) 0 {14}, transparent {18}), radial-gradient(circle, rgba(194,255,150,.4) 0 {22}, transparent {27})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{190} {170}, {310} {260}",
+    "loop": {
+     "d": 6,
+     "ease": "sine.inOut",
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{60} {-40}, {-50} {30}"
+     ]
+    }
+   }
+  ]
+ },
+ "crt-warm": {
+  "name": "CRT warm",
+  "cat": "retro",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.2
+   ],
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 1
+   }
+  ]
+ },
+ "scan-lines-warm": {
+  "name": "Scan lines warm",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.8
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "vhs-fast": {
+  "name": "VHS tracking fast",
+  "cat": "retro",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.3
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg, transparent 0%, rgba(255,255,255,.1) 44%, rgba(255,255,255,.3) 50%, rgba(255,255,255,.08) 53%, transparent 58%)",
+    "size": "100% 300%",
+    "o": 1,
+    "loop": {
+     "bgp": [
+      "0% 100%",
+      "0% 0%"
+     ],
+     "d": 1.92,
+     "ease": "none",
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.35
+   }
+  ]
+ },
+ "old-film-fast": {
+  "name": "Old film fast",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.75
+   ],
+   [
+    "contrast",
+    1,
+    0.15
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(90deg, transparent 0 {180}, rgba(255,255,255,.3) {180} {182}, transparent {182} {430})",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "0px 0px",
+      "{430} 0px"
+     ],
+     "d": 1.56,
+     "ease": "steps(9)",
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "#000000",
+    "o": 0.25,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.036,
+     "ease": "none"
+    }
+   }
+  ]
+ },
+ "tv-static-fast": {
+  "name": "TV static fast",
+  "cat": "retro",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%222.8 0 0 0 -.9 2.8 0 0 0 -.9 2.8 0 0 0 -.9 0 0 0 0 1%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.6,
+    "blend": "hard-light",
+    "loop": {
+     "d": 0.072,
+     "ease": "steps(3)",
+     "bgp": [
+      "{0} {0}",
+      "{110} {70}"
+     ],
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.4
+   }
+  ]
+ },
+ "film-grain-fast": {
+  "name": "Film grain fast",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%222.8 0 0 0 -.9 2.8 0 0 0 -.9 2.8 0 0 0 -.9 0 0 0 0 1%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.55,
+    "blend": "overlay",
+    "loop": {
+     "d": 0.096,
+     "ease": "steps(4)",
+     "bgp": [
+      "{0} {0}",
+      "{140} {90}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "super-8-fast": {
+  "name": "Super 8 fast",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ],
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "contrast",
+    1,
+    0.12
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%222.8 0 0 0 -.9 2.8 0 0 0 -.9 2.8 0 0 0 -.9 0 0 0 0 1%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.45,
+    "blend": "overlay",
+    "loop": {
+     "d": 0.096,
+     "ease": "steps(4)",
+     "bgp": [
+      "{0} {0}",
+      "{140} {90}"
+     ],
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75) 100%)",
+    "o": 1
+   },
+   {
+    "bg": "#000",
+    "o": 0.18,
+    "loop": {
+     "d": 0.048,
+     "ease": "none",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "x": 2,
+    "y": 3
+   },
+   "d": 0.048,
+   "ease": "steps(1)"
+  }
+ },
+ "scratches-fast": {
+  "name": "Scratches fast",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg, transparent 0 {120}, rgba(255,255,255,.45) {120} {121}, transparent {121} {330}, rgba(0,0,0,.4) {330} {332}, transparent {332})",
+    "o": 1,
+    "size": "{520} 100%",
+    "loop": {
+     "d": 0.3,
+     "ease": "steps(5)",
+     "bgp": [
+      "{0} 0",
+      "{520} 0"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "camcorder-gold": {
+  "name": "Camcorder gold",
+  "cat": "retro",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.2
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(#fff,#fff) {40} {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) {40} {40}/{4} {40} no-repeat, linear-gradient(#fff,#fff) right {40} top {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) right {40} top {40}/{4} {40} no-repeat, linear-gradient(#fff,#fff) left {40} bottom {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) left {40} bottom {40}/{4} {40} no-repeat, linear-gradient(#fff,#fff) right {40} bottom {40}/{40} {4} no-repeat, linear-gradient(#fff,#fff) right {40} bottom {40}/{4} {40} no-repeat",
+    "o": 0.85
+   },
+   {
+    "bg": "radial-gradient(circle at {70} {110}, #ffca2a 0 {11}, transparent {12})",
+    "o": 1,
+    "loop": {
+     "d": 0.6,
+     "ease": "steps(1)",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "nineties-warm": {
+  "name": "90s warm",
+  "cat": "retro",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.45
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.25
+   }
+  ]
+ },
+ "faded-print-warm": {
+  "name": "Faded print warm",
+  "cat": "retro",
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.25
+   ],
+   [
+    "saturate",
+    1,
+    -0.35
+   ],
+   [
+    "brightness",
+    1,
+    0.06
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "old-tv-fast": {
+  "name": "Old TV fast",
+  "cat": "retro",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.7
+   ],
+   [
+    "contrast",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.85) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 1
+   },
+   {
+    "bg": "linear-gradient(180deg, transparent 45%, rgba(255,255,255,.18) 50%, transparent 55%)",
+    "o": 1,
+    "size": "100% 300%",
+    "loop": {
+     "d": 1.44,
+     "ease": "none",
+     "bgp": [
+      "0% 100%",
+      "0% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "sepia-dream-gold": {
+  "name": "Sepia dream gold",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    -0.08
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, rgba(255,248,210,.25), transparent 70%)",
+    "o": 1,
+    "blend": "screen"
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75) 100%)",
+    "o": 0.8
+   }
+  ]
+ },
+ "crt-mono": {
+  "name": "CRT mono",
+  "cat": "retro",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.2
+   ],
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%), repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 1
+   }
+  ]
+ },
+ "scan-lines-mono": {
+  "name": "Scan lines mono",
+  "cat": "retro",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.8
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "vhs-slow": {
+  "name": "VHS tracking slow",
+  "cat": "retro",
+  "svg": "fx-rgbsplit",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.3
+   ],
+   [
+    "contrast",
+    1,
+    0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg, transparent 0%, rgba(255,255,255,.1) 44%, rgba(255,255,255,.3) 50%, rgba(255,255,255,.08) 53%, transparent 58%)",
+    "size": "100% 300%",
+    "o": 1,
+    "loop": {
+     "bgp": [
+      "0% 100%",
+      "0% 0%"
+     ],
+     "d": 5.44,
+     "ease": "none",
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.35
+   }
+  ]
+ },
+ "old-film-slow": {
+  "name": "Old film slow",
+  "cat": "retro",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.75
+   ],
+   [
+    "contrast",
+    1,
+    0.15
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(90deg, transparent 0 {180}, rgba(255,255,255,.3) {180} {182}, transparent {182} {430})",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "0px 0px",
+      "{430} 0px"
+     ],
+     "d": 4.42,
+     "ease": "steps(9)",
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "#000000",
+    "o": 0.25,
+    "loop": {
+     "o": [
+      0,
+      1
+     ],
+     "d": 0.102,
+     "ease": "none"
+    }
+   }
+  ]
+ },
+ "halation-warm": {
+  "name": "Halation warm",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "letterbox-warm": {
+  "name": "Cinema bars warm",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "halation-mono": {
+  "name": "Halation mono",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "letterbox-mono": {
+  "name": "Cinema bars mono",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "halation-vivid": {
+  "name": "Halation vivid",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "letterbox-vivid": {
+  "name": "Cinema bars vivid",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "halation-dim": {
+  "name": "Halation dim",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "letterbox-dim": {
+  "name": "Cinema bars dim",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "halation-bright": {
+  "name": "Halation bright",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "letterbox-bright": {
+  "name": "Cinema bars bright",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "halation-punchy": {
+  "name": "Halation punchy",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "letterbox-punchy": {
+  "name": "Cinema bars punchy",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "halation-faded": {
+  "name": "Halation faded",
+  "cat": "film",
+  "svg": "fx-halation",
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "letterbox-faded": {
+  "name": "Cinema bars faded",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 11%,transparent 11% 89%,#000 89%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "posterize-warm": {
+  "name": "Posterize warm",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "duotone-warm": {
+  "name": "Duotone warm",
+  "cat": "art",
+  "svg": "fx-duotone",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "halftone-warm": {
+  "name": "Halftone warm",
+  "cat": "art",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.6
+   ],
+   [
+    "contrast",
+    1,
+    0.3
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,0,0,.6) 30%, transparent 33%)",
+    "size": "{7} {7}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "pop-art-gold": {
+  "name": "Pop art gold",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.2
+   ],
+   [
+    "contrast",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(107,255,0,.45) 28%, transparent 31%)",
+    "size": "{9} {9}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "comic-warm": {
+  "name": "Comic warm",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.45
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "sketch-warm": {
+  "name": "Sketch warm",
+  "cat": "art",
+  "svg": "fx-sketch",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "emboss-warm": {
+  "name": "Emboss warm",
+  "cat": "art",
+  "svg": "fx-emboss",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "posterize-mono": {
+  "name": "Posterize mono",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "duotone-mono": {
+  "name": "Duotone mono",
+  "cat": "art",
+  "svg": "fx-duotone",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "halftone-mono": {
+  "name": "Halftone mono",
+  "cat": "art",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,0,0,.6) 30%, transparent 33%)",
+    "size": "{7} {7}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "pop-art-rose": {
+  "name": "Pop art rose",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.2
+   ],
+   [
+    "contrast",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,105,0,.45) 28%, transparent 31%)",
+    "size": "{9} {9}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "comic-mono": {
+  "name": "Comic mono",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.45
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "sketch-mono": {
+  "name": "Sketch mono",
+  "cat": "art",
+  "svg": "fx-sketch",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "emboss-mono": {
+  "name": "Emboss mono",
+  "cat": "art",
+  "svg": "fx-emboss",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "posterize-vivid": {
+  "name": "Posterize vivid",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "duotone-vivid": {
+  "name": "Duotone vivid",
+  "cat": "art",
+  "svg": "fx-duotone",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "halftone-vivid": {
+  "name": "Halftone vivid",
+  "cat": "art",
+  "f": [
+   [
+    "grayscale",
+    0,
+    0.6
+   ],
+   [
+    "contrast",
+    1,
+    0.3
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,0,0,.6) 30%, transparent 33%)",
+    "size": "{7} {7}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "pop-art-aqua": {
+  "name": "Pop art aqua",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.2
+   ],
+   [
+    "contrast",
+    1,
+    0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,22,255,.45) 28%, transparent 31%)",
+    "size": "{9} {9}",
+    "blend": "multiply",
+    "o": 1
+   }
+  ]
+ },
+ "comic-vivid": {
+  "name": "Comic vivid",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.45
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "sketch-vivid": {
+  "name": "Sketch vivid",
+  "cat": "art",
+  "svg": "fx-sketch",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "emboss-vivid": {
+  "name": "Emboss vivid",
+  "cat": "art",
+  "svg": "fx-emboss",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "posterize-dim": {
+  "name": "Posterize dim",
+  "cat": "art",
+  "svg": "fx-posterize",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "duotone-dim": {
+  "name": "Duotone dim",
+  "cat": "art",
+  "svg": "fx-duotone",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "sharpen-warm": {
+  "name": "Sharpen warm",
+  "cat": "lens",
+  "svg": "fx-sharpen",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "motion-blur-warm": {
+  "name": "Motion blur warm",
+  "cat": "lens",
+  "svg": "fx-mblur",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "wavy-warm": {
+  "name": "Wavy warm",
+  "cat": "lens",
+  "svg": "fx-wavy",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "tilt-shift-warm": {
+  "name": "Tilt shift warm",
+  "cat": "lens",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({7})",
+    "mask": "linear-gradient(180deg,#000 0%,transparent 34%,transparent 66%,#000 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "soft-edges-warm": {
+  "name": "Soft edges warm",
+  "cat": "lens",
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({10})",
+    "mask": "radial-gradient(ellipse at center, transparent 45%, #000 85%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "sharpen-mono": {
+  "name": "Sharpen mono",
+  "cat": "lens",
+  "svg": "fx-sharpen",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "motion-blur-mono": {
+  "name": "Motion blur mono",
+  "cat": "lens",
+  "svg": "fx-mblur",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "wavy-mono": {
+  "name": "Wavy mono",
+  "cat": "lens",
+  "svg": "fx-wavy",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "tilt-shift-mono": {
+  "name": "Tilt shift mono",
+  "cat": "lens",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({7})",
+    "mask": "linear-gradient(180deg,#000 0%,transparent 34%,transparent 66%,#000 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "soft-edges-mono": {
+  "name": "Soft edges mono",
+  "cat": "lens",
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({10})",
+    "mask": "radial-gradient(ellipse at center, transparent 45%, #000 85%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "sharpen-vivid": {
+  "name": "Sharpen vivid",
+  "cat": "lens",
+  "svg": "fx-sharpen",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "motion-blur-vivid": {
+  "name": "Motion blur vivid",
+  "cat": "lens",
+  "svg": "fx-mblur",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "wavy-vivid": {
+  "name": "Wavy vivid",
+  "cat": "lens",
+  "svg": "fx-wavy",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "tilt-shift-vivid": {
+  "name": "Tilt shift vivid",
+  "cat": "lens",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({7})",
+    "mask": "linear-gradient(180deg,#000 0%,transparent 34%,transparent 66%,#000 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "soft-edges-vivid": {
+  "name": "Soft edges vivid",
+  "cat": "lens",
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({10})",
+    "mask": "radial-gradient(ellipse at center, transparent 45%, #000 85%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "sharpen-dim": {
+  "name": "Sharpen dim",
+  "cat": "lens",
+  "svg": "fx-sharpen",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "motion-blur-dim": {
+  "name": "Motion blur dim",
+  "cat": "lens",
+  "svg": "fx-mblur",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "wavy-dim": {
+  "name": "Wavy dim",
+  "cat": "lens",
+  "svg": "fx-wavy",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "tilt-shift-dim": {
+  "name": "Tilt shift dim",
+  "cat": "lens",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({7})",
+    "mask": "linear-gradient(180deg,#000 0%,transparent 34%,transparent 66%,#000 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "soft-edges-dim": {
+  "name": "Soft edges dim",
+  "cat": "lens",
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({10})",
+    "mask": "radial-gradient(ellipse at center, transparent 45%, #000 85%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "sharpen-bright": {
+  "name": "Sharpen bright",
+  "cat": "lens",
+  "svg": "fx-sharpen",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "motion-blur-bright": {
+  "name": "Motion blur bright",
+  "cat": "lens",
+  "svg": "fx-mblur",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "wavy-bright": {
+  "name": "Wavy bright",
+  "cat": "lens",
+  "svg": "fx-wavy",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "tilt-shift-bright": {
+  "name": "Tilt shift bright",
+  "cat": "lens",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.25
+   ],
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({7})",
+    "mask": "linear-gradient(180deg,#000 0%,transparent 34%,transparent 66%,#000 100%)",
+    "o": 1
+   }
+  ]
+ },
+ "soft-edges-bright": {
+  "name": "Soft edges bright",
+  "cat": "lens",
+  "ov": [
+   {
+    "bg": "transparent",
+    "bf": "blur({10})",
+    "mask": "radial-gradient(ellipse at center, transparent 45%, #000 85%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "snow-fast": {
+  "name": "Snow fast",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 1.44,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "dust-gold": {
+  "name": "Falling dust gold",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,246,200,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,241,170,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-gold": {
+  "name": "Rain gold",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(241,255,210,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-slow": {
+  "name": "Snow slow",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 4.08,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "dust-rose": {
+  "name": "Falling dust rose",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,200,218,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,170,198,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-rose": {
+  "name": "Rain rose",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(255,216,210,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-warm": {
+  "name": "Snow warm",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "dust-aqua": {
+  "name": "Falling dust aqua",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(200,245,255,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(170,240,255,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-aqua": {
+  "name": "Rain aqua",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(210,226,255,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-mono": {
+  "name": "Snow mono",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "dust-violet": {
+  "name": "Falling dust violet",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(233,200,255,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(220,170,255,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-violet": {
+  "name": "Rain violet",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(255,210,253,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-vivid": {
+  "name": "Snow vivid",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "dust-lime": {
+  "name": "Falling dust lime",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(218,255,200,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(198,255,170,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-lime": {
+  "name": "Rain lime",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(210,255,216,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-dim": {
+  "name": "Snow dim",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "dust-ember": {
+  "name": "Falling dust ember",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,216,200,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,194,170,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-ember": {
+  "name": "Rain ember",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(255,244,210,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-bright": {
+  "name": "Snow bright",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "dust-ice": {
+  "name": "Falling dust ice",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(200,227,255,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(170,212,255,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-ice": {
+  "name": "Rain ice",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(210,212,255,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-punchy": {
+  "name": "Snow punchy",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "dust-mint": {
+  "name": "Falling dust mint",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(200,255,233,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(170,255,220,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-mint": {
+  "name": "Rain mint",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(210,253,255,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "snow-faded": {
+  "name": "Snow faded",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {2}, transparent {3}), radial-gradient(circle, rgba(255,255,255,.8) 0 {1}, transparent {2})",
+    "size": "{180} {180}, {90} {90}",
+    "o": 0.9,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{30} {180}, {-15} {90}"
+     ],
+     "d": 2.4,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ],
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "dust-coral": {
+  "name": "Falling dust coral",
+  "cat": "weather",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,210,200,.9) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,185,170,.6) 0 {1}, transparent {2})",
+    "size": "{140} {140}, {77} {77}",
+    "blend": "screen",
+    "o": 0.8,
+    "loop": {
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {140}, {-10} {77}"
+     ],
+     "d": 6,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "rain-coral": {
+  "name": "Rain coral",
+  "cat": "weather",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.12
+   ],
+   [
+    "saturate",
+    1,
+    -0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(100deg, transparent 46%, rgba(255,238,210,.55) 49%, transparent 52%)",
+    "size": "{36} {110}",
+    "o": 0.7,
+    "loop": {
+     "bgp": [
+      "{0} {0}",
+      "{-19} {110}"
+     ],
+     "d": 0.28,
+     "ease": "none",
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "negative-warm": {
+  "name": "Negative warm",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "neon-warm": {
+  "name": "Neon warm",
+  "cat": "color",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.6
+   ],
+   [
+    "contrast",
+    1,
+    0.35
+   ],
+   [
+    "brightness",
+    1,
+    0.08
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "infrared-warm": {
+  "name": "Thermal warm",
+  "cat": "color",
+  "svg": "fx-thermal",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "night-vision-warm": {
+  "name": "Night vision warm",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "negative-mono": {
+  "name": "Negative mono",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "neon-mono": {
+  "name": "Neon mono",
+  "cat": "color",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.6
+   ],
+   [
+    "contrast",
+    1,
+    0.35
+   ],
+   [
+    "brightness",
+    1,
+    0.08
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "infrared-mono": {
+  "name": "Thermal mono",
+  "cat": "color",
+  "svg": "fx-thermal",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "night-vision-mono": {
+  "name": "Night vision mono",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "negative-vivid": {
+  "name": "Negative vivid",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "neon-vivid": {
+  "name": "Neon vivid",
+  "cat": "color",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.35
+   ],
+   [
+    "brightness",
+    1,
+    0.08
+   ],
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "infrared-vivid": {
+  "name": "Thermal vivid",
+  "cat": "color",
+  "svg": "fx-thermal",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "night-vision-vivid": {
+  "name": "Night vision vivid",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "negative-dim": {
+  "name": "Negative dim",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "neon-dim": {
+  "name": "Neon dim",
+  "cat": "color",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.6
+   ],
+   [
+    "contrast",
+    1,
+    0.35
+   ],
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "infrared-dim": {
+  "name": "Thermal dim",
+  "cat": "color",
+  "svg": "fx-thermal",
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "night-vision-dim": {
+  "name": "Night vision dim",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    -0.25
+   ]
+  ]
+ },
+ "negative-bright": {
+  "name": "Negative bright",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "neon-bright": {
+  "name": "Neon bright",
+  "cat": "color",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.6
+   ],
+   [
+    "contrast",
+    1,
+    0.35
+   ],
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "infrared-bright": {
+  "name": "Thermal bright",
+  "cat": "color",
+  "svg": "fx-thermal",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "night-vision-bright": {
+  "name": "Night vision bright",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "brightness",
+    1,
+    0.2
+   ]
+  ]
+ },
+ "negative-punchy": {
+  "name": "Negative punchy",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "neon-punchy": {
+  "name": "Neon punchy",
+  "cat": "color",
+  "f": [
+   [
+    "saturate",
+    1,
+    1.6
+   ],
+   [
+    "brightness",
+    1,
+    0.08
+   ],
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "infrared-punchy": {
+  "name": "Thermal punchy",
+  "cat": "color",
+  "svg": "fx-thermal",
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "night-vision-punchy": {
+  "name": "Night vision punchy",
+  "cat": "color",
+  "svg": "fx-nightvision",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.38) 0 {2}, transparent {2} {5})",
+    "o": 0.5
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.8) 100%)",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "contrast",
+    1,
+    0.3
+   ]
+  ]
+ },
+ "negative-faded": {
+  "name": "Negative faded",
+  "cat": "color",
+  "f": [
+   [
+    "invert",
+    0,
+    1
+   ],
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "neon-faded": {
+  "name": "Neon faded",
+  "cat": "color",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.08
+   ],
+   [
+    "contrast",
+    1,
+    -0.2
+   ],
+   [
+    "saturate",
+    1,
+    -0.3
+   ]
+  ]
+ },
+ "fade-from-black-warm": {
+  "name": "Fade from black warm",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "fade-from-white-warm": {
+  "name": "Fade from white warm",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "flash-open-warm": {
+  "name": "Flash open warm",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.5,
+   "ease": "power3.out",
+   "at": "in"
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "iris-open-warm": {
+  "name": "Iris open warm",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.in",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "zoom-open-warm": {
+  "name": "Zoom open warm",
+  "cat": "intro",
+  "loop": {
+   "to": {
+    "s": 1.45
+   },
+   "d": 0.7,
+   "ease": "power3.out",
+   "at": "in"
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "blur-open-warm": {
+  "name": "Blur open warm",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "transparent",
+    "o": 1,
+    "bf": "blur({14})",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "slide-open-warm": {
+  "name": "Curtain open warm",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 50%,transparent 50%)",
+    "o": 1,
+    "size": "200% 100%",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.inOut",
+     "bgp": [
+      "100% 0%",
+      "0% 0%"
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "film-burn-in-gold": {
+  "name": "Film burn in gold",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 70% 40%, #fff 0 10%, rgba(255,223,60,.95) 30%, rgba(200,156,0,.9) 60%, #000 85%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.9,
+     "ease": "power1.in",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "glitch-open-warm": {
+  "name": "Glitch open warm",
+  "cat": "intro",
+  "svg": "fx-rgbsplit",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.5,
+     "ease": "steps(5)",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "x": 30,
+    "sk": 10
+   },
+   "d": 0.5,
+   "ease": "steps(5)",
+   "at": "in"
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "fade-from-black-mono": {
+  "name": "Fade from black mono",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "fade-from-white-mono": {
+  "name": "Fade from white mono",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "flash-open-mono": {
+  "name": "Flash open mono",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.5,
+   "ease": "power3.out",
+   "at": "in"
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "iris-open-mono": {
+  "name": "Iris open mono",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.in",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "zoom-open-mono": {
+  "name": "Zoom open mono",
+  "cat": "intro",
+  "loop": {
+   "to": {
+    "s": 1.45
+   },
+   "d": 0.7,
+   "ease": "power3.out",
+   "at": "in"
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "blur-open-mono": {
+  "name": "Blur open mono",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "transparent",
+    "o": 1,
+    "bf": "blur({14})",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "slide-open-mono": {
+  "name": "Curtain open mono",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 50%,transparent 50%)",
+    "o": 1,
+    "size": "200% 100%",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.inOut",
+     "bgp": [
+      "100% 0%",
+      "0% 0%"
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "film-burn-in-rose": {
+  "name": "Film burn in rose",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 70% 40%, #fff 0 10%, rgba(255,60,125,.95) 30%, rgba(200,0,77,.9) 60%, #000 85%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.9,
+     "ease": "power1.in",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ]
+ },
+ "glitch-open-mono": {
+  "name": "Glitch open mono",
+  "cat": "intro",
+  "svg": "fx-rgbsplit",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.5,
+     "ease": "steps(5)",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "x": 30,
+    "sk": 10
+   },
+   "d": 0.5,
+   "ease": "steps(5)",
+   "at": "in"
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "fade-from-black-vivid": {
+  "name": "Fade from black vivid",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "fade-from-white-vivid": {
+  "name": "Fade from white vivid",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "flash-open-vivid": {
+  "name": "Flash open vivid",
+  "cat": "intro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.out",
+     "o": [
+      1,
+      0
+     ],
+     "at": "in"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.12
+   },
+   "d": 0.5,
+   "ease": "power3.out",
+   "at": "in"
+  },
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "fade-to-black-warm": {
+  "name": "Fade to black warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "fade-to-white-warm": {
+  "name": "Fade to white warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "iris-close-warm": {
+  "name": "Iris close warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "zoom-close-warm": {
+  "name": "Zoom close warm",
+  "cat": "outro",
+  "loop": {
+   "to": {
+    "s": 1.45
+   },
+   "d": 0.7,
+   "ease": "power3.in",
+   "at": "out"
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "blur-close-warm": {
+  "name": "Blur close warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "transparent",
+    "o": 1,
+    "bf": "blur({14})",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "flash-close-warm": {
+  "name": "Flash close warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "curtain-close-warm": {
+  "name": "Curtain close warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 50%,transparent 50%)",
+    "o": 1,
+    "size": "200% 100%",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 0%"
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "tv-off-warm": {
+  "name": "TV off warm",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse 60% 3% at center, #fff 0 40%, #000 100%)",
+    "o": 1,
+    "loop": {
+     "d": 0.45,
+     "ease": "power3.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "sy": 0.04
+   },
+   "d": 0.45,
+   "ease": "power3.in",
+   "at": "out"
+  },
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "film-burn-out-gold": {
+  "name": "Film burn out gold",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 30% 60%, #fff 0 10%, rgba(255,223,60,.95) 30%, rgba(200,156,0,.9) 60%, #000 85%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.9,
+     "ease": "power1.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "fade-to-black-mono": {
+  "name": "Fade to black mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "fade-to-white-mono": {
+  "name": "Fade to white mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "iris-close-mono": {
+  "name": "Iris close mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "zoom-close-mono": {
+  "name": "Zoom close mono",
+  "cat": "outro",
+  "loop": {
+   "to": {
+    "s": 1.45
+   },
+   "d": 0.7,
+   "ease": "power3.in",
+   "at": "out"
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "blur-close-mono": {
+  "name": "Blur close mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "transparent",
+    "o": 1,
+    "bf": "blur({14})",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "flash-close-mono": {
+  "name": "Flash close mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.35,
+     "ease": "power2.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "curtain-close-mono": {
+  "name": "Curtain close mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 50%,transparent 50%)",
+    "o": 1,
+    "size": "200% 100%",
+    "loop": {
+     "d": 0.8,
+     "ease": "power2.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 0%"
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "tv-off-mono": {
+  "name": "TV off mono",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse 60% 3% at center, #fff 0 40%, #000 100%)",
+    "o": 1,
+    "loop": {
+     "d": 0.45,
+     "ease": "power3.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "sy": 0.04
+   },
+   "d": 0.45,
+   "ease": "power3.in",
+   "at": "out"
+  },
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "film-burn-out-rose": {
+  "name": "Film burn out rose",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 30% 60%, #fff 0 10%, rgba(255,60,125,.95) 30%, rgba(200,0,77,.9) 60%, #000 85%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.9,
+     "ease": "power1.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ]
+ },
+ "fade-to-black-vivid": {
+  "name": "Fade to black vivid",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 1,
+    "loop": {
+     "d": 0.8,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "fade-to-white-vivid": {
+  "name": "Fade to white vivid",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "#fff",
+    "o": 1,
+    "loop": {
+     "d": 0.7,
+     "ease": "power1.in",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "iris-close-vivid": {
+  "name": "Iris close vivid",
+  "cat": "outro",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 18%, #000 19%)",
+    "o": 1,
+    "loop": {
+     "d": 0.9,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ],
+     "at": "out"
+    }
+   }
+  ],
+  "f": [
+   [
+    "saturate",
+    1,
+    0.6
+   ]
+  ]
+ },
+ "disco-gold": {
+  "name": "Disco lights gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 20% 30%, rgba(110,255,0,.7), transparent 30%), radial-gradient(circle at 80% 25%, rgba(196,255,0,.7), transparent 30%), radial-gradient(circle at 50% 80%, rgba(255,224,0,.6), transparent 30%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "150% 150%",
+    "loop": {
+     "d": 1.2,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ]
+    }
+   }
+  ]
+ },
+ "rainbow-gold": {
+  "name": "Rainbow wash gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#65ff00,#ffd600,#ffe200,#f9ff00,#c4ff00,#93ff00,#65ff00)",
+    "o": 0.45,
+    "blend": "soft-light",
+    "size": "300% 100%",
+    "loop": {
+     "d": 2.5,
+     "ease": "none",
+     "bgp": [
+      "0% 0%",
+      "100% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "colour-strobe-gold": {
+  "name": "Colour strobe gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#6cff00 0 33%,#c8ff00 33% 66%,#ffe200 66%)",
+    "o": 0.55,
+    "blend": "screen",
+    "size": "300% 100%",
+    "loop": {
+     "d": 0.36,
+     "ease": "steps(3)",
+     "bgp": [
+      "0% 0%",
+      "150% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "spotlight-fast": {
+  "name": "Spotlight fast",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 16%, rgba(0,0,0,.82) 30%)",
+    "o": 1,
+    "size": "200% 140%",
+    "loop": {
+     "d": 0.96,
+     "ease": "sine.inOut",
+     "bgp": [
+      "10% 50%",
+      "90% 50%"
+     ]
+    }
+   }
+  ]
+ },
+ "lasers-gold": {
+  "name": "Lasers gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "repeating-conic-gradient(from 0deg at 50% 110%, rgba(224,255,0,.55) 0 1.2deg, transparent 1.2deg 9deg)",
+    "o": 0.8,
+    "blend": "screen",
+    "loop": {
+     "d": 0.6,
+     "ease": "steps(2)",
+     "o": [
+      0.4,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "confetti-gold": {
+  "name": "Confetti gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 12% 10%, #8bff3d 0 {13}, transparent {14}), radial-gradient(circle at 38% 30%, #ffe53d 0 {13}, transparent {14}), radial-gradient(circle at 66% 6%, #d2ff3d 0 {13}, transparent {14}), radial-gradient(circle at 86% 40%, #fcff5a 0 {13}, transparent {14}), radial-gradient(circle at 24% 70%, #c0ff6b 0 {13}, transparent {14}), radial-gradient(circle at 74% 76%, #ffda3d 0 {13}, transparent {14})",
+    "o": 1,
+    "size": "{340} {340}",
+    "loop": {
+     "d": 2.2,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}",
+      "{50} {340}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "glitter-gold": {
+  "name": "Glitter gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,255,255,.95) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,242,160,.9) 0 {1}, transparent {2})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{37} {41}, {53} {29}",
+    "loop": {
+     "d": 0.18,
+     "ease": "steps(1)",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "club-pulse-gold": {
+  "name": "Club pulse gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 30%, rgba(115,255,0,.55) 100%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.25,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.07
+   },
+   "d": 0.25,
+   "ease": "power2.out",
+   "yoyo": true
+  }
+ },
+ "party-flash-gold": {
+  "name": "Party flash gold",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(135deg,#73ff00,#ffe200,#c8ff00)",
+    "o": 0.6,
+    "blend": "screen",
+    "loop": {
+     "d": 0.12,
+     "ease": "steps(1)",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "neon-beat-gold": {
+  "name": "Neon beat gold",
+  "cat": "party",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(0deg, rgba(119,255,0,.5), transparent 40%, transparent 60%, rgba(199,255,0,.5))",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.3,
+     "ease": "power1.inOut",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "disco-rose": {
+  "name": "Disco lights rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 20% 30%, rgba(255,102,0,.7), transparent 30%), radial-gradient(circle at 80% 25%, rgba(255,17,0,.7), transparent 30%), radial-gradient(circle at 50% 80%, rgba(255,0,73,.6), transparent 30%)",
+    "o": 0.9,
+    "blend": "screen",
+    "size": "150% 150%",
+    "loop": {
+     "d": 1.2,
+     "ease": "sine.inOut",
+     "bgp": [
+      "0% 0%",
+      "100% 100%"
+     ]
+    }
+   }
+  ]
+ },
+ "rainbow-rose": {
+  "name": "Rainbow wash rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#ff7000,#ff0053,#ff0048,#ff0024,#ff1100,#ff4100,#ff7000)",
+    "o": 0.45,
+    "blend": "soft-light",
+    "size": "300% 100%",
+    "loop": {
+     "d": 2.5,
+     "ease": "none",
+     "bgp": [
+      "0% 0%",
+      "100% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "colour-strobe-rose": {
+  "name": "Colour strobe rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#ff6800 0 33%,#ff0c00 33% 66%,#ff0048 66%)",
+    "o": 0.55,
+    "blend": "screen",
+    "size": "300% 100%",
+    "loop": {
+     "d": 0.36,
+     "ease": "steps(3)",
+     "bgp": [
+      "0% 0%",
+      "150% 0%"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "spotlight-slow": {
+  "name": "Spotlight slow",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 0 16%, rgba(0,0,0,.82) 30%)",
+    "o": 1,
+    "size": "200% 140%",
+    "loop": {
+     "d": 2.72,
+     "ease": "sine.inOut",
+     "bgp": [
+      "10% 50%",
+      "90% 50%"
+     ]
+    }
+   }
+  ]
+ },
+ "lasers-rose": {
+  "name": "Lasers rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,0,12,.55) 0 1.2deg, transparent 1.2deg 9deg)",
+    "o": 0.8,
+    "blend": "screen",
+    "loop": {
+     "d": 0.6,
+     "ease": "steps(2)",
+     "o": [
+      0.4,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "confetti-rose": {
+  "name": "Confetti rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 12% 10%, #ff913d 0 {13}, transparent {14}), radial-gradient(circle at 38% 30%, #ff3d77 0 {13}, transparent {14}), radial-gradient(circle at 66% 6%, #ff4a3d 0 {13}, transparent {14}), radial-gradient(circle at 86% 40%, #ff5a73 0 {13}, transparent {14}), radial-gradient(circle at 24% 70%, #ff916b 0 {13}, transparent {14}), radial-gradient(circle at 74% 76%, #ff3d82 0 {13}, transparent {14})",
+    "o": 1,
+    "size": "{340} {340}",
+    "loop": {
+     "d": 2.2,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}",
+      "{50} {340}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "glitter-rose": {
+  "name": "Glitter rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,255,255,.95) 0 {1}, transparent {2}), radial-gradient(circle, rgba(255,160,189,.9) 0 {1}, transparent {2})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{37} {41}, {53} {29}",
+    "loop": {
+     "d": 0.18,
+     "ease": "steps(1)",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "club-pulse-rose": {
+  "name": "Club pulse rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at center, transparent 30%, rgba(255,98,0,.55) 100%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.25,
+     "ease": "power2.out",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ],
+  "loop": {
+   "to": {
+    "s": 1.07
+   },
+   "d": 0.25,
+   "ease": "power2.out",
+   "yoyo": true
+  }
+ },
+ "party-flash-rose": {
+  "name": "Party flash rose",
+  "cat": "party",
+  "ov": [
+   {
+    "bg": "linear-gradient(135deg,#ff6200,#ff0048,#ff0c00)",
+    "o": 0.6,
+    "blend": "screen",
+    "loop": {
+     "d": 0.12,
+     "ease": "steps(1)",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "neon-beat-rose": {
+  "name": "Neon beat rose",
+  "cat": "party",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.9
+   ],
+   [
+    "contrast",
+    1,
+    0.2
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(0deg, rgba(255,93,0,.5), transparent 40%, transparent 60%, rgba(255,14,0,.5))",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.3,
+     "ease": "power1.inOut",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "ripple-warm": {
+  "name": "Ripple warm",
+  "cat": "distort",
+  "svg": "fx-ripple",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "heat-haze-fast": {
+  "name": "Heat haze fast",
+  "cat": "distort",
+  "svg": "fx-heat",
+  "loop": {
+   "to": {
+    "y": 2
+   },
+   "d": 0.18,
+   "ease": "sine.inOut"
+  }
+ },
+ "frosted-warm": {
+  "name": "Frosted glass warm",
+  "cat": "distort",
+  "svg": "fx-frost",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.05
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "jelly-fast": {
+  "name": "Jelly fast",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sx": 1.06,
+    "sy": 0.95
+   },
+   "d": 0.132,
+   "ease": "sine.inOut"
+  }
+ },
+ "stretch-fast": {
+  "name": "Stretch fast",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sy": 1.12
+   },
+   "d": 0.3,
+   "ease": "power2.inOut"
+  }
+ },
+ "wobble-fast": {
+  "name": "Wobble fast",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "r": 3,
+    "sk": 4
+   },
+   "d": 0.108,
+   "ease": "sine.inOut"
+  }
+ },
+ "drunk-fast": {
+  "name": "Drunk fast",
+  "cat": "distort",
+  "svg": "fx-mblur",
+  "loop": {
+   "to": {
+    "x": 18,
+    "r": 3
+   },
+   "d": 0.66,
+   "ease": "sine.inOut"
+  }
+ },
+ "squash-fast": {
+  "name": "Squash fast",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sx": 1.12,
+    "sy": 0.9
+   },
+   "d": 0.18,
+   "ease": "power3.out"
+  }
+ },
+ "swing-cam-fast": {
+  "name": "Swing cam fast",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "ry": 14
+   },
+   "d": 0.84,
+   "ease": "sine.inOut"
+  }
+ },
+ "tilt-cam-fast": {
+  "name": "Tilt cam fast",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "rx": 12
+   },
+   "d": 0.84,
+   "ease": "sine.inOut"
+  }
+ },
+ "pixel-blocks-warm": {
+  "name": "Pixel blocks warm",
+  "cat": "distort",
+  "svg": "fx-blocks",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "split-shift-fast": {
+  "name": "Split shift fast",
+  "cat": "distort",
+  "svg": "fx-rgbsplit",
+  "loop": {
+   "to": {
+    "x": -12
+   },
+   "d": 0.15,
+   "ease": "steps(1)"
+  }
+ },
+ "ripple-mono": {
+  "name": "Ripple mono",
+  "cat": "distort",
+  "svg": "fx-ripple",
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "heat-haze-slow": {
+  "name": "Heat haze slow",
+  "cat": "distort",
+  "svg": "fx-heat",
+  "loop": {
+   "to": {
+    "y": 2
+   },
+   "d": 0.51,
+   "ease": "sine.inOut"
+  }
+ },
+ "frosted-mono": {
+  "name": "Frosted glass mono",
+  "cat": "distort",
+  "svg": "fx-frost",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.05
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "jelly-slow": {
+  "name": "Jelly slow",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sx": 1.06,
+    "sy": 0.95
+   },
+   "d": 0.374,
+   "ease": "sine.inOut"
+  }
+ },
+ "stretch-slow": {
+  "name": "Stretch slow",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "sy": 1.12
+   },
+   "d": 0.85,
+   "ease": "power2.inOut"
+  }
+ },
+ "wobble-slow": {
+  "name": "Wobble slow",
+  "cat": "distort",
+  "loop": {
+   "to": {
+    "r": 3,
+    "sk": 4
+   },
+   "d": 0.306,
+   "ease": "sine.inOut"
+  }
+ },
+ "white-frame-warm": {
+  "name": "White frame warm",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#fff,#fff) top/100% {28} no-repeat, linear-gradient(#fff,#fff) bottom/100% {28} no-repeat, linear-gradient(#fff,#fff) left/{28} 100% no-repeat, linear-gradient(#fff,#fff) right/{28} 100% no-repeat",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "black-frame-warm": {
+  "name": "Black frame warm",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#000,#000) top/100% {28} no-repeat, linear-gradient(#000,#000) bottom/100% {28} no-repeat, linear-gradient(#000,#000) left/{28} 100% no-repeat, linear-gradient(#000,#000) right/{28} 100% no-repeat",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "polaroid-warm": {
+  "name": "Polaroid warm",
+  "cat": "decor",
+  "f": [
+   [
+    "contrast",
+    1,
+    -0.05
+   ],
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(#f6f2ea,#f6f2ea) top/100% {34} no-repeat, linear-gradient(#f6f2ea,#f6f2ea) bottom/100% {150} no-repeat, linear-gradient(#f6f2ea,#f6f2ea) left/{34} 100% no-repeat, linear-gradient(#f6f2ea,#f6f2ea) right/{34} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "film-strip-gold": {
+  "name": "Film strip gold",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#111,#111) left/{70} 100% no-repeat, linear-gradient(#111,#111) right/{70} 100% no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "repeating-linear-gradient(180deg, #e8e6d8 0 {26}, transparent {26} {60}) left {22} top 0/{26} 100% no-repeat, repeating-linear-gradient(180deg, #e8e6d8 0 {26}, transparent {26} {60}) right {22} top 0/{26} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "neon-frame-gold": {
+  "name": "Neon frame gold",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#8fff2b,#8fff2b) top/100% {8} no-repeat, linear-gradient(#8fff2b,#8fff2b) bottom/100% {8} no-repeat, linear-gradient(#8fff2b,#8fff2b) left/{8} 100% no-repeat, linear-gradient(#8fff2b,#8fff2b) right/{8} 100% no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "linear-gradient(90deg, rgba(143,255,43,.55), transparent {50}, transparent calc(100% - {50}), rgba(143,255,43,.55)), linear-gradient(0deg, rgba(200,255,0,.55), transparent {50}, transparent calc(100% - {50}), rgba(200,255,0,.55))",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.8,
+     "ease": "sine.inOut",
+     "o": [
+      0.5,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "rounded-frame-warm": {
+  "name": "Soft corners warm",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at {60} {60}, transparent {58}, #000 {60}) top left/{60} {60} no-repeat, radial-gradient(circle at 0 {60}, transparent {58}, #000 {60}) top right/{60} {60} no-repeat, radial-gradient(circle at {60} 0, transparent {58}, #000 {60}) bottom left/{60} {60} no-repeat, radial-gradient(circle at 0 0, transparent {58}, #000 {60}) bottom right/{60} {60} no-repeat",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "viewfinder-warm": {
+  "name": "Viewfinder warm",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 33.33% 0/{2} 100% no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 66.66% 0/{2} 100% no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 33.33%/100% {2} no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 66.66%/100% {2} no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "radial-gradient(circle at center, transparent {26}, rgba(255,255,255,.9) {27} {29}, transparent {30})",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "sepia",
+    0,
+    0.35
+   ]
+  ]
+ },
+ "stars-fast": {
+  "name": "Twinkle stars fast",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "conic-gradient(from 45deg at 50% 50%, transparent 0 80deg, #fff 85deg 95deg, transparent 100deg 170deg, #fff 175deg 185deg, transparent 190deg 260deg, #fff 265deg 275deg, transparent 280deg 350deg, #fff 355deg 5deg, transparent 10deg)",
+    "o": 1,
+    "blend": "screen",
+    "size": "{140} {160}",
+    "mask": "radial-gradient(circle, #000 0 {6}, transparent {9})",
+    "loop": {
+     "d": 0.36,
+     "ease": "sine.inOut",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "hearts-glow-gold": {
+  "name": "Pink glow gold",
+  "cat": "decor",
+  "f": [
+   [
+    "saturate",
+    1,
+    0.15
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at 15% 85%, rgba(158,255,90,.6), transparent 40%), radial-gradient(circle at 85% 15%, rgba(189,255,140,.5), transparent 40%)",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 1.5,
+     "ease": "sine.inOut",
+     "o": [
+      0.6,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "snow-globe-fast": {
+  "name": "Snow globe fast",
+  "cat": "decor",
+  "f": [
+   [
+    "brightness",
+    1,
+    0.04
+   ],
+   [
+    "saturate",
+    1,
+    -0.1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, #fff 0 {3}, transparent {4}), radial-gradient(circle, rgba(255,255,255,.7) 0 {2}, transparent {3})",
+    "o": 0.9,
+    "size": "{160} {160}, {90} {110}",
+    "loop": {
+     "d": 2.4,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{-20} {160}, {15} {110}"
+     ],
+     "yoyo": false
+    }
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.75) 100%)",
+    "o": 0.6
+   }
+  ]
+ },
+ "bubbles-gold": {
+  "name": "Bubbles gold",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, transparent {9}, rgba(255,255,255,.7) {10} {11}, transparent {12}), radial-gradient(circle, transparent {5}, rgba(242,255,200,.6) {6} {7}, transparent {8})",
+    "o": 1,
+    "blend": "screen",
+    "size": "{150} {170}, {90} {120}",
+    "loop": {
+     "d": 3.5,
+     "ease": "none",
+     "bgp": [
+      "{0} {0}, {0} {0}",
+      "{20} {-170}, {-15} {-120}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "white-frame-mono": {
+  "name": "White frame mono",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#fff,#fff) top/100% {28} no-repeat, linear-gradient(#fff,#fff) bottom/100% {28} no-repeat, linear-gradient(#fff,#fff) left/{28} 100% no-repeat, linear-gradient(#fff,#fff) right/{28} 100% no-repeat",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "black-frame-mono": {
+  "name": "Black frame mono",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#000,#000) top/100% {28} no-repeat, linear-gradient(#000,#000) bottom/100% {28} no-repeat, linear-gradient(#000,#000) left/{28} 100% no-repeat, linear-gradient(#000,#000) right/{28} 100% no-repeat",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "polaroid-mono": {
+  "name": "Polaroid mono",
+  "cat": "decor",
+  "f": [
+   [
+    "sepia",
+    0,
+    0.15
+   ],
+   [
+    "contrast",
+    1,
+    -0.05
+   ],
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ],
+  "ov": [
+   {
+    "bg": "linear-gradient(#f6f2ea,#f6f2ea) top/100% {34} no-repeat, linear-gradient(#f6f2ea,#f6f2ea) bottom/100% {150} no-repeat, linear-gradient(#f6f2ea,#f6f2ea) left/{34} 100% no-repeat, linear-gradient(#f6f2ea,#f6f2ea) right/{34} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "film-strip-rose": {
+  "name": "Film strip rose",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#111,#111) left/{70} 100% no-repeat, linear-gradient(#111,#111) right/{70} 100% no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "repeating-linear-gradient(180deg, #e8d8dd 0 {26}, transparent {26} {60}) left {22} top 0/{26} 100% no-repeat, repeating-linear-gradient(180deg, #e8d8dd 0 {26}, transparent {26} {60}) right {22} top 0/{26} 100% no-repeat",
+    "o": 1
+   }
+  ]
+ },
+ "neon-frame-rose": {
+  "name": "Neon frame rose",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(#ff782b,#ff782b) top/100% {8} no-repeat, linear-gradient(#ff782b,#ff782b) bottom/100% {8} no-repeat, linear-gradient(#ff782b,#ff782b) left/{8} 100% no-repeat, linear-gradient(#ff782b,#ff782b) right/{8} 100% no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "linear-gradient(90deg, rgba(255,120,43,.55), transparent {50}, transparent calc(100% - {50}), rgba(255,120,43,.55)), linear-gradient(0deg, rgba(255,12,0,.55), transparent {50}, transparent calc(100% - {50}), rgba(255,12,0,.55))",
+    "o": 1,
+    "blend": "screen",
+    "loop": {
+     "d": 0.8,
+     "ease": "sine.inOut",
+     "o": [
+      0.5,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "rounded-frame-mono": {
+  "name": "Soft corners mono",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle at {60} {60}, transparent {58}, #000 {60}) top left/{60} {60} no-repeat, radial-gradient(circle at 0 {60}, transparent {58}, #000 {60}) top right/{60} {60} no-repeat, radial-gradient(circle at {60} 0, transparent {58}, #000 {60}) bottom left/{60} {60} no-repeat, radial-gradient(circle at 0 0, transparent {58}, #000 {60}) bottom right/{60} {60} no-repeat",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "viewfinder-mono": {
+  "name": "Viewfinder mono",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 33.33% 0/{2} 100% no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 66.66% 0/{2} 100% no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 33.33%/100% {2} no-repeat, linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) 0 66.66%/100% {2} no-repeat",
+    "o": 1
+   },
+   {
+    "bg": "radial-gradient(circle at center, transparent {26}, rgba(255,255,255,.9) {27} {29}, transparent {30})",
+    "o": 1
+   }
+  ],
+  "f": [
+   [
+    "grayscale",
+    0,
+    1
+   ]
+  ]
+ },
+ "stars-slow": {
+  "name": "Twinkle stars slow",
+  "cat": "decor",
+  "ov": [
+   {
+    "bg": "conic-gradient(from 45deg at 50% 50%, transparent 0 80deg, #fff 85deg 95deg, transparent 100deg 170deg, #fff 175deg 185deg, transparent 190deg 260deg, #fff 265deg 275deg, transparent 280deg 350deg, #fff 355deg 5deg, transparent 10deg)",
+    "o": 1,
+    "blend": "screen",
+    "size": "{140} {160}",
+    "mask": "radial-gradient(circle, #000 0 {6}, transparent {9})",
+    "loop": {
+     "d": 1.02,
+     "ease": "sine.inOut",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "body-glow-gold": {
+  "name": "Glow outline gold",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {6} #fff) drop-shadow(0 0 {16} rgba(220,255,120,.9))"
+ },
+ "body-neon-gold": {
+  "name": "Neon outline gold",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {3} #fff) drop-shadow(0 0 {10} #8fff2b) drop-shadow(0 0 {24} #8fff2b)"
+ },
+ "body-aura-gold": {
+  "name": "Aura gold",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {22} rgba(255,227,60,.95)) drop-shadow(0 0 {50} rgba(255,209,0,.7))",
+  "loop": {
+   "to": {
+    "s": 1.015
+   },
+   "d": 0.6,
+   "ease": "sine.inOut"
+  }
+ },
+ "body-echo-gold": {
+  "name": "Colour echo gold",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({-24} 0 0 rgba(110,255,0,.75)) drop-shadow({24} 0 0 rgba(199,255,0,.75))"
+ },
+ "body-fire-gold": {
+  "name": "Fire aura gold",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 {-6} {8} #ffe53d) drop-shadow(0 {-14} {18} #ffcf00) drop-shadow(0 {-24} {30} rgba(220,170,0,.8))",
+  "loop": {
+   "to": {
+    "y": -2
+   },
+   "d": 0.12,
+   "ease": "none"
+  }
+ },
+ "body-ice-gold": {
+  "name": "Ice outline gold",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {4} #e8fbff) drop-shadow(0 0 {14} #dcff6f) drop-shadow(0 0 {30} rgba(192,255,40,.7))"
+ },
+ "body-glow-rose": {
+  "name": "Glow outline rose",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {6} #fff) drop-shadow(0 0 {16} rgba(255,133,120,.9))"
+ },
+ "body-neon-rose": {
+  "name": "Neon outline rose",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {3} #fff) drop-shadow(0 0 {10} #ff782b) drop-shadow(0 0 {24} #ff782b)"
+ },
+ "body-aura-rose": {
+  "name": "Aura rose",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {22} rgba(255,60,120,.95)) drop-shadow(0 0 {50} rgba(255,0,88,.7))",
+  "loop": {
+   "to": {
+    "s": 1.015
+   },
+   "d": 0.6,
+   "ease": "sine.inOut"
+  }
+ },
+ "body-echo-rose": {
+  "name": "Colour echo rose",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({-24} 0 0 rgba(255,102,0,.75)) drop-shadow({24} 0 0 rgba(255,14,0,.75))"
+ },
+ "body-fire-rose": {
+  "name": "Fire aura rose",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 {-6} {8} #ff3d77) drop-shadow(0 {-14} {18} #ff005a) drop-shadow(0 {-24} {30} rgba(220,0,87,.8))",
+  "loop": {
+   "to": {
+    "y": -2
+   },
+   "d": 0.12,
+   "ease": "none"
+  }
+ },
+ "body-ice-rose": {
+  "name": "Ice outline rose",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {4} #e8fbff) drop-shadow(0 0 {14} #ff7a6f) drop-shadow(0 0 {30} rgba(255,67,40,.7))"
+ },
+ "body-glow-aqua": {
+  "name": "Glow outline aqua",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {6} #fff) drop-shadow(0 0 {16} rgba(120,175,255,.9))"
+ },
+ "body-neon-aqua": {
+  "name": "Neon outline aqua",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {3} #fff) drop-shadow(0 0 {10} #2b48ff) drop-shadow(0 0 {24} #2b48ff)"
+ },
+ "body-aura-aqua": {
+  "name": "Aura aqua",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {22} rgba(60,218,255,.95)) drop-shadow(0 0 {50} rgba(0,216,255,.7))",
+  "loop": {
+   "to": {
+    "s": 1.015
+   },
+   "d": 0.6,
+   "ease": "sine.inOut"
+  }
+ },
+ "body-echo-aqua": {
+  "name": "Colour echo aqua",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({-24} 0 0 rgba(0,25,255,.75)) drop-shadow({24} 0 0 rgba(0,114,255,.75))"
+ },
+ "body-fire-aqua": {
+  "name": "Fire aura aqua",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 {-6} {8} #3dd8ff) drop-shadow(0 {-14} {18} #00daff) drop-shadow(0 {-24} {30} rgba(0,197,220,.8))",
+  "loop": {
+   "to": {
+    "y": -2
+   },
+   "d": 0.12,
+   "ease": "none"
+  }
+ },
+ "body-ice-aqua": {
+  "name": "Ice outline aqua",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {4} #e8fbff) drop-shadow(0 0 {14} #6facff) drop-shadow(0 0 {30} rgba(40,120,255,.7))"
+ },
+ "body-glow-violet": {
+  "name": "Glow outline violet",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {6} #fff) drop-shadow(0 0 {16} rgba(255,120,253,.9))"
+ },
+ "body-neon-violet": {
+  "name": "Neon outline violet",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {3} #fff) drop-shadow(0 0 {10} #ff2bc4) drop-shadow(0 0 {24} #ff2bc4)"
+ },
+ "body-aura-violet": {
+  "name": "Aura violet",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow(0 0 {22} rgba(178,60,255,.95)) drop-shadow(0 0 {50} rgba(146,0,255,.7))",
+  "loop": {
+   "to": {
+    "s": 1.015
+   },
+   "d": 0.6,
+   "ease": "sine.inOut"
+  }
+ },
+ "body-echo-violet": {
+  "name": "Colour echo violet",
+  "cat": "body",
+  "body": true,
+  "fs": "drop-shadow({-24} 0 0 rgba(255,0,174,.75)) drop-shadow({24} 0 0 rgba(248,0,255,.75))"
+ },
+ "tx-paper": {
+  "name": "Paper",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.55,
+    "blend": "multiply",
+    "size": "{220} {220}"
+   }
+  ]
+ },
+ "tx-rough-paper": {
+  "name": "Rough paper",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.45%22 numOctaves=%224%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.8 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.6,
+    "blend": "overlay",
+    "size": "{220} {220}"
+   }
+  ]
+ },
+ "tx-canvas": {
+  "name": "Canvas",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 {1}, transparent {1} {3}), repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 {1}, transparent {1} {3})",
+    "o": 0.8,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-linen": {
+  "name": "Linen weave",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 {1}, transparent {1} {4}), repeating-linear-gradient(-45deg, rgba(0,0,0,.12) 0 {1}, transparent {1} {4})",
+    "o": 1,
+    "blend": "overlay"
+   }
+  ]
+ },
+ "tx-halftone": {
+  "name": "Halftone",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,0,0,.55) 30%, transparent 34%)",
+    "size": "{7} {7}",
+    "o": 0.6,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-big-dots": {
+  "name": "Big dots",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(0,0,0,.5) 30%, transparent 34%)",
+    "size": "{16} {16}",
+    "o": 0.5,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-scanlines": {
+  "name": "Scan lines",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 {1}, transparent {1} {4})",
+    "o": 1
+   }
+  ]
+ },
+ "tx-moving-lines": {
+  "name": "Moving lines",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 {2}, transparent {2} {6})",
+    "o": 1,
+    "size": "100% {6}",
+    "loop": {
+     "d": 0.6,
+     "ease": "none",
+     "bgp": [
+      "0 0",
+      "0 {6}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "tx-grid": {
+  "name": "Grid paper",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(80,140,255,.35) {1}, transparent {1}), linear-gradient(90deg, rgba(80,140,255,.35) {1}, transparent {1})",
+    "size": "{24} {24}",
+    "o": 0.7,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-crosshatch": {
+  "name": "Crosshatch",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(45deg, rgba(0,0,0,.25) 0 {1}, transparent {1} {5}), repeating-linear-gradient(-45deg, rgba(0,0,0,.25) 0 {1}, transparent {1} {5})",
+    "o": 0.9,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-stripes": {
+  "name": "Soft stripes",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(90deg, rgba(255,255,255,.1) 0 {10}, transparent {10} {20})",
+    "o": 1,
+    "blend": "overlay"
+   }
+  ]
+ },
+ "tx-diagonal": {
+  "name": "Diagonal lines",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(135deg, rgba(0,0,0,.2) 0 {2}, transparent {2} {9})",
+    "o": 1,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-noise-fine": {
+  "name": "Fine noise",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.95%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.5,
+    "blend": "overlay",
+    "size": "{220} {220}",
+    "loop": {
+     "d": 0.4,
+     "ease": "steps(4)",
+     "bgp": [
+      "0 0",
+      "{220} {140}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "tx-noise-heavy": {
+  "name": "Heavy noise",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.7%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2.2 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.7,
+    "blend": "overlay",
+    "size": "{220} {220}",
+    "loop": {
+     "d": 0.3,
+     "ease": "steps(3)",
+     "bgp": [
+      "0 0",
+      "{220} {90}"
+     ],
+     "yoyo": false
+    }
+   }
+  ]
+ },
+ "tx-concrete": {
+  "name": "Concrete",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.25%22 numOctaves=%225%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.55,
+    "blend": "soft-light",
+    "size": "{220} {220}"
+   }
+  ]
+ },
+ "tx-cloth": {
+  "name": "Cloth",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 {2}, transparent {2} {3}), repeating-linear-gradient(90deg, rgba(0,0,0,.1) 0 {2}, transparent {2} {3})",
+    "o": 1,
+    "blend": "overlay"
+   }
+  ]
+ },
+ "tx-mosaic": {
+  "name": "Mosaic tiles",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(0,0,0,.35) {2}, transparent {2}), linear-gradient(90deg, rgba(0,0,0,.35) {2}, transparent {2})",
+    "size": "{14} {14}",
+    "o": 0.8,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-glass": {
+  "name": "Frosted glass",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.6%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 0.9 0%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E')",
+    "o": 0.5,
+    "blend": "screen",
+    "size": "{220} {220}",
+    "bf": "blur({3})"
+   }
+  ]
+ },
+ "tx-screen-door": {
+  "name": "Screen door",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, transparent 55%, rgba(0,0,0,.35) 60%)",
+    "size": "{4} {4}",
+    "o": 1
+   }
+  ]
+ },
+ "tx-ripple-lines": {
+  "name": "Ripple lines",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.12) 0 {2}, transparent {2} {10})",
+    "o": 1,
+    "blend": "overlay"
+   }
+  ]
+ },
+ "tx-wood": {
+  "name": "Wood grain",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "repeating-linear-gradient(95deg, rgba(120,70,20,.22) 0 {3}, rgba(160,100,40,.1) {3} {9}, rgba(90,50,10,.2) {9} {11})",
+    "o": 0.9,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-blueprint": {
+  "name": "Blueprint",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(255,255,255,.3) {1}, transparent {1}), linear-gradient(90deg, rgba(255,255,255,.3) {1}, transparent {1}), linear-gradient(rgba(20,70,160,.55), rgba(20,70,160,.55))",
+    "size": "{20} {20}, {20} {20}, 100% 100%",
+    "o": 0.8,
+    "blend": "multiply"
+   }
+  ]
+ },
+ "tx-sparkle-dust": {
+  "name": "Sparkle dust",
+  "cat": "texture",
+  "ov": [
+   {
+    "bg": "radial-gradient(circle, rgba(255,255,255,.9) 0 {1}, transparent {2})",
+    "size": "{37} {29}",
+    "o": 0.7,
+    "blend": "screen",
+    "loop": {
+     "d": 1.2,
+     "ease": "steps(6)",
+     "o": [
+      0.3,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "fm-scope": {
+  "name": "Widescreen 2.39",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 14%,transparent 14% 86%,#000 86%)",
+    "o": 1
+   }
+  ]
+ },
+ "fm-thin-bars": {
+  "name": "Thin bars",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(180deg,#000 0 6%,transparent 6% 94%,#000 94%)",
+    "o": 1
+   }
+  ]
+ },
+ "fm-side-bars": {
+  "name": "Side bars",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 10%,transparent 10% 90%,#000 90%)",
+    "o": 1
+   }
+  ]
+ },
+ "fm-flicker": {
+  "name": "Projector flicker",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "#000",
+    "o": 0.18,
+    "loop": {
+     "d": 0.12,
+     "ease": "steps(2)",
+     "o": [
+      0,
+      1
+     ]
+    }
+   }
+  ]
+ },
+ "fm-projector": {
+  "name": "Projector light",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "radial-gradient(ellipse at center, rgba(255,240,200,.35), transparent 60%, rgba(0,0,0,.55) 100%)",
+    "o": 1,
+    "blend": "soft-light"
+   }
+  ]
+ },
+ "fm-gate-weave": {
+  "name": "Gate weave",
+  "cat": "film",
+  "loop": {
+   "to": {
+    "x": 4,
+    "y": 3
+   },
+   "d": 0.35,
+   "ease": "sine.inOut"
+  }
+ },
+ "fm-sprockets": {
+  "name": "Film strip",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(90deg,#000 0 6%,transparent 6% 94%,#000 94%)",
+    "o": 1
+   },
+   {
+    "bg": "linear-gradient(90deg, transparent 1.8%, rgba(255,255,255,.85) 1.8% 4.2%, transparent 4.2% 95.8%, rgba(255,255,255,.85) 95.8% 98.2%, transparent 98.2%)",
+    "size": "100% {40}",
+    "o": 0.9,
+    "mask": "repeating-linear-gradient(180deg, #000 0 {22}, transparent {22} {40})"
+   }
+  ]
+ },
+ "fm-warm-print": {
+  "name": "Warm print fade",
+  "cat": "film",
+  "ov": [
+   {
+    "bg": "linear-gradient(rgba(255,180,90,.25), rgba(255,180,90,.25))",
+    "o": 1,
+    "blend": "soft-light"
+   },
+   {
+    "bg": "radial-gradient(ellipse at center, transparent 50%, rgba(40,20,0,.55) 100%)",
+    "o": 1
+   }
+  ]
+ }
+}
