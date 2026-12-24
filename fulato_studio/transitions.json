@@ -1,5 +1,5 @@
 {
- "_about": "Fulato transitions (original). GSAP properties on the incoming clip, from -> to; the preview (Editor.tsx txCss) and the export (studio.py) read this same file. filter / clipPath strings must have the same numbers in from and to.",
+ "_about": "Fulato transitions (original). Motion properties on the incoming clip, from -> to; the preview (Editor.tsx txCss) and the export (studio.py) read this same file. filter / clipPath strings must have the same numbers in from and to.",
  "iris-left": {
   "name": "Circle from left",
   "cats": [

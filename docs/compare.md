@@ -7,20 +7,11 @@ Which tool fits depends on what you make. This page says where Fulato Studio is 
 | You want | We would choose |
 | --- | --- |
 | Your AI edits, and you keep a full free editor | **Fulato Studio** |
-| HTML video in scripts, tests or the cloud | HyperFrames |
 | Video as a part of a React product, or thousands of renders | Remotion |
 | Color work for cinema, or a large team on one film | DaVinci Resolve |
 | To stay in Premiere Pro, with an AI beside you | Premiere Pro with a community server |
 | Only quick cuts and captions for a talk, then finish in another editor | MakeMyClip Editor or Fulato Studio |
 | One conversion or trim in a script | FFmpeg, or an FFmpeg server |
-
-## HyperFrames
-
-[HyperFrames](https://github.com/heygen-com/hyperframes) turns HTML into video. Fulato Studio uses it to render, and its motion graphics are in our catalog. We are grateful for it.
-
-**Where Fulato Studio goes further:** the depth of editing by hand. A color page with curves and scopes, an audio mixer, 121 effect nodes, a photo page and 131 text designs are all in one open-source editor that needs no account. Scenes can be React as well as HTML, and music and sound effects are composed on your computer.
-
-**Where HyperFrames is ahead:** cloud rendering, sharing a film for review by link, a hosted Studio in the browser, desktop apps for Mac, Windows and Linux, and a much larger community.
 
 ## Remotion
 

@@ -1,7 +1,7 @@
 /**
  * The picture engine inside the PC's export page (built into fulato_studio/gfx.js by `npm run gfx`).
- * studio.py writes window.__gfxData; the renderer puts each exact video frame on the page and then awaits
- * __hf.colorGrading.waitForActiveLuts() before every picture, so that is where every canvas is drawn.
+ * studio.py writes window.__gfxData; the render engine puts each exact video frame on the page and then calls
+ * __gfxDraw() before every picture: that is where every canvas is drawn.
  */
 import { engine, type Env, type Src, type Step } from './engine'
 import type { GNode, Graph } from './graph'
@@ -67,16 +67,4 @@ async function pass() {
     if (e.error) { window.__gfxErr = e.error; console.error('gfx', e.error) }
   }
 }
-/** Waits for the renderer's own color step, then draws ours. Set before or after the renderer's script: both work. */
-function hook() {
-  const w = window as any, wrap = (cg: any) => {
-    if (!cg || cg.__gfx) return cg
-    const was = cg.waitForActiveLuts
-    cg.waitForActiveLuts = async (...a: unknown[]) => { await was?.apply(cg, a); await draw() }
-    cg.__gfx = true; return cg
-  }
-  const hf = (w.__hf = w.__hf || {}); let cur = wrap(hf.colorGrading)
-  Object.defineProperty(hf, 'colorGrading', { configurable: true, enumerable: true, get: () => cur, set: (v) => { cur = wrap(v) } })
-}
-hook()
 ;(window as any).__gfxDraw = draw

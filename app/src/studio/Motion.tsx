@@ -1,9 +1,9 @@
 import { ArrowLeft, Loader2, Plus, Search, Shapes, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, post, toast } from '../api'
+import { api, mediaUrl, post, toast } from '../api'
 import { Field, type Value } from '../Scenes'
 
-type Block = { name: string; title: string; about: string; w: number; h: number; seconds: number; groups: string[]; over: boolean; video: string }
+type Block = { name: string; title: string; about: string; seconds: number; groups: string[]; over: boolean; video: string }
 type Made = { scene: string; seconds: number; size: string; blocks: Record<string, Value[]> }
 const LOOK = 24
 
@@ -54,10 +54,10 @@ export default function Motion({ pid, t }: { pid: string; t: number }) {
             <ul>{shown.slice(0, many).map((x) => <li key={x.name}><button onClick={() => pick(x)} title={x.about}><Play x={x} /><b>{x.title}</b><small>{[x.over ? 'Over your video' : 'Full picture', x.seconds ? `${Math.round(x.seconds * 10) / 10} s` : ''].filter(Boolean).join(', ')}</small></button></li>)}</ul>
             {!shown.length && <p className="ca-note">Nothing found. Try another word.</p>}
             {shown.length > many && <button className="btn mo-more" onClick={() => setMany(many + LOOK * 2)}>Show more ({shown.length - many} left)</button>}
-            <p className="ca-sub">From the open library of HyperFrames (Apache-2.0). Previews and graphics load from the internet.</p></>}</div></>
+            <p className="ca-sub">Every graphic is made for the studio, fits any shape, and works without the internet.</p></>}</div></>
           : <div className="mo-one">
             <div className="mo-see">{pics.length ? <div className="sc-frames">{pics.map((p) => <figure key={p.at} style={{ aspectRatio: made?.size.replace('x', '/') }}><img src={p.src} alt={`At ${p.at} seconds`} /><figcaption>{p.at} s</figcaption></figure>)}</div>
-              : b.video ? <video src={b.video} autoPlay muted loop playsInline /> : <p className="ca-note mo-wait"><Loader2 size={15} className="animate-spin" />Drawing it…</p>}<p>{b.about}</p></div>
+              : b.video ? <video src={mediaUrl(b.video)} autoPlay muted loop playsInline /> : <p className="ca-note mo-wait"><Loader2 size={15} className="animate-spin" />Drawing it…</p>}<p>{b.about}</p></div>
             <div className="mo-form"><h3>{b.title}</h3>
               {!made ? <p className="ca-note mo-wait"><Loader2 size={15} className="animate-spin" />Getting it ready…</p> : Object.values(made.blocks).some((v) => v.length) ? Object.entries(made.blocks).map(([k, vs]) => <div className="sc-form" key={k}>{vs.map((v) => <Field key={v.id} v={v} now={vals[k]?.[v.id] ?? v.value} set={(n) => setVals((o) => ({ ...o, [k]: { ...o[k], [v.id]: n } }))} />)}</div>) : <p className="ca-sub">This one has no words or colors to change.</p>}
               <label className="ca-switch"><input type="checkbox" checked={over} onChange={(e) => setOver(e.target.checked)} />See the video through it</label></div>
@@ -73,7 +73,7 @@ function Play({ x }: { x: Block }) {
   useEffect(() => {
     const e = v.current; if (!e) return
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const o = new IntersectionObserver(([i]) => { if (i.isIntersecting) { if (!e.src) e.src = calm ? `${x.video}#t=1` : x.video; if (!calm) void e.play().catch(() => {}) } else e.pause() }, { rootMargin: '120px' })
+    const o = new IntersectionObserver(([i]) => { if (i.isIntersecting) { if (!e.src) e.src = mediaUrl(x.video) + (calm ? '#t=1' : ''); if (!calm) void e.play().catch(() => {}) } else e.pause() }, { rootMargin: '120px' })
     o.observe(e); return () => o.disconnect()
   }, [])
   return <span className="mo-pic">{x.video && !bad ? <video ref={v} muted loop playsInline preload="none" onError={() => setBad(true)} /> : <em>{x.title}</em>}</span>

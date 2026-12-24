@@ -16,7 +16,7 @@ import threading
 import time
 
 import psutil
-from fastapi import FastAPI, Request, WebSocket
+from fastapi import FastAPI, HTTPException, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -305,6 +305,13 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     @app.get("/api/scenes/library")
     async def scene_library():
         return await scene_do(scenes.library)
+
+    @app.get("/api/scenes/see/{name}")
+    def scene_see(name: str):
+        """The small moving preview of a ready block."""
+        if name not in scenes.ready.everything():
+            raise HTTPException(404)
+        return FileResponse(scenes.ready.HERE / "see" / f"{name}.webm", media_type="video/webm", headers={"Cache-Control": "private, max-age=86400"})
 
     @app.post("/api/scenes/{sid}/place")
     async def scene_place(sid: str, body: dict):

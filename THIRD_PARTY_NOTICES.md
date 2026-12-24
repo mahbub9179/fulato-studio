@@ -4,8 +4,8 @@ Nothing here is bundled unless it says so. The setup or the studio downloads it 
 
 | What | Used for | License |
 | --- | --- | --- |
-| [HyperFrames](https://github.com/heygen-com/hyperframes) | Renders exports and stills. The color math and the curve spline in `app/src/grade.ts` are ported from its grading shader. The scene guide shows its reference texts, and its catalog of blocks is loaded when a scene uses one | Apache-2.0 |
-| [GSAP](https://gsap.com) | Motion in exports | GSAP standard license, free to use |
+| [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) (headless shell) | Draws the pictures of a film for the studio's own render engine | BSD-3-Clause and others |
+| [esbuild](https://esbuild.github.io) | Builds scenes written in React | MIT |
 | [FFmpeg](https://ffmpeg.org) | Reads and writes video and sound | LGPL / GPL |
 | [React](https://react.dev), [three.js](https://threejs.org), [three-stdlib](https://github.com/pmndrs/three-stdlib), [zustand](https://github.com/pmndrs/zustand), [Motion](https://motion.dev) | The editor page. React, React DOM and three.js also draw scenes written in React | MIT |
 | [mediabunny](https://github.com/Vanilagy/mediabunny) (unmodified) | Reads and writes video in the browser | MPL-2.0 |

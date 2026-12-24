@@ -1,6 +1,6 @@
 /* The clock of a page that is drawn frame by frame. It is put in before the page's own code.
    __fulatoSeek(time, frame) puts everything on the page at that moment and is done when the picture is ready to be taken:
-   GSAP timelines, CSS and Web animations, requestAnimationFrame, timers, Date, elements with a start and a length, and the frames of videos. */
+   timelines, CSS and Web animations, requestAnimationFrame, timers, Date, elements with a start and a length, and the frames of videos. */
 (() => {
   if (window.__fulatoSeek) return
   window.__timelines = window.__timelines || {}

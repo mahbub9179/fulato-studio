@@ -1,10 +1,6 @@
 /**
- * Colour grading for the live preview.
- *
- * The grade is stored in the HyperFrames `data-color-grading` vocabulary (adjust, wheels, curves,
- * hueCurves, details), so the export renders it with HyperFrames' own shader. The preview runs the
- * same formulas here in WebGL. The formulas and the curve spline are ported from HyperFrames
- * (Apache-2.0, see CREDITS.md) so the preview matches the export.
+ * Color grading. One shader draws the grade in the live preview, in small pictures, on the phone and in exports,
+ * so a film has the same colors everywhere. The looks and their values are in fulato_studio/looks.json.
  */
 
 export const ADJ_KEYS = ['exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'temperature', 'tint', 'vibrance', 'saturation'] as const
@@ -42,31 +38,15 @@ export function withFilter(g: Grade): Grade {
 }
 export const DETAIL_ID: Record<string, number> = { vignette: 0, vignetteMidpoint: 0.5, vignetteRoundness: 0, vignetteFeather: 0.65, grain: 0, grainSize: 0.25, grainRoughness: 0.5 }
 
-/** Colour presets from HyperFrames (pure colour ones; stylised looks live in the Effects library). */
-export const COLOR_PRESETS: [string, string, Partial<Record<AdjKey, number>>, Record<string, number>?][] = [
-  ['neutral', 'Neutral', {}],
-  ['warm-daylight', 'Warm Daylight', { exposure: 0.06, contrast: 0.07, highlights: -0.06, shadows: 0.08, temperature: 0.18, saturation: 0.08 }],
-  ['clean-studio', 'Clean Studio', { contrast: 0.08, highlights: -0.08, shadows: 0.06, temperature: -0.08, tint: 0.03, saturation: 0.04 }],
-  ['skin-soft', 'Skin Soft', { exposure: 0.04, contrast: -0.03, highlights: -0.12, shadows: 0.12, temperature: 0.08, tint: 0.02, saturation: 0.04 }],
-  ['food-pop', 'Food Pop', { exposure: 0.06, contrast: 0.1, shadows: 0.06, temperature: 0.14, vibrance: 0.1, saturation: 0.18 }],
-  ['night-lift', 'Night Lift', { exposure: 0.08, contrast: 0.08, highlights: -0.18, shadows: 0.2, blacks: -0.08, saturation: 0.04 }, { vignette: 0.12 }],
-  ['muted-editorial', 'Muted Editorial', { exposure: -0.02, contrast: 0.08, highlights: -0.08, shadows: 0.06, blacks: -0.05, temperature: -0.03, saturation: -0.12 }, { vignette: 0.1 }],
-  ['soft-boost', 'Soft Boost', { exposure: 0.06, contrast: -0.04, highlights: -0.14, shadows: 0.16, vibrance: 0.08, saturation: 0.1 }],
-  ['bright-pop', 'Bright Pop', { exposure: 0.12, contrast: 0.12, whites: 0.08, blacks: -0.04, vibrance: 0.08, saturation: 0.14 }],
-  ['deep-contrast', 'Deep Contrast', { exposure: -0.03, contrast: 0.2, highlights: -0.08, shadows: -0.08, blacks: -0.12, saturation: 0.06 }],
-  ['mono-clean', 'Mono Clean', { contrast: 0.12, highlights: -0.04, shadows: 0.04, blacks: -0.08, saturation: -1 }],
-  ['vintage-wash', 'Vintage Wash', { exposure: 0.03, contrast: -0.12, highlights: -0.1, shadows: 0.16, whites: -0.04, blacks: 0.08, temperature: 0.13, vibrance: -0.08, saturation: -0.08 }, { vignette: 0.18 }],
-  ['mono-fade', 'Mono Fade', { contrast: -0.04, highlights: -0.06, shadows: 0.1, blacks: 0.12, saturation: -1 }, { vignette: 0.08 }],
-]
-
-/** The color part of the film looks; their texture (grain, tape, dots) is drawn by the picture engine: FILM in gfx/steps.ts. */
-const FILM_ADJ: Record<string, [Partial<Record<AdjKey, number>>, Record<string, number>?]> = {
-  'creator-camcorder': [{ contrast: 0.08, highlights: -0.05, shadows: 0.02, whites: 0.03, blacks: -0.04, temperature: -0.03, tint: -0.015, vibrance: -0.03, saturation: -0.06 }, { vignette: 0.06 }],
-  'vhs-playback': [{ contrast: -0.04, saturation: -0.08 }],
-  'home-movie-8mm': [{ exposure: 0.03, contrast: -0.12, highlights: -0.1, shadows: 0.16, whites: -0.04, blacks: 0.08, temperature: 0.13, vibrance: -0.08, saturation: -0.08 }, { vignette: 0.28 }],
-  'editorial-halftone': [{ contrast: 0.04, saturation: 0.04 }],
-  'two-ink-print': [{ contrast: 0.08, highlights: -0.06, shadows: 0.04 }],
-}
+import LOOK_DATA from '../../fulato_studio/looks.json'
+type LookRow = { name: string; css?: string; cats?: string[]; film?: boolean; adjust?: Partial<Record<AdjKey, number>>; details?: Record<string, number> }
+const OLD = LOOK_DATA._old as Record<string, string>
+export const LOOKS: [string, LookRow][] = Object.entries(LOOK_DATA as Record<string, any>).filter(([k]) => !k.startsWith('_')) as [string, LookRow][]
+const LOOK_OF = Object.fromEntries(LOOKS)
+/** The look a project means: one made with an earlier version uses the names of that time. */
+export const lookId = (id?: string) => (id ? OLD[id] || id : id)
+/** The looks that are color only. Those with a texture of film, tape or print are in the Effects library. */
+export const COLOR_PRESETS = LOOKS.filter(([, l]) => !l.film).map(([id, l]) => [id, l.name, l.adjust || {}, l.details] as [string, string, Partial<Record<AdjKey, number>>, Record<string, number> | undefined])
 /** The 8 colour-mixer channels and where they sit on the hue circle. */
 export const HSL_CH: [string, string, number][] = [
   ['red', 'Red', 0], ['orange', 'Orange', 30], ['yellow', 'Yellow', 60], ['green', 'Green', 120],
@@ -111,7 +91,6 @@ vec3 lutAt(vec3 c){float n=u_lutOn.x;vec3 p=clamp(c,0.,1.)*(n-1.);float b0=floor
 uniform float u_vig,u_vigMid,u_vigRound,u_vigFeather,u_grain,u_grainSize,u_grainRough,u_seed;
 float lumaOf(vec3 c){return dot(c,vec3(0.2126,0.7152,0.0722));}
 float colorSaturation(vec3 c){return max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);}
-float grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 vec3 rgbToHsv(vec3 c){float mx=max(max(c.r,c.g),c.b),mn=min(min(c.r,c.g),c.b),d=mx-mn,h=0.;
  if(d>.00001){if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;h=fract(h/6.);}
  return vec3(h,mx>.00001?d/mx:0.,mx);}
@@ -121,26 +100,32 @@ vec4 curveAt(float x,float row){float p=clamp(x,0.,1.)*255.;float lo=floor(p);fl
 vec4 hueAt(float x){float p=fract(x)*256.;float lo=floor(p);float hi=lo+1.;
  return mix(texture2D(u_adv,vec2((lo+.5)/256.,.75)),texture2D(u_adv,vec2((mod(hi,256.)+.5)/256.,.75)),p-lo);}
 float dec(float v){return (v*255.-128.)/127.;}
-vec3 wheelDir(float h){vec3 d=hsvToRgb(vec3(fract(h),1.,1.));d-=vec3(lumaOf(d));return d/max(max(max(abs(d.r),abs(d.g)),abs(d.b)),.0001);}
-vec3 primary(vec3 color){
- color*=pow(2.,u_exposure);float y=lumaOf(color);
- color+=u_shadows*.35*(1.-smoothstep(0.,.65,y));color+=u_highlights*.35*smoothstep(.35,1.,y);
- float bp=clamp(u_blacks*.18,-.18,.18),wp=clamp(1.-u_whites*.18,.82,1.18);color=(color-bp)/max(wp-bp,.2);
- color.r+=u_temperature*.08+u_tint*.04;color.b-=u_temperature*.08-u_tint*.04;color.g-=u_tint*.08;
- color=(color-.5)*max(0.,1.+u_contrast)+.5;
- float sl=lumaOf(color),cs=clamp(colorSaturation(color),0.,1.);
- float skin=smoothstep(.02,.18,color.r-color.g)*smoothstep(0.,.16,color.g-color.b)*smoothstep(.18,.82,sl);
- float vw=(1.-cs*.72)*mix(1.,.55,skin);
- color=mix(vec3(sl),color,max(0.,1.+u_vibrance*vw));color=mix(vec3(sl),color,max(0.,1.+u_saturation));return color;}
-vec3 advanced(vec3 color){
- float l=lumaOf(color),s=1.-smoothstep(0.,.6,l),h=smoothstep(.4,1.,l),m=max(0.,1.-s-h),t=max(s+m+h,.0001);vec3 w=vec3(s,m,h)/t;
- color+=wheelDir(u_sw.x)*u_sw.y*w.x*.18;color+=wheelDir(u_mw.x)*u_mw.y*w.y*.18;color+=wheelDir(u_hw.x)*u_hw.y*w.z*.18;
- color+=u_sw.z*w.x*.25;color+=u_mw.z*w.y*.25;color+=u_hw.z*w.z*.25;
- if(u_rgbOn>.5){vec3 ms=vec3(curveAt(color.r,0.).a,curveAt(color.g,0.).a,curveAt(color.b,0.).a);
-  color=vec3(curveAt(ms.r,0.).r,curveAt(ms.g,0.).g,curveAt(ms.b,0.).b);}
- if(u_hueOn>.5){vec3 hsv=rgbToHsv(clamp(color,0.,1.));vec3 c=hueAt(hsv.x).rgb;float ol=lumaOf(color);
-  hsv.x=fract(hsv.x+dec(c.r)*.5);hsv.y=clamp(hsv.y*max(0.,1.+dec(c.g)),0.,1.);vec3 sh=hsvToRgb(hsv);sh+=vec3(ol-lumaOf(sh)+dec(c.b));color=sh;}
- return color;}
+// how much a brightness belongs to the dark, middle and light parts; together they are 1
+float bell(float d,float w){d/=w;return exp(-d*d);}
+vec3 zones(float y,float w){y=clamp(y,0.,1.);float d=bell(y,w),l=bell(1.-y,w),m=max(0.,1.-d-l);return vec3(d,m,l)/(d+m+l);}
+// a push towards a hue that leaves the brightness alone
+vec3 towards(float h){vec3 d=hsvToRgb(vec3(h,1.,1.));d-=lumaOf(d);vec3 a=abs(d);return d/max(a.r,max(a.g,a.b));}
+vec3 primary(vec3 c){
+ c*=exp2(u_exposure);
+ float y=clamp(lumaOf(c),0.,1.);c+=.35*(u_shadows*bell(y,.36)+u_highlights*bell(1.-y,.36));
+ vec2 ends=vec2(.18*u_blacks,1.-.18*u_whites);c=(c-ends.x)/(ends.y-ends.x);
+ c+=u_temperature*vec3(.08,0.,-.08)+u_tint*vec3(.04,-.08,.04);
+ c=.5+(c-.5)*(1.+u_contrast);
+ // vibrance: pale colors get more than strong ones, and skin (an orange that is not very strong) gets about half
+ y=lumaOf(c);vec3 hsv=rgbToHsv(clamp(c,0.,1.));float s=clamp(colorSaturation(c),0.,1.);
+ float skin=bell(hsv.x-.065,.05)*smoothstep(.08,.25,hsv.y)*smoothstep(.15,.5,y);
+ float more=(1.+u_vibrance*(1.-.7*s)*(1.-.45*skin))*(1.+u_saturation);
+ return y+(c-y)*max(0.,more);}
+vec3 advanced(vec3 c){
+ vec3 z=zones(lumaOf(c),.38);
+ c+=.18*(z.x*u_sw.y*towards(u_sw.x)+z.y*u_mw.y*towards(u_mw.x)+z.z*u_hw.y*towards(u_hw.x))+.25*dot(z,vec3(u_sw.z,u_mw.z,u_hw.z));
+ if(u_rgbOn>.5){for(int i=0;i<3;i++){float m=curveAt(i==0?c.r:i==1?c.g:c.b,0.).a;vec4 o=curveAt(m,0.);if(i==0)c.r=o.r;else if(i==1)c.g=o.g;else c.b=o.b;}}
+ if(u_hueOn>.5){float y=lumaOf(c);vec3 hsv=rgbToHsv(clamp(c,0.,1.)),q=hueAt(hsv.x).rgb;
+  c=hsvToRgb(vec3(fract(hsv.x+.5*dec(q.r)),clamp(hsv.y*(1.+dec(q.g)),0.,1.),hsv.z));c+=y+dec(q.b)-lumaOf(c);}
+ return c;}
+// grain: soft spots of the chosen size, with fine dust over it; strongest in the middle tones
+float speck(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z)*2.-1.;}
+float spots(vec2 p){vec2 i=floor(p),f=smoothstep(0.,1.,fract(p));return mix(mix(speck(i),speck(i+vec2(1.,0.)),f.x),mix(speck(i+vec2(0.,1.)),speck(i+1.),f.x),f.y);}
 void main(){
  vec2 uv=(v_uv-u_uvOffset)/u_uvScale;
  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){gl_FragColor=vec4(0.);return;}
@@ -150,14 +135,11 @@ void main(){
  if(u_lutOn.y>0.)sc.rgb=mix(sc.rgb,lutAt(sc.rgb),u_lutOn.y);
  if(v_uv.x<u_split){gl_FragColor=sc;return;}
  vec3 color=mix(sc.rgb,clamp(advanced(primary(sc.rgb)),0.,1.),u_intensity);
- if(u_grain>0.){float ps=mix(1.,6.,clamp(u_grainSize,0.,1.));vec2 gc=floor(gl_FragCoord.xy/ps)+vec2(u_seed,u_seed*1.37);
-  float gb=grainHash(gc)-grainHash(gc+vec2(19.19,73.31));float gf=grainHash(gl_FragCoord.xy+vec2(u_seed*2.11,u_seed*.71))-.5;
-  float g=mix(gb*.7,gb+gf*.35,clamp(u_grainRough,0.,1.));float gl=lumaOf(color);
-  float gm=smoothstep(.02,.55,gl)*(1.-smoothstep(.88,1.,gl));color+=g*u_grain*mix(.025,.08,gm);}
- vec2 asp=u_res.x>u_res.y?vec2(u_res.x/u_res.y,1.):vec2(1.,u_res.y/u_res.x);
- vec2 vu=abs((v_uv-.5)*2.)*asp;float vp=mix(8.,1.8,clamp(u_vigRound*.5+.5,0.,1.));
- float vd=pow(pow(vu.x,vp)+pow(vu.y,vp),1./vp);float vm=mix(.22,1.08,clamp(u_vigMid,0.,1.)),vf=mix(.08,.72,clamp(u_vigFeather,0.,1.));
- color*=1.-smoothstep(vm,vm+vf,vd)*clamp(u_vig,0.,1.)*.75;
+ if(u_grain>0.){vec2 g=gl_FragCoord.xy+vec2(37.,91.)*u_seed;float size=1.+5.*u_grainSize,y=clamp(lumaOf(color),0.,1.);
+  float n=spots(g/size)*(1.25-.5*u_grainRough)+.6*u_grainRough*speck(g+7.);color+=n*u_grain*(.025+.055*bell(y-.55,.33));}
+ // vignette: the distance from the middle, from round to nearly square, dark from the chosen place outwards
+ if(u_vig>0.){vec2 e=abs(v_uv*2.-1.)*max(u_res/u_res.yx,1.);float k=exp2(2.-u_vigRound);
+  float far=pow(pow(e.x,k)+pow(e.y,k),1./k),from=.22+.86*u_vigMid;color*=1.-.75*min(u_vig,1.)*smoothstep(from,from+.08+.64*u_vigFeather,far);}
  gl_FragColor=vec4(clamp(color,0.,1.),sc.a);}`
 
 /** Colour tables (.cube) the user imported on this phone: n slices of n × n side by side, ready for the shader. */
@@ -270,22 +252,13 @@ export function gradeThumb(img: HTMLImageElement, g: Grade, w = 160, h = 90): st
   } catch { return '' }
 }
 
-/** Film looks that the preview shows with CSS (the plain export uses the renderer's own version of them). */
-export const PRESET_CSS: Record<string, string> = {
-  'warm-daylight': 'sepia(.18) saturate(1.15) brightness(1.03)', 'clean-studio': 'contrast(1.05) brightness(1.04)',
-  'skin-soft': 'contrast(.95) brightness(1.05) saturate(.95)', 'food-pop': 'saturate(1.45) contrast(1.08)',
-  'night-lift': 'brightness(1.2) contrast(.9) hue-rotate(-8deg)', 'muted-editorial': 'saturate(.7) contrast(.95)',
-  'vintage-wash': 'sepia(.35) contrast(.9) brightness(1.05)', 'mono-clean': 'grayscale(1) contrast(1.1)',
-  'mono-fade': 'grayscale(1) contrast(.85) brightness(1.1)', 'soft-boost': 'saturate(1.15) brightness(1.04)',
-  'bright-pop': 'saturate(1.35) brightness(1.08) contrast(1.05)', 'deep-contrast': 'contrast(1.35) saturate(1.1)',
-  'creator-camcorder': 'saturate(1.2) contrast(1.1) sepia(.1)', 'vhs-playback': 'saturate(1.3) contrast(1.2) hue-rotate(-6deg) blur(.6px)',
-  'home-movie-8mm': 'sepia(.45) contrast(1.1) saturate(1.1)', 'editorial-halftone': 'grayscale(.6) contrast(1.4)', 'two-ink-print': 'grayscale(1) contrast(1.8) sepia(.5)',
-}
+/** A quick stand-in for a look, for small pictures. */
+export const PRESET_CSS: Record<string, string> = Object.fromEntries(LOOKS.map(([id, l]) => [id, l.css || '']))
 /** The clip's look with its filter and colour preset worked in, or null when nothing is graded. */
 export function gradeOf(l?: Grade): Grade | null {
   if (!l) return null
   l = withFilter(l)
-  const row = COLOR_PRESETS.find(([id]) => id === l!.preset), pre = row ? [row[2], row[3]] : FILM_ADJ[l.preset || '']
-  const g: Grade = pre ? { ...l, adjust: { ...pre[0], ...(l.adjust || {}) }, details: { ...(pre[1] || {}), ...(l.details || {}) } } : l
+  const pre = LOOK_OF[lookId(l.preset) || '']
+  const g: Grade = pre ? { ...l, adjust: { ...pre.adjust, ...(l.adjust || {}) }, details: { ...pre.details, ...(l.details || {}) } } : l
   return isGraded(g) ? g : null
 }

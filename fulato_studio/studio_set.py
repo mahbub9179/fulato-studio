@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from . import studio
+from .engine import browser
 
 SCHEMA = json.loads((Path(__file__).with_name("studioset.json")).read_text(encoding="utf-8"))
 PREFS = studio.DATA / "prefs"
@@ -308,7 +309,7 @@ def report(uid: str, admin: bool) -> str:
     home = str(Path.home())
     lines = ["Fulato Studio diagnostics", time.strftime("%Y-%m-%d %H:%M:%S"), "", f"System: {platform.platform()}", f"Processor: {s['cores']} threads", f"Memory: {s['ram']} GB, {s['free']} GB free",
              *(f"Graphics: {g['name']}{' ' + str(g['vram']) + ' GB' if g['vram'] else ''}" for g in s["gpus"]), f"Encoders: {json.dumps(s['all'])}", f"FFmpeg: {v('ffmpeg', '-version')}",
-             f"Renderer: {'installed' if studio.HF_BIN.exists() else 'missing'}", f"Disk free: {shutil.disk_usage(studio.DATA).free // 1024 ** 3} GB", "", f"Projects: {len(studio.projects(uid, False))}", f"Files: {len(studio.media_for(uid, False))}", "", "Last renders:"]
+             f"Renderer: {'installed' if browser.find() else 'missing'}", f"Disk free: {shutil.disk_usage(studio.DATA).free // 1024 ** 3} GB", "", f"Projects: {len(studio.projects(uid, False))}", f"Files: {len(studio.media_for(uid, False))}", "", "Last renders:"]
     for f in sorted(studio.RENDERS.glob("*/render.log"), key=lambda x: -x.stat().st_mtime)[:3] if admin else []:
         t = f.read_text(encoding="utf-8", errors="ignore").splitlines()
         lines += [f"-- {time.strftime('%Y-%m-%d %H:%M', time.localtime(f.stat().st_mtime))}", *(x[:300] for x in t if not x.startswith("@"))][-40:]

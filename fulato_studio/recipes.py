@@ -3,7 +3,7 @@
 RULES = """How to make it look made by an editor, not by a program:
 - No plain text, ever. Titles use a design (options text_designs, by group: vlog, game, sport, news, business, wedding, faith, horror, retro, 3D, neon, handwritten) or a scene. Take one family for the whole film, and at most two designs from it.
 - Say less on screen: 2 to 6 words in a title, one idea at a time, 1 to 3 seconds. One text never lies over another, over a face, or over burned-in words of the footage.
-- Search before you draw: find_blocks has more than 450 moving graphics (titles, names, charts, maps, phones, 3D, transitions, overlays). Change its words, colors and length to fit the film. Nothing fits: write a scene of your own.
+- Search before you draw: find_blocks has 82 moving graphics (titles, names, charts, maps, phones, 3D, transitions, overlays). Change its words, colors and length to fit the film. Nothing fits: write a scene of your own.
 - Never the same entrance, transition or sound twice in a row. Most cuts need no transition at all: keep them for a change of place or time.
 - Every picture earns its place: cut on the action or on the beat, take out what repeats, never cut inside a word (transcript with words: true).
 - Something new every 2 to 4 seconds in a short film: another angle, a push in, a graphic, B-roll, a word that lands. Let a strong moment breathe.

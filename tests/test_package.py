@@ -41,7 +41,7 @@ class Package(unittest.TestCase):
 
     def test_the_skill_names_only_tools_that_exist(self):
         from fulato_studio import ai_edit, ai_tools, scenes
-        tools = {t["name"] for t in ai_tools.TOOLS} | set(ai_edit.OPS) | set(scenes.TOPICS) | {"studio_setup"}
+        tools = {t["name"] for t in ai_tools.TOOLS} | set(ai_edit.OPS) | set(scenes.topics()) | {"studio_setup"}
         for f in (ROOT / "skills" / "fulato-studio").rglob("*.md"):
             t = f.read_text(encoding="utf-8")
             for name in re.findall(r"`([a-z]+(?:_[a-z]+)+)`", t):
@@ -87,9 +87,9 @@ class Package(unittest.TestCase):
 
     def test_nothing_personal_is_in_the_package(self):
         bad = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+(?!you\b|me\b|name\b)\w+|[\w.]+@gmail\.com|\bmahbub\b|\bjarvis\b", re.I)
-        made = ROOT / ".shared.json"  # the list of the last build; a clone has git instead
-        for rel in json.loads(made.read_text(encoding="utf-8")) if made.exists() else subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")[:-1]:
-            if Path(rel).suffix in (".png", ".cube", ".bin", ".webp", ".mp4", ".woff2"):
+        made = ROOT / ".shared.json"  # the list of a build; a repository has git instead
+        for rel in json.loads(made.read_text(encoding="utf-8")) if made.exists() and not (ROOT / ".git").exists() else subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")[:-1]:
+            if Path(rel).suffix in (".png", ".cube", ".bin", ".webp", ".webm", ".mp4", ".woff2", ".jpg", ".ico", ".wav", ".mp3"):
                 continue
             t = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
             hit = bad.search(t)

@@ -44,7 +44,7 @@ FACTS = r"""(() => {
   const l = window.__timelines || {}, root = document.querySelector('[data-composition-id]:not([data-composition-src])'), end = +root?.getAttribute('data-duration') || 0, bad = []
   for (const im of document.images) if (im.complete && !im.naturalWidth && im.getAttribute('src')) bad.push(im.getAttribute('src').slice(0, 120))
   const net = [...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => /^https?:/.test(u) && new URL(u).host !== location.host).map((u) => u.slice(0, 140)))]
-  const pen = document.createElement('canvas').getContext('2d'), wide = (f) => { pen.font = f; return pen.measureText('mmmMWl1i@ওআ').width }, fonts = new Set()
+  const pen = document.createElement('canvas').getContext('2d'), wide = (f) => { pen.font = f; return pen.measureText('mmmMWl1i@\u0993\u0986').width }, fonts = new Set()
   for (const e of document.querySelectorAll('body *')) if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !/^(SCRIPT|STYLE)$/.test(e.tagName)) fonts.add(getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, ''))
   const gone = [...fonts].filter((f) => !/^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-.*|inherit)$/i.test(f) && wide(`40px "${f}", monospace`) === wide('40px monospace') && wide(`40px "${f}", serif`) === wide('40px serif'))
   const lines = Object.entries(l).filter(([, t]) => t && typeof t.duration === 'function').map(([k, t]) => { const host = document.querySelector(`[data-mount="${CSS.escape(k)}"]`); return [k, t.duration(), host ? +host.getAttribute('data-duration') || end : end] })

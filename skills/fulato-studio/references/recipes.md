@@ -43,7 +43,7 @@ Times and amounts are starting points. Look at the result and adjust.
 
 1. `capture_website` with the product's address if it has one. Write the film in one sentence: who it is for, what changes for them.
 2. Plan 5 to 8 scenes of 2 to 5 seconds: a hook, the problem, the product appearing, two or three things it does, the name and address.
-3. `scene_guide` topics `launch`, `motion`, `look`. Search `find_blocks` for phone or app screens, a title and a logo ending.
+3. `scene_guide` topics `story`, `motion`, `look`. Search `find_blocks` for phone or app screens, a title and a logo ending.
 4. `make_voice` first if there is a voice-over, and time the scenes to it. Then `make_music`, and `make_sound` for the moments that land.
 5. Place the scenes in order, check every join with `view_project`, and end on a frame that holds for at least a second.
 

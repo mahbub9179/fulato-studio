@@ -1,7 +1,7 @@
-/** Lightroom-style colour grading panel. Every control writes the HyperFrames grade payload (see grade.ts). */
+/** Lightroom-style colour grading panel. Every control writes a part of the grade (see grade.ts). */
 import { useEffect, useMemo, useState } from 'react'
 import { Aperture, Bookmark, Circle, CircleDot, Copy, Clipboard, LayoutGrid, Palette, RotateCcw, Sun, Trash2, Wand2 } from 'lucide-react'
-import { COLOR_PRESETS, DETAIL_ID, HSL_CH, gradeThumb, isGraded, mixerGet, mixerSet, type AdjKey, type CurveCh, type Grade, type HueCh, type Pt, type Zone } from './grade'
+import { COLOR_PRESETS, lookId, DETAIL_ID, HSL_CH, gradeThumb, isGraded, mixerGet, mixerSet, type AdjKey, type CurveCh, type Grade, type HueCh, type Pt, type Zone } from './grade'
 import { CurveEditor, HUE_TRACK, IconTabs, Menu, Section, Seg, Slider, Wheel, hueColor } from './ui'
 
 export type CTab = 'auto' | 'light' | 'color' | 'effects' | 'presets'
@@ -264,7 +264,7 @@ function Presets({ g, img, now, live, done, onAll }: { g: Grade; img: HTMLImageE
   const all = [...mine.map((m, i) => ({ id: 'mine' + i, name: m.name, g: m.g, mine: i })), ...builtIn]
   const thumbs = useMemo(() => img ? Object.fromEntries(all.map((p) => [p.id, gradeThumb(img, p.g)])) : {}, [img, mine])
   const list = all.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()))
-  const film = COLOR_PRESETS.some(([id]) => id === g.preset) ? undefined : g.preset
+  const film = COLOR_PRESETS.some(([id]) => id === lookId(g.preset)) ? undefined : g.preset
   const apply = (x: Grade) => now({ ...colorOnly(x), intensity: g.intensity ?? 1, preset: film, effects: g.effects })
   const same = (x: Grade) => JSON.stringify(colorOnly(x).adjust || {}) === JSON.stringify(g.adjust || {}) && !!hasAny(x.adjust) === !!hasAny(g.adjust)
   return <div className="space-y-3">

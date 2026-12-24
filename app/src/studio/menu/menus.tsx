@@ -188,7 +188,7 @@ export function buildMenus(E: any): Menu[] {
         { l: 'Layout Presets', sub: () => [{ l: 'Save Layout as Preset...', run: () => E.ask('layout') }, '-', { l: 'Default', run: () => E.useLayout(null) }, { l: 'Big Viewer', run: () => E.useLayout({ hide: { L: true, R: true }, tlH: 220 }) }, { l: 'Big Timeline', run: () => E.useLayout({ hide: {}, tlH: 480 }) }, ...(lay.length ? ['-' as Item, ...lay.map((x) => ({ l: x.name, raw: true, run: () => E.useLayout(x.v) }) as Item), { l: 'Delete Preset', sub: lay.map((x) => ({ l: x.name, raw: true, run: () => E.dropLayout(x.name) })) } as Item] : [])] },
         { l: 'Reset UI Layout', run: () => E.useLayout(null, true) }, V('mon', 'Performance Monitor'), '-',
         { l: 'Full Screen Window', on: E.fullWin, run: () => E.fullWindow() }, { l: 'Video Clean Feed', on: E.feed === 'clean', run: () => E.openFeed(E.feed === 'clean' ? '' : 'clean') }, { l: 'Data Burn-In...', on: !!(p as any).burn?.length, run: () => E.ask('burn') }, '-', K('console', 'Console'),
-        { l: 'Workflow Integrations', sub: () => [{ l: 'Internet Accounts...', run: () => E.ask('prefs', 'accounts') }, { l: 'Control Panels...', run: () => E.ask('prefs', 'panels') }, { l: 'Open the HyperFrames Preview', ...(E.phone ? { off: true, why: 'This works on the PC.' } : {}), run: () => E.hfPreview() }] },
+        { l: 'Workflow Integrations', sub: () => [{ l: 'Internet Accounts...', run: () => E.ask('prefs', 'accounts') }, { l: 'Control Panels...', run: () => E.ask('prefs', 'panels') }, { l: 'Open the Exact Preview', ...(E.phone ? { off: true, why: 'This works on the PC.' } : {}), run: () => E.exactPreview() }] },
       ]
     } },
     { l: 'Help', items: () => [

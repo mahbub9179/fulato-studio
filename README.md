@@ -141,20 +141,20 @@ More in the [connection guide](docs/connect.md).
 
 ## Compare
 
-### With HyperFrames and Remotion
+### With Remotion
 
-All three make video from code, and all three work with AI agents. They are made for different jobs.
+Both make video from code, and both work with AI agents. They are made for different jobs.
 
-| | **Fulato Studio** | **HyperFrames** | **Remotion** |
-| --- | --- | --- | --- |
-| Best at | Editing any video with your own AI and your own hands | HTML video in scripts and pipelines, and a hosted editor | Video inside a React codebase |
-| Scenes from code | HTML with GSAP, and React | HTML with GSAP and other libraries | React |
-| Editor | Included: eight pages, from media to export | HyperFrames Studio, in the browser or as an app | Preview studio; an editor template is sold separately |
-| Account | None | None for the open-source tools; a free HeyGen account for the hosted Studio | None |
-| Cloud rendering | No | Yes | Yes |
-| License | MIT | Apache-2.0 for the open-source tools | Its own license, free for individuals and companies of up to three people |
+| | **Fulato Studio** | **Remotion** |
+| --- | --- | --- |
+| Best at | Editing any video with your own AI and your own hands | Video inside a React codebase |
+| Scenes from code | HTML, and React | React |
+| Editor | Included: eight pages, from media to export | Preview studio; an editor template is sold separately |
+| Account | None | None |
+| Cloud rendering | No | Yes |
+| License | MIT | Its own license, free for individuals and companies of up to three people |
 
-Fulato Studio renders with HyperFrames, and its catalog of motion graphics is in here too. **Choose HyperFrames** for HTML video in your own scripts or in the cloud. **Choose Remotion** to build video into a React product or to render at scale. **Choose Fulato Studio** when you want one place where your AI edits and you keep a full editor.
+**Choose Remotion** to build video into a React product or to render at scale. **Choose Fulato Studio** when you want one place where your AI edits and you keep a full editor.
 
 ### With other MCP servers for video
 
@@ -178,7 +178,7 @@ Everything here is ready to use, by you in the editor or by your AI by name.
 | | How many | For example |
 | --- | --- | --- |
 | **Text designs** | 131 in 18 groups | Gold foil, Paper tape, Level up, Breaking news, Neon sign, Karaoke |
-| **Motion graphics** | More than 450 | Titles, name cards, charts, maps, phones, logos, 3D, backgrounds |
+| **Motion graphics** | 82 | Titles, name cards, charts, maps, phones, logos, 3D, backgrounds |
 | **Transitions** | 222 | Slides, wipes, shapes, camera moves, light, glitch |
 | **Clip effects** | 467 in 16 groups | Weather, lens, retro, party, film, body |
 | **Effect nodes** | 121 in 12 groups | Glow, relight, chroma keyer, particles, 3D scene, your own shader |
@@ -218,7 +218,7 @@ Exports: MP4, MOV, MKV, WebM, MXF, GIF and picture sequences, with H.264, HEVC, 
 
 ## Video from code
 
-A scene is a web page that moves with time. Write HTML with GSAP, or a React component that is drawn for every frame:
+A scene is a web page that moves with time. Write HTML with a timeline, or a React component that is drawn for every frame:
 
 ```tsx
 import { useCurrentFrame, useVideoConfig, spring, AbsoluteFill } from "fulato"
@@ -242,7 +242,7 @@ The scene becomes a clip on the timeline, or a see-through layer over your foota
 | **AI tools** | The 42 tools and their rules | [`ai_tools.py`](fulato_studio/ai_tools.py) |
 | **Bridge** | Connects any MCP app and starts the studio when needed | [`connect/`](connect) |
 | **Skill and plugins** | Teach the AI to edit well, for five AI apps | [`skills/`](skills/fulato-studio) |
-| **Renderer** | [HyperFrames](https://github.com/heygen-com/hyperframes) draws the frames, [FFmpeg](https://ffmpeg.org) writes the file | [`tools/hyperframes/`](tools/hyperframes) |
+| **Render engine** | Our own: it draws every frame exactly, in several browser tabs at once, and [FFmpeg](https://ffmpeg.org) writes the file | [`fulato_studio/engine/`](fulato_studio/engine) |
 | **Listening and speaking** | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) for captions, [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) for voices | on your computer |
 | **Seeing** | [MediaPipe](https://github.com/google-ai-edge/mediapipe) and [OpenCV](https://opencv.org) for faces, framing and tracking | on your computer |
 
@@ -342,7 +342,7 @@ On macOS and Linux it is `.venv/bin/python`. No Git LFS and no submodules are ne
 
 ## Built with
 
-[HyperFrames](https://github.com/heygen-com/hyperframes), [GSAP](https://gsap.com), [FFmpeg](https://ffmpeg.org), [React](https://react.dev), [three.js](https://threejs.org), [FastAPI](https://fastapi.tiangolo.com), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), [MediaPipe](https://github.com/google-ai-edge/mediapipe) and [OpenCV](https://opencv.org). Thank you to everyone who makes them. The full list with licenses is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[FFmpeg](https://ffmpeg.org), [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/), [React](https://react.dev), [three.js](https://threejs.org), [FastAPI](https://fastapi.tiangolo.com), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), [MediaPipe](https://github.com/google-ai-edge/mediapipe) and [OpenCV](https://opencv.org). Thank you to everyone who makes them. The full list with licenses is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

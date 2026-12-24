@@ -8,7 +8,7 @@ type Block = { name: string; title: string; kind: string; about: string; size?: 
 export type Value = { id: string; type: string; label?: string; value: any; min?: number; max?: number; step?: number; options?: ({ value: string; label?: string } | string)[] }
 type Open = { scene: string; name: string; size: string; seconds: number; see_through: boolean; files: Record<string, number>; 'index.html': string; blocks: Record<string, Value[]>; own: Value[] }
 type Note = { what: string; where?: string; fix?: string }
-const GROUPS = ['title card', 'lower third', 'chart', 'map', 'phone', 'transition', 'background', '3d', 'logo', 'captions', 'cursor', 'social']
+const GROUPS = ['titles', 'names', 'captions', 'charts and maps', 'phones and social', 'overlays', 'transitions', 'backgrounds', '3D', 'pictures', 'hand drawn', 'logos', 'code', 'reveals', 'movement']
 export const nice = (s: string) => s.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase())
 
 /** Videos made from code: ready blocks with values to fill in, or a page written by hand or by an AI app. */
@@ -18,7 +18,7 @@ export default function Scenes() {
   useEffect(() => { if (!id) void load() }, [id])
   useEffect(() => {
     let on = true
-    const t = setTimeout(() => api<{ found?: Block[] }>(`/api/scenes/blocks?search=${encodeURIComponent(q.trim() || 'title card')}`).then((r) => { if (on) { setFound(r.found || []); setErr('') } }).catch((e) => on && setErr(String(e.message || e))), q ? 250 : 0)
+    const t = setTimeout(() => api<{ found?: Block[] }>(`/api/scenes/blocks?search=${encodeURIComponent(q.trim() || 'titles')}`).then((r) => { if (on) { setFound(r.found || []); setErr('') } }).catch((e) => on && setErr(String(e.message || e))), q ? 250 : 0)
     return () => { on = false; clearTimeout(t) }
   }, [q])
   const make = async (b: Block | null) => {
@@ -32,12 +32,12 @@ export default function Scenes() {
     {list && list.length > 0 && <section><h2>Your scenes</h2><ul className="sc-mine">{list.map((s) => <li key={s.id}><button onClick={() => setId(s.id)}>
       <span className="sc-pic">{s.media ? <img src={mediaUrl(`/api/video/studio/media/${s.media}/thumb`)} alt="" loading="lazy" /> : <Code2 size={22} />}</span><b>{s.name}</b><small>{s.seconds} s, {s.w}×{s.h}{s.see_through ? ', see-through' : ''}</small></button></li>)}</ul></section>}
     <section><h2>Ready blocks</h2>
-      <div className="sc-row"><div className="sc-find"><Search size={16} /><input className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 450 blocks: chart, map, phone, title…" aria-label="Search blocks" /></div><label className="sc-shape">Shape<select className="field" value={shape} onChange={(e) => setShape(e.target.value)} title="For blocks that fit any shape">{['16:9', '9:16', '1:1', '4:5'].map((x) => <option key={x}>{x}</option>)}</select></label></div>
+      <div className="sc-row"><div className="sc-find"><Search size={16} /><input className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the blocks: chart, map, phone, title…" aria-label="Search blocks" /></div><label className="sc-shape">Shape<select className="field" value={shape} onChange={(e) => setShape(e.target.value)} title="For blocks that fit any shape">{['16:9', '9:16', '1:1', '4:5'].map((x) => <option key={x}>{x}</option>)}</select></label></div>
       <div className="sc-tags">{GROUPS.map((g) => <button key={g} className="ca-mini" aria-pressed={q === g} onClick={() => setQ(q === g ? '' : g)}>{nice(g)}</button>)}</div>
       {err ? <p className="ca-note is-bad" role="alert">{err}</p> : <ul className="sc-blocks">{found.map((b) => <li key={b.name}><div><b>{b.title}</b><p>{b.about}</p><small>{[b.size === 'any' ? 'Fits any shape' : b.size?.replace('x', '×'), b.seconds && `${Math.round(b.seconds * 10) / 10} s`].filter(Boolean).join(', ')}</small></div>
         <button className="ca-mini" disabled={!!busy} onClick={() => make(b)}>{busy === b.name ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}Use</button></li>)}
         {!found.length && <li className="ca-empty">Nothing found. Try another word.</li>}</ul>}
-      <p className="ca-sub sc-from">The blocks come from the open library of HyperFrames (Apache-2.0) and load from the internet when you use one.</p></section>
+      <p className="ca-sub sc-from">Every block is made for the studio, fits any shape, and works without the internet.</p></section>
   </div>
 }
 
@@ -109,7 +109,7 @@ export function Field({ v, now, set }: { v: Value; now: any; set: (x: any) => vo
 
 const BLANK = `<!doctype html>
 <html lang="en"><head><meta charset="UTF-8">
-<script src="assets/lib/gsap.min.js"></script>
+<script src="assets/lib/motion.js"></script>
 <style>
   html, body { margin: 0; overflow: hidden }
   #bg { position: absolute; inset: 0; background: #0f1115 }
@@ -122,7 +122,7 @@ const BLANK = `<!doctype html>
 </div>
 <script>
   window.__timelines = window.__timelines || {}
-  const tl = gsap.timeline({ paused: true })
+  const tl = motion.timeline({ paused: true })
   tl.fromTo('#title', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.2)
   tl.to('#title', { x: 60, duration: 3, ease: 'none' }, 0.8)
   window.__timelines['main'] = tl

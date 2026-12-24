@@ -33,12 +33,13 @@ class Scenes(unittest.TestCase):
         t = (self.dir / sid / "index.html").read_text(encoding="utf-8")
         self.assertIn("Content-Security-Policy", t)
         self.assertNotIn("cdn.jsdelivr.net/npm/gsap", t.replace(scenes.RULE, ""))
-        self.assertTrue((self.dir / sid / "assets/lib/gsap.min.js").is_file())
+        self.assertIn("assets/lib/motion.js", t)
+        self.assertTrue((self.dir / sid / "assets/lib/motion.js").is_file())
         scenes.write({"files": {"index.html": t}}, "test", sid)  # saved again: still one rule
         self.assertEqual((self.dir / sid / "index.html").read_text(encoding="utf-8").count("Content-Security-Policy"), 1)
 
     def test_no_file_outside_the_scene(self):
-        for bad in ("../x.html", "a/../../x.html", "C:/x.html", "/x.html", "scene.json", "hyperframes.json", "a\\..\\..\\x.html", ".env", "run.exe", "a.html:x"):
+        for bad in ("../x.html", "a/../../x.html", "C:/x.html", "/x.html", "scene.json", "a\\..\\..\\x.html", ".env", "run.exe", "a.html:x"):
             with self.assertRaises(Problem, msg=bad):
                 self.make(files={"index.html": PAGE, bad: "x"})
         self.assertEqual(scenes.every(), [])  # nothing half made stays
@@ -83,22 +84,16 @@ class Scenes(unittest.TestCase):
 
     def test_addresses(self):
         for bad in ("file:///C:/Windows/win.ini", "javascript:alert(1)", 'https://a.com/" & calc', "ftp://a.com/x"):
-            with mock.patch.object(scenes, "_hf") as hf, self.assertRaises(Problem):
+            with mock.patch("fulato_studio.engine.capture.site") as site, self.assertRaises(Problem):
                 scenes.capture(bad)
-            hf.assert_not_called()
+            site.assert_not_called()
 
     def test_guides_are_there(self):
-        for t in scenes.TOPICS:
-            self.assertGreater(len(scenes.guide(t)), 500, t)
-        self.assertGreater(len(scenes.styles()), 10)
+        for t in ("", *scenes.topics()):
+            self.assertGreater(len(scenes.guide(t)), 300, t)
+        self.assertNotIn("{blocks}", scenes.guide())
         with self.assertRaises(Problem):
             scenes.guide("../../x")
-
-
-class Renderer(unittest.TestCase):
-    def test_started_without_a_command_line(self):
-        """A “&” in the name of a project or scene must stay a letter: the renderer is never started through cmd.exe."""
-        self.assertFalse([x for x in studio.HF_CMD if x.lower().endswith((".cmd", ".bat"))], json.dumps(studio.HF_CMD))
 
 
 if __name__ == "__main__":

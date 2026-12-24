@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fulato_studio import ai_tools, free_media, recipes, safety, scenes, studio, studio_kit, work
+from fulato_studio import ai_tools, blocks, free_media, recipes, safety, scenes, studio, studio_kit, work
 
 HIT = {"thumb": "", "w": 0, "h": 0, "by": "Ana", "page": "https://example.org/x", "kind": "audio", "who": "openverse"}
 
@@ -104,11 +104,11 @@ class Library(unittest.TestCase):
         self.assertIn("Host &amp; friend", t)
 
     def test_groups(self):
-        l = [{"name": "a", "type": "component", "tags": ["lower-third"], "preview": {"video": "https://static.heygen.ai/hyperframes-oss/a.mp4"}}, {"name": "b", "type": "block", "tags": ["chart"], "preview": {"video": "https://evil.example/b.mp4"}}]
-        with mock.patch.object(scenes, "catalog", return_value=l):
-            r = scenes.library()
-        self.assertEqual([(b["name"], b["groups"], b["over"], bool(b["video"])) for b in r["blocks"]], [("a", ["Names"], True, True), ("b", ["Charts and maps"], False, False)])
-        self.assertEqual(r["groups"], ["Names", "Charts and maps"])
+        r = scenes.library()
+        self.assertGreaterEqual(len(r["blocks"]), 80)
+        for b in r["blocks"]:
+            self.assertTrue(b["groups"] and set(b["groups"]) <= set(r["groups"]), b["name"])
+            self.assertTrue((blocks.HERE / "see" / f"{b['name']}.webm").is_file(), b["name"])
 
 
 class Recipes(unittest.TestCase):

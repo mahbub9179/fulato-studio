@@ -18,7 +18,6 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 | --- | --- | --- |
 | Setup | Packages, the export browser, voice and face models | PyPI, npm, GitHub, Google |
 | The first captions | The speech model | Hugging Face |
-| You open **Motion**, or your AI searches the graphics | The list, the moving previews, and each graphic you use | GitHub and HeyGen, who make HyperFrames |
 | You or your AI search free media | Your search words are sent, files you choose are loaded | Openverse and Wikimedia Commons; Pexels and Pixabay only with your own free key |
 | You add a font by name | That font | Google Fonts |
 | You add a sticker pack | That pack | GitHub |

@@ -1,8 +1,8 @@
-"""Video Studio editor: projects edited by hand on a timeline, exported with HyperFrames.
+"""Video Studio editor: projects edited by hand on a timeline, exported with the studio's own render engine.
 
 A project is JSON in data/studio/projects: one main video track (clips play one after another), text items and
-audio items placed on the timeline. Export writes a HyperFrames composition (HTML: <video>, <audio>, text with GSAP
-animations) and renders it locally with `hyperframes render` (Chrome + ffmpeg on this PC, GPU encoding).
+audio items placed on the timeline. Export writes the film as a web page (<video>, <audio>, text that moves with motion.js)
+and engine/ draws it picture by picture (a headless browser and FFmpeg on this PC, GPU encoding).
 Source files are never changed: they are linked (or copied) into the render folder, and every export is a new file
 in Videos\\Edited.
 """
@@ -44,9 +44,6 @@ PROXIES = DATA / "proxies"  # small copies of big videos (over 1920 px), for smo
 THUMBS = DATA / "thumbs"
 MEDIA = DATA / "media.json"
 OUT_DIR = Path(os.environ.get("FULATO_STUDIO_OUT") or Path.home() / "Videos" / "Edited")
-HF_DIR = ROOT / "tools" / "hyperframes"
-HF_BIN = HF_DIR / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
-HF_CMD = [shutil.which("node") or "node", str(HF_BIN)]  # started directly: through the .cmd file, Windows would read a “&” in a file name as a second command
 MOTION_JS = Path(__file__).with_name("motion.js")  # our own timelines
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
@@ -231,9 +228,8 @@ MAX_ITEMS = 10000  # clips, texts, sounds, overlays: each kind
 _EFX_ALL = json.loads((Path(__file__).with_name("effects.json")).read_text(encoding="utf-8"))
 EFX = {k: v for k, v in _EFX_ALL.items() if not k.startswith("_")}
 EFX_SVG = _EFX_ALL["_svg"]
-PRESETS = ("neutral", "warm-daylight", "clean-studio", "skin-soft", "food-pop", "night-lift", "muted-editorial",
-           "vintage-wash", "mono-clean", "mono-fade", "soft-boost", "bright-pop", "deep-contrast", "creator-camcorder",
-           "vhs-playback", "home-movie-8mm", "editorial-halftone", "two-ink-print")  # HyperFrames' tested looks
+LOOKS = json.loads((Path(__file__).with_name("looks.json")).read_text(encoding="utf-8"))
+PRESETS = tuple(k for k in LOOKS if not k.startswith("_"))  # the looks, by name
 ADJUST = {"exposure": (-2, 2), "contrast": (-1, 1), "highlights": (-1, 1), "shadows": (-1, 1), "temperature": (-1, 1),
           "tint": (-1, 1), "vibrance": (-1, 1), "saturation": (-1, 1), "whites": (-1, 1), "blacks": (-1, 1)}
 DETAILS = {"vignette": (0, 1), "grain": (0, 1), "vignetteMidpoint": (0, 1), "vignetteRoundness": (-1, 1), "vignetteFeather": (0, 1),
@@ -245,7 +241,7 @@ FILTERS = {k: v for k, v in json.loads((Path(__file__).with_name("filters.json")
 BLENDS = ("normal", "multiply", "screen", "overlay", "plus-lighter", "lighten", "darken", "soft-light", "hard-light", "color-dodge", "color-burn", "difference", "exclusion", "luminosity")
 KF_PROPS = {"s": (0.1, 4), "x": (-1, 1), "y": (-1, 1), "r": (-360, 360), "op": (0, 1)}
 TRANS = ("none", "fade", "black", "white", "slide-left", "slide-up", "zoom", "wipe", "slide-right", "slide-down", "wipe-right", "wipe-up", "wipe-down", "split-v", "split-h", "iris", "diagonal", "zoom-out", "spin", "blur", "drop", "pop", "whip-left", "whip-right", "box", "corner", "diamond", "flip", "turn", "zoom-blur", "glitch", "swirl", "stretch", "tilt", "bounce", *TRANSX)
-TRANS_TWEENS = {  # extra transitions: GSAP from / to / ease on the incoming clip (same as transStyle in Editor.tsx)
+TRANS_TWEENS = {  # extra transitions: motion from / to / ease on the incoming clip (same as transStyle in Editor.tsx)
     "slide-right": ('{xPercent:-100}', '{xPercent:0}', "power3.inOut"),
     "slide-down": ('{yPercent:-100}', '{yPercent:0}', "power3.inOut"),
     "wipe-right": ('{clipPath:"inset(0% 0% 0% 100%)"}', '{clipPath:"inset(0% 0% 0% 0%)"}', "power2.inOut"),
@@ -999,11 +995,12 @@ def duration(pr: dict) -> float:
 
 
 def _look(v) -> dict:
-    """Keep only HyperFrames grading keys with legal values."""
+    """Keep only the parts of a grade that exist, with legal values."""
     v = v if isinstance(v, dict) else {}
     out: dict = {}
-    if v.get("preset") in PRESETS:
-        out["preset"] = v["preset"]
+    kind = LOOKS["_old"].get(str(v.get("preset") or ""), v.get("preset"))  # a project of an earlier version has the names of that time
+    if kind in PRESETS:
+        out["preset"] = kind
         out["intensity"] = _num(v.get("intensity"), 0, 1, 1)
     for group, keys in (("adjust", ADJUST), ("details", DETAILS), ("effects", EFFECTS)):
         g = {k: round(_num((v.get(group) or {}).get(k), lo, hi, 0), 3) for k, (lo, hi) in keys.items()
@@ -1056,7 +1053,7 @@ def _ramp_info(v) -> dict | None:
 
 
 def _fades(it: dict) -> str:
-    """HyperFrames audio fade attributes (seconds), empty when there is no fade."""
+    """How long a sound fades in and out, for the page; empty when it does not."""
     return "".join(f' data-fade-{k}="{it[f"fade{k.title()}"]}"' for k in ("in", "out") if it.get(f"fade{k.title()}"))
 
 
@@ -1384,7 +1381,7 @@ def delete(pid: str, uid: str, admin: bool) -> None:
     studio_prod.forget(pid)
 
 
-# ── HyperFrames composition ──────────────────────────────────────────────────
+# ── the film as a web page ──────────────────────────────────────────────────────
 def _link(src: Path, dst: Path) -> None:
     if dst.exists():
         return
@@ -1679,7 +1676,7 @@ def _loop(sel: str, a: dict, b: dict, lp: dict, start: float, dur: float, yoyo: 
 
 
 def _efx_html(i: int, c: dict, t0: float, d: float, tl: list) -> tuple[str, str]:
-    """Wrappers (opening, closing) around a clip's picture for its effects, plus their GSAP moves."""
+    """Wrappers (opening, closing) around a clip's picture for its effects, plus their moves."""
     op, cl = "", ""
     for n, x in enumerate(c.get("efx") or []):
         e, a = EFX[x["id"]], x["amt"]
@@ -1879,7 +1876,7 @@ _ARC_JS = """document.querySelectorAll('[data-arc]').forEach(function (el) {
 
 
 def _gs(st: dict) -> dict:
-    """A motion.json state as GSAP properties."""
+    """A motion.json state as motion properties."""
     m = {"o": "opacity", "x": "x", "y": "y", "s": "scale", "sx": "scaleX", "sy": "scaleY", "r": "rotation", "rx": "rotationX", "ry": "rotationY", "sk": "skewX"}
     g = {m[k]: v for k, v in st.items() if k in m}
     fl = ([f"blur({st['b']}px)"] if "b" in st else []) + ([f"brightness({st['br']})"] if "br" in st else [])
@@ -1988,7 +1985,7 @@ def _follow(sel: str, it: dict, w: int, h: int) -> list:
 
 
 def composition(pr: dict, folder: Path) -> Path:
-    """Write the project as a HyperFrames project in `folder`; returns index.html."""
+    """Write the project as a web page in `folder`; returns index.html."""
     trk = _tracks(pr.get("tracks"))
     pr = json.loads(json.dumps(pr))  # hidden / muted tracks change this copy only
     if trk["V"]["mute"]:

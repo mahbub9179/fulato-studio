@@ -1,6 +1,6 @@
 ---
 name: fulato-studio
-description: Make and edit any video with Fulato Studio, the open-source editor on this computer. Use whenever the user wants to cut, trim, caption, subtitle, reframe, color, score, or export their own footage, or wants a video made from nothing, such as motion graphics, a 2D or 3D explainer, a launch or product film, an animated chart or map, kinetic text, a title, a lower third, a video written in HTML, GSAP or React code, or a video about a website, or asks to change a project that is open in Fulato Studio.
+description: Make and edit any video with Fulato Studio, the open-source editor on this computer. Use whenever the user wants to cut, trim, caption, subtitle, reframe, color, score, or export their own footage, or wants a video made from nothing, such as motion graphics, a 2D or 3D explainer, a launch or product film, an animated chart or map, kinetic text, a title, a lower third, a video written in HTML or React code, or a video about a website, or asks to change a project that is open in Fulato Studio.
 license: MIT
 ---
 
@@ -29,13 +29,13 @@ Read each answer before the next call. It contains the new timeline: ids and tim
 | The picture is | Make it with | The user can later |
 |---|---|---|
 | Real footage, photos, voice, music | `edit_project` and the tools around it | change every part on the timeline |
-| Drawn or animated: titles, graphics, charts, maps, app screens, characters, 3D | a **scene**: HTML, CSS and GSAP, or React (`scene.tsx`), rendered to video | fill in its words on the Scenes page, or ask you to change its code |
+| Drawn or animated: titles, graphics, charts, maps, app screens, characters, 3D | a **scene**: HTML and CSS, or React (`scene.tsx`), rendered to video | fill in its words on the Scenes page, or ask you to change its code |
 
 Most good films use both: the footage on the main track, scenes for the opening, the graphics and the end card. A film with no footage at all is a row of scenes with a voice, music and sounds under them.
 
 For scenes:
 
-1. Read `scene_guide` once, then the topics that fit the job (`motion` and `look` nearly always; `3d`, `data`, `explainer`, `launch`, `music_video` when it is one).
+1. Read `scene_guide` once, then the topics that fit the job (`motion` and `look` nearly always; `text`, `story`, `charts`, `overlay`, `footage`, `sound`, `space` when it is one).
 2. `find_blocks` before you write code. Filling in a ready block is faster and usually looks better.
 3. Decide one look for the whole film first: two or three colors, one or two fonts, one kind of movement. Use the user's own brand when there is one: `capture_website` brings its colors, fonts and pictures.
 4. `make_scene`, repair what it lists as errors, look with `view_scene` at the start, middle and end, and only then `place_scene`.

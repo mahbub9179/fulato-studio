@@ -1,5 +1,6 @@
 """The deeper tools for AI apps: own text styles, effect chains, every setting, places on the frame, React scenes."""
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -115,7 +116,7 @@ class React(unittest.TestCase):
             t = Path(d) / "scene.tsx"
             t.write_text('import * as F from "fulato"; const C = () => null; export default C; (globalThis as any).OUT = [F.interpolate(5,[0,10],[0,100]), F.interpolate(20,[0,10],[0,100],{extrapolateRight:"clamp"}), F.interpolate(20,[0,10],[0,100]), F.spring({frame:0,fps:30}), F.spring({frame:300,fps:30}), F.spring({frame:30,fps:30,durationInFrames:30}), F.random("a")===F.random("a"), F.random(1)!==F.random(2), F.interpolateColors(5,[0,10],["#000","#fff"]), Math.abs(F.noise("s",1.5,2.5))<=1, F.Easing.bezier(0.42,0,0.58,1)(0.5)]', encoding="utf-8")
             scenes._react(Path(d))
-            r = subprocess.run([studio.HF_CMD[0], "-e", "globalThis.window=globalThis;globalThis.document={querySelector(){console.log(JSON.stringify(globalThis.OUT));process.exit(0)}};require(process.argv[1])", str(Path(d) / "scene.js")], capture_output=True, text=True, timeout=30)
+            r = subprocess.run([shutil.which("node") or "node", "-e", "globalThis.window=globalThis;globalThis.document={querySelector(){console.log(JSON.stringify(globalThis.OUT));process.exit(0)}};require(process.argv[1])", str(Path(d) / "scene.js")], capture_output=True, text=True, timeout=30)
         self.assertTrue(lib.is_file())
         o = json.loads(r.stdout or "null") or self.fail(r.stderr[-400:])
         self.assertEqual(o[:4], [50, 100, 200, 0])

@@ -70,7 +70,7 @@ def page(name: str) -> str:
 
 def row(b: dict) -> dict:
     """What a list shows of a block."""
-    return {"name": b["name"], "title": b["title"], "about": b["about"], "groups": b["groups"], "seconds": b["seconds"], "over": b["over"]}
+    return {"name": b["name"], "title": b["title"], "about": b["about"], "groups": b["groups"], "seconds": b["seconds"], "over": b["over"], "video": f"/api/scenes/see/{b['name']}"}
 
 
 def find(q: str, count: int = 12) -> dict:

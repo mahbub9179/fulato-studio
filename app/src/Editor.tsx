@@ -31,7 +31,7 @@ import { EDITION } from './edition'
 import { LANGS } from './studio/langs'
 import { glow, handsOff, idleFor, join, onLive, sameCut } from './studio/together'
 import { ColorPanel, type CTab } from './ColorPanel'
-import { COLOR_PRESETS, FILTERS, Grader, PRESET_CSS, gradeOf, gradeThumb, isGraded, withFilter, type Grade } from './grade'
+import { COLOR_PRESETS, FILTERS, Grader, LOOKS, lookId, PRESET_CSS, gradeOf, gradeThumb, isGraded, withFilter, type Grade } from './grade'
 import { VEC_TARGETS, renderScope, vecPoint, type ScopeKind } from './scopes'
 import { Progress, Section, Seg, Slider } from './ui'
 import { ToolGate, useTools } from './studio/AiGate'
@@ -320,15 +320,9 @@ async function toWav(blob: Blob): Promise<Blob> {
 }
 
 const ASPECTS: [string, number, number][] = [['9:16', 1080, 1920], ['16:9', 1920, 1080], ['1:1', 1080, 1080], ['4:5', 1080, 1350]]
-const PRESETS: [string, string][] = [
-  ['', 'None'], ['warm-daylight', 'Warm'], ['clean-studio', 'Clean'], ['skin-soft', 'Soft skin'], ['food-pop', 'Food pop'],
-  ['night-lift', 'Night'], ['muted-editorial', 'Muted'], ['vintage-wash', 'Vintage'], ['mono-clean', 'B&W'], ['mono-fade', 'B&W fade'],
-  ['soft-boost', 'Soft boost'], ['bright-pop', 'Bright pop'], ['deep-contrast', 'Contrast'], ['creator-camcorder', 'Camcorder'],
-  ['vhs-playback', 'VHS'], ['home-movie-8mm', '8mm film'], ['editorial-halftone', 'Halftone'], ['two-ink-print', 'Two ink'],
-]
-/** Stylised HyperFrames looks (texture and print effects); color looks live in the Color panel. */
-const FILM_LOOKS: [string, string][] = [['vintage-wash', 'Vintage'], ['creator-camcorder', 'Camcorder'], ['vhs-playback', 'VHS'], ['home-movie-8mm', '8mm film'], ['editorial-halftone', 'Halftone'], ['two-ink-print', 'Two ink']]
-/** Close CSS stand-ins for the HyperFrames looks, for the live preview only (the export uses the real shader). */
+const PRESETS: [string, string][] = [['', 'None'], ...LOOKS.filter(([k]) => k !== 'neutral').map(([k, l]) => [k, l.name] as [string, string])]
+/** Looks with the texture of film, tape or print; those of color only are in the Color panel. */
+const FILM_LOOKS = LOOKS.filter(([k, l]) => l.film || k === 'faded-album').map(([k, l]) => [k, l.name] as [string, string])
 const FX: [string, string, string, number][] = [['details', 'vignette', 'Vignette', 1], ['details', 'grain', 'Film grain', 1], ['effects', 'blur', 'Blur', 1], ['effects', 'pixelate', 'Pixelate', 1], ['effects', 'bloom', 'Glow', 3]]
 const MOTIONS: [string, string][] = [['none', 'None'], ['zoom-in', 'Zoom in'], ['zoom-out', 'Zoom out'], ['pan-left', 'Pan left'], ['pan-right', 'Pan right']]
 const TRANS: [string, string][] = [['none', 'Cut'], ['fade', 'Crossfade'], ['black', 'Dip to black'], ['white', 'Flash'], ['slide-left', 'Slide left'], ['slide-up', 'Slide up'], ['zoom', 'Zoom in'], ['wipe', 'Wipe left'],
@@ -341,7 +335,7 @@ TRANS.push(...Object.entries(TRANSX).map(([k, v]) => [k, v.name] as [string, str
 const TX_REST: Record<string, number> = { opacity: 1, xPercent: 0, yPercent: 0, scale: 1, scaleX: 1, scaleY: 1, rotation: 0, rotationX: 0, rotationY: 0, skewX: 0, transformPerspective: 0 }
 /** The numbers of `b` moved from the matching numbers of `a` by k (CSS strings such as filter or clip-path). */
 const lerpStr = (a: string, b: string, k: number) => { const na = a.match(/-?\d*\.?\d+/g) || []; let i = 0; return b.replace(/-?\d*\.?\d+/g, (m) => { const f = +(na[i++] ?? m); return String(+(f + (+m - f) * k).toFixed(3)) }) }
-/** A transitions.json move at k (0..1) as CSS: the same GSAP values the export tweens. */
+/** A transitions.json move at k (0..1) as CSS: the same values the export moves. */
 function txCss(d: TxDef, k: number): React.CSSProperties {
   const e = easeOf(d.ease)(k)
   const v = (p: string) => { const a = d.from[p] ?? TX_REST[p], b = d.to[p] ?? TX_REST[p]; return (a as number) + ((b as number) - (a as number)) * e }
@@ -388,7 +382,7 @@ const TRANS_FX: Record<string, (k: number) => React.CSSProperties> = {
 function lookCss(l: Look | undefined, sc = 1, fxOnly = false) {
   if (!l) return ''
   const a = l.adjust || {}, e = l.effects || {}, f: string[] = []
-  if (l.preset && (l.intensity ?? 1) > 0.25 && !(fxOnly && COLOR_PRESETS.some(([id]) => id === l.preset))) f.push(PRESET_CSS[l.preset] || '')
+  const kind = lookId(l.preset); if (kind && (l.intensity ?? 1) > 0.25 && !(fxOnly && COLOR_PRESETS.some(([id]) => id === kind))) f.push(PRESET_CSS[kind] || '')
   if (fxOnly) { if (e.blur) f.push(`blur(${e.blur * 14 * sc}px)`); if (e.bloom) f.push(`brightness(${1 + e.bloom * 0.08})`); return f.join(' ') }
   if (a.exposure) f.push(`brightness(${1 + a.exposure * 0.45})`)
   if (a.contrast) f.push(`contrast(${1 + a.contrast})`)
@@ -854,7 +848,7 @@ function followLinks(a: Project, b: Project): Aud[] {
   return b.audio.map((x) => { const v = x.lk ? d.get(x.lk) : 0, was = a.audio.find((y) => y.id === x.id); return v && was && was.start === x.start ? { ...x, start: Math.max(0, +(x.start + v).toFixed(3)) } : x })
 }
 
-// ── text motion: in / out / loop from fulato_studio/motion.json (the export runs the same values through GSAP) ──
+// ── text motion: in / out / loop from fulato_studio/motion.json (the export runs the same values) ──
 type MState = { o?: number; x?: number; y?: number; s?: number; sx?: number; sy?: number; r?: number; rx?: number; ry?: number; sk?: number; b?: number; br?: number; clip?: number[] }
 type MDef = { name: string; d: number; ease: string; from?: MState; to?: MState; yoyo?: boolean; cat?: string }
 const MOTION = MOTION_DATA as unknown as { in: Record<string, MDef>; out: Record<string, MDef>; loop: Record<string, MDef> }
@@ -911,14 +905,14 @@ function OwnStyle({ x, set }: { x: Txt; set: (css: Record<string, string> | unde
 }
 const clipMo = (c: Clip) => ({ anim: c.ca?.in || 'none', out: c.ca?.out || 'none', loop: c.ca?.loop, lo: c.ca?.lo, li: c.li })
 const easeCache: Record<string, (t: number) => number> = {}
-/** GSAP's eases by name (power1-4, sine, expo, back, elastic, bounce; in / out / inOut). */
+/** Eases by name (power1-4, sine, expo, back, elastic, bounce; in / out / inOut). */
 function easeOf(n: string): (t: number) => number {
   if (easeCache[n]) return easeCache[n]
   const [base, rest = 'out'] = n.split('.'), dir = rest.replace(/\(.*$/, ''), args = (n.match(/\(([^)]*)\)/)?.[1] || '').split(',').map(Number)
   const outOf = (fin: (t: number) => number) => (t: number) => 1 - fin(1 - t)
   let fin: (t: number) => number
   if (base === 'none') return (easeCache[n] = (t) => t)
-  if (base.startsWith('steps')) { const k = args[0] || 1; return (easeCache[n] = (t) => Math.floor((k + 1) * Math.min(0.99999999, Math.max(0, t))) / k) } // like GSAP: k + 1 places, the last one is 1
+  if (base.startsWith('steps')) { const k = args[0] || 1; return (easeCache[n] = (t) => Math.floor((k + 1) * Math.min(0.99999999, Math.max(0, t))) / k) } // k + 1 places, the last one is 1
   if (/^power\d$/.test(base)) { const k = +base.slice(5) + 1; fin = (t) => Math.pow(t, k) }
   else if (base === 'sine') fin = (t) => 1 - Math.cos((t * Math.PI) / 2)
   else if (base === 'expo') fin = (t) => (t <= 0 ? 0 : Math.pow(2, 10 * t - 10))
@@ -1828,7 +1822,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       const r = await post(`/api/video/studio/projects/${pid}/${shapes && shapes.length ? 'versions' : 'export'}`, { quality, opts, aspects: shapes, ...(range ? { range: [+range[0].toFixed(3), +Math.min(range[1], dur).toFixed(3)] } : {}) }); setP({ ...p, export: r.export }); setExCard(true)
     } catch (e) { err(e) }
   }
-  const hfPreview = async () => {
+  const exactPreview = async () => {
     const w = window.open('', '_blank')
     try {
       await store(p)
@@ -2105,7 +2099,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     <motion.div className="nle fixed inset-0 z-[60] flex flex-col pt-safe pb-safe select-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <MenuHost c={{ count, tear, tree, hold, readAgain: () => { clearTimeout(saveTimer.current); past.current = [...past.current, pRef.current!]; future.current = []; setSel(null); setTry((x) => x + 1); toast('The newer version is open. Undo goes back to yours.') }, p, pid, mode, ids, sel, media, t, tRef, pRef, past, future, pickClip, setSel, setMulti, commit, setP, persist, whole, saveNow, onOpen: onOpen || (() => {}), onClose, onHome, setMedia, setBusy, busy, vw, setVw, flags, setFlags, compound, breakApart, openCompound, insideOn, ATTR_GROUPS, stageView, pickMode, hides, hide: hides[mode] || {}, setHides,
         scopes, setScopes: (v: boolean) => { localStorage.setItem('nle.scopes', v ? '1' : '0'); setScopes(v) }, big, setBig, tlH, setTlH: setTlHs, pageH, setPageH: (v: Record<string, number>) => { setPageH(v); localStorage.setItem('fulato.pageH', JSON.stringify(v)) }, pz, setPz, keyMap, setKeyMap, keysOpen, setKeysOpen, seek: (v: number) => { setPlaying(false); seek(v) }, runAi, tool, setTool, dyn, toggleDyn, snap, setSnap, dropMedia, posLock, togglePosLock: () => { posFrom.current = null; setPosLock(!posLock) }, loop, setLoop, playing, setPlaying, playToggle, shuttleGo,
-        stopAt: () => { until.current = null; setShuttle(1) }, playSpan, grid, setGrid, bypass, setBypass, compare, setCompare, undo, redo, openCut, openSource, reverse, freeze, setLtab, setSheet, setItab, openMarks, jumpMark, proxyOn, setProxy: (v: boolean) => { localStorage.setItem('nle.proxy', v ? '1' : '0'); setProxyOn(v) }, hfPreview, phone: phoneOnly(), remove, trimTo, more, split, swapSel, addText, stageBox, box, setBox, setZoom, live0: before0, zoomBy, zoomFit, switchAngle, mcAt, mob, slot: burger, mixer: mixOn, setMixer: (v: boolean) => setPanel('MX', v), dual: dualOn, setDual: (v: boolean) => setPanel('DV', v), dur, exporting, doExport }} />
+        stopAt: () => { until.current = null; setShuttle(1) }, playSpan, grid, setGrid, bypass, setBypass, compare, setCompare, undo, redo, openCut, openSource, reverse, freeze, setLtab, setSheet, setItab, openMarks, jumpMark, proxyOn, setProxy: (v: boolean) => { localStorage.setItem('nle.proxy', v ? '1' : '0'); setProxyOn(v) }, exactPreview, phone: phoneOnly(), remove, trimTo, more, split, swapSel, addText, stageBox, box, setBox, setZoom, live0: before0, zoomBy, zoomFit, switchAngle, mcAt, mob, slot: burger, mixer: mixOn, setMixer: (v: boolean) => setPanel('MX', v), dual: dualOn, setDual: (v: boolean) => setPanel('DV', v), dur, exporting, doExport }} />
       {/* top bar */}
       {!cinema && <header className="nle-head relative z-[700] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-2 h-12 bg-[var(--nle-panel)] border-b border-[var(--nle-line)] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -2590,14 +2584,14 @@ export const DUB_LANGS = ['en', 'bn', 'hi', 'es', 'fr', 'it', 'pt']
 export { LANGS }
 type Tpl = { name: string; note: string; look: Look; motion: 'none' | 'zoom' | 'pan' | 'slow'; trans: Trans; cap: CapStyle; mine?: boolean }
 const TEMPLATES: Tpl[] = [
-  { name: 'Reel Pop', note: 'Punchy color, zooms, word-by-word captions', look: { preset: 'bright-pop', intensity: 0.8 }, motion: 'zoom', trans: { kind: 'zoom', dur: 0.3 }, cap: 'yellow' },
-  { name: 'Clean Vlog', note: 'True color, soft crossfades, clean captions', look: { preset: 'clean-studio', intensity: 0.7 }, motion: 'none', trans: { kind: 'fade', dur: 0.4 }, cap: 'clean' },
-  { name: 'Cinematic', note: 'Deep contrast, vignette, grain, dips to black', look: { preset: 'deep-contrast', intensity: 0.7, details: { vignette: 0.45, grain: 0.15 } }, motion: 'slow', trans: { kind: 'black', dur: 0.8 }, cap: 'clean' },
-  { name: 'Warm Story', note: 'Golden light, gentle pans, boxed captions', look: { preset: 'warm-daylight', intensity: 0.85 }, motion: 'pan', trans: { kind: 'fade', dur: 0.5 }, cap: 'boxed' },
-  { name: 'Retro Tape', note: 'VHS color, film grain, flash cuts', look: { preset: 'vhs-playback', intensity: 1, details: { grain: 0.4 } }, motion: 'none', trans: { kind: 'white', dur: 0.4 }, cap: 'words' },
-  { name: 'Monochrome', note: 'Black and white, soft vignette', look: { preset: 'mono-clean', intensity: 1, details: { vignette: 0.3 } }, motion: 'slow', trans: { kind: 'fade', dur: 0.6 }, cap: 'clean' },
-  { name: 'Food & Product', note: 'Rich color that makes things pop', look: { preset: 'food-pop', intensity: 0.8 }, motion: 'zoom', trans: { kind: 'slide-left', dur: 0.35 }, cap: 'boxed' },
-  { name: 'Soft Portrait', note: 'Gentle skin tones, calm movement', look: { preset: 'skin-soft', intensity: 0.8 }, motion: 'slow', trans: { kind: 'fade', dur: 0.5 }, cap: 'clean' },
+  { name: 'Reel Pop', note: 'Punchy color, zooms, word-by-word captions', look: { preset: 'bright-day', intensity: 0.8 }, motion: 'zoom', trans: { kind: 'zoom', dur: 0.3 }, cap: 'yellow' },
+  { name: 'Clean Vlog', note: 'True color, soft crossfades, clean captions', look: { preset: 'crisp', intensity: 0.7 }, motion: 'none', trans: { kind: 'fade', dur: 0.4 }, cap: 'clean' },
+  { name: 'Cinematic', note: 'Deep contrast, vignette, grain, dips to black', look: { preset: 'bold', intensity: 0.7, details: { vignette: 0.45, grain: 0.15 } }, motion: 'slow', trans: { kind: 'black', dur: 0.8 }, cap: 'clean' },
+  { name: 'Warm Story', note: 'Golden light, gentle pans, boxed captions', look: { preset: 'golden', intensity: 0.85 }, motion: 'pan', trans: { kind: 'fade', dur: 0.5 }, cap: 'boxed' },
+  { name: 'Retro Tape', note: 'VHS color, film grain, flash cuts', look: { preset: 'video-tape', intensity: 1, details: { grain: 0.4 } }, motion: 'none', trans: { kind: 'white', dur: 0.4 }, cap: 'words' },
+  { name: 'Monochrome', note: 'Black and white, soft vignette', look: { preset: 'silver-mono', intensity: 1, details: { vignette: 0.3 } }, motion: 'slow', trans: { kind: 'fade', dur: 0.6 }, cap: 'clean' },
+  { name: 'Food & Product', note: 'Rich color that makes things pop', look: { preset: 'market', intensity: 0.8 }, motion: 'zoom', trans: { kind: 'slide-left', dur: 0.35 }, cap: 'boxed' },
+  { name: 'Soft Portrait', note: 'Gentle skin tones, calm movement', look: { preset: 'portrait', intensity: 0.8 }, motion: 'slow', trans: { kind: 'fade', dur: 0.5 }, cap: 'clean' },
 ]
 const myTemplates = (): Tpl[] => { try { return JSON.parse(localStorage.getItem('studio.templates') || '[]') } catch { return [] } }
 function applyTemplate(p: Project, tp: Tpl): Project {
@@ -2992,9 +2986,7 @@ function TrPic({ a, b, k }: { a?: string; b?: string; k: string }) {
 }
 const FILTER_CATS: [string, string][] = [['portrait', 'Portrait'], ['life', 'Life'], ['landscape', 'Landscape'], ['night', 'Night'], ['mono', 'Mono'], ['movies', 'Movies'], ['film', 'Film'], ['retro', 'Retro'], ['food', 'Food'], ['editorial', 'Editorial']]
 const FILTER_CAT: Record<string, string[]> = {
-  '': ['portrait', 'life', 'night', 'mono', 'film', 'editorial'], 'warm-daylight': ['portrait', 'life'], 'clean-studio': ['portrait'], 'skin-soft': ['portrait'], 'food-pop': ['life'],
-  'night-lift': ['night'], 'muted-editorial': ['editorial'], 'vintage-wash': ['film'], 'mono-clean': ['mono'], 'mono-fade': ['mono', 'film'], 'soft-boost': ['life', 'portrait'],
-  'bright-pop': ['life'], 'deep-contrast': ['editorial', 'night'], 'creator-camcorder': ['film'], 'vhs-playback': ['film'], 'home-movie-8mm': ['film'], 'editorial-halftone': ['editorial'], 'two-ink-print': ['editorial', 'mono'],
+  '': ['portrait', 'life', 'night', 'mono', 'film', 'editorial'], ...Object.fromEntries(LOOKS.map(([k, l]) => [k, l.cats || []])),
 }
 const TRANS_CATS: [string, string][] = [['basic', 'Basic'], ['light', 'Light'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['shape', 'Shape'], ['camera', 'Camera'], ['glitch', 'Glitch'], ['blur', 'Blur']]
 const TRANS_CAT: Record<string, string[]> = {
@@ -3362,7 +3354,7 @@ function FxPane({ p, sel, commit, setPeek, at, setSel, media, onCut }: { p: Proj
         peek: (c: Clip) => (mine(c) ? setFx(c, g, k, max * 0.5) : c), apply: () => each((c) => setFx(c, g, k, on ? 0 : max * 0.5)) }
     }),
     ...FILM_LOOKS.map(([k, n]) => {
-      const on = first.look?.preset === k
+      const on = lookId(first.look?.preset) === k
       const put = (c: Clip, v?: string): Clip => ({ ...c, look: { ...(c.look || {}), preset: v, intensity: c.look?.intensity ?? 1 } })
       return { id: k, name: n, cats: ['film'], on, art: <Pic mid={mid} filter={PRESET_CSS[k]} />, peek: (c: Clip) => (mine(c) ? put(c, k) : c), apply: () => each((c) => put(c, on ? undefined : k)) }
     }),
@@ -3772,7 +3764,7 @@ function EffectsPane({ p, sel, commit, openTemplates, setPeek }: { p: Project; s
         onChange={setAmt} onCommit={() => { if (amt != null) each((c) => (c.look?.filter === cur ? { ...c, look: { ...c.look, famt: amt } } : c)); setAmt(null) }} /></div>}
     items={[
       ...PRESETS.map(([k, n]) => ({
-        id: k || 'none', name: n, cats: FILTER_CAT[k] || [], on: !cur && (first.look?.preset || '') === k,
+        id: k || 'none', name: n, cats: FILTER_CAT[k] || [], on: !cur && (lookId(first.look?.preset) || '') === k,
         art: <Pic mid={first.media} filter={PRESET_CSS[k]} />, peek: (c: Clip) => (mine(c) ? put(c, k) : c), apply: () => each((c) => put(c, k)),
       })),
       ...FILTERS.map(([k, r]) => ({

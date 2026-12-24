@@ -15,7 +15,7 @@ Tell us what an attacker could do, from where (the same computer, the network, a
 - An AI app can't delete or overwrite your original files, read files you did not name, or go on after you stop it.
 - A scene or a project from someone else can't reach outside its own folder.
 
-A way around one of these is what we want to hear about first. Problems in other programs, such as FFmpeg or HyperFrames, belong to those projects, but tell us if the studio makes them worse.
+A way around one of these is what we want to hear about first. Problems in other programs, such as FFmpeg or the browser that draws films, belong to those projects, but tell us if the studio makes them worse.
 
 ## Versions
 

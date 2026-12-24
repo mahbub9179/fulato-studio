@@ -59,7 +59,7 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
         except Exception as e:
             return fail(Problem(wsp.safe_error(e)))
 
-    # ── Video Studio editor (edit by hand; export with HyperFrames) ──────────
+    # ── Video Studio editor (edit by hand, and export) ──────────
     from . import studio
 
     def _who(request: Request):

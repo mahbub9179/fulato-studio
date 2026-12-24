@@ -35,29 +35,29 @@ Plain text can also have one of 74 text effects, such as glow, neon or an outlin
 
 ## Motion graphics
 
-More than 450 ready graphics from the [HyperFrames](https://github.com/heygen-com/hyperframes) catalog. The list is loaded from there, so it grows with it. Change the words, colors and length, and put them on a track of their own.
+82 ready graphics, made for the studio. They are part of it, work without the internet, and fit any shape of video. Change the words, colors and length, and put them on a track of their own.
 
 ![The library of motion graphics](../assets/motion.webp)
 
-A graphic can be in several groups.
+A graphic can be in several groups; its name stands in the first one.
 
-| Group | Graphics |
-| --- | --- |
-| **Titles** | 70+ |
-| **Names** | 10+ |
-| **Captions** | 10+ |
-| **Charts and maps** | 20+ |
-| **Phones and social** | 50+ |
-| **Overlays** | 50+ |
-| **Transitions** | 70+ |
-| **Backgrounds** | 50+ |
-| **3D** | 50+ |
-| **Pictures** | 50+ |
-| **Hand drawn** | 10+ |
-| **Logos** | 9 |
-| **Code** | 10+ |
-| **Reveals** | 40+ |
-| **Movement** | 140+ |
+| Group | Graphics | Names |
+| --- | --- | --- |
+| **Titles** | 20 | Big title, Word by word, Split title, Typed line, Outline that fills, Number first, Marker highlight, Repeated title, Chapter card, Broken signal, Stamped word |
+| **Names** | 6 | Name with a line, Name on a plate, Name on glass, Corner name, Account name, Two names |
+| **Captions** | 6 | Captions that light up, Captions on a plate, Sing-along line, Quote, Question and answers |
+| **Charts and maps** | 12 | Bar chart, Ranking, Line chart, Ring chart, Two sides compared, Three numbers, Timeline of steps, Route on a map, Rating, Goal bar |
+| **Phones and social** | 9 | Chat on a phone, Phone with a picture, Notification, Follow button, Social post, Search, Browser window |
+| **Overlays** | 14 | Camera frame, Confetti, Snow, Rain, Old film, Light leak, Look here |
+| **Transitions** | 7 | Bars across, Circle closes, Ink spreads, Tiles flip, Flash, Word wipe |
+| **Backgrounds** | 8 | Soft colors, Lines of the sea, Grid to the horizon, Dots that breathe, Through the stars, Cut paper |
+| **3D** | 4 | Cube of pictures, Solid letters, Cards in space, Turning globe |
+| **Pictures** | 9 | Photos on a table, Slow move over a photo, Three pictures, Before and after, Picture in a frame |
+| **Hand drawn** | 7 | Circled by hand, Written on a board, Scribbled frame |
+| **Logos** | 3 | Logo opens, Logo from pieces, End card |
+| **Code** | 4 | Code being written, Terminal, Falling signs |
+| **Reveals** | 5 | Curtain opens, Painted open, Film inside letters |
+| **Movement** | 6 | Running words, Shapes in rhythm, Paper plane |
 
 ## Transitions
 

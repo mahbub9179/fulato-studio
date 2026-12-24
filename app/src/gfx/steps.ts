@@ -1,6 +1,6 @@
 import { alive, chain, type GNode, type Graph } from './graph'
 import type { Step } from './engine'
-import type { Grade } from '../grade'
+import { lookId, type Grade } from '../grade'
 
 /** What the picture engine reads from a project. The PC export gets the same list from studio_gfx.steps. */
 export type Group = { id: string; name: string; col?: string; pre?: Graph; post?: Graph }
@@ -42,18 +42,19 @@ export const touched = (p: GfxProject, c: GfxClip, start: number, len: number): 
 const N = (k: string, p: Record<string, any>): GNode => ({ id: 'fx_' + k, k, x: 0, y: 0, p })
 /** The texture of the film looks, k = strength. */
 const FILM: Record<string, (k: number) => GNode[]> = {
-  'creator-camcorder': (k) => [N('chroma', { d: 0.0035 * k, rad: false }), N('grainp', { amt: 0.2 * k, s: 1.6, cl: 0.5 }), N('scan', { n: 540, d: 0.1 * k, bend: 0, px: 0 })],
-  'vhs-playback': (k) => [N('analog', { ln: 0.25 * k, bl: 0.6 * k, sn: 0.16 * k, rl: 0, hm: 0.2 * k, tr: 0.25 * k }), N('scan', { n: 270, d: 0.2 * k, bend: 0, px: 0 })],
-  'home-movie-8mm': (k) => [N('film', { st: 'neg', amt: 0.5 * k, hal: 0.3 * k, blm: 0.2 * k, gr: 0.45 * k, gs: 2, wv: 0.35 * k, fk: 0.3 * k, vg: 0, rich: 0.2 * k }), N('dirt', { d: 0.35 * k, sc: 0.3 * k, hr: 0.2 * k, jm: 0.1 * k, fk: 0.15 * k })],
-  'editorial-halftone': (k) => [{ ...N('dots', { s: 7, a: 20, cm: true }), mix: k }],
-  'two-ink-print': (k) => [N('duo', { a: '#16324f', b: '#d4553c', c: '#fbf3e4', amt: k }), N('paper', { st: 'paper', amt: 0.35 * k, s: 1 })],
+  'home-camera': (k) => [N('chroma', { d: 0.0035 * k, rad: false }), N('grainp', { amt: 0.2 * k, s: 1.6, cl: 0.5 }), N('scan', { n: 540, d: 0.1 * k, bend: 0, px: 0 })],
+  'video-tape': (k) => [N('analog', { ln: 0.25 * k, bl: 0.6 * k, sn: 0.16 * k, rl: 0, hm: 0.2 * k, tr: 0.25 * k }), N('scan', { n: 270, d: 0.2 * k, bend: 0, px: 0 })],
+  'small-film': (k) => [N('film', { st: 'neg', amt: 0.5 * k, hal: 0.3 * k, blm: 0.2 * k, gr: 0.45 * k, gs: 2, wv: 0.35 * k, fk: 0.3 * k, vg: 0, rich: 0.2 * k }), N('dirt', { d: 0.35 * k, sc: 0.3 * k, hr: 0.2 * k, jm: 0.1 * k, fk: 0.15 * k })],
+  'print-dots': (k) => [{ ...N('dots', { s: 7, a: 20, cm: true }), mix: k }],
+  'two-inks': (k) => [N('duo', { a: '#16324f', b: '#d4553c', c: '#fbf3e4', amt: k }), N('paper', { st: 'paper', amt: 0.35 * k, s: 1 })],
 }
+const film = (l?: Grade) => FILM[lookId(l?.preset) || '']
 const force = (l?: Grade) => Math.max(0, Math.min(1, l?.intensity ?? 1))
 /** Does a look need the picture engine? (blur, pixelate, glow and the film looks) The preview and the export then draw it the same way. */
-export const drawn = (l?: Grade): boolean => !!l && (!!(l.effects?.blur || l.effects?.pixelate || l.effects?.bloom) || (!!l.preset && !!FILM[l.preset] && force(l) > 0))
+export const drawn = (l?: Grade): boolean => !!l && (!!(l.effects?.blur || l.effects?.pixelate || l.effects?.bloom) || (!!film(l) && force(l) > 0))
 /** Blur, pixelate, glow and film texture of a clip's look, as nodes. */
 export function lookStep(l: Grade | undefined, t: number, dur: number): Step[] {
-  const e = l?.effects || {}, n = [...(e.blur ? [N('gblur', { r: e.blur * 14 })] : []), ...(e.pixelate ? [N('mosaic', { s: 4 + e.pixelate * 60 })] : []), ...(e.bloom ? [N('glow', { g: e.bloom * 0.6 })] : []), ...(l?.preset && FILM[l.preset] && force(l) ? FILM[l.preset](force(l)) : [])]
+  const e = l?.effects || {}, n = [...(e.blur ? [N('gblur', { r: e.blur * 14 })] : []), ...(e.pixelate ? [N('mosaic', { s: 4 + e.pixelate * 60 })] : []), ...(e.bloom ? [N('glow', { g: e.bloom * 0.6 })] : []), ...(film(l) && force(l) ? film(l)!(force(l)) : [])]
   return n.length ? [{ g: chain(n), t, dur }] : []
 }
 /** The media nodes with what their shared node says. */
