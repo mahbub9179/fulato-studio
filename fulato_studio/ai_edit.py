@@ -283,6 +283,34 @@ def _animation(v) -> dict:
     return {k: pick(v[k], M[k], f"{k} animation") for k in ("in", "out", "loop") if v.get(k) and v[k] != "none"}
 
 
+SLIDERS = {"adjust": studio.ADJUST, "details": studio.DETAILS, "blur": studio.EFFECTS}
+PLAIN = {"speed": (0.25, 4), "volume": (0, 2), "filter_amount": (0, 1), "grade_amount": (0, 1)}
+
+
+def ranges(group: str, *only) -> str:
+    """The sliders of a group with their ends, for the tool description: "exposure -2 to 2, contrast -1 to 1"."""
+    return ", ".join(f"{k} {lo:g} to {hi:g}" for k, (lo, hi) in SLIDERS[group].items() if not only or k in only)
+
+
+def outside(steps: list) -> list[str]:
+    """Slider values beyond their ends, in words. The project keeps the nearest end; the AI app has to know."""
+    out = []
+
+    def look(i: int, name: str, v, lo: float, hi: float) -> None:
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and not lo <= v <= hi:
+            out.append(f"Step {i}: {name} {v:g} is outside {lo:g} to {hi:g}, {max(lo, min(hi, v)):g} was used.")
+    for i, s in enumerate(steps, 1):
+        if not isinstance(s, dict) or s.get("op") not in ("set", "add_clip", "add_overlay", "add_audio"):
+            continue
+        for group, sliders in SLIDERS.items():
+            for k, v in (s[group].items() if isinstance(s.get(group), dict) else ()):
+                if k in sliders:
+                    look(i, k, v, *sliders[k])
+        for k, ends in PLAIN.items():
+            look(i, k, s.get(k), *ends)
+    return out[:40]
+
+
 def _look(old: dict, o: dict) -> dict:
     look = copy.deepcopy(old or {})
     if "filter" in o:

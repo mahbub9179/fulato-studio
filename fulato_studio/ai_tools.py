@@ -76,7 +76,7 @@ STEPS = """Steps, applied in order. Each is an object with "op":
 - zoom {at, duration, to (1.25), x, y}: pushes in on a point and back
 - clear_captions {}   - project {name?, aspect? (9:16, 16:9, 1:1, 4:5), background?, loudness? (LUFS, -14 for social)}
 Tracks: every text, sound and overlay sits on a named track, as many as you need (up to 1000 of each kind). They are named for you (Captions, Titles, Music, Sounds, Overlays); give track: "Memes", "Scoreboard", "Voice" to sort things onto tracks of your own, so that the person can hide, mute, lock or move each kind at once.
-Clip values: speed 0.25-4, volume 0-2, fit (cover, contain, fill), fadeIn, fadeOut, motion (zoom-in, zoom-out, pan-left, pan-right), filter + filter_amount, grade + grade_amount, adjust {exposure, contrast, highlights, shadows, temperature, tint, vibrance, saturation, whites, blacks}, details {vignette, grain}, effects [{name, amount}], animation {in, out, loop}, transform {scale, x, y, rotate, opacity, flip_h, crop {l, r, t, b}}, keyframes {scale: [[t, value], ...], x, y, rotate, opacity}, denoise."""
+Clip values: speed 0.25-4, volume 0-2, fit (cover, contain, fill), fadeIn, fadeOut, motion (zoom-in, zoom-out, pan-left, pan-right), filter + filter_amount, grade + grade_amount, adjust {""" + ai_edit.ranges("adjust") + """}, details {""" + ai_edit.ranges("details", "vignette", "grain") + """}, blur {""" + ai_edit.ranges("blur") + """}, effects [{name, amount}], animation {in, out, loop}, transform {scale, x, y, rotate, opacity, flip_h, crop {l, r, t, b}}, keyframes {scale: [[t, value], ...], x, y, rotate, opacity}, denoise."""
 
 _SC = {"type": "string", "description": "Scene id from make_scene or list_scenes"}
 _SCENE = {"files": {"type": "object", "additionalProperties": _S, "description": "File name to its whole text: index.html, compositions/name.html, assets/data.json"},
@@ -166,11 +166,12 @@ TOOLS = [
           {"project": _P, "note": _S, "did": {"type": "string", "description": "What you changed, or why not, in one short sentence"}, "done": {"type": "boolean", "description": "false leaves it open, for a question back"}}, ("project", "note", "did")),
     _tool("check_film", "Check the film", "Looks for mistakes before an export: something over a face, text that runs out of the picture or lies under a phone app's buttons, cuts inside a spoken word, black pictures, captions too fast to read, soft enlarged clips, color work that turned a shot dark or red. Shows the frames where it found something.",
           {"project": _P, "times": {"type": "array", "items": _N, "description": "Moments to look at. Without it: every title, picture and clip, up to 14"}}, ("project",), True),
-    _tool("export_video", "Export", "Renders the finished video file into the Videos folder and checks it: length, loudness, black or frozen pictures. An older file is never replaced. Answers when done, or with a job to wait for.",
+    _tool("export_video", "Export", "Renders the finished video file into the Videos folder, or into output_dir, and checks it: length, loudness, black or frozen pictures. An older file is never replaced. Answers when done, or with a job to wait for.",
           {"project": _P, "approved_by_person": {"type": "string", "description": "Only when the person wants to approve first and did so in the chat: their own words"}, "quality": {"type": "string", "enum": ["draft", "looks", "delivery"], "description": "draft is fast, delivery is the best"}, "resolution": {"type": "string", "enum": ["project", "720", "1440", "2160"]},
            "format": {"type": "string", "enum": ["mp4", "hevc", "av1", "webm", "gif", "prores", "dnxhr", "png", "tiff", "exr", "audio", "wav", "mp3", "flac"], "description": "png, tiff and exr are picture sequences"},
            "fps": {"type": "integer", "enum": list(studio.EXPORT_FPS)}, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Another shape for this export only"}, "start": _N, "end": {"type": "number", "description": "Only this part of the film"},
-           "see_through": {"type": "boolean", "description": "Nothing behind the picture (webm, prores, png, tiff, exr)"}, "file_name": _S}, ("project",)),
+           "see_through": {"type": "boolean", "description": "Nothing behind the picture (webm, prores, png, tiff, exr)"}, "file_name": {"type": "string", "description": "With or without an extension. If the file is there already, the new one gets -v2"},
+           "output_dir": {"type": "string", "description": "Absolute path of the folder to save in, when the person named one. Without it: Videos/Edited"}}, ("project",)),
     _tool("wait_for", "Wait for a job", "Waits for a job that was still working, and gives its result.", {"job": _S}, ("job",), True),
 ]
 NAMES = {t["name"]: t for t in TOOLS}
@@ -703,7 +704,10 @@ def result(pid: str) -> Path | None:
     return f if ex.get("status") == "done" and f.is_file() else None
 
 
-def _export(app, a: dict) -> dict:
+def _export(app, a: dict, who: dict | None = None) -> dict:
+    if a.get("output_dir"):
+        _here(who or {}, "choose a folder here")
+        studio.out_folder(a["output_dir"])
     pr = _project(a)
     pid = pr["id"]
     said = " ".join(str(a.get("approved_by_person") or "").split())[:200]
@@ -719,7 +723,7 @@ def _export(app, a: dict) -> dict:
         raise Problem("A see-through export is webm, prores, png, tiff or exr.")
     EXPORTS.add(pid)
     studio.export(pid, UID, ADMIN, a.get("quality") or "looks", part, {"fmt": fmt, "res": a.get("resolution") or "project", "fps": a.get("fps") or pr.get("fps", 30), "alpha": bool(a.get("see_through")), "name": a.get("file_name") or ""},
-                  aspect=a.get("aspect"), deliver=True)
+                  aspect=a.get("aspect"), deliver=True, out_dir=a.get("output_dir"))
     while True:
         time.sleep(1)
         ex = (studio._read(studio._pp(pid)) or {}).get("export") or {}
@@ -803,7 +807,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
     slow = {
         "import_media": lambda: _import(a, who), "view_media": lambda: _view_media(a), "transcript": lambda: _transcript(a), "remove_silence": lambda: _silence(app, who, a),
         "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
-        "find_free_media": lambda: free_media.search(UID, a), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a),
+        "find_free_media": lambda: free_media.search(UID, a), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a, who),
         "read_notes": lambda: review.read(_project(a), who["app"], a.get("wait") or 0), "check_film": lambda: _check(a),
         "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),
         "dub_captions": lambda: _deep(app, who, a, f"Dubbed into {a['language']}", ai_more.dub(getattr(app, "assistant", None), _project(a), a)),
@@ -868,7 +872,7 @@ def _edit(app, who, a: dict) -> dict:
         return ids
     pr, _ = _change(app, who, _project(a)["id"], a["summary"], go)
     lost = ai_more.unused(pr, steps)
-    return {"ok": True, "ids_by_step": log, **({"texts_kept_apart": fixed} if fixed else {}), **({"not_used": lost, "why": "These settings are not known there or were outside their limits: options kind=settings."} if lost else {}), "timeline": ai_edit.view(pr)}
+    return {"ok": True, "ids_by_step": log, **({"texts_kept_apart": fixed} if fixed else {}), **({"outside_the_range": far, "why_changed": "These values do not exist on the slider, so the nearest end was used. Tell the person, or set a value inside the range."} if (far := ai_edit.outside(steps)) else {}), **({"not_used": lost, "why": "These settings are not known there or were outside their limits: options kind=settings."} if lost else {}), "timeline": ai_edit.view(pr)}
 
 
 def _deep(app, who, a: dict, label: str, got: tuple) -> dict:

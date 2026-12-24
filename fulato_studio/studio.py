@@ -2685,7 +2685,44 @@ def _next_in_queue(pid: str) -> None:
         _update(pid, status="error", step="Stopped", error=str(e)[:300])
 
 
-def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, opts=None, aspect=None, batch=None, deliver: bool = False) -> dict:
+KNOWN_EXT = VIDEO_EXT | AUDIO_EXT | IMAGE_EXT | {".tif", ".tiff", ".exr", ".dpx", ".mxf"}
+
+
+def bare_name(name: str) -> str:
+    """A file name without its media extension: "film.mp4" is "film", "Trip v1.5" stays."""
+    name = str(name).strip()
+    while (dot := name.rfind(".")) > 0 and name[dot:].lower() in KNOWN_EXT:
+        name = name[:dot].rstrip(" .")
+    return name
+
+
+def out_folder(path) -> Path:
+    """The folder a person named for an export, made when it is not there yet. Never a folder of the system or of the studio itself."""
+    raw = str(path or "").strip().strip('"')
+    p = Path(raw).expanduser()
+    if raw.startswith(("\\\\", "//")):
+        raise Problem("Use a folder on this computer or on a drive with a letter, not a network address.")
+    if not p.is_absolute():
+        raise Problem("Give the whole path of the folder.")
+    try:
+        p = p.resolve()
+    except (OSError, RuntimeError, ValueError):
+        raise Problem("That folder can't be used.") from None
+    env = [os.environ.get(k) for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData", "APPDATA", "LOCALAPPDATA")]
+    never = [Path(x).resolve() for x in env if x] + [HOME, ROOT] + ([] if os.name == "nt" else [Path(x) for x in ("/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/root", "/run", "/sbin", "/sys", "/usr", "/var", "/System", "/Library", "/Applications", "/private/etc", "/private/var")])
+    hidden = any(x.startswith((".", "$")) or x.lower() in ("system volume information", "recovery") for x in p.parts[1:])
+    if p == Path(p.anchor) or hidden or any(p == x or x in p.parents for x in never):
+        raise Problem("Videos can't be saved in a folder of the system or of a program. Choose a folder of your own, such as Videos or Desktop.")
+    try:
+        p.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        raise Problem("That folder can't be made or written to.") from None
+    if not os.access(p, os.W_OK):
+        raise Problem("That folder can't be written to.")
+    return p
+
+
+def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, opts=None, aspect=None, batch=None, deliver: bool = False, out_dir=None) -> dict:
     if not HF_BIN.exists():
         raise Problem("The HyperFrames renderer is not installed (tools\\hyperframes).")
     with _lock:
@@ -2703,18 +2740,22 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         if x.get("alpha"):  # only the picture itself, on nothing
             view = {**view, "bg": "transparent"}
         composition(view, folder)
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        base = x.get("name") or re.sub(r'[<>:"/\\|?*]+', "", pr["name"]).strip() or "video"
+        if out_dir and not admin:
+            raise Problem("Only the owner of this computer can choose the folder.")
+        home = out_folder(out_dir) if out_dir else OUT_DIR
+        home.mkdir(parents=True, exist_ok=True)
+        named = bare_name(x.get("name") or "")
+        base = named or (bare_name(re.sub(r'[<>:"/\\|?*]+', "", pr["name"])) or "video") + "-studio"
         if aspect in SIZES:
             base += "-" + aspect.replace(":", "x")
         o = export_opts(opts)
         if x:
             o["x"] = x
         ext = studio_deliver.ext(x, EXPORT_FMTS[o["fmt"]])
-        n, out = 1, OUT_DIR / f"{base}-studio{ext}"
+        n, out = 1, home / f"{base}{ext}"
         while out.exists():
             n += 1
-            out = OUT_DIR / f"{base}-studio-v{n}{ext}"
+            out = home / f"{base}-v{n}{ext}"
         post = _needs_post(o, view["w"], view["h"])
         first, more = ".mp4", []
         if x.get("fmt") in studio_deliver.FMTS and not studio_deliver.is_sound(x):
