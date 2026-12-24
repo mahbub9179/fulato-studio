@@ -62,7 +62,7 @@ For scenes:
 
 | Asked for | Tool |
 |---|---|
-| Slow motion, reverse, stabilize, cut out the person, remove an object, sharpen, voice without music | `edit_media` |
+| Slow motion, reverse, stabilize, cut out the person (`only_main: true` leaves out other people and things behind), remove an object, sharpen, voice without music | `edit_media` |
 | A label, arrow or blur that sticks to a face or a thing | `follow` |
 | A podcast, concert or interview from several cameras | `cut_cameras` |
 | The same film in another language | `add_captions`, then `dub_captions` with your translations |

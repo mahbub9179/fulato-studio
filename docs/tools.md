@@ -33,7 +33,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `keep_subject_in_frame` | Keeps a person or thing in the picture when the shape changes |
 | `follow` | A label, arrow, blur or sticker that moves with a face or a thing |
 | `cut_cameras` | Lines up several cameras by their sound and cuts to whoever speaks |
-| `edit_media` | A new file from an old one: stabilize, reverse, freeze, slow motion, cut out, sharpen, separate the voice and more |
+| `edit_media` | A new file from an old one: stabilize, reverse, freeze, slow motion, cut out (`only_main` keeps just the main person), sharpen, separate the voice and more |
 | `undo` | Takes back the AI's last change |
 
 ### Voice, music and sound
