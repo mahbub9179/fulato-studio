@@ -65,7 +65,7 @@ A graphic can be in several groups; its name stands in the first one.
 
 ## Clip effects
 
-467 effects that you drop on a clip: Glitch (30), Motion (30), Light (30), Retro (30), Art (30), Lens (30), Weather (30), Color (30), Openings (30), Endings (30), Party (30), Distortion (30), Decoration (30), Around a cut-out person (30), Film (24), Texture (23).
+532 effects that you drop on a clip: Glitch (34), Motion (30), Light (37), Retro (34), Art (36), Lens (34), Weather (40), Color (30), Openings (33), Endings (33), Party (38), Distortion (33), Decoration (37), Around a cut-out person (34), Film (26), Texture (23). Among them: autumn leaves, rolling fog, lightning, fireflies, rain on the window, water light, police lights, blueprint drawing, riso print, fireworks, balloons, code rain, broken glass, torn paper, doors that open and close.
 
 ## Effect nodes
 

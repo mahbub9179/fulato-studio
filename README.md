@@ -180,7 +180,7 @@ Everything here is ready to use, by you in the editor or by your AI by name.
 | **Text designs** | 131 in 18 groups | Gold foil, Paper tape, Level up, Breaking news, Neon sign, Karaoke |
 | **Motion graphics** | 82 | Titles, name cards, charts, maps, phones, logos, 3D, backgrounds |
 | **Transitions** | 222 | Slides, wipes, shapes, camera moves, light, glitch |
-| **Clip effects** | 467 in 16 groups | Weather, lens, retro, party, film, body |
+| **Clip effects** | 532 in 16 groups | Weather, lens, retro, party, film, body |
 | **Effect nodes** | 121 in 12 groups | Glow, relight, chroma keyer, particles, 3D scene, your own shader |
 | **Filters** | 302 | Portrait, film, night, food, landscape, black and white |
 | **Animations** | 112 | Ways in, ways out, loops and full moves |

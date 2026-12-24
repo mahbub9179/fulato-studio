@@ -16,6 +16,10 @@ What each release brings. The studio installs only releases, never single change
 
 **Show a draft to somebody:** one file or a link in your own network, with notes at a time and an approval.
 
+**Better cut-outs.** Full HD, calm edges, small people in detail, and a switch for only the main person, so that others or a building behind are left out.
+
+**65 new clip effects**, from falling leaves and fog to fireworks, blueprints and broken glass. Wavy, Ripple and Heat haze now really make waves.
+
 **Exports** go into any folder you name, and file names keep one ending.
 
 **Smaller setup.** Speaking voices load with the first voice you make.
