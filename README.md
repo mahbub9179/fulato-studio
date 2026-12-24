@@ -255,6 +255,7 @@ The scene becomes a clip on the timeline, or a see-through layer over your foota
 | [The 42 tools](docs/tools.md) | What the AI can call, one line each |
 | [Catalog](docs/catalog.md) | Names of the designs, nodes, sounds and more |
 | [Video from code](docs/scenes.md) | Scenes in HTML and in React |
+| [Command line](docs/command.md) | Look at, check and render films without the editor, or many from a table |
 | [Comparison](docs/compare.md) | Fulato Studio beside other editors and MCP servers |
 | [Privacy and internet use](docs/privacy.md) | What stays on your computer, and each time the studio goes online |
 

@@ -98,9 +98,10 @@ def _tidy(folder: Path) -> None:
         if not f.is_file():
             continue
         t = was = f.read_text(encoding="utf-8")
-        if MOVES.search(t):
-            t = MOVES.sub("\0", t, count=1).replace("\0", '<script src="assets/lib/motion.js"></script>\n')
-            t = MOVES.sub(lambda m: m[0] if "assets/lib/motion.js" in m[0] else "", t)
+        if got := MOVES.search(t):
+            first = got.start()
+            put = '<script src="assets/lib/motion.js"></script>'
+            t = MOVES.sub(lambda m: put + re.search(r"\s*$", m[0])[0] if m.start() == first else re.sub(r"[^\n]", "", m[0]), t)  # every line keeps its number
         if f.name == "index.html" and f.parent == folder:
             t = re.sub(r"<meta[^>]+Content-Security-Policy[^>]*>\s*", "", t, flags=re.I)
             tag = f'<meta http-equiv="Content-Security-Policy" content="{RULE}">'
@@ -477,9 +478,12 @@ def read(sid: str, path: str = "") -> dict:
 
 def for_page(sid: str) -> dict:
     """What the Scenes page shows: the code, and the values each block takes with what they are now."""
-    folder, r = _folder(sid), read(sid)
-    page = r["index.html"]
-    now = {}
+    return {**read(sid), **takes(_folder(sid))}
+
+
+def takes(folder: Path) -> dict:
+    """The values that the page and its blocks take, with what they are now."""
+    page, now = (folder / "index.html").read_text(encoding="utf-8"), {}
     for tag in re.findall(r"<[a-z][^>]*data-composition-src=[^>]*>", page, re.I | re.S):
         got = re.search(r"\sdata-variable-values=(?:'([^']*)'|\"([^\"]*)\")", tag)
         src, name = (re.search(rf"data-composition-{k}=[\"']([^\"']+)", tag) for k in ("src", "id"))
@@ -487,7 +491,7 @@ def for_page(sid: str) -> dict:
             was = json.loads(html.unescape(got[1] or got[2] or "{}")) if got else {}
             now[name[1]] = [{**v, "value": was.get(v["id"], v.get("default"))} for v in _variables(folder / src[1])] \
                 or [{"id": f"text:{i}", "type": "string", "label": f"Text {i + 1}", "value": w[2]} for i, w in enumerate(_words((folder / src[1]).read_text(encoding="utf-8")))]
-    return {**r, "blocks": {k: v for k, v in now.items() if v}, "own": [{**v, "value": v.get("default")} for v in _variables(folder / "index.html")]}
+    return {"blocks": {k: v for k, v in now.items() if v}, "own": [{**v, "value": v.get("default")} for v in _variables(folder / "index.html")]}
 
 
 def look(sid: str, ts: list) -> dict:
@@ -616,6 +620,25 @@ def version(sid: str, name: str, values: dict) -> dict:
         return studio.add_media(out, "owner")
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def from_folder(src: Path, work: Path) -> dict:
+    """Any folder with a scene, as a copy that is ready to be drawn. The folder itself stays as it is."""
+    src = Path(src).resolve()
+    if not (src / "index.html").is_file() and not (src / REACT).is_file():
+        raise Problem(f"There is no scene in {src}: it needs an index.html or a scene.tsx.")
+    shutil.copytree(src, work, dirs_exist_ok=True, ignore=shutil.ignore_patterns("node_modules", ".*", "renders", "frames"), copy_function=_copy)
+    return prepare(work)
+
+
+def prepare(work: Path) -> dict:
+    """Builds what a scene needs before it can be drawn, and says its size and length."""
+    if not (work / "index.html").is_file():
+        (work / "index.html").write_text(_react_page(work, {}), encoding="utf-8", newline="\n")
+    _react(work)
+    _tidy(work)
+    said = json.loads((work / "scene.json").read_text(encoding="utf-8")) if (work / "scene.json").is_file() else {}
+    return {"name": said.get("name") or "", "see_through": bool(said.get("see_through")), **_root(work)}
 
 
 def on_checks(im):

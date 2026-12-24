@@ -1,4 +1,4 @@
-"""Starts Fulato Studio: python -m fulato_studio [--open] [--port 8770]"""
+"""Starts Fulato Studio: python -m fulato_studio [--open] [--port 8770]. With a command (list, preview, lint, render, batch) it does that instead: cli.py"""
 from __future__ import annotations
 
 import argparse
@@ -18,12 +18,22 @@ def running(port: int) -> bool:
 
 
 def main() -> None:
+    from . import cli
+    if len(sys.argv) > 1 and (sys.argv[1] in cli.NAMES[1:] or sys.argv[1] in ("-h", "--help")):
+        sys.exit(cli.main(sys.argv[1:]))
+    if sys.argv[1:2] == ["start"]:
+        sys.argv[1:2] = ["--open"]
     ap = argparse.ArgumentParser(prog="fulato_studio", description="Fulato Studio, the open-source AI video editor")
     ap.add_argument("--open", action="store_true", help="open the editor in the browser")
     ap.add_argument("--port", type=int, default=0)
     a = ap.parse_args()
     if a.port:
         os.environ["FULATO_STUDIO_PORT"] = str(a.port)
+    serve("/" if a.open else "")
+
+
+def serve(show: str = "") -> None:
+    """Runs the studio until it is stopped. show: the address to open, or / for its first page."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     from . import config
@@ -32,8 +42,8 @@ def main() -> None:
     url = f"http://localhost:{port}"
     if running(port):
         print(f"Fulato Studio is already running: {url}")
-        if a.open:
-            webbrowser.open(url)
+        if show:
+            webbrowser.open(url if show == "/" else show)
         return
     config.setup_logging()
     from . import connect, secure, studio, video
@@ -49,8 +59,8 @@ def main() -> None:
     control.start()
     connect.remember(port)
     print(f"Fulato Studio is ready: {url}   (Ctrl+C stops it)", flush=True)
-    if a.open:
-        webbrowser.open(url)
+    if show:
+        webbrowser.open(url if show == "/" else show)
     try:
         while control.main and not control.main.should_exit:
             time.sleep(0.5)

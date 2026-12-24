@@ -76,8 +76,12 @@ def _files_used(folder: Path, t: str) -> dict[str, list[tuple[int, int]]]:
 
 def fields(sid: str) -> dict:
     """Everything of a scene that can be changed without reading code."""
-    folder, m, out = scenes._folder(sid), scenes.get(sid), []
-    page = scenes.for_page(sid)
+    folder, m = scenes._folder(sid), scenes.get(sid)
+    return {"scene": sid, "name": m["name"], "seconds": m["seconds"], "size": f"{m['w']}x{m['h']}", "see_through": bool(m.get("see_through")), "react": (folder / scenes.REACT).is_file(), "fields": listed(folder)}
+
+
+def listed(folder: Path) -> list[dict]:
+    page, out = scenes.takes(folder), []
     for v in page["own"]:
         out.append({**v, "id": f"v||{v['id']}", "group": "Values"})
     for b, vs in page["blocks"].items():
@@ -91,7 +95,7 @@ def fields(sid: str) -> dict:
         out += [{"id": f"m|{r}", "type": "media", "label": Path(r).name, "value": r, "kind": next(k for k, s in KINDS.items() if Path(r).suffix.lower() in s), "group": "Pictures and sound"}
                 for r in _files_used(folder, t) if not any(x["id"] == f"m|{r}" for x in out)]
     out += [{"id": f"c|{c}", "type": "color", "label": f"Color {i + 1}", "value": c if len(c) == 7 else "#" + "".join(x * 2 for x in c[1:]), "uses": n, "group": "Colors"} for i, (c, n) in enumerate(sorted(hues.items(), key=lambda x: -x[1])[:14])]
-    return {"scene": sid, "name": m["name"], "seconds": m["seconds"], "size": f"{m['w']}x{m['h']}", "see_through": bool(m.get("see_through")), "react": (folder / scenes.REACT).is_file(), "fields": out}
+    return out
 
 
 def scenes_name(b: str) -> str:
@@ -125,6 +129,24 @@ def change(sid: str, put: dict, was: dict | None = None, who: str = "You") -> di
     for k, v in (was or {}).items():
         if k in put and k != "seconds" and (k not in now or str(now[k]["value"]) != str(v)):
             raise Problem("The code of this scene was changed meanwhile. The fields show it as it is now; change it again.")
+    files, values = planned(folder, now, put)
+    if "seconds" in put:
+        s = round(float(put["seconds"]), 3)
+        if not 0.3 <= s <= 3600:
+            raise Problem("A scene is between 0.3 seconds and one hour long.")
+        files["index.html"] = _longer(files.get("index.html") or (folder / "index.html").read_text(encoding="utf-8"), m["seconds"], s)
+    if files:
+        scenes.write({"files": files}, who, sid, look=False)
+    own = values.pop("", None)
+    if values:
+        scenes.write({"values": values}, who, sid, look=False)
+    if own:
+        scenes.write({"values": own}, who, sid, look=False)
+    return fields(sid)
+
+
+def planned(folder: Path, now: dict, put: dict) -> tuple[dict, dict]:
+    """What new values for fields change in a scene's files: ({file: its new text}, {block: {name: value}})."""
     files, values, spots = {}, {}, {}
     for k, v in put.items():
         if k == "seconds":
@@ -156,19 +178,7 @@ def change(sid: str, put: dict, was: dict | None = None, who: str = "You") -> di
                 spots.setdefault(rel, []).extend((a, b, new if t[a:b].removeprefix("./").startswith("assets/") else new.removeprefix("assets/")) for a, b in at)
     for rel, l in spots.items():
         files[rel] = _put(folder / rel, (folder / rel).read_text(encoding="utf-8"), l)
-    if "seconds" in put:
-        s = round(float(put["seconds"]), 3)
-        if not 0.3 <= s <= 3600:
-            raise Problem("A scene is between 0.3 seconds and one hour long.")
-        files["index.html"] = _longer(files.get("index.html") or (folder / "index.html").read_text(encoding="utf-8"), m["seconds"], s)
-    if files:
-        scenes.write({"files": files}, who, sid, look=False)
-    own = values.pop("", None)
-    if values:
-        scenes.write({"values": values}, who, sid, look=False)
-    if own:
-        scenes.write({"values": own}, who, sid, look=False)
-    return fields(sid)
+    return files, values
 
 
 # ── live ────────────────────────────────────────────────────────────────────

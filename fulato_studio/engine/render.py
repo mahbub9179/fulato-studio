@@ -656,7 +656,7 @@ addEventListener('error',(e)=>say('bad',{why:String(e.message||'').slice(0,300)}
 addEventListener('load',async()=>{try{const g=await window.__fulato.ready();window.__fulato.feed(await(await fetch('open?'+encodeURIComponent(JSON.stringify(g.videos)))).json());up=true;if(want===null)want=0;await show();say('ready')}catch(e){say('bad',{why:String(e).slice(0,300)})}})})()"""
 
 
-def serve(job: Job) -> ThreadingHTTPServer:
+def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
     """The page's files and the frames of its videos, for our own browser only: nobody else knows the address."""
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -674,10 +674,12 @@ def serve(job: Job) -> ThreadingHTTPServer:
             """The exact preview in the person's browser (player.py)."""
             job.used = time.time()
             what, _, more = rest[0].partition("?")
-            if len(rest) != 1 or what not in ("play", "open", "sound") and rest[0] not in ("index.html?clock", "index.html?live"):
+            if len(rest) != 1 or what not in ("play", "open", "sound", "rev") and not re.fullmatch(r"index\.html\?(?:clock|live)(?:&\d+)?", rest[0]):
                 return False
             if what == "play":
                 self.answer(200, job.play.encode(), MIME[".html"])
+            elif what == "rev":
+                self.answer(200, str(getattr(job, "rev", 1)).encode())
             elif what == "open":
                 self.answer(200, json.dumps(open_videos(job, json.loads(urllib.parse.unquote(more)))[1]).encode(), MIME[".json"])
             elif what == "sound":
@@ -727,7 +729,7 @@ def serve(job: Job) -> ThreadingHTTPServer:
     class S(ThreadingHTTPServer):
         daemon_threads, request_queue_size = True, 64
         handle_error = lambda *_: None  # noqa: E731  # a tab that closes in the middle of an answer
-    s = S(("127.0.0.1", 0), H)
+    s = S(("127.0.0.1", port), H)
     threading.Thread(target=s.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
     return s
 

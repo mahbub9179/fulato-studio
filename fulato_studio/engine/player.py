@@ -21,7 +21,7 @@ input{flex:1;accent-color:#8ab4ff}#t{font-variant-numeric:tabular-nums;min-width
 <div id="c"><button id="p" aria-label="Play">&#9654;</button><input id="r" type="range" min="0" step="1" value="0" aria-label="Time"><span id="t">Loading</span></div>
 <audio id="a" preload="auto"></audio><script>
 const F=FILM,q=(i)=>document.getElementById(i),f=document.querySelector('iframe'),r=q('r'),a=q('a'),N=Math.max(1,Math.round(F.total*F.fps));r.max=N-1
-const fit=()=>{const b=q('s').getBoundingClientRect(),k=Math.min(b.width/F.w,b.height/F.h);f.style.cssText=`width:${F.w}px;height:${F.h}px;left:${(b.width-F.w*k)/2}px;top:${(b.height-F.h*k)/2}px;transform:scale(${k})`};fit();onresize=fit
+const live=()=>setInterval(async()=>{const x=await fetch('rev').catch(()=>0);if(!x||!x.ok)return;const v=await x.text();if(live.v&&v!==live.v){W=null;at=-1;busy=false;f.src='index.html?clock&'+v}live.v=v},400),fit=()=>{const b=q('s').getBoundingClientRect(),k=Math.min(b.width/F.w,b.height/F.h);f.style.cssText=`width:${F.w}px;height:${F.h}px;left:${(b.width-F.w*k)/2}px;top:${(b.height-F.h*k)/2}px;transform:scale(${k})`};fit();onresize=fit
 const clock=(n)=>{const s=n/F.fps;return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}.${String(Math.round(n%F.fps)).padStart(2,'0')}`}
 let W,at=-1,busy=false,want=0,on=false,t0=0,n0=0
 async function show(){if(busy||!W)return;busy=true;while(at!==want){const n=want;try{await W.__fulatoSeek(n/F.fps,n)}catch(e){q('t').textContent='This moment can\\'t be shown'}at=n;r.value=n;q('t').textContent=clock(n)+' / '+clock(N)}busy=false}
@@ -32,6 +32,7 @@ const play=()=>{if(on)return stop();if(want>=N-1)go(0);on=true;n0=want;t0=perfor
 q('p').onclick=play;r.oninput=()=>{stop();go(+r.value)}
 addEventListener('keydown',(e)=>{if(e.key===' '){e.preventDefault();play()}if(e.key==='ArrowRight'){stop();go(want+(e.shiftKey?10:1))}if(e.key==='ArrowLeft'){stop();go(want-(e.shiftKey?10:1))}})
 f.onload=async()=>{W=f.contentWindow;const g=await W.__fulato.ready();W.__fulato.feed(await (await fetch('open?'+encodeURIComponent(JSON.stringify(g.videos)))).json());await show()
+if(F.live&&!live.on){live.on=1;live()}
 if(F.sound)for(;;){const x=await fetch('sound?ready');if(x.status===200){a.src='sound';break}if(x.status===404)break;await new Promise((z)=>setTimeout(z,400))}}
 if(f.contentDocument&&f.contentDocument.readyState==='complete'&&f.contentWindow.__fulato)f.onload()
 </script></body></html>"""
@@ -39,8 +40,8 @@ if(f.contentDocument&&f.contentDocument.readyState==='complete'&&f.contentWindow
 _now: dict = {"job": None}
 
 
-def open_film(folder: Path) -> str:
-    """The address where this film plays. One film at a time: the one before is closed."""
+def open_film(folder: Path, live: bool = False, port: int = 0) -> str:
+    """The address where this film plays. One film at a time: the one before is closed. live: the page looks for a new state (`fresh`)."""
     close()
     job = Job(folder, folder / "still", fps=30, fmt="png", scale=1)
     k = min(1.0, 1080 / min(job.w, job.h))
@@ -49,9 +50,10 @@ def open_film(folder: Path) -> str:
     items = json.loads(plan.read_text(encoding="utf-8")) if plan.is_file() else {"items": []}
     job.sound = folder / "preview.m4a"
     job.sound.unlink(missing_ok=True)
-    job.play = PAGE.replace("FILM", json.dumps({"w": job.w, "h": job.h, "total": job.total, "fps": 30, "sound": bool(items["items"])}))
+    job.play = PAGE.replace("FILM", json.dumps({"w": job.w, "h": job.h, "total": job.total, "fps": 30, "sound": bool(items["items"]), "live": live}))
+    job.rev = 1
     job.used = time.time()
-    job.server = serve(job)
+    job.server = serve(job, port)
     _now["job"] = job
 
     def mix() -> None:
@@ -69,6 +71,13 @@ def open_film(folder: Path) -> str:
                 close(job)
     threading.Thread(target=tidy, daemon=True).start()
     return f"http://127.0.0.1:{job.server.server_address[1]}/{job.token}/play"
+
+
+def fresh() -> None:
+    """The files of the open film were changed: the page shows them now, at the same moment."""
+    if j := _now["job"]:
+        j.rev += 1
+        j.used = time.time()
 
 
 def close(job: Job | None = None) -> None:

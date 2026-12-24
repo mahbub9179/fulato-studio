@@ -82,7 +82,8 @@ It works the other way too: change the code in the box **Edit the code**, in you
 - **As a clip or as a layer.** A scene without a background can lie see-through over your footage.
 - **Change the words.** The **Scenes** page shows the values of a scene: words, colors, numbers.
 - **Replace.** Change the scene and place it again. The new version takes the place of the old one in that project.
-- **Many versions.** Ask for one version for each name, language or price from a list.
+- **Many versions.** Ask for one version for each name, language or price from a list, or use a CSV file with the [command line](command.md).
+- **Check it.** **Check the scene** finds missing files, fonts and ids, text outside the safe area or over a face, and errors in the code, each with its file and line.
 - **A website.** Ask your AI to capture a page. It brings the colors, fonts, logo and pictures of that page for your scene.
 
 ## If your whole work is code
