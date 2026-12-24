@@ -204,6 +204,14 @@ class Engine(unittest.TestCase):
         r = subprocess.run([node, str(self.dir / "alone/bridge.mjs")], input=say, capture_output=True, text=True, encoding="utf-8", env=empty, timeout=60)
         self.assertIn("studio_setup", r.stdout)
 
+    def test_somebody_with_a_review_link_reaches_nothing_else(self):
+        out = {"X-Forwarded-For": "203.0.113.9"}
+        self.assertEqual(self.ask("/review/" + "x" * 32, **out)[0], 404)
+        self.assertEqual(self.ask("/api/review/aabbccddee/links", **out)[0], 401)
+        self.assertEqual(self.ask("/review/" + "x" * 32 + "/answer", {"notes": [{"text": "y" * 200_000}]}, **out)[0], 413)
+        self.assertEqual(self.ask("/review/" + "x" * 32 + "/answer", {}, Origin="https://evil.example")[0], 403)
+        self.assertEqual([self.ask("/review/" + "y" * 32, **out)[0] for _ in range(25)][-1], 429)
+
 
 if __name__ == "__main__":
     unittest.main()

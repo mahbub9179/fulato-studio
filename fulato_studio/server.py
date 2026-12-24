@@ -18,7 +18,7 @@ import time
 import psutil
 from fastapi import FastAPI, HTTPException, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import VERSION, accounts, config, devices, safety, tls, tools
@@ -160,6 +160,8 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             request.state.local = local
             request.state.user = accounts.OWNER if local else accounts.GUEST
             tools.set_who(request.state.user, remote=not local)
+        if path.startswith("/review/") and int(request.headers.get("content-length") or 0) > 100_000:
+            return JSONResponse({"error": "That is too long."}, status_code=413)
         resp = await call_next(request)
         h = resp.headers
         h.setdefault("X-Content-Type-Options", "nosniff")
@@ -224,7 +226,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     mcp.attach(app, studio_app, wrong, from_here)
 
     # ── the finished video, on a page of its own ─────────────────────────────
-    from . import ai_tools, free_media, studio
+    from . import ai_tools, free_media, studio, studio_media
     from fastapi.responses import FileResponse
 
     def finished(pid: str, request: Request):
@@ -276,6 +278,82 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     @app.post("/api/review/{pid}/approve")
     async def note_ok(pid: str, body: dict, request: Request):
         return await note_do(request, pid, lambda pr: review.approve(pr, bool(body.get("on"))))
+
+    # ── a draft for somebody else: a file or a link (review_share.py) ────────
+    from . import review_share
+
+    @app.post("/api/review/{pid}/send")
+    async def review_send(pid: str, body: dict, request: Request):
+        """Makes the draft, as a file or behind a link. Answers with a job."""
+        def go(pr):
+            if studio.duration(pr) <= 0:
+                raise studio.Problem("The timeline is empty.")
+
+            def work(j):
+                j["step"] = "Making the draft"
+                tell = lambda p: j.update(pct=p)  # noqa: E731
+                if body.get("as") == "link":
+                    review_share.link(pr, float(body.get("days") or 7), tell)
+                    return {"links": True}
+                f = review_share.file(pr, tell=tell)
+                if request.state.local:
+                    studio.show_file(f)
+                return {"file": str(f)}
+            return {"job": studio_media._start(request.state.user["id"], "review", work)}
+        return await note_do(request, pid, go)
+
+    @app.get("/api/review/{pid}/links")
+    async def review_links(pid: str, request: Request):
+        port = studio_app.cfg["server"]["port"]
+        hosts = [f"http://localhost:{port}", *([f"https://{ip}:{studio_app.cfg['server']['tls_port']}" for ip in lan_ips()] if studio_app.cfg.get("lan") else [])]
+        return await note_do(request, pid, lambda pr: {"links": [{**{k: x[k] for k in ("id", "ends", "at")}, "old": x["cut"] != review._sig(pr), "urls": [f"{h}/review/{x['key']}" for h in hosts]} for x in review_share.links(pid)]})
+
+    @app.post("/api/review/{pid}/links/{lid}/end")
+    async def review_end(pid: str, lid: str, request: Request):
+        return await note_do(request, pid, lambda pr: review_share.end(pid, lid) or {"ok": True})
+
+    @app.post("/api/review/{pid}/answer")
+    async def review_answer(pid: str, body: dict, request: Request):
+        return await note_do(request, pid, lambda pr: {**review_share.read_answer(pr, body), **review.page(pr)})
+
+    guests = Tries(most=20)
+
+    async def guest(request: Request, key: str, fn):
+        """Somebody with a link. The link is all they have: one draft, its notes, and nothing else of the studio."""
+        ip = request.client.host if request.client else "?"
+        if guests.full(ip):
+            return JSONResponse({"error": "Too many tries. Wait a while."}, status_code=429)
+        try:
+            x = await asyncio.to_thread(review_share.by_key, key)
+        except accounts.Problem as e:
+            guests.wrong(ip)
+            return HTMLResponse(f"<!doctype html><meta charset=utf-8><title>Review</title><body style='font:16px system-ui;background:#0d0e12;color:#e8eaf0;padding:40px'>{e}", status_code=404) if request.method == "GET" else fail(e, 404)
+        try:
+            return await asyncio.to_thread(fn, x)
+        except Exception as e:
+            return wsfail(e)
+
+    @app.get("/review/{key}")
+    async def review_page(key: str, request: Request):
+        rule = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        return await guest(request, key, lambda x: HTMLResponse(review_share.page(x), headers={"Content-Security-Policy": rule, "Cache-Control": "no-store"}))
+
+    @app.get("/review/{key}/film")
+    async def review_film(key: str, request: Request):
+        return await guest(request, key, lambda x: FileResponse(review_share.HOME / f"{x['id']}.mp4", media_type="video/mp4"))
+
+    @app.post("/review/{key}/answer")
+    async def review_say(key: str, body: dict, request: Request):
+        def go(x):
+            if len(json.dumps(body)) > 60_000:
+                raise accounts.Problem("That is too long.")
+            pr = studio.get(x["film"], ai_tools.UID, ai_tools.ADMIN)
+            review_share.take(pr, body, x)
+            hub.emit("studio_notes", project=x["film"])
+            return review_share.seen(x)
+        if not own_page(request.headers):
+            return JSONResponse({"error": "Open the link itself."}, status_code=403)
+        return await guest(request, key, go)
 
     @app.post("/api/review/{pid}/note/{nid}")
     async def note_change(pid: str, nid: str, body: dict, request: Request):

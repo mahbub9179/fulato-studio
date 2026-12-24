@@ -6,6 +6,7 @@
     fulato lint    PROJECT|SCENE|FOLDER        mistakes, as file:line or as time
     fulato render  PROJECT|SCENE|FOLDER -o film.mp4 -q delivery
     fulato batch   PROJECT|SCENE|FOLDER --data rows.csv --out-dir films
+    fulato review  PROJECT -o draft.html       one file with the draft, for notes and an OK from somebody else
 
 It only reads projects: nothing here changes one, so it can run beside the open studio."""
 from __future__ import annotations
@@ -27,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
-NAMES = ("start", "list", "preview", "lint", "render", "batch")
+NAMES = ("start", "list", "preview", "lint", "render", "batch", "review")
 SOUNDS = {".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".m4a": "audio"}
 FILMS = {".mp4": "mp4", ".mov": "mov", ".webm": "webm"}
 
@@ -457,6 +458,16 @@ def batch(a) -> int:
     return 1 if bad else 0
 
 
+def send(a) -> int:
+    from . import review_share
+    kind, x = find(a.what)
+    if kind != "project":
+        raise Stop("review is for projects. Put the scene in a project first.")
+    t = time.time()
+    told(review_share.file(x, Path(a.out).expanduser().resolve() if a.out else Path.cwd() / f"{bare(x['name'])} review.html", meter(x["name"]), a.force), time.time() - t, as_json=a.json)
+    return 0
+
+
 # ── looking ────────────────────────────────────────────────────────────────────
 def preview(a) -> int:
     kind, x = find(a.what)
@@ -559,6 +570,11 @@ def main(argv: list[str]) -> int:
         q.add_argument("--no-gpu", dest="gpu", action="store_false")
         q.add_argument("--force", action="store_true", help="replace a file that is there; otherwise the new one gets -v2")
         q.add_argument("--json", action="store_true", help="answer as JSON, one line for each film")
+    q = sub.add_parser("review", help="one file with the draft, for somebody else's notes and OK")
+    q.add_argument("what", help="a project (id or name)")
+    q.add_argument("-o", "--out", help="the .html file to write")
+    q.add_argument("--force", action="store_true", help="replace a file that is there")
+    q.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -566,7 +582,7 @@ def main(argv: list[str]) -> int:
     from .accounts import Problem
     from .studio import Problem as Other
     try:
-        return {"list": listing, "preview": preview, "lint": lint, "render": render, "batch": batch}[a.do](a)
+        return {"list": listing, "preview": preview, "lint": lint, "render": render, "batch": batch, "review": send}[a.do](a)
     except (Stop, Problem, Other) as e:
         say(e)
         return 2

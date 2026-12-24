@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Review</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0d0e12;color:#e8eaf0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #343845;background:#1d2029;border-radius:9px;padding:8px 13px}button:hover{background:#272b37}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #ffb84d;outline-offset:2px}
+body>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 20px;border-bottom:1px solid #22252f}h1{margin:0;font-size:18px}header small{color:#9aa0ae}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px;padding:18px 20px;max-width:1500px;margin:auto}
+#film{position:relative;display:grid;place-items:center;background:#000;border-radius:12px;overflow:hidden}video{display:block;max-width:100%;max-height:calc(100vh - 210px);cursor:crosshair}
+#dot{position:absolute;width:26px;height:26px;margin:-13px;border:3px solid #ffb84d;border-radius:50%;box-shadow:0 0 0 2px #0008;pointer-events:none}
+#bar{display:flex;align-items:center;gap:10px;margin-top:12px}#line{position:relative;flex:1;min-width:60px}#line input{width:100%;margin:0;accent-color:#ffb84d}#t{font-variant-numeric:tabular-nums;color:#b8bdc9;white-space:nowrap}
+#marks{position:absolute;left:8px;right:8px;top:100%;height:0}#marks button{position:absolute;width:10px;height:10px;margin-left:-5px;padding:0;border:0;border-radius:50%;background:#ffb84d}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}textarea,input[type=text]{width:100%;padding:10px 12px;border:1px solid #343845;border-radius:10px;background:#15171e;resize:vertical}
+.main{background:#ffb84d;border-color:#ffb84d;color:#1a1300;font-weight:600}.main:hover{background:#ffc66e}.ok{background:#1f8f5f;border-color:#1f8f5f;font-weight:600}.ok:hover{background:#27a56f}
+form>div,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}.row{justify-content:flex-start;flex-wrap:wrap}small{color:#9aa0ae}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;overflow:auto;max-height:46vh}li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px;border-radius:10px;background:#15171e}
+li button{padding:3px 9px;font-size:13px}li p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}li .re{color:#7fd6ae;font-size:14px;margin-top:4px}li.done{opacity:.65}
+#say{margin:0;min-height:1.5em;color:#7fd6ae}#say.bad{color:#ff9a8f}label{display:grid;gap:4px}[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}video{max-height:56vh}ul{max-height:none}}
+</style></head><body>
+<header><h1 id="name"></h1><small id="about"></small></header>
+<main><section><div id="film"><video id="v" playsinline preload="metadata"></video><i id="dot" hidden></i></div>
+<div id="bar"><button id="play" type="button" aria-label="Play">&#9654;</button><button id="back" type="button" aria-label="One picture back">&#8249;</button><button id="next" type="button" aria-label="One picture on">&#8250;</button><div id="line"><input id="r" type="range" min="0" value="0" step="0.001" aria-label="Time"><div id="marks"></div></div><span id="t"></span></div>
+<p><small>Space plays and stops. The arrow keys go picture by picture. Click on the film to point at something.</small></p></section>
+<aside><label><small>Your name</small><input id="who" type="text" maxlength="60" autocomplete="name"></label>
+<form id="f"><textarea id="x" rows="3" maxlength="2000" placeholder="Stop where something should change and write it here" aria-label="Your note"></textarea><div><small id="hint"></small><button class="main" id="add">Add note</button></div></form>
+<ul id="l"></ul><div class="row"><button class="ok" id="ok" type="button">Approve for render</button><button id="save" type="button">Save my answer</button></div><p id="say" role="status"></p><small id="how"></small></aside></main>
+<script type="application/json" id="d">DATA</script><script type="text/plain" id="b">VIDEO</script><script>
+const $=(i)=>document.getElementById(i),D=JSON.parse($('d').textContent),v=$('v'),r=$('r'),live=D.mode==='link',KEY='fulato-review-'+D.film+D.cut
+let notes=D.notes||[],ok=!!D.ok,at=null,dot=null,url=''
+const clock=(t)=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}.${String(Math.floor(t%1*D.fps+.001)).padStart(2,'0')}`
+const say=(s,bad)=>{$('say').textContent=s;$('say').className=bad?'bad':''}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({notes:live?[]:notes,ok:live?false:ok,who:$('who').value}))}catch(e){}}
+try{const k=JSON.parse(localStorage.getItem(KEY)||'{}');$('who').value=k.who||'';if(!live&&k.notes){notes=k.notes;ok=!!k.ok}}catch(e){}
+document.title=$('name').textContent=D.name;$('about').textContent=`Draft of ${D.made}`+(D.ends?`. This link works until ${D.ends}.`:'')
+$('how').textContent=live?'Your notes and your OK go straight to the editor.':'This file sends nothing by itself. When you are done, press “Save my answer” and send that small file back.'
+$('save').hidden=live
+const setDot=(p)=>{dot=p;$('dot').hidden=!p;if(p){const a=v.getBoundingClientRect(),b=$('film').getBoundingClientRect();$('dot').style.left=a.left-b.left+p[0]*a.width+'px';$('dot').style.top=a.top-b.top+p[1]*a.height+'px'}hint()}
+const hint=()=>{$('hint').textContent=`At ${clock(at??v.currentTime)}`+(dot?', at the place you clicked':'')}
+const tick=()=>{if(document.activeElement!==r||!v.paused)r.value=v.currentTime;$('t').textContent=`${clock(v.currentTime)} / ${clock(D.seconds)}`;if(at===null)hint()}
+const go=(t)=>{v.pause();v.currentTime=Math.max(0,Math.min(D.seconds-.01,t))}
+const step=(n)=>go((Math.floor(v.currentTime*D.fps+.01)+n+.5)/D.fps)
+const play=()=>v.paused?(setDot(null),v.play()):v.pause()
+function draw(){
+  const l=$('l');l.textContent='';$('marks').textContent=''
+  for(const n of [...notes].sort((a,b)=>a.t-b.t)){
+    const li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('div'),p=document.createElement('p'),x=document.createElement('button')
+    b.type=x.type='button';b.textContent=clock(n.t);b.onclick=()=>{go(n.t);setDot(n.at||null)};p.textContent=n.text;d.append(p)
+    if(n.by&&live){const s=document.createElement('small');s.textContent=n.by;d.append(s)}
+    if(n.reply){const e=document.createElement('p');e.className='re';e.textContent=(n.done?'✓ ':'')+n.reply;d.append(e)}
+    li.className=n.done?'done':'';li.append(b,d);if(!live){x.textContent='✕';x.setAttribute('aria-label','Delete note');x.onclick=()=>{notes=notes.filter((o)=>o!==n);keep();draw()};li.append(x)}l.append(li)
+    const m=document.createElement('button');m.type='button';m.style.left=n.t/D.seconds*100+'%';m.title=n.text.slice(0,80);m.setAttribute('aria-label','Note at '+clock(n.t));m.onclick=b.onclick;$('marks').append(m)
+  }
+  $('ok').textContent=ok?'✓ Approved':'Approve for render';$('save').disabled=!notes.length&&!ok;$('save').className=notes.length||ok?'main':''
+}
+async function send(body){
+  const x=await fetch(location.pathname+'/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by:$('who').value.trim(),...body})}),j=await x.json().catch(()=>({}))
+  if(!x.ok)throw new Error(j.error||'This link does not work any more.');notes=j.notes;ok=j.ok;draw()
+}
+$('f').onsubmit=async(e)=>{e.preventDefault();const text=$('x').value.trim();if(!text)return;const n={t:+(at??v.currentTime).toFixed(3),text,...(dot?{at:dot}:{})}
+  try{if(live){$('add').disabled=true;await send({notes:[n]})}else{notes.push(n);ok=false}$('x').value='';at=null;setDot(null);keep();draw();say(live?'Sent.':'Added.')}catch(err){say(err.message,true)}finally{$('add').disabled=false}}
+$('ok').onclick=async()=>{try{if(live)await send({ok:!ok});else{ok=!ok;keep();draw()}say(ok?(live?'Approved. Thank you!':'Approved. Now press “Save my answer”.'):'The approval is taken back.')}catch(err){say(err.message,true)}}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({fulato_review:1,film:D.film,cut:D.cut,name:D.name,by:$('who').value.trim(),ok,notes},null,1)],{type:'application/json'}));a.download=D.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+' answer.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('Saved. Send the file “'+a.download+'” back.')}
+$('x').oninput=()=>{if($('x').value&&at===null){at=v.currentTime;v.pause()}if(!$('x').value)at=null;hint()}
+$('x').onkeydown=(e)=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}}
+$('who').onchange=keep;$('play').onclick=play;$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);r.max=D.seconds;r.oninput=()=>{setDot(null);go(+r.value)}
+v.onclick=(e)=>{const b=v.getBoundingClientRect();v.pause();setDot([+((e.clientX-b.left)/b.width).toFixed(3),+((e.clientY-b.top)/b.height).toFixed(3)])}
+v.ontimeupdate=v.onseeked=tick;v.onplay=()=>{$('play').innerHTML='&#10074;&#10074;';$('play').setAttribute('aria-label','Stop')};v.onpause=()=>{$('play').innerHTML='&#9654;';$('play').setAttribute('aria-label','Play');tick()}
+addEventListener('keydown',(e)=>{if(/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)&&e.target!==r)return;if(e.key===' '){e.preventDefault();play()}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}})
+if(live)v.src=location.pathname+'/film';else{const s=$('b').textContent.trim(),parts=[];for(let i=0;i<s.length;i+=4194304){const c=atob(s.slice(i,i+4194304)),u=new Uint8Array(c.length);for(let k=0;k<c.length;k++)u[k]=c.charCodeAt(k);parts.push(u)}$('b').remove();v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))}
+draw();tick()
+</script></body></html>

@@ -33,6 +33,10 @@ After setup, and once the speech model is there, you can edit, caption and expor
 
 Off until you turn them on. A phone or a second computer in your own network then needs a pairing code, and the connection is encrypted with a certificate made on your computer. You can remove a device at any time.
 
+## Drafts for others
+
+A draft that you make for somebody else stays on this computer until you send it. A review link opens one draft and nothing else, ends after seven days or when you end it, and reaches no further than your own network. See [notes and approval](review.md).
+
 ## Something missing?
 
 If you see the studio connect to a place that is not in this list, that is a mistake. Please [open an issue](https://github.com/mahbub9179/fulato-studio/issues/new/choose).

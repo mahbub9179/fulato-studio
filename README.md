@@ -256,6 +256,7 @@ The scene becomes a clip on the timeline, or a see-through layer over your foota
 | [Catalog](docs/catalog.md) | Names of the designs, nodes, sounds and more |
 | [Video from code](docs/scenes.md) | Scenes in HTML and in React |
 | [Command line](docs/command.md) | Look at, check and render films without the editor, or many from a table |
+| [Notes and approval](docs/review.md) | Write notes on the film, or let somebody else look at a draft |
 | [Comparison](docs/compare.md) | Fulato Studio beside other editors and MCP servers |
 | [Privacy and internet use](docs/privacy.md) | What stays on your computer, and each time the studio goes online |
 

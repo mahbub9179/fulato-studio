@@ -12,6 +12,7 @@ fulato preview  WHAT         open it and look at it
 fulato lint     WHAT         find mistakes
 fulato render   WHAT         make the film
 fulato batch    WHAT         make one film for every row of a table
+fulato review   PROJECT      one file with the draft, for notes and an OK from somebody else
 ```
 
 WHAT is the id or the name of a project or a scene, or a folder on your computer with an `index.html` or a `scene.tsx`. A folder needs no project and is never changed. The command only reads projects, so it can run while the editor is open.
