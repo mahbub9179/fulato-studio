@@ -1,0 +1,27 @@
+# Changes
+
+What each release brings. The studio installs only releases, never single changes.
+
+## 1.1.0
+
+**Faster.** Its own engine draws titles, scenes and web pages, and plain footage goes through FFmpeg only. Several clips are imported at the same time on the graphics card. Speech recognition uses an NVIDIA card without the large AI packages.
+
+**Simpler.** Creator Mode has four tabs: media, text, look and sound. One switch at the top brings all eight pages of Pro Mode.
+
+**Scenes made from code are clips.** Their words, colors and length are fields beside the viewer, and a change in the code shows at once.
+
+**Mistakes are found before the export**, with file and line: missing files and fonts, words outside the picture, gaps, empty scenes.
+
+**The `fulato` command** previews, checks, renders, and makes many films from a table, without the editor.
+
+**Show a draft to somebody:** one file or a link in your own network, with notes at a time and an approval.
+
+**Exports** go into any folder you name, and file names keep one ending.
+
+**Smaller setup.** Speaking voices load with the first voice you make.
+
+**Updates** are loaded and checked by the studio itself, and go in when nobody works with it. You can switch this off, or go back to the version before.
+
+## 1.0.0
+
+The first version.

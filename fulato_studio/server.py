@@ -21,7 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import VERSION, accounts, config, devices, safety, tls, tools
+from . import VERSION, accounts, config, devices, safety, tls, tools, update
 from . import workspace as wsp
 from .config import DATA, ROOT
 
@@ -120,7 +120,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
                        allow_headers=["Content-Type", "X-Session", "X-Token", "X-Filename"])
     wrong = Tries()
     # Only the person sitting at this computer: other devices, AI apps and access itself
-    HERE_ONLY = ("/api/connect",)
+    HERE_ONLY = ("/api/connect", "/api/update")
 
     def fail(e: Exception, code: int = 400):
         return JSONResponse({"error": wsp.safe_error(e)}, status_code=code)
@@ -160,6 +160,8 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             request.state.local = local
             request.state.user = accounts.OWNER if local else accounts.GUEST
             tools.set_who(request.state.user, remote=not local)
+        if path != "/api/ping" and path != "/api/update":
+            update.last_use[0] = time.time()
         if path.startswith("/review/") and int(request.headers.get("content-length") or 0) > 100_000:
             return JSONResponse({"error": "That is too long."}, status_code=413)
         resp = await call_next(request)
@@ -172,6 +174,28 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
         if h.get("content-type", "").startswith("text/html"):
             h.setdefault("Cache-Control", "no-cache")
         return resp
+
+    @app.get("/api/update")
+    async def update_state():
+        return update.status(studio_app.cfg)
+
+    @app.post("/api/update")
+    async def update_do(body: dict, request: Request):
+        need_admin(request)
+        what = body.get("do")
+        if what == "auto":
+            studio_app.cfg["updates"] = bool(body.get("on"))
+            config.save(studio_app.cfg)
+        elif what == "look":
+            return await asyncio.to_thread(update.seek, studio_app.cfg, True)
+        elif what in ("install", "back"):
+            if why := control.busy(True) or ("A command is working with the studio." if update.commands() else ""):
+                return JSONResponse({"error": f"{why} Try again when it is done."}, status_code=409)
+            s = update.status(studio_app.cfg)
+            if not s["ready" if what == "install" else "back"]:
+                return JSONResponse({"error": "There is nothing to install." if what == "install" else "There is no earlier version."}, status_code=409)
+            threading.Timer(0.5, control.restart, (update.install if what == "install" else update.go_back,)).start()
+        return update.status(studio_app.cfg)
 
     @app.get("/api/ping")
     def ping():
@@ -529,6 +553,15 @@ class Control:
             s.config.ssl.minimum_version = ssl.TLSVersion.TLSv1_2
             self.other = s
             threading.Thread(target=s.run, daemon=True, name="server-devices").start()
+
+    def busy(self, by_hand: bool = False) -> str:
+        """What is going on here, so that nothing is replaced under it. Empty: nobody works with the studio."""
+        from . import studio, studio_ai, studio_media, video
+        if self.hub.clients and not by_hand:
+            return "The editor is open in a browser."
+        if any(j.get("status") == "running" for j in [*studio_media._jobs.values(), *studio_ai._state.values()]) or any(j.get("status") in ("queued", "running") for j in video._read()):
+            return "A job is still running."
+        return "A film is being exported." if studio.exporting() else ""
 
     def stop(self) -> None:
         for s in (self.main, self.other):

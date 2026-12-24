@@ -84,6 +84,11 @@ def mark(s: tuple[Path, str]) -> None:
     s[0].write_text(s[1])
 
 
+def page_stamp() -> tuple[Path, str]:
+    app = ROOT / "app"
+    return stamp("page", app / "package-lock.json", *sorted((f for f in (app / "src").rglob("*") if f.is_file()), key=lambda f: f.relative_to(app).as_posix().lower()))
+
+
 def whole(rel: str, size: int) -> bool:
     f = ROOT / rel
     return f.is_file() and (f.stat().st_size == size or "mediapipe" in rel and f.stat().st_size > 1000)
@@ -185,7 +190,8 @@ def main() -> None:
     app = ROOT / "app"
     pip, ai = stamp("python", ROOT / "requirements.txt"), stamp("ai", ROOT / "requirements-ai.txt")
     card = stamp("card", ROOT / "requirements-gpu.txt")
-    page = stamp("page", app / "package-lock.json", *sorted(f for f in (app / "src").rglob("*") if f.is_file()))
+    page = page_stamp()
+    built = app / "dist" / "built.txt"  # a release brings the page ready made
     tool = stamp("scenes", SCENES / "package-lock.json")
     left = [f for f in FILES + (VOICES if a.ai or a.voices else []) if not whole(f[0], f[2])]
     print("Fulato Studio setup\n\nPrograms")
@@ -214,10 +220,13 @@ def main() -> None:
         print("\nSpeech on the graphics card")
         run("uv", "pip", "install", "--python", PY, "-r", "requirements-gpu.txt")
         mark(card)
+    if built.is_file() and built.read_text() == page[1]:
+        mark(page)
     if not done(page) or not (app / "dist" / "index.html").is_file():
         print("\nEditor page")
         run("npm", "ci", "--no-audit", "--no-fund", cwd=app)
         run("npm", "run", "build", cwd=app)
+        built.write_text(page[1])
         mark(page)
     if not done(tool) or not (SCENES / "node_modules" / "esbuild").is_dir():
         print("\nScene builder")

@@ -1,19 +1,16 @@
 import { version } from '../package.json'
+import { api, post } from './api'
 
 export const APP_VERSION: string = version
-export type UpdateInfo = { current_version: string; latest_version: string; update_available?: boolean; error?: string }
-const REPO = 'mahbub9179/fulato-studio'
-
-export function isNewerVersion(latest: string, current = APP_VERSION): boolean {
-  const n = (v: string) => v.replace(/^v/, '').split('.').map((x) => parseInt(x) || 0), a = n(latest), b = n(current)
-  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0)
-  return false
-}
-/** Asks GitHub for the newest release, only when the person clicks "Check for updates". */
-export async function checkAppUpdate(_force = false): Promise<UpdateInfo> {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
-  if (r.status === 404) return { current_version: APP_VERSION, latest_version: APP_VERSION, update_available: false }
-  if (!r.ok) throw new Error(`GitHub answered ${r.status}`)
-  const v = String((await r.json()).tag_name || '').replace(/^v/, '')
-  return { current_version: APP_VERSION, latest_version: v, update_available: isNewerVersion(v) }
+export type UpdateState = { version: string; auto: boolean; ready: string; new: string; notes: string; step: string; pct: number; error: string; back: string; skipped: { version: string; why: string } | null; done: { version: string; from: string; at: number; notes: string } | null }
+export const updateState = () => api<UpdateState>('/api/update')
+export const updateDo = (what: 'look' | 'install' | 'back' | 'auto', on?: boolean) => (post as (p: string, b: unknown) => Promise<any>)('/api/update', { do: what, on }) as Promise<UpdateState>
+/** The studio stops, changes its files and starts again: wait until it answers as another version (or as the same one, when it went back by itself). */
+export async function waitForStart(from: string): Promise<string> {
+  const end = Date.now() + 20 * 60e3; let gone = false
+  while (Date.now() < end) {
+    await new Promise((r) => setTimeout(r, 1000))
+    try { const v = String((await (await fetch('/api/ping', { signal: AbortSignal.timeout(2000) })).json()).version); if (v !== from || gone) return v } catch { gone = true }
+  }
+  throw new Error('The studio did not start again. Start it by hand.')
 }

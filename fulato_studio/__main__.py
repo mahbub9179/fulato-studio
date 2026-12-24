@@ -18,9 +18,13 @@ def running(port: int) -> bool:
 
 
 def main() -> None:
+    from . import update
+    if sys.argv[1:2] != ["start"] and len(sys.argv) > 1 and not sys.argv[1].startswith("--"):
+        update.wait_for_other()  # a command must not start with half of the files
     from . import cli
     if len(sys.argv) > 1 and (sys.argv[1] in cli.NAMES[1:] or sys.argv[1] in ("-h", "--help")):
-        sys.exit(cli.main(sys.argv[1:]))
+        with update.using():
+            sys.exit(cli.main(sys.argv[1:]))
     if sys.argv[1:2] == ["start"]:
         sys.argv[1:2] = ["--open"]
     ap = argparse.ArgumentParser(prog="fulato_studio", description="Fulato Studio, the open-source AI video editor")
@@ -36,7 +40,7 @@ def serve(show: str = "") -> None:
     """Runs the studio until it is stopped. show: the address to open, or / for its first page."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    from . import config
+    from . import config, update
     cfg = config.load()
     port = int(cfg["server"]["port"])
     url = f"http://localhost:{port}"
@@ -45,6 +49,8 @@ def serve(show: str = "") -> None:
         if show:
             webbrowser.open(url if show == "/" else show)
         return
+    if (code := update.at_start(bool(cfg.get("updates", True)))) is not None:
+        sys.exit(code)
     config.setup_logging()
     from . import connect, secure, studio, video
     from .core import App
@@ -57,6 +63,9 @@ def serve(show: str = "") -> None:
     video.start(app)
     control = Control(hub, app)
     control.start()
+    wish: list = []  # what an update wants done when the server has stopped
+    control.restart = lambda what=update.install: (wish.append(what), setattr(control.main, "should_exit", True))
+    update.watch(cfg, control.busy, control.restart)
     connect.remember(port)
     print(f"Fulato Studio is ready: {url}   (Ctrl+C stops it)", flush=True)
     if show:
@@ -71,6 +80,13 @@ def serve(show: str = "") -> None:
     finally:
         control.stop()
         studio.stop_previews()
+    if wish:
+        try:
+            wish[0](lambda s: print(f"  {s} ...", flush=True))
+        except update.Bad as e:
+            update.state["error"] = str(e)
+            print(f"  {e}", flush=True)
+        sys.exit(update.again([x for x in sys.argv[1:] if x != "--open"]))
 
 
 if __name__ == "__main__":

@@ -283,6 +283,10 @@ class Problem(Exception):
     pass
 
 
+def exporting() -> bool:
+    return any((_read(p) or {}).get("export", {}).get("status") == "running" for p in PROJECTS.glob("*.json"))
+
+
 def start(hub) -> None:
     global _hub
     _hub = hub

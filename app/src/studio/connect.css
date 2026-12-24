@@ -110,3 +110,4 @@ body:has(.ai-lock) .ai-bar{display:none}.ai-lock-card:focus{outline:none}
 @media (max-width:899px){.cr-pro{height:34px;padding:0 9px;border-radius:9px}.cr-pro i{display:none}.cr-pro[aria-checked=true]{border-color:var(--nle-acc);color:var(--nle-acc-hi)}}
 @media (max-width:480px){.nle:not([data-creator]) .nle-head .btn-primary{font-size:0;gap:0;padding:0 11px!important}}
 @media (max-width:480px){.nle:not([data-creator]) .nle-head .nh-name{max-width:44px;overflow:hidden}.nle:not([data-creator]) .nle-head .nh-name input{width:44px!important}}
+.up-notes{max-height:220px;overflow:auto;white-space:pre-wrap;font:12.5px/1.55 inherit;font-family:inherit;padding:10px 12px;margin:6px 0 10px;border:1px solid var(--nle-line,#2a2e3a);border-radius:8px}.up-small{opacity:.7;font-size:12px}

@@ -4,7 +4,7 @@ import { spoken } from '../langs'
 import { Check as Tick, Copy, Plus, Search, Trash2 } from 'lucide-react'
 import { api, post, toast } from '../../api'
 import { MARK_COLORS, rowFlags, setRowFlags, tc, total, TRANS, uid } from '../../Editor'
-import { APP_VERSION, checkAppUpdate, isNewerVersion } from '../../updater'
+import { APP_VERSION, updateDo, updateState, waitForStart, type UpdateState } from '../../updater'
 import type { Project } from '../host'
 import { all, find, lenOf, stepName } from './ops'
 import { flat, type Menu } from './MenuBar'
@@ -27,12 +27,22 @@ function About({ close }: P) {
     <div className="fm-about"><b>Fulato Studio</b><span>{tr('Version')} {APP_VERSION}</span><p>{tr('A free video editor that works on your own PC. No account, no watermark, no upload.')}</p><p>{tr('Free Edition, MIT license.')}</p></div></Win>
 }
 function Update({ close }: P) {
-  const [r, setR] = useState<any>(null)
-  const look = () => { setR(null); checkAppUpdate(true).then(setR).catch((e) => setR({ error: String(e?.message || e) })) }
-  useEffect(look, [])
-  const more = r && !r.error && (r.update_available ?? isNewerVersion(r.latest_version, r.current_version))
-  return <Win title="Check for Updates" close={close} size="is-s" foot={<><Btn l="Check again" off={!r} on={look} />{more && r.release_url ? <a className="fm-btn is-main" href={r.release_url} target="_blank" rel="noreferrer">{tr('Open the download page')}</a> : <Btn l="Close" main on={close} />}</>}>
-    <p className="fm-p" role="status">{!r ? tr('Looking for a new version…') : r.error ? `${tr('Could not check for updates.')} ${r.error}` : more ? `${tr('A new version is ready:')} ${r.latest_version}. ${tr('You have')} ${r.current_version}.` : `${tr('You have the newest version:')} ${r.current_version || APP_VERSION}.`}</p></Win>
+  const [r, setR] = useState<UpdateState | null>(null), [bad, setBad] = useState(''), [now, setNow] = useState('')
+  const go = (p: Promise<UpdateState>) => p.then((x) => { setR(x); setBad('') }).catch((e) => setBad(String(e?.message || e)))
+  const look = () => { setR(null); void go(updateDo('look')) }
+  useEffect(() => { look(); const t = setInterval(() => { void updateState().then((x) => setR((o) => (o ? x : o && x))).catch(() => {}) }, 2000); return () => clearInterval(t) }, [])
+  const put = async (what: 'install' | 'back') => {
+    if (!r) return
+    try { await updateDo(what); setNow(tr('The studio starts again. This page comes back by itself, in a few minutes at most.')); const v = await waitForStart(r.version); if (v === r.version) { setNow(''); void go(updateState()); toast(tr('The version stayed the same. The reason is in this window.'), false) } else location.reload() } catch (e) { setNow(''); setBad(String((e as Error)?.message || e)) }
+  }
+  const say = bad ? bad : now ? now : !r ? tr('Looking for a new version…') : r.step ? `${tr(r.step)}, ${r.pct} %` : r.ready ? `${tr('Version')} ${r.ready} ${tr('is loaded and checked. It goes in by itself when nobody works with the studio, or now.')}`
+    : r.error ? r.error : r.new ? `${tr('A new version is there:')} ${r.new}.` : `${tr('You have the newest version:')} ${r.version}.`
+  return <Win title="Check for Updates" close={close} size="is-s" foot={now ? undefined : <>{r?.back && <Btn l={`${tr('Back to')} ${r.back}`} on={() => void put('back')} />}<Btn l="Check again" off={!r} on={look} />{r?.ready ? <Btn l="Install now" main on={() => void put('install')} /> : <Btn l="Close" main on={close} />}</>}>
+    <p className="fm-p" role="status">{say}</p>
+    {r?.skipped && !now && <p className="fm-p">{tr('Version')} {r.skipped.version} {tr('was not kept.')} {r.skipped.why}</p>}
+    {r?.notes && !now && <pre className="up-notes">{r.notes}</pre>}
+    {r && !now && <label className="cr-check"><input type="checkbox" checked={r.auto} onChange={(e) => void go(updateDo('auto', e.target.checked))} />{tr('Install new versions by themselves')}</label>}
+    <p className="fm-p up-small">{tr('Projects, settings and media stay as they are. The version before is kept, so you can go back.')}</p></Win>
 }
 /** New project, new timeline, save as: all three make a project. */
 function New({ E, arg, close }: P) {
