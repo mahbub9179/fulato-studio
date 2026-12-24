@@ -1503,17 +1503,18 @@ def derive(mid: str, op: str, at: float, uid: str, admin: bool, to: float = 0) -
                     os.replace(tmp, out)
                 finally:
                     trf.unlink(missing_ok=True)
-    elif op == "cutout":
+    elif op in ("cutout", "cutout-main"):  # -main: only the person whose face counts most, not the others or a building
         from . import cutout
         if it["kind"] not in ("video", "image"):
             raise Problem("Pick a video or picture clip.")
-        out = folder / f"{stem} cutout.{'png' if it['kind'] == 'image' else 'webm'}"
+        main = op == "cutout-main"
+        out = folder / f"{stem}{' main' if main else ''} cutout.{'png' if it['kind'] == 'image' else 'webm'}"
         if not out.exists():
             try:
                 if it["kind"] == "image":
-                    cutout.cut_image(src, out)
+                    cutout.cut_image(src, out, main)
                 else:
-                    cutout.cut_video(src, out, float(it.get("duration") or 0), bool(it.get("has_audio")))
+                    cutout.cut_video(src, out, float(it.get("duration") or 0), bool(it.get("has_audio")), main)
             except Problem:
                 raise
             except Exception as e:  # noqa: BLE001 - shown to the user

@@ -2026,7 +2026,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       }
     } catch (e) { err(e) } finally { setBusy('') }
   }
-  const cutBg = async (c: Clip, on: boolean) => {
+  const cutBg = async (c: Clip, on: boolean, main = false) => {
     const cur0 = pRef.current!
     if (!on) {
       if (c.orig) commit({ ...cur0, clips: cur0.clips.map((y) => (y.id === c.id ? { ...y, media: c.orig!, orig: '' } : y)) })
@@ -2034,7 +2034,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     }
     const k = media[c.media]?.kind
     if (k !== 'video' && k !== 'image') return toast('Pick a video or picture clip.', false)
-    const got = await derive(c.media, 'cutout', 0, k === 'video' ? 'Removing the background… about 1 second per 2 seconds of video' : 'Removing the background…'); if (!got) return
+    const src = (c.orig && isCut(media[c.media]) && c.orig) || c.media
+    const got = await derive(src, main ? 'cutout-main' : 'cutout', 0, k === 'video' ? 'Removing the background… about 2 seconds for each second of video' : 'Removing the background…'); if (!got) return
     const cur = pRef.current!
     commit({ ...cur, clips: cur.clips.map((y) => (y.id === c.id ? { ...y, media: got[0], orig: c.orig || c.media } : y)) }); toast('Background removed')
   }
@@ -2862,7 +2863,7 @@ function Templates({ p, commit }: { p: Project; commit: (p: Project) => void }) 
   )
 }
 
-type LeftProps = { creator?: boolean; setP: (p: Project) => void; onAuto: (c: Clip, on: boolean) => void | Promise<void> } & React.ComponentProps<typeof MediaBin> & React.ComponentProps<typeof SmartTools> & { tab: LTab; setTab: (t: LTab) => void; sel: Sel; setSel: (s: Sel) => void; at: number; busy: string; onCut: (c: Clip, on: boolean) => void | Promise<void>; onAi: (op: AiOp, o?: any) => void; onOpenCut: () => void; setPeek: (p: Peek) => void
+type LeftProps = { creator?: boolean; setP: (p: Project) => void; onAuto: (c: Clip, on: boolean) => void | Promise<void> } & React.ComponentProps<typeof MediaBin> & React.ComponentProps<typeof SmartTools> & { tab: LTab; setTab: (t: LTab) => void; sel: Sel; setSel: (s: Sel) => void; at: number; busy: string; onCut: (c: Clip, on: boolean, main?: boolean) => void | Promise<void>; onAi: (op: AiOp, o?: any) => void; onOpenCut: () => void; setPeek: (p: Peek) => void
   onFix: (op: string) => void; onMatch: (ref: string, all: boolean) => void }
 const RAIL: [LTab, string, React.ReactNode][] = [
   ['media', 'Media', <Film size={19} key="m" />], ['audio', 'Audio', <Music size={19} key="a" />], ['text', 'Text', <Type size={19} key="t" />],
@@ -3372,7 +3373,7 @@ const FX_MOVE: [string, string, (len: number) => KF][] = [
   ['slow-zoom', 'Slow zoom', (l) => ({ s: [[0, 1], [l, 1.2]] })],
 ]
 const FX_ART: Record<string, string> = { vignette: 'fx-vig', blur: '', bloom: 'fx-glow', grain: 'fx-grain' }
-function FxPane({ p, sel, commit, setPeek, at, setSel, media, onCut }: { p: Project; sel: Sel; commit: (p: Project) => void; setPeek: (p: Peek) => void; at: number; setSel: (s: Sel) => void; media: Record<string, Media>; onCut: (c: Clip, on: boolean) => void | Promise<void> }) {
+function FxPane({ p, sel, commit, setPeek, at, setSel, media, onCut }: { p: Project; sel: Sel; commit: (p: Project) => void; setPeek: (p: Peek) => void; at: number; setSel: (s: Sel) => void; media: Record<string, Media>; onCut: (c: Clip, on: boolean, main?: boolean) => void | Promise<void> }) {
   const addAdj = () => { const j: Adj = { id: uid(), start: +at.toFixed(3), dur: 3, ...ADJ0, w: 0.25, s: 1.1 }; commit({ ...p, adjust: [...(p.adjust || []), j] }); setSel({ kind: 'adjust', id: j.id }) }
   const one = sel?.kind === 'clip' ? p.clips.find((c) => c.id === sel.id) : undefined
   const none = !p.clips.length, first = one || p.clips[0] || DEMO
@@ -3756,7 +3757,7 @@ function ModelCard() {
     {!st.libs && !ready && <div className="text-[11px] text-[var(--nle-t3)]">The AI libraries it needs are missing on {here()}.</div>}
   </>
 }
-function AutoBg({ c, media, busy, onCut }: { c?: Clip; media: Record<string, Media>; busy: string; onCut: (c: Clip, on: boolean) => void }) {
+function AutoBg({ c, media, busy, onCut }: { c?: Clip; media: Record<string, Media>; busy: string; onCut: (c: Clip, on: boolean, main?: boolean) => void }) {
   const { st, mb, ready } = useBgModel()
   const m = c ? media[c.media] : undefined, on = isCut(m)
   return (
@@ -3765,6 +3766,8 @@ function AutoBg({ c, media, busy, onCut }: { c?: Clip; media: Record<string, Med
         note={!ready ? `Free AI model that runs on ${here()} (${phoneOnly() ? 'U²-Netp, Apache-2.0' : 'BiRefNet-lite, MIT'} licence, ${mb} MB). Download it once to use it.`
           : !c ? 'Select a clip on the timeline first.'
             : `Keeps the person or object and makes the rest see-through${phoneOnly() ? '. Every 10 seconds of video take about a minute or more; up to 90 seconds at once' : st?.gpu ? '' : ' (no graphics card found, so this is slow)'}. Your file is not changed.`} />
+      {on && c?.orig && !phoneOnly() && <Switch on={/\smain cutout\./i.test(m!.name)} disabled={!ready || !!busy} set={(v) => onCut(c, true, v)} label="Only the main person"
+        note="Leaves out other people and things, such as a building behind. It goes by the face." />}
       {!ready && st && <ModelCard />}
     </div>
   )
@@ -4919,7 +4922,7 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
   simple?: boolean; bare?: boolean; onRenest?: (c: Clip) => void; onAngle?: (b: number) => void; onTrack?: (kind: 'text' | 'overlay', id: string, face: boolean) => void
   p: Project; media: Record<string, Media>; sel: Sel; setP: (p: Project) => void; commit: (p: Project, before?: Project) => void
   onSplit: () => void; onDelete: () => void; onDuplicate: () => void; tab: ITab; setTab: (t: ITab) => void
-  t: number; vsub: VSub; setVsub: (v: VSub) => void; busy: string; onStab: (c: Clip, on: boolean) => void; onAuto: (c: Clip, on: boolean) => void; onCut: (c: Clip, on: boolean) => void
+  t: number; vsub: VSub; setVsub: (v: VSub) => void; busy: string; onStab: (c: Clip, on: boolean) => void; onAuto: (c: Clip, on: boolean) => void; onCut: (c: Clip, on: boolean, main?: boolean) => void
   onRamp: (c: Clip, name: string | null) => void
 }) {
   const before = useRef<Project | null>(null)

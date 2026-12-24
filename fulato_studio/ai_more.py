@@ -19,7 +19,7 @@ UID, ADMIN = "owner", True
 HELP: dict = json.loads(Path(__file__).with_name("gfx_help.json").read_text(encoding="utf-8"))
 
 WORK = {
-    "remove_background": "cuts the person out; the result is see-through (put it on top with add_overlay, or give a clip a new background)",
+    "remove_background": "cuts the person or thing out; with only_main just the main person, not others or a building behind; the result is see-through (put it on top with add_overlay, or give a clip a new background)",
     "stabilize": "steadies a shaky shot", "reverse": "plays backwards", "freeze_frame": "the picture at `at` seconds, as an image",
     "slow_motion": "smooth slow motion with new in-between frames: times 2, 4 or 8, from start to end (at most 20 s)",
     "speed_curve": f"speed that changes along the way, from start to end; curve: {', '.join(studio.RAMPS)}",
@@ -54,7 +54,7 @@ def work(a: dict) -> dict:
     elif do == "freeze_frame":
         got = made("freeze", n("at", lo))
     elif do in ("remove_background", "stabilize", "reverse", "remove_flicker"):
-        got = made({"remove_background": "cutout", "remove_flicker": "deflicker"}.get(do, do))
+        got = made({"remove_background": "cutout-main" if a.get("only_main") else "cutout", "remove_flicker": "deflicker"}.get(do, do))
     elif do == "sharpen_x2":
         got = studio_tools.upscale(mid, UID, ADMIN)
     elif do == "separate_sound":

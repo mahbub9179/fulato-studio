@@ -114,7 +114,7 @@ TOOLS = [
            "y": {"type": "number", "description": "Height, 0 top to 1 bottom (0.78)"}, "language": _S}, ("project",)),
     _tool("keep_subject_in_frame", "Reframe", "Finds the person or subject in every clip and keeps it in the picture, for example after changing 16:9 to 9:16.", {"project": _P}, ("project",)),
     _tool("edit_media", "Work on one file", "Makes a new file from one in Media, on this computer: " + "; ".join(f"{k}: {v}" for k, v in ai_more.WORK.items()) + ".",
-          {"media": _S, "do": {"type": "string", "enum": list(ai_more.WORK)}, "start": _N, "end": _N, "at": _N, "times": {"type": "integer", "enum": [2, 4, 8]}, "curve": _S, "amount": _N, "brighten": _N,
+          {"media": _S, "do": {"type": "string", "enum": list(ai_more.WORK)}, "start": _N, "end": _N, "at": _N, "times": {"type": "integer", "enum": [2, 4, 8]}, "curve": _S, "amount": _N, "brighten": _N, "only_main": {"type": "boolean"},
            "boxes": {"type": "array", "items": {"type": "array", "items": _N}, "description": "[[left, top, width, height], ...], 0 to 1 of the picture"}, "shape": _S, "prompt": _S}, ("media", "do")),
     _tool("follow", "Make something follow", "A text or an overlay moves with a face or a thing in the video under it (motion tracking), for labels, arrows, blurs and stickers that stick.",
           {"project": _P, "item": {"type": "string", "description": "Id of the text or overlay"}, "face": {"type": "boolean"}, "box": {"type": "array", "items": _N, "description": "[left, top, width, height] around the thing, 0 to 1 of the film's frame, at the moment the item starts"},
