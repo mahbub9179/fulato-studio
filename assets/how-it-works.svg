@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="You ask your AI app in plain words. It edits in Fulato Studio with 42 tools and gets real frames, transcripts and the timeline back. You watch, edit, undo and leave notes in the same studio, and export the finished film.">
+  <style>
+    text { font-family: Inter, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; text-anchor: middle }
+    .n { font-size: 30px; font-weight: 700; fill: #f8fafc } .s { font-size: 20px; fill: #b6c2d4 } .l { font-size: 20px; font-weight: 600; fill: #f2c26b } .b { fill: #7dd3c7 }
+    .box { fill: #1a2130; stroke: #334155; stroke-width: 2 } .w { fill: none; stroke: #f2a93b; stroke-width: 4; stroke-linecap: round } .g { stroke: #2dd4bf }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#f2a93b"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2dd4bf"/></marker>
+  </defs>
+  <rect width="1200" height="380" rx="24" fill="#0f131b"/>
+  <rect class="box" x="40" y="80" width="190" height="120" rx="18"/><text class="n" x="135" y="135">You</text><text class="s" x="135" y="168">your idea</text>
+  <rect class="box" x="420" y="80" width="230" height="120" rx="18"/><text class="n" x="535" y="135">Your AI app</text><text class="s" x="535" y="168">Claude, Codex …</text>
+  <rect x="880" y="60" width="280" height="160" rx="18" fill="#14312f" stroke="#2dd4bf" stroke-width="3"/><text class="n" x="1020" y="125">Fulato Studio</text><text class="s" x="1020" y="160">on your computer</text>
+  <path class="w" d="M246 140H402" marker-end="url(#a)"/><text class="l" x="324" y="112">ask in</text><text class="l" x="324" y="176">plain words</text>
+  <path class="w" d="M666 118H862" marker-end="url(#a)"/><text class="l" x="764" y="98">edits with 42 tools</text>
+  <path class="w g" d="M864 164H670" marker-end="url(#c)"/><text class="l b" x="764" y="196">real frames, words,</text><text class="l b" x="764" y="221">the timeline</text>
+  <path class="w g" d="M135 216V270Q135 300 165 300H990Q1020 300 1020 270V238" marker-start="url(#c)" marker-end="url(#c)"/><text class="l b" x="577" y="340">watch it live, change it by hand, undo, leave notes, export</text>
+</svg>

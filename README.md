@@ -37,14 +37,7 @@ They all work on the same project. Let the AI make the first cut, grade it yours
 
 ## How it works
 
-```mermaid
-flowchart LR
-  You([You]) -- "ask in plain words" --> AI["Your AI app"]
-  AI -- "42 tools over MCP" --> S["Fulato Studio<br>on your computer"]
-  S -- "real frames, transcripts, the timeline" --> AI
-  You <-- "watch, edit, undo, leave notes" --> S
-  S --> F([Finished film])
-```
+![You ask your AI app in plain words. It edits in Fulato Studio with 42 tools and gets real frames, words and the timeline back. You watch, change, undo and export in the same studio.](assets/how-it-works.svg)
 
 1. **You ask.** "Make a 30 second vertical video from the clips in this folder. Cut the pauses, add captions and quiet music."
 2. **Your AI edits.** It works on the timeline with the same clips, titles and effects you would use, and looks at the result before it says it is done.
