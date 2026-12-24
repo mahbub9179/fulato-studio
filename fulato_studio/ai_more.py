@@ -30,6 +30,15 @@ WORK = {
 }
 
 
+PART = ("slow_motion", "speed_curve", "remove_object", "loop")  # the tools that can take a part of a file
+
+
+def _unused(do: str, a: dict) -> dict:
+    """Says so when a part was asked for and the tool takes the whole file."""
+    odd = [k for k in ("start", "end") if a.get(k) is not None and do not in PART and not (k == "start" and do in ("freeze_frame", "extend_picture"))]
+    return {"not_used": f"{' and '.join(odd)}: {do} always takes the whole file. Set in and out of the clip on the timeline to use a part of it."} if odd else {}
+
+
 def work(a: dict) -> dict:
     """One tool on one file: always a new file in Media."""
     mid, do = ai_edit.media_id(a["media"]), ai_edit.pick(a["do"], WORK, "tool")
@@ -68,7 +77,7 @@ def work(a: dict) -> dict:
     out = _items(got)
     if not out:
         raise Problem("Nothing came out of that.")
-    return {"made": out, "next": "The first file is unchanged. Use the new one with add_clip, add_overlay or add_audio, or put it in place of a clip: set {id, media, in: 0, out: its seconds}."}
+    return {"made": out, **_unused(do, a), "next": "The first file is unchanged. Use the new one with add_clip, add_overlay or add_audio, or put it in place of a clip: set {id, media, in: 0, out: its seconds}."}
 
 
 def _done(j: dict) -> dict:

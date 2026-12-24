@@ -26,6 +26,8 @@ What each release brings. The studio installs only releases, never single change
 
 **No black end by surprise.** When the music is longer than the pictures, the export window says so and ends it with one click. A double click in the middle of a file in Media puts it on the timeline again.
 
+**AI tools** that work on a whole file say so when a part of it was asked for.
+
 **Exports** go into any folder you name, and file names keep one ending.
 
 **Smaller setup.** Speaking voices load with the first voice you make.

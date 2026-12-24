@@ -126,5 +126,14 @@ class React(unittest.TestCase):
         self.assertAlmostEqual(o[10], 0.5, 3)
 
 
+class PartOfAFile(unittest.TestCase):
+    def test_a_part_that_is_not_used_is_said(self):
+        from fulato_studio import ai_more
+        self.assertIn("start and end", ai_more._unused("reverse", {"start": 0, "end": 2})["not_used"])
+        self.assertEqual(ai_more._unused("reverse", {}), {})
+        self.assertEqual(ai_more._unused("loop", {"start": 0, "end": 2}), {})
+        self.assertEqual(ai_more._unused("freeze_frame", {"start": 1}), {})
+
+
 if __name__ == "__main__":
     unittest.main()
