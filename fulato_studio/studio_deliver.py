@@ -75,11 +75,11 @@ def rendered(x: dict) -> tuple[str, list[str]]:
     """What the renderer makes first: its extension ("" for a folder) and arguments."""
     f = x.get("fmt")
     if f == "prores":
-        return ".mov", ["--format", "mov", "--prores-profile", x["profile"]]
+        return ".mov", ["--format", "mov", "--profile", x["profile"]]
     if f == "dnxhr":
-        return ".mov", ["--format", "mov", "--prores-profile", "hq"]
+        return ".mov", ["--format", "mov", "--profile", "hq"]
     if f in ("png", "tiff", "exr"):
-        return "", ["--format", "png-sequence"]
+        return "", ["--format", "png"]
     return ".mp4", []
 
 

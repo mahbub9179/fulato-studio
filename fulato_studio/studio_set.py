@@ -135,7 +135,7 @@ def workers(uid: str) -> list[str]:
     if not ram:
         return []
     n = max(1, min(16, int(ram - 2), max(1, (os.cpu_count() or 4) - 2)))
-    return ["--workers", str(n), *(["--low-memory-mode"] if ram <= 4 else [])]
+    return ["--tabs", str(min(n, 8))]
 
 
 KINDS = {"auto": ("nvenc", "amf", "qsv", "vt", "cpu"), "cuda": ("nvenc", "cpu"), "opencl": ("amf", "qsv", "cpu"), "metal": ("vt", "cpu")}

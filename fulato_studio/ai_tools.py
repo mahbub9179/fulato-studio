@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import base64
 import difflib
+import hashlib
 import io
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -594,17 +596,11 @@ def _site(a: dict) -> list:
 
 
 _look_lock = threading.Lock()
-_STILL = """<script>(()=>{if(!window.__gfxDraw)return;const was=window.__hf_page_composite_prepare;
-window.__hf_page_composite_prepare=async()=>{await was?.();await window.__gfxDraw()};window.__hf_page_composite_resolve??=()=>{}})()</script>"""
-
-
 def _view_project(a: dict) -> list:
     pr = _project(a)
     total = studio.duration(pr)
     if total <= 0:
         raise Problem("The timeline is empty.")
-    if not studio.HF_BIN.exists():
-        raise Problem("The renderer is not installed yet. Run the setup again.")
     n = max(1, min(12, int(a.get("count") or 6)))
     ts = sorted({round(max(0.0, min(float(t), total - 0.04)), 2) for t in (a.get("times") or [])[:12]}) or _spread(total, n)
     got = _shots(pr, ts)
@@ -625,49 +621,40 @@ def _only(pr: dict, ts: list) -> dict:
     return out
 
 
-def _shots(pr: dict, ts: list) -> list[tuple]:
-    """Real frames of an edited film: [(seconds, picture)]. Several renderers work side by side, each on moments that lie together."""
-    from PIL import Image
-    ts = sorted(ts)
-    many = max(1, min(4, (os.cpu_count() or 4) // 3, len(ts)))
-    size = -(-len(ts) // many)
-    parts = [ts[i:i + size] for i in range(0, len(ts), size)]
-    root = studio.RENDERS / f"{pr['id']}-look"
+_seen: dict = {}  # frames of films that were looked at, until the film changes
 
-    def shoot(j: int):
-        folder = root / str(j)
-        studio.composition(_only(pr, parts[j]), folder)
-        # an export draws graded clips before every picture; a still puts its video frame in later and then calls this, so they are drawn here
-        page = folder / "index.html"
-        page.write_text(page.read_text(encoding="utf-8").replace("</body>", _STILL + "</body>", 1), encoding="utf-8")
-        out = folder / "frames"
-        r = subprocess.run([*studio.HF_CMD, "snapshot", "--at", ",".join(f"{t:g}" for t in parts[j]), "--no-end", "--keep", "-o", str(out)], cwd=folder, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", env=studio._hf_env(), creationflags=NO_WINDOW, timeout=600)
-        got = []
-        for t in parts[j]:
-            f = out / f"at-{t:g}s.png"
-            if f.exists():
-                with Image.open(f) as im:
-                    got.append((t, im.convert("RGB")))
-        return got, r
-    with _look_lock:
-        shutil.rmtree(root, ignore_errors=True)
+
+def _shots(pr: dict, ts: list, short: int = 720) -> list[tuple]:
+    """Real frames of an edited film: [(seconds, picture)], drawn by the export's own engine. A frame that was already made is not made again."""
+    from .engine import stills
+    ts = sorted(set(ts))
+    keep = {k: v for k, v in pr.items() if k not in ("export", "updated", "marks", "chat", "history", "cover")}
+    files = {m: (it.get("path"), it.get("hdr")) for m, it in studio.media().items() if m in studio._used(pr)}
+    key = hashlib.sha256(json.dumps([keep, files], sort_keys=True, default=str).encode()).hexdigest()[:20]
+    need = [t for t in ts if (key, t, short) not in _seen]
+    if need:
+        folder = studio.RENDERS / f"{pr['id']}-look-{secrets.token_hex(3)}"
         try:
-            with ThreadPoolExecutor(len(parts)) as pool:
-                done = list(pool.map(shoot, range(len(parts))))
+            studio.composition(_only(pr, need), folder)
+            got, said = stills.stills(folder, need, round(pr["w"] * min(1, short / min(pr["w"], pr["h"]))), jpeg=True)
+        except (RuntimeError, OSError) as e:
+            raise Problem("The frames could not be made: " + str(e)[-300:]) from None
         finally:
-            shutil.rmtree(root, ignore_errors=True)
-    pics, r = [x for got, _ in done for x in got], done[-1][1]
+            shutil.rmtree(folder, ignore_errors=True)
+        with _look_lock:
+            for t, im in got:
+                _seen[(key, t, short)] = im.convert("RGB")
+            while len(_seen) > 96:
+                _seen.pop(next(iter(_seen)))
+    pics = [(t, _seen[(key, t, short)]) for t in ts if (key, t, short) in _seen]
     if not pics:
-        raise Problem("The frames could not be made: " + ((r.stderr or r.stdout).strip()[-200:] or "no answer from the renderer"))
+        raise Problem("The frames could not be made.")
     return pics
 
 
 def _check(a: dict) -> list:
     pr = _project(a)
-    if not studio.HF_BIN.exists():
-        raise Problem("The renderer is not installed yet. Run the setup again.")
-    out, pics = review.film(pr, _shots, a.get("times"))
+    out, pics = review.film(pr, lambda p, ts: _shots(p, ts, 540), a.get("times"))
     return [_text(out), *([_sheet([p for _, p in pics], [t for t, _ in pics]) if len(pics) > 1 else _jpeg(pics[0][1], 1100)] if pics else [])]
 
 

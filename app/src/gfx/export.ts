@@ -19,8 +19,8 @@ let grader: Grader | null = null
 
 /** the picture of an element right now: the injected frame of a video, or the image itself */
 const now = (id: string): Src | null => {
-  const f = document.getElementById(`__render_frame_${id}__`) as HTMLImageElement | null
-  if (f && f.naturalWidth) return f
+  const f = document.getElementById(`__render_frame_${id}__`) as HTMLImageElement | HTMLCanvasElement | null
+  if (f instanceof HTMLCanvasElement ? f.width : f?.naturalWidth) return f
   const e = document.getElementById(id)
   return e instanceof HTMLImageElement && e.naturalWidth ? e : e instanceof HTMLVideoElement && e.readyState >= 2 && e.videoWidth ? e : null
 }

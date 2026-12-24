@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import ai_edit, config, studio, studio_ai
@@ -327,12 +328,14 @@ def film(pr: dict, shots, times: list | None = None) -> tuple[dict, list]:
     if studio.duration(pr) <= 0:
         raise Problem("The timeline is empty.")
     bad, ts = _plan(pr), sorted({round(float(t), 2) for t in times[:16]}) if times else moments(pr)
-    try:
-        bad += _speech(pr)
-    except studio.Problem:
-        pass  # no speech model here: the other checks still count
-    whole = dict(shots(pr, ts))
-    bare = dict(shots({**pr, "texts": [], "overlays": []}, ts)) if pr["texts"] or pr.get("overlays") else whole
+    began, words = time.time(), ThreadPoolExecutor(1)
+    ears = words.submit(_speech, pr)  # listening goes on beside the looking
+    words.shutdown(wait=False)
+    busy = [t for t in ts if any(x["what"] in ("caption", "text", "overlay") for x in there(pr, t))]  # only there something can cover a face
+    with ThreadPoolExecutor(2) as pool:
+        w, b = pool.submit(shots, pr, ts), pool.submit(shots, {**pr, "texts": [], "overlays": []}, busy) if busy else None
+        whole = dict(w.result())
+        bare = {**whole, **(dict(b.result()) if b else {})}
     from . import scenes
     st, pics, saw, drawn = studio.clip_starts(pr["clips"]), [], 0, {m.get("media") for m in scenes.every()}
     for t in ts:
@@ -344,7 +347,7 @@ def film(pr: dict, shots, times: list | None = None) -> tuple[dict, list]:
         found, k = [], min(W, H) / 1080
         if a.mean() < 5:
             found.append({"what": "The picture is black here.", "fix": "Check the clip, its fade and what lies over it."})
-        mask = np.abs(a - b).max(2) > 28 if whole is not bare else np.zeros((H, W), bool)
+        mask = np.abs(a - b).max(2) > 28 if t in busy else np.zeros((H, W), bool)
         if 0.0004 < mask.mean() < 0.6:  # more than that is a picture that fills the frame: a cutaway, not something in the way
             for x, y, w, h in _faces(bare[t]):
                 saw += 1
@@ -383,8 +386,15 @@ def film(pr: dict, shots, times: list | None = None) -> tuple[dict, list]:
                     ImageDraw.Draw(im).rectangle([x, y, x + w, y + h], outline="#ff3b30", width=max(3, round(6 * k)))
             pics.append((t, im))
         bad += [{"t": t, "what": f["what"], "fix": f["fix"], "ids": f.get("ids") or [q["id"] for q in on[:4]]} for f in found]
+    later = {}
+    try:
+        bad += ears.result(max(0.5, 8 - (time.time() - began)))
+    except TimeoutError:  # a file that was never listened to: the words are kept, so the next check has them
+        later = {"speech": "Still listening to the sound for the first time. Check again in a moment to find cuts inside spoken words."}
+    except studio.Problem:
+        pass  # no speech model here: the other checks still count
     bad.sort(key=lambda x: x["t"])
-    out = {"problems": [{"clock": clock(x["t"]), **x} for x in bad[:40]], "looked_at": ts, "faces_seen": saw,
+    out = {**later, "problems": [{"clock": clock(x["t"]), **x} for x in bad[:40]], "looked_at": ts, "faces_seen": saw,
            "next": "Fix these, then check again." if bad else "Nothing wrong was found at these moments. Look at the film yourself too: a check does not see taste, spelling or timing."}
     return out, pics[:6]
 

@@ -1,0 +1,697 @@
+"""Draws a page or a whole film into a video file.
+
+One encoder gets every frame in order. Where a frame comes from is decided moment by moment:
+  base   plain footage, straight from FFmpeg, with or without a short dissolve;
+  page   a picture of the whole page, for moments with effects, moves or blending;
+  top    transparent pictures of the titles only, laid over the base. A title that stands still is drawn once.
+Several browser tabs draw different moments at the same time. Nothing is written to disk on the way."""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import math
+import os
+import queue
+import re
+import secrets
+import subprocess
+import threading
+import time
+from collections import deque
+from fractions import Fraction
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+
+from .browser import NO_WINDOW, Browser, BrowserError, Page, kill
+
+CLOCK = (Path(__file__).with_name("clock.js")).read_text(encoding="utf-8")
+MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".wasm": "application/wasm", ".hdr": "application/octet-stream"}
+MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
+CHUNK = 30
+
+
+class Stopped(Exception):
+    pass
+
+
+def rate(fps: float) -> Fraction:
+    """29.97 means 30000/1001, and so on."""
+    for n in (24, 30, 48, 60, 120):
+        if abs(fps - n * 1000 / 1001) < 0.006:
+            return Fraction(n * 1000, 1001)
+    return Fraction(fps).limit_denominator(1000)
+
+
+def ffprobe(path: Path) -> dict:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height,pix_fmt,color_space,color_range,sample_aspect_ratio:stream_tags=alpha_mode:stream_side_data=rotation", "-of", "json", str(path)],
+                       capture_output=True, text=True, errors="ignore", creationflags=NO_WINDOW, timeout=60)
+    s = (json.loads(r.stdout or "{}").get("streams") or [{}])[0]
+    w, h = int(s.get("width") or 0), int(s.get("height") or 0)
+    if not w or not h:
+        raise RuntimeError(f"{path.name} has no picture that can be read.")
+    if any(abs(float(d.get("rotation") or 0)) % 180 == 90 for d in s.get("side_data_list") or []):
+        w, h = h, w
+    pix = s.get("pix_fmt") or ""
+    vp = s.get("codec_name") in ("vp8", "vp9") and (s.get("tags") or {}).get("alpha_mode") == "1"
+    space = s.get("color_space") or "unknown"
+    return {"w": w, "h": h, "codec": s.get("codec_name"), "clear": vp or bool(re.match(r"yuva|rgba|argb|bgra|abgr|gbrap|ya\d|pal8", pix)), "vp": vp, "rgb": bool(re.match(r"rgb|bgr|gbr|argb|abgr|pal8", pix)),
+            "matrix": "bt601" if space in ("smpte170m", "bt470bg") or (space == "unknown" and min(w, h) < 720) else "bt2020" if space.startswith("bt2020") else "bt709", "full": s.get("color_range") == "pc" or pix.startswith("yuvj")}
+
+
+class Pix:
+    """How a frame lies in memory: planes of numbers, as the encoder wants them."""
+
+    def __init__(self, name: str, w: int, h: int):
+        self.name, self.w, self.h = name, w, h
+        self.deep = 10 if "10le" in name else 8
+        self.type = np.uint16 if self.deep > 8 else np.uint8
+        self.sx, self.sy = (2, 2) if "420" in name else (2, 1) if "422" in name else (1, 1)
+        self.packed = name == "rgba"
+        a, b = w * h, (w // self.sx) * (h // self.sy)
+        self.size = (a * 4 if self.packed else (a + 2 * b) * (2 if self.deep > 8 else 1))
+        self.cut = (a, a + b, a + 2 * b)
+
+    def planes(self, f: np.ndarray) -> list:
+        x = f.view(self.type)
+        a, b, c = self.cut
+        return [x[:a].reshape(self.h, self.w), x[a:b].reshape(self.h // self.sy, self.w // self.sx), x[b:c].reshape(self.h // self.sy, self.w // self.sx)]
+
+
+def tv(pix: str, matrix: str = "auto", full: bool | None = None) -> str:
+    """The end of a filter chain: BT.709, TV range, in the encoder's layout."""
+    if pix == "rgba":
+        return "format=rgba"
+    src = "" if matrix == "auto" else f":in_color_matrix={matrix}" + ("" if full is None else f":in_range={'pc' if full else 'tv'}")
+    return f"scale=out_color_matrix=bt709:out_range=tv{src}:flags=bicubic+accurate_rnd+full_chroma_int,format={pix}"
+
+
+class Feed:
+    """The frames of one file, one after another, at the film's own rate."""
+
+    def __init__(self, job: "Job", src: Path, info: dict, at: float, speed: float, vf: str, pix: str, size: int, still: bool = False):
+        self.size, self.n, self.last, self.job = size, -1, None, job
+        eps = 0 if still else min(at, 0.004)
+        big = info["w"] * info["h"] > 2100000 and not info["clear"]
+        self.p = job.start(["ffmpeg", "-v", "error", "-nostdin", *(["-hwaccel", "auto"] if big and not still else []), *(["-c:v", {"vp8": "libvpx", "vp9": "libvpx-vp9"}[info["codec"]]] if info["vp"] else []),
+                            *([] if still else ["-ss", f"{at - eps:.6f}"]), "-i", str(src), "-map", "0:v:0", "-an", "-sn",
+                            "-vf", ("" if still else f"setpts=(PTS-{eps:.6f}/TB)/{speed:.6f},fps=fps={job.fps}:start_time=0:round=near,") + vf, *(["-frames:v", "1"] if still else []), "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"], stdout=subprocess.PIPE, cwd=job.folder)
+
+    def next(self) -> np.ndarray:
+        f = np.empty(self.size, np.uint8)
+        v, got = memoryview(f), 0
+        while self.p and got < self.size:
+            k = self.p.stdout.readinto(v[got:])
+            if not k:
+                break
+            got += k
+        self.n += 1
+        if got < self.size:  # the file is shorter than its place in the film: the last picture stays
+            self.close()
+            if self.last is None:
+                raise RuntimeError("A video could not be read: " + Path(str(self.job.said.get(id(self), ""))).name)
+            self.last = self.last.copy()  # titles are laid over it in place
+            return self.last
+        self.last = f
+        return f
+
+    def get(self, n: int) -> np.ndarray:
+        while self.n < n:
+            self.next()
+        return self.last
+
+    def close(self) -> None:
+        if self.p:
+            self.job.end(self.p)
+            self.p = None
+
+
+class Layer:
+    """One transparent picture, ready to be laid over a frame: only the part of it that shows something."""
+
+    def __init__(self, png: bytes, pix: Pix):
+        from PIL import Image
+        im = Image.open(io.BytesIO(png))
+        box = im.getchannel("A").getbbox() if im.mode == "RGBA" else (0, 0, *im.size)
+        self.empty = not box
+        if self.empty:
+            return
+        x0, y0, x1, y1 = box[0] // 2 * 2, box[1] // 2 * 2, min(pix.w, -(-box[2] // 2) * 2), min(pix.h, -(-box[3] // 2) * 2)
+        a = np.asarray(im.convert("RGBA").crop((x0, y0, x1, y1)), np.float32)
+        al, up = a[..., 3] / 255, 1 << (pix.deep - 8)
+        r, g, b = (a[..., i] * al for i in range(3))
+        y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        self.wide = np.uint32 if pix.deep > 8 else np.uint16
+        self.parts = [self._part(16 * al + y * (219 / 255), al, up, x0, y0)]
+        for c in (128 * al + (b - y) / 1.8556 * (224 / 255), 128 * al + (r - y) / 1.5748 * (224 / 255)):
+            self.parts.append(self._part(self._half(c, pix), self._half(al, pix), up, x0 // pix.sx, y0 // pix.sy))
+
+    @staticmethod
+    def _half(v: np.ndarray, pix: Pix) -> np.ndarray:
+        if pix.sx == 2:
+            v = (v[:, ::2] + v[:, 1::2]) / 2
+        return (v[::2] + v[1::2]) / 2 if pix.sy == 2 else v
+
+    def _part(self, v, al, up, x, y):
+        ia = np.rint((1 - al) * 256)
+        return x, y, ia.astype(self.wide), np.clip(np.rint(v * up * 256), 0, None).astype(self.wide)
+
+    def over(self, planes: list) -> None:
+        for pl, (x, y, ia, c) in zip(planes, self.parts):
+            q = pl[y:y + ia.shape[0], x:x + ia.shape[1]]
+            t = q * ia
+            t += c
+            t >>= 8
+            q[...] = t
+
+
+class Job:
+    def __init__(self, folder: Path, out: Path, fps: float = 30, a: float = 0, b: float | None = None, scale: float = 1, fmt: str = "mp4", alpha: bool = False, quality: str = "looks", profile: str = "", tabs: int = 0, gpu: bool = True, tell=None, codec: str = "h264", bits: str = ""):
+        self.folder, self.out, self.fps, self.scale, self.fmt, self.alpha, self.quality, self.profile, self.gpu = Path(folder).resolve(), Path(out), rate(fps), scale, fmt, alpha, quality, profile, gpu
+        self.codec, self.bits = codec, bits
+        self.tell, self.halt, self.procs, self.lock, self.said, self.errors = tell or (lambda *_: None), threading.Event(), set(), threading.Lock(), {}, []
+        page = (self.folder / "index.html").read_text(encoding="utf-8")
+        f = self.folder / "film.json"
+        self.film = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
+        size = self.film or root_of(page)
+        self.w, self.h, self.total = int(size["w"]), int(size["h"]), float(size["total"])
+        self.a, self.b = max(0.0, a), min(self.total, b) if b else self.total
+        self.count = max(1, round((self.b - self.a) * self.fps))
+        self.W, self.H = round(self.w * scale) // 2 * 2, round(self.h * scale) // 2 * 2
+        see = alpha or fmt in ("webm-alpha", "png")
+        self.pix = Pix("rgba" if see else "yuv422p10le" if fmt == "mov" else "yuv420p", self.W, self.H)
+        self.tabs = tabs or max(1, min(6, (os.cpu_count() or 4) // 3))
+        self.token, self.feeds, self.info = secrets.token_hex(8), {}, {}
+        self.took = {"base": 0, "page": 0, "top": 0, "drawn": 0}
+
+    # ── programs and files ──
+    def start(self, args: list, **kw) -> subprocess.Popen:
+        if self.halt.is_set():
+            raise Stopped
+        p = subprocess.Popen(args, creationflags=NO_WINDOW, **{"stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL, **kw})
+        try:
+            from .. import sandbox
+            sandbox.end_with_us(p)
+        except Exception:
+            pass
+        with self.lock:
+            self.procs.add(p)
+        return p
+
+    def end(self, p: subprocess.Popen) -> None:
+        with self.lock:
+            self.procs.discard(p)
+        try:
+            p.kill()
+            p.wait(10)
+        except OSError:
+            pass
+        for s in (p.stdout, p.stdin):
+            try:
+                s and s.close()
+            except OSError:
+                pass
+
+    def probe(self, src: Path) -> dict:
+        with self.lock:
+            got = self.info.get(src)
+        if not got:
+            got = ffprobe(src)
+            with self.lock:
+                self.info[src] = got
+        return got
+
+    def file(self, rel: str) -> Path | None:
+        """A file of this page and nothing else on the computer."""
+        import urllib.parse
+        p = self.folder / urllib.parse.unquote(rel.split("?")[0].split("#")[0]).lstrip("/")
+        return p if ".." not in p.relative_to(self.folder).parts and p.is_file() else None
+
+    # ── what is drawn how ──
+    def recipe(self, n: int) -> tuple:
+        f = self.film
+        t = self.a + n / self.fps
+        if not f or self.pix.packed:
+            return ("page",)
+        e = 1e-4
+        if any(x - e <= t < y - e for x, y in f["page"]):
+            return ("page",)
+        on = [c for c in f["clips"] if c["a"] - e <= t < c["b"] - e and not c["off"]]
+        if not on:
+            return ("base",)
+        c = on[-1]
+        both = c.get("fade") and t < c["a"] + c["fade"] - e
+        need = on[-2:] if both else [c]
+        if any(not x["simple"] or (x["drawn"] and not x.get("table")) for x in need):
+            return ("page",)
+        return ("base", *(x["i"] for x in need), *(["fade"] if both else []))
+
+    def tops(self, n: int) -> int:
+        """0: nothing over the clips, 1: titles, 2: titles or pictures that move by themselves."""
+        t = self.a + n / self.fps
+        return max((2 if m else 1 for x, y, m in self.film["top"] if x - 1e-4 <= t < y - 1e-4), default=0) if self.film else 0
+
+    def bake(self) -> None:
+        """Looks that only change colors become a color table, so that FFmpeg can do those clips without a browser. The page itself proves that a look is one of these."""
+        todo = [c for c in (self.film or {}).get("clips", []) if c["drawn"] and c["simple"] and not c["off"] and c["b"] > self.a and c["a"] < self.b]
+        if not todo or self.pix.packed:
+            return
+        N = 52
+        with Browser(self.gpu) as b:
+            tab = Tab(self, b, False)
+            try:
+                for c in todo:
+                    got = tab.page.run(f"__fulato.bake({c['i']},{N})", 60)
+                    if got:
+                        t = np.frombuffer(base64.b64decode(got), np.uint8).reshape(-1, 3) / 255
+                        c["table"] = f"look-{c['i']}.cube"
+                        (self.folder / c["table"]).write_text(f"LUT_3D_SIZE {N}\n" + "\n".join("%.5f %.5f %.5f" % tuple(x) for x in t.tolist()) + "\n", encoding="ascii")
+            finally:
+                tab.close()
+
+    # ── the parts ──
+    def base(self, r: tuple, n0: int, n1: int, put) -> None:
+        clips = {c["i"]: c for c in self.film["clips"]}
+        ids = [i for i in r[1:] if i != "fade"]
+        ground = np.empty(self.pix.size, np.uint8)
+        y, u, v = yuv(self.film["bg"], self.pix.deep)
+        for pl, val in zip(self.pix.planes(ground), (y, u, v)):
+            pl[...] = val
+        feeds = []
+        try:
+            for i in ids:
+                c = clips[i]
+                src = self.file(c["src"])
+                info = self.probe(src)
+                w, h, W, H = info["w"], info["h"], self.W, self.H
+                k = min(W / w, H / h) if c["fit"] == "contain" else max(W / w, H / h)
+                sw, sh = (W, H) if c["fit"] == "fill" else (max(2, round(w * k / 2) * 2), max(2, round(h * k / 2) * 2))
+                mat = f":in_color_matrix={info['matrix']}:in_range={'pc' if info['full'] else 'tv'}" if not info["rgb"] else ""
+                vf = f"scale={sw}:{sh}:out_color_matrix=bt709:out_range=tv{mat}:flags=bicubic+accurate_rnd+full_chroma_int,setsar=1"
+                if sw > W or sh > H:
+                    vf += f",crop={min(sw, W)}:{min(sh, H)}:{round((sw - min(sw, W)) * c['fx'])}:{round((sh - min(sh, H)) * c['fy'])}"
+                cw, ch = min(sw, W), min(sh, H)
+                if c.get("table"):
+                    vf += f",scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=bicubic+accurate_rnd+full_chroma_int,format=gbrp10le,lut3d=file={c['table']}:interp=tetrahedral,scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int"
+                pic = Pix(self.pix.name, cw, ch)
+                still = c["kind"] == "image"
+                t = self.a + n0 / self.fps
+                feeds.append((c, Feed(self, src, info, max(0.0, c["in"] + float(t - c["a"]) * c["rate"]), c["rate"], vf + f",format={pic.name}", pic.name, pic.size, still), pic, still,
+                              round((W - cw) * c["fx"]) // 2 * 2, round((H - ch) * c["fy"]) // 2 * 2))
+            for n in range(n0, n1):
+                if len(feeds) == 1 and feeds[0][2].size == self.pix.size:
+                    f = feeds[0][1].get(0 if feeds[0][3] else n - n0)
+                    put(n, f, feeds[0][3])
+                    continue
+                f = ground.copy()
+                for c, feed, pic, still, x, y in feeds:
+                    g = feed.get(0 if still else n - n0)
+                    o = min(1.0, max(0.0, float(self.a + n / self.fps - c["a"]) / c["fade"])) if len(feeds) == 2 and c is feeds[1][0] else 1.0
+                    for a, b, sx, sy in zip(self.pix.planes(f), pic.planes(g), (1, self.pix.sx, self.pix.sx), (1, self.pix.sy, self.pix.sy)):
+                        q = a[y // sy:y // sy + b.shape[0], x // sx:x // sx + b.shape[1]]
+                        if o >= 1:
+                            q[...] = b
+                        else:
+                            k = round(o * 256)
+                            wide = np.uint32 if self.pix.deep > 8 else np.uint16
+                            q[...] = (q.astype(wide) * (256 - k) + b.astype(wide) * k + 128) >> 8
+                put(n, f, False)
+        finally:
+            for x in feeds:
+                x[1].close()
+
+    def page(self, tab: "Tab", n0: int, n1: int, put) -> None:
+        """Pictures of the whole page. They go through one FFmpeg, which turns them into the encoder's layout."""
+        if self.fmt == "png":
+            for n in range(n0, n1):
+                put(n, tab.shot(n, "png"), False)
+            return
+        kind = "png" if self.pix.packed or self.pix.deep > 8 else "jpeg"
+        p = self.start(["ffmpeg", "-v", "error", "-f", "image2pipe", "-c:v", "png" if kind == "png" else "mjpeg", "-framerate", "30", "-i", "pipe:0", "-vf", (f"scale={self.W}:{self.H}," if self.scale != 1 else "") + tv(self.pix.name), "-f", "rawvideo", "-pix_fmt", self.pix.name, "pipe:1"],
+                       stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        order: queue.Queue = queue.Queue()
+        bad: list = []
+
+        def read():
+            try:
+                while (item := order.get()) is not None:
+                    ns = item
+                    f = np.empty(self.pix.size, np.uint8)
+                    v, got = memoryview(f), 0
+                    while got < self.pix.size:
+                        k = p.stdout.readinto(v[got:])
+                        if not k:
+                            raise RuntimeError("A picture of the page could not be read.")
+                        got += k
+                    for n in ns:
+                        put(n, f, True)
+            except BaseException as e:
+                bad.append(e)
+        th = threading.Thread(target=read, daemon=True)
+        th.start()
+        try:
+            n = n0
+            shot = None
+            held: list = []
+            while n < n1:
+                new = tab.shot(n, kind, 96)
+                if new is None and shot:  # nothing on the page has changed
+                    held.append(n)
+                else:
+                    if held:
+                        order.put(held)
+                    shot, held = new or shot, [n]
+                    p.stdin.write(shot)
+                if bad:
+                    raise bad[0]
+                n += 1
+            order.put(held)
+            order.put(None)
+            p.stdin.close()
+            th.join(120)
+            if bad:
+                raise bad[0]
+        except OSError as e:
+            raise bad[0] if bad else RuntimeError(f"A picture of the page could not be handed over. {e}") from None
+        finally:
+            order.put(None)
+            self.end(p)
+
+    def top(self, tab: "Tab", n0: int, n1: int, put) -> None:
+        last = None
+        for n in range(n0, n1):
+            png = tab.shot(n, "png", moving=self.tops(n) == 2)
+            if png is not None or last is None:
+                last = Layer(png, self.pix) if png else None
+            put(n, last, False)
+
+    # ── all together ──
+    def run(self) -> dict:
+        t0 = time.time()
+        self.server = None
+        if self.film and any(c["drawn"] for c in self.film["clips"]):
+            self.server = serve(self)
+            self.bake()
+        parts = []  # [kind, recipe, first, last]
+        for n in range(self.count):
+            r = self.recipe(n)
+            k = r[0]
+            if parts and parts[-1][1] == r and (k == "base" or n - parts[-1][2] < CHUNK):
+                parts[-1][3] = n + 1
+            else:
+                parts.append([k, r, n, n + 1])
+        over = []
+        for k, _, a, b in parts:
+            if k == "base":
+                for n in range(a, b):
+                    if self.tops(n):
+                        if over and over[-1][3] == n and n - over[-1][2] < CHUNK:
+                            over[-1][3] = n + 1
+                        else:
+                            over.append(["top", None, n, n + 1])
+        drawn = [x for x in parts if x[0] == "page"] + over
+        drawn.sort(key=lambda x: x[2])
+        frames: dict = {}
+        layers: dict = {}
+        room = threading.Condition()
+        self.at = 0
+        ahead = max(24, min(240, int(1.2e9 / self.pix.size)))  # frames that may wait in memory
+
+        def putter(where):
+            def put(n, f, shared):
+                with room:
+                    while n > self.at + ahead and not self.halt.is_set():
+                        room.wait(0.5)
+                    if self.halt.is_set():
+                        raise Stopped
+                    where[n] = (f, shared)
+                    room.notify_all()
+            return put
+        todo, bases = deque(drawn), deque(x for x in parts if x[0] == "base")
+
+        def fail(e):
+            if not isinstance(e, Stopped):
+                self.errors.append(e)
+            self.halt.set()
+            with room:
+                room.notify_all()
+
+        def draw():
+            tabs = {}
+            browser = None
+            try:
+                while not self.halt.is_set():
+                    with self.lock:
+                        x = todo.popleft() if todo else None
+                    if not x:
+                        break
+                    if x[2] > self.at + ahead:  # too early for this part
+                        with self.lock:
+                            todo.appendleft(x)
+                        time.sleep(0.01)
+                        continue
+                    if not browser:
+                        browser = Browser(self.gpu)
+                    if x[0] not in tabs:
+                        tabs[x[0]] = Tab(self, browser, x[0] == "top")
+                    (self.top if x[0] == "top" else self.page)(tabs[x[0]], x[2], x[3], putter(layers if x[0] == "top" else frames))
+            except BaseException as e:
+                fail(e)
+            finally:
+                for t in tabs.values():
+                    t.close()
+                if browser:
+                    browser.close()
+
+        def basic():
+            try:
+                while not self.halt.is_set():
+                    with self.lock:
+                        x = bases.popleft() if bases else None
+                    if not x:
+                        return
+                    self.base(x[1], x[2], x[3], putter(frames))
+            except BaseException as e:
+                fail(e)
+        self.server = self.server or (serve(self) if drawn else None)
+        many = min(self.tabs, len(drawn))
+        threads = [threading.Thread(target=draw, daemon=True) for _ in range(many)] + [threading.Thread(target=basic, daemon=True) for _ in range(min(3, len(bases)))]
+        self.out.parent.mkdir(parents=True, exist_ok=True)
+        enc, pics = None, self.out if self.fmt == "png" else None
+        try:
+            for t in threads:
+                t.start()
+            if pics:
+                pics.mkdir(parents=True, exist_ok=True)
+            else:
+                enc = self.encoder()
+            said = 0.0
+            for n in range(self.count):
+                top = self.recipe(n)[0] == "base" and self.tops(n)
+                with room:
+                    while (n not in frames or (top and n not in layers)) and not self.halt.is_set():
+                        room.wait(0.5)
+                    if self.halt.is_set():
+                        break
+                    f, shared = frames.pop(n)
+                    lay = layers.pop(n)[0] if top else None
+                    self.at = n
+                    room.notify_all()
+                if pics:
+                    (pics / f"frame_{n + 1:06d}.png").write_bytes(f)
+                else:
+                    if lay and not lay.empty:
+                        if shared:
+                            f = f.copy()
+                        lay.over(self.pix.planes(f))
+                    enc.stdin.write(f)
+                if time.time() - said > 0.4:
+                    said = time.time()
+                    self.tell("capture", 95 * (n + 1) / self.count)
+            if self.halt.is_set():
+                raise self.errors[0] if self.errors else Stopped()
+            if enc:
+                self.tell("encode", 96)
+                enc.stdin.close()
+                if enc.wait(600):
+                    raise RuntimeError("The video could not be encoded. " + self._why())
+                with self.lock:
+                    self.procs.discard(enc)
+        except OSError as e:
+            raise self.errors[0] if self.errors else RuntimeError(f"The encoder stopped. {self._why() or e}") from None
+        finally:
+            self.halt.set()
+            with room:
+                room.notify_all()
+            for p in list(self.procs):
+                self.end(p)
+            for t in threads:
+                t.join(20)
+            if self.server:
+                self.server.shutdown()
+                self.server.server_close()
+        return {"frames": self.count, "seconds": round(time.time() - t0, 2), "base": sum(b - a for k, _, a, b in parts if k == "base"), "page": sum(b - a for k, _, a, b in parts if k == "page"), "top": sum(b - a for _, _, a, b in over), "tables": sum(1 for c in (self.film or {}).get("clips", []) if c.get("table")), "drawn": self.took["drawn"]}
+
+    def _why(self) -> str:
+        try:
+            return (self.log.read_text(encoding="utf-8", errors="ignore")).strip()[-300:]
+        except (AttributeError, OSError):
+            return ""
+
+    def encoder(self) -> subprocess.Popen:
+        from .. import studio_fast
+        self.log = self.folder / "encoder.log"
+        head = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", self.pix.name, "-s", f"{self.W}x{self.H}", "-framerate", str(self.fps)]
+        if not self.pix.packed:
+            head += ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+        head += ["-i", "pipe:0", "-an"]
+        tags = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+        if self.fmt == "mov":
+            n = {"proxy": 0, "lt": 1, "422": 2, "standard": 2, "hq": 3, "4444": 4}.get(self.profile or ("4444" if self.alpha else "hq"), 3)
+            c = ["-c:v", "prores_ks", "-profile:v", str(n), "-vendor", "apl0", "-pix_fmt", "yuva444p10le" if self.alpha else "yuv444p10le" if n == 4 else "yuv422p10le", *tags]
+            if self.pix.packed:
+                c = ["-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int", *c]
+        elif self.fmt == "webm":
+            c = ["-c:v", "libvpx-vp9", "-crf", {"draft": "36", "looks": "24", "delivery": "18"}[self.quality], "-b:v", "0", "-row-mt", "1", "-cpu-used", "4", "-pix_fmt", "yuva420p" if self.alpha else "yuv420p", *(["-auto-alt-ref", "0"] if self.alpha else []), *tags]
+            if self.pix.packed:
+                c = ["-vf", "scale=out_color_matrix=bt709:out_range=tv", *c]
+        else:
+            name = studio_fast.encoder() if self.gpu else "libx264"
+            pre, tail, q = studio_fast.H264[name]
+            head[1:1] = pre
+            how = q({"draft": 28, "looks": 19, "delivery": 16}[self.quality] + (3 if self.codec == "hevc" else 0), self.quality == "draft")
+            if self.bits:
+                how = [*(how[:2] if name in ("h264_nvenc", "libx264") else []), "-b:v", self.bits, "-maxrate", self.bits, "-bufsize", self.bits]
+            if self.codec == "hevc":
+                name = name.replace("libx264", "libx265").replace("h264_", "hevc_")
+                tags += ["-tag:v", "hvc1"]
+            c = [*(["-vf", tail.lstrip(",")] if tail else []), "-c:v", name, *how, "-g", str(max(1, round(self.fps * 2))), *([] if tail else ["-pix_fmt", "yuv420p"]), *tags, "-movflags", "+faststart"]
+        return self.start([*head, *c, str(self.out)], stdin=subprocess.PIPE, stderr=self.log.open("w", encoding="utf-8"))
+
+
+class Tab:
+    """One browser tab that shows the page at any frame."""
+
+    def __init__(self, job: Job, browser: Browser, top: bool):
+        self.job, self.top = job, top
+        self.keys: list = []
+        self.page = Page(browser, job.w, job.h, job.scale, clear=top or job.pix.packed or job.fmt == "png", scripts=(CLOCK,))
+        self.page.open(f"http://127.0.0.1:{job.server.server_address[1]}/{job.token}/index.html", 90)
+        if top:
+            self.page.run("__fulato.onlyTop()")
+        got = self.page.run("__fulato.ready()", 90)
+        if top:
+            self.page.run("__fulato.onlyTop()")
+        self.still = not got["canvas"] and not got["videos"] and not self.page.run("document.getAnimations().length")
+        self.last = None
+        feed = {}
+        for v in got["videos"]:
+            src = job.file(v["src"])
+            if not src:
+                continue
+            i = job.probe(src)
+            k = min(1.0, max(job.W / i["w"], job.H / i["h"]) * (1 if job.film else 1.5))  # never more pixels than can be seen
+            w, h = max(2, round(i["w"] * k / 2) * 2), max(2, round(i["h"] * k / 2) * 2)
+            key = secrets.token_hex(6)
+            job.feeds[key] = {**v, "file": src, "info": i, "w": w, "h": h, "feed": None, "n": -1}
+            self.keys.append(key)
+            feed[v["id"]] = {"key": key, "w": w, "h": h, "clear": i["clear"], "shownW": i["w"], "shownH": i["h"]}
+        self.page.run(f"__fulato.feed({json.dumps(feed)})")
+
+    def shot(self, n: int, kind: str = "png", quality: int = 100, moving: bool = False) -> bytes | None:
+        """The picture of frame n, or None when it is the same as the one before."""
+        if self.job.halt.is_set():
+            raise Stopped
+        t = float(self.job.a + n / self.job.fps)
+        same = (self.still or self.top) and not moving
+        got = self.page.run(f"__fulatoSeek({t!r},{n}).then(()=>{'__fulato.state()' if same else '0'})", 120)
+        if same and got == self.last:
+            return None
+        self.last = got if same else None
+        self.job.took["drawn"] += 1
+        return self.page.shot(kind, quality)
+
+    def close(self) -> None:
+        self.job.errors_of = [*getattr(self.job, "errors_of", []), *self.page.errors][:20]
+        for k in self.keys:
+            f = self.job.feeds.pop(k, None)
+            if f and f["feed"]:
+                f["feed"].close()
+        self.page.close()
+
+
+def yuv(css: str, deep: int) -> tuple:
+    m = re.fullmatch(r"#([0-9a-fA-F]{6})", css or "")
+    r, g, b = (int(m[1][i:i + 2], 16) for i in (0, 2, 4)) if m else (0, 0, 0)
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return tuple(round(v * (1 << (deep - 8))) for v in (16 + y * 219 / 255, 128 + (b - y) / 1.8556 * 224 / 255, 128 + (r - y) / 1.5748 * 224 / 255))
+
+
+def root_of(page: str) -> dict:
+    m = re.search(r"<[^>]*\bdata-composition-id=[^>]*>", page)
+    g = lambda k, d: float(x[1]) if m and (x := re.search(rf'\bdata-{k}="([\d.]+)"', m[0])) else d  # noqa: E731
+    return {"w": g("width", 1920), "h": g("height", 1080), "total": g("duration", 5)}
+
+
+def serve(job: Job) -> ThreadingHTTPServer:
+    """The page's files and the frames of its videos, for our own browser only: nobody else knows the address."""
+    class H(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        log_message = lambda *_: None  # noqa: E731
+
+        def answer(self, code: int, body: bytes = b"", kind: str = "text/plain") -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            try:
+                _, token, *rest = self.path.split("/")
+                if token != job.token:
+                    return self.answer(404)
+                if rest[0] == "v":
+                    f = job.feeds.get(rest[1])
+                    return self.answer(200, frame(job, f, int(rest[2])), "application/octet-stream") if f else self.answer(404)
+                p = job.file("/".join(rest))
+                if not p or p.suffix.lower() in MEDIA:
+                    return self.answer(404)
+                self.answer(200, p.read_bytes(), MIME.get(p.suffix.lower(), "application/octet-stream"))
+            except (ConnectionError, Stopped):
+                self.close_connection = True
+            except Exception as e:
+                if not job.halt.is_set():
+                    job.said["serve"] = str(e)
+                try:
+                    self.answer(500, str(e).encode())
+                except OSError:
+                    pass
+
+    class S(ThreadingHTTPServer):
+        daemon_threads, request_queue_size = True, 64
+        handle_error = lambda *_: None  # noqa: E731  # a tab that closes in the middle of an answer
+    s = S(("127.0.0.1", 0), H)
+    threading.Thread(target=s.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True).start()
+    return s
+
+
+def frame(job: Job, f: dict, n: int):
+    """Frame n of the film as it is in this video. Frames are asked for in order; after a jump the file is opened again at the right place."""
+    fd = f["feed"]
+    if fd is None or n < f["first"] + fd.n or n > f["first"] + fd.n + 40:
+        if fd:
+            fd.close()
+        t = float(job.a + n / job.fps)
+        at = max(0.0, f["from"] + max(0.0, t - f["start"]) * f["rate"])
+        i, clear = f["info"], f["info"]["clear"]
+        mat = f":in_color_matrix={i['matrix']}:in_range={'pc' if i['full'] else 'tv'}" if not i["rgb"] else ""
+        vf = f"scale={f['w']}:{f['h']}{mat}:flags=bicubic+accurate_rnd+full_chroma_int" + (",format=rgba" if clear else ":out_color_matrix=bt709:out_range=tv,format=yuv420p")
+        size = f["w"] * f["h"] * 4 if clear else f["w"] * f["h"] * 3 // 2
+        f["feed"], f["first"] = Feed(job, f["file"], i, at, f["rate"], vf, "rgba" if clear else "yuv420p", size), n
+        fd = f["feed"]
+    return memoryview(fd.get(n - f["first"]))

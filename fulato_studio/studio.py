@@ -2399,6 +2399,15 @@ tl.seek(0);
     return folder / "index.html"
 
 
+def engine_cmd(*args) -> list[str]:
+    """Our own render engine, as a program of its own: it can be stopped, or fail, without taking the studio with it."""
+    return [sys.executable, "-m", "fulato_studio.engine", *map(str, args)]
+
+
+def engine_env() -> dict:
+    return {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+
+
 def _hf_env() -> dict:
     return {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_SKIP_SKILLS": "1", "NO_COLOR": "1"}
 
@@ -2413,8 +2422,6 @@ def _sub(v) -> list:
 def compound(pid: str, ids: list, uid: str, admin: bool, inside: str = "") -> dict:
     """Render clips that sit next to each other into one video (a compound clip), with their effects, masks, transitions and sound.
     With `inside` (a compound clip's id), its own clips are rendered again after they were edited."""
-    if not HF_BIN.exists():
-        raise Problem("The HyperFrames renderer is not installed (tools\\hyperframes).")
     pr = get(pid, uid, admin)
     if inside:
         host = next((c for c in pr["clips"] if c["id"] == str(inside)), None)
@@ -2441,10 +2448,7 @@ def compound(pid: str, ids: list, uid: str, admin: bool, inside: str = "") -> di
     DERIVED.mkdir(parents=True, exist_ok=True)
     out = DERIVED / f"compound {tag}.mp4"
     try:
-        r = subprocess.run([*HF_CMD, "render", "--quality", "looks", "--gpu", "-o", str(out)], cwd=folder, capture_output=True,
-                           text=True, encoding="utf-8", errors="ignore", env=_hf_env(), creationflags=NO_WINDOW, timeout=3600)
-        if r.returncode == 0 and out.is_file():
-            studio_mix.finish(folder, out, 0, max(duration(sub), 0.5))
+        r = subprocess.run(engine_cmd("render", folder, "-o", out, "--fps", pr.get("fps") or 30), capture_output=True, text=True, encoding="utf-8", errors="ignore", env=engine_env(), creationflags=NO_WINDOW, timeout=3600)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if r.returncode != 0 or not out.is_file():
@@ -2638,8 +2642,6 @@ def nest(pid: str, src: str, uid: str, admin: bool) -> dict:
     """Another project (a sequence) rendered with everything in it - clips, text, overlays, sound - into one video,
     to be used as a clip in this project. The clip keeps which project it came from, so it can be made again after
     that project changes."""
-    if not HF_BIN.exists():
-        raise Problem("The HyperFrames renderer is not installed (tools\\hyperframes).")
     if str(src) == str(pid):
         raise Problem("A project can't be put inside itself.")
     get(pid, uid, admin)  # this project must be yours too
@@ -2654,10 +2656,7 @@ def nest(pid: str, src: str, uid: str, admin: bool) -> dict:
     safe = re.sub(r'[<>:"/\\|?*]+', "", pr["name"]).strip()[:30] or "project"
     out = DERIVED / f"{safe} sequence {tag}.mp4"
     try:
-        r = subprocess.run([*HF_CMD, "render", "--quality", "looks", "--gpu", "-o", str(out)], cwd=folder, capture_output=True,
-                           text=True, encoding="utf-8", errors="ignore", env=_hf_env(), creationflags=NO_WINDOW, timeout=7200)
-        if r.returncode == 0 and out.is_file():
-            studio_mix.finish(folder, out, 0, max(duration(pr), 0.5))
+        r = subprocess.run(engine_cmd("render", folder, "-o", out, "--fps", pr.get("fps") or 30), capture_output=True, text=True, encoding="utf-8", errors="ignore", env=engine_env(), creationflags=NO_WINDOW, timeout=7200)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if r.returncode != 0 or not out.is_file():
@@ -2681,21 +2680,18 @@ def export_opts(v) -> dict:
             "fps": fps if fps in EXPORT_FPS else 30, "rate": v.get("rate") if v.get("rate") in EXPORT_RATES else ""}
 
 
-def _res_preset(w: int, h: int, res: str) -> str:
-    """The renderer's own size preset for 1440p / 4K, when the project has a shape it knows (16:9, 9:16, 1:1)."""
-    kind = "landscape" if w * 9 == h * 16 else "portrait" if w * 16 == h * 9 else "square" if w == h else ""
-    if not kind or res not in ("1440", "2160"):
-        return ""
-    return f"{kind}-{'1440p' if res == '1440' else '4k'}"
+def _scale(o: dict, w: int, h: int) -> float:
+    """How much larger or smaller than the project the film is drawn. Titles stay sharp: they are drawn at that size, not stretched."""
+    side = {"720": 720, "1440": 1440, "2160": 2160}.get(o["res"], 0)
+    return round(side / min(w, h), 6) if side and o["fmt"] != "gif" else 1
 
 
 def _needs_post(o: dict, w: int, h: int) -> bool:
-    return (o["fmt"] in ("hevc", "gif", "audio") or o["res"] == "720" or (o["res"] in ("1440", "2160") and not _res_preset(w, h, o["res"]))
-            or bool(o["rate"] and o["fmt"] == "mp4"))  # a set bitrate is encoded here (the renderer's GPU encoder keeps its own)
+    return o["fmt"] in ("gif", "audio")
 
 
 def _post_export(src: Path, final: Path, o: dict, w: int, h: int) -> None:
-    """Turns the rendered MP4 into the chosen format: HEVC, a smaller or larger size, a GIF, or the sound only."""
+    """Turns the rendered MP4 into a GIF, or into its sound only."""
     def run(args: list) -> bool:
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), *args, str(final)], capture_output=True, text=True,
                            errors="ignore", creationflags=NO_WINDOW, timeout=7200)
@@ -2704,7 +2700,6 @@ def _post_export(src: Path, final: Path, o: dict, w: int, h: int) -> None:
         if not run(["-vn", "-map", "0:a:0", "-c:a", "copy", "-movflags", "+faststart"]):
             raise Problem("This video has no sound to export.")
         return
-    side = {"720": 720, "1440": 1440, "2160": 2160}.get(o["res"], 0)
     if o["fmt"] == "gif":
         g = min(o["fps"], 15)
         big = "640:-2" if w >= h else "-2:640"
@@ -2712,17 +2707,6 @@ def _post_export(src: Path, final: Path, o: dict, w: int, h: int) -> None:
         if not run(["-an", "-filter_complex", vf, "-loop", "0"]):
             raise Problem("Could not make the GIF.")
         return
-    vf = ["-vf", f"scale={side}:-2:flags=lanczos" if w <= h else f"scale=-2:{side}:flags=lanczos"] if side and not _res_preset(w, h, o["res"]) or o["res"] == "720" else []
-    hevc = o["fmt"] == "hevc"
-    rate = ["-b:v", o["rate"], "-maxrate", o["rate"], "-bufsize", o["rate"]] if o["rate"] else []
-    gpu = ["-c:v", "hevc_nvenc" if hevc else "h264_nvenc", "-preset", "p5", *(rate or ["-rc", "vbr", "-cq", "23" if hevc else "21", "-b:v", "0"]),
-           *(["-tag:v", "hvc1"] if hevc else []), "-pix_fmt", "yuv420p"]
-    cpu = ["-c:v", "libx265" if hevc else "libx264", "-preset", "medium", *(rate or ["-crf", "22" if hevc else "18"]),
-           *(["-tag:v", "hvc1"] if hevc else []), "-pix_fmt", "yuv420p"]
-    for enc in (gpu, cpu):
-        if run([*vf, *enc, "-c:a", "copy", "-movflags", "+faststart"]):
-            return
-    raise Problem("Could not convert the video.")
 
 
 def export_versions(pid: str, uid: str, admin: bool, aspects, quality: str = "looks", part=None, opts=None) -> dict:
@@ -2804,8 +2788,6 @@ def out_folder(path) -> Path:
 
 
 def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, opts=None, aspect=None, batch=None, deliver: bool = False, out_dir=None) -> dict:
-    if not HF_BIN.exists():
-        raise Problem("The HyperFrames renderer is not installed (tools\\hyperframes).")
     ensure_all(get(pid, uid, admin))
     with _lock:
         pr = get(pid, uid, admin)
@@ -2842,7 +2824,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         first, more = ".mp4", []
         if x.get("fmt") in studio_deliver.FMTS and not studio_deliver.is_sound(x):
             first, more = studio_deliver.rendered(x)
-            post = studio_deliver.needs_post(x, bool(_small(o, view["w"], view["h"])))
+            post = studio_deliver.needs_post(x, False)
         target = out.with_name(out.name + ".render" if not ext else out.stem + ".render" + first) if post else out  # rendered first, then converted
         q = quality if quality in ("draft", "looks", "delivery") else "looks"
         rng = []
@@ -2864,13 +2846,11 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
             _emit(pr, project=pid, export=info)
             return info
         log = (folder / "render.log").open("w", encoding="utf-8", errors="ignore")
-        preset = _res_preset(view["w"], view["h"], o["res"])
-        hf_opts = ["--fps", str(o["fps"]), *(["--resolution", preset] if preset else []),
-                   *(["--format", "webm"] if o["fmt"] == "webm" else []), *more]
-        proc = subprocess.Popen([*HF_CMD, "render", "--quality", "draft" if o["fmt"] == "audio" else q, "--gpu", "-o", str(target), *hf_opts,
-                                 *(["--start", str(rng[0]), "--end", str(rng[1])] if rng else [])], cwd=folder,
+        proc = subprocess.Popen(engine_cmd("render", folder, "-o", target, "--fps", o["fps"], "--quality", "draft" if o["fmt"] in ("audio", "gif") else q, "--scale", _scale(o, view["w"], view["h"]),
+                                           *(["--alpha"] if x.get("alpha") else []), *(["--format", "webm"] if o["fmt"] == "webm" else []), *(["--codec", "hevc"] if o["fmt"] == "hevc" else []), *(["--rate", o["rate"]] if o["rate"] else []), *more,
+                                           *(["--start", rng[0], "--end", rng[1]] if rng else [])),
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                                errors="ignore", env=_hf_env(), creationflags=NO_WINDOW)
+                                errors="ignore", env=engine_env(), creationflags=NO_WINDOW)
         _renders[pid] = proc
         pr["export"] = info
         _write(_pp(pid), pr)
@@ -2882,12 +2862,6 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
 class _NoProc:
     """Stands for work that has no renderer to stop."""
     pid = 0
-
-
-def _small(o: dict, w: int, h: int) -> int:
-    """The short side to scale to after rendering, when the renderer can't make that size itself."""
-    side = {"720": 720, "1440": 1440, "2160": 2160}.get(o["res"], 0)
-    return side if side and (o["res"] == "720" or not _res_preset(w, h, o["res"])) else 0
 
 
 def _sound_export(pid: str, folder: Path, out: Path, x: dict, rng: list, lufs) -> None:
@@ -2946,12 +2920,17 @@ def export_jobs(pid: str, uid: str, admin: bool, jobs) -> dict:
 
 
 def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None = None, o: dict | None = None, w: int = 0, h: int = 0) -> None:
-    last, step = 0.0, "Starting"
+    last, step, loud = 0.0, "Starting", {}
     names = {"compile": "Preparing", "extract_video": "Reading clips", "process_audio": "Mixing sound",
              "start_browsers": "Starting", "capture": "Drawing frames", "encode": "Encoding", "assemble": "Finishing"}
     for line in proc.stdout:
         log.write(line)
-        if line.startswith("@hf-progress"):
+        if line.startswith("@sound"):
+            try:
+                loud = json.loads(line.split(" ", 1)[1])
+            except ValueError:
+                pass
+        if line.startswith("@progress"):
             try:
                 j = json.loads(line.split(" ", 1)[1])
             except Exception:
@@ -2971,16 +2950,8 @@ def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None 
     pics = out.is_dir()  # a folder of pictures has no sound and no cover
     if code == 0 and out.exists() and (any(out.iterdir()) if pics else out.stat().st_size > 0):
         now = _read(_pp(pid)) or {}
-        if not pics and (o or {}).get("fmt") != "gif" and (RENDERS / pid / "mix.json").exists():  # the mixer's sound in place of the renderer's
-            try:
-                _update(pid, pct=99, step="Mixing sound")
-                rng = (now.get("export") or {}).get("range") or [0, max(duration(now), 0.5)]
-                _update(pid, loud=studio_mix.finish(RENDERS / pid, out, rng[0], min(rng[1], max(duration(now), 0.5))))
-            except Exception as e:
-                out.unlink(missing_ok=True)
-                _update(pid, status="error", step="Stopped", error=str(e)[:300] or "Mixing the sound failed.")
-                _next_in_queue(pid)
-                return
+        if loud and (RENDERS / pid / "mix.json").exists():
+            _update(pid, loud=loud)
         lufs = (now.get("master") or {}).get("lufs")
         if not pics and isinstance(lufs, (int, float)) and (o or {}).get("fmt") != "gif":
             try:
@@ -2992,7 +2963,7 @@ def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None 
             try:
                 _update(pid, pct=99, step="Converting")
                 if x.get("fmt") in studio_deliver.FMTS:
-                    studio_deliver.post(out, final, x, w, h, _small(o, w, h), o["rate"])
+                    studio_deliver.post(out, final, x, w, h, 0, o["rate"])
                 else:
                     _post_export(out, final, o or export_opts({}), w, h)
             except Exception as e:

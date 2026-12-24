@@ -542,21 +542,14 @@ def remove(sid: str) -> dict:
 
 # ── looking and rendering ───────────────────────────────────────────────────
 def frames(sid: str, ts: list[float]) -> list:
-    from PIL import Image
-    folder, out = _folder(sid), []
+    from .engine import stills
+    folder = _folder(sid)
     with _lock(sid):
-        d = folder / "frames"
-        shutil.rmtree(d, ignore_errors=True)
-        r = _hf(folder, "snapshot", "--at", ",".join(f"{t:g}" for t in ts), "--no-end", "--keep", "-o", str(d))
-        for t in ts:
-            f = d / f"at-{t:g}s.png"
-            if f.exists():
-                with Image.open(f) as im:
-                    out.append((t, im.convert("RGBA").copy()))
-        shutil.rmtree(d, ignore_errors=True)
-    if not out:
-        raise Problem("The frames could not be made: " + ((r.stderr or r.stdout).strip()[-300:] or "no answer from the renderer"))
-    return out
+        try:
+            got, _ = stills.stills(folder, ts)
+        except (RuntimeError, OSError) as e:
+            raise Problem("The frames could not be made: " + str(e)[-300:]) from None
+    return [(t, im.convert("RGBA")) for t, im in got]
 
 
 def _state(folder: Path, m: dict) -> str:
@@ -567,6 +560,17 @@ def _state(folder: Path, m: dict) -> str:
             h.update(rel.encode())
             h.update(f.read_bytes() if f.stat().st_size < 4_000_000 else f"{f.stat().st_size}".encode())
     return h.hexdigest()[:20]
+
+
+def _draw(folder: Path, out: Path, m: dict, quality: str) -> None:
+    try:
+        r = subprocess.run(studio.engine_cmd("render", folder, "-o", out, "--fps", m.get("fps") or 30, "--quality", quality, *(["--format", "webm", "--alpha"] if m["see_through"] else [])), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=3600)
+    except subprocess.TimeoutExpired:
+        raise Problem("The scene took too long. Make it shorter or simpler, or give it fewer heavy effects.") from None
+    if r.returncode or not out.is_file():
+        said = " ".join(x for x in r.stdout.splitlines() if not x.startswith("@"))
+        raise Problem("The scene could not be rendered: " + (said.strip()[-400:] or r.stderr.strip()[-300:] or "no answer from the renderer"))
 
 
 def render(sid: str, quality: str = "looks") -> dict:
@@ -580,9 +584,7 @@ def render(sid: str, quality: str = "looks") -> dict:
         SHOTS.mkdir(parents=True, exist_ok=True)
         name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", m["name"]).strip() or "Scene"
         out = SHOTS / f"{name} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
-        r = _hf(folder, "render", "--quality", quality, *(["--format", "webm"] if m["see_through"] else ["--gpu"]), "-o", str(out), timeout=3600)
-        if not out.is_file():
-            raise Problem("The scene could not be rendered: " + ((r.stderr or r.stdout).strip()[-400:] or "no answer from the renderer"))
+        _draw(folder, out, m, quality)
         it = studio.add_media(out, "owner")
         m = get(sid)
         return _save({**m, "state": state, "media": it["id"], "was": [*m.get("was", []), *([m["media"]] if m.get("media") else [])][-20:]})
@@ -617,9 +619,7 @@ def version(sid: str, name: str, values: dict) -> dict:
         SHOTS.mkdir(parents=True, exist_ok=True)
         safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", f"{m['name']} {name}").strip()[:80]
         out = SHOTS / f"{safe} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
-        r = _hf(work, "render", "--quality", "looks", *(["--format", "webm"] if m["see_through"] else ["--gpu"]), "-o", str(out), timeout=3600)
-        if not out.is_file():
-            raise Problem("It could not be rendered: " + ((r.stderr or r.stdout).strip()[-300:] or "no answer from the renderer"))
+        _draw(work, out, m, "looks")
         return studio.add_media(out, "owner")
     finally:
         shutil.rmtree(work, ignore_errors=True)

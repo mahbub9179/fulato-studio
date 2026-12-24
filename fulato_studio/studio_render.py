@@ -284,8 +284,6 @@ def order(pid: str, uid: str, admin: bool, ids: list) -> list:
 def start(pid: str, uid: str, admin: bool, ids=None) -> list:
     """Renders the given jobs (or all that are not done), one after another."""
     studio.get(pid, uid, admin)
-    if not studio.HF_BIN.exists():
-        raise studio.Problem("The HyperFrames renderer is not installed (tools\\hyperframes).")
     with _ql:
         if pid not in _work and pid in studio._renders:
             raise studio.Problem("This video is already exporting.")
@@ -681,11 +679,11 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
         if s["scr"]:
             studio_deliver.screener(folder / "index.html", s["scr"], view)
         ten = s["codec"] in ("prores", "dnxhr") or _ten(s)
-        kind = "png-sequence" if seq else "mov" if s["alpha"] or ten else "mp4"
+        kind = "png" if seq else "mov" if s["alpha"] or ten else "mp4"
         master = tmp / ("frames" if seq else "master." + kind)
-        big = min(w, h) > min(view["w"], view["h"]) and studio._res_preset(view["w"], view["h"], "2160" if min(w, h) > 1440 else "1440")
-        args = ["--fps", str(fps), "--quality", "draft" if s["q"] == "draft" else "delivery" if kind == "mp4" else "looks", *(["--gpu"] if can.get("h264", []) != ["cpu"] else []), *studio_set.workers(uid), *(["--resolution", big] if big else []),
-                *(["--format", kind] if kind != "mp4" else []), *(["--prores-profile", "4444" if s["alpha"] else "hq"] if kind == "mov" else [])]
+        big = max(1.0, min(w, h) / min(view["w"], view["h"]))  # a larger film is drawn larger, a smaller one is made smaller at the end
+        args = ["--fps", str(fps), "--quality", "draft" if s["q"] == "draft" else "delivery" if kind == "mp4" else "looks", "--no-sound", *([] if can.get("h264", []) != ["cpu"] else ["--no-gpu"]), *studio_set.workers(uid), *(["--scale", str(round(big, 6))] if big > 1 else []),
+                *(["--format", kind] if kind != "mp4" else []), *(["--profile", "4444" if s["alpha"] else "hq"] if kind == "mov" else []), *(["--alpha"] if s["alpha"] else [])]
         log = folder / "render.log"
 
         def draw(dst, x0, x1, lo, hi, cut):
@@ -693,13 +691,13 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
                 if pid in _halt:
                     raise _Stop
                 with log.open("w", encoding="utf-8", errors="ignore") as f:
-                    p = subprocess.Popen([*studio.HF_CMD, "render", "-o", str(dst), *args, *(["--start", str(round(x0, 3)), "--end", str(round(x1, 3))] if cut else [])], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                         encoding="utf-8", errors="ignore", env=studio._hf_env(), creationflags=NO_WINDOW)
+                    p = subprocess.Popen(studio.engine_cmd("render", folder, "-o", dst, *args, *(["--start", str(round(x0, 3)), "--end", str(round(x1, 3))] if cut else [])), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                         encoding="utf-8", errors="ignore", env=studio.engine_env(), creationflags=NO_WINDOW)
                     studio._renders[pid] = p
                     last = 0.0
                     for line in p.stdout:
                         f.write(line)
-                        if line.startswith("@hf-progress") and time.time() - last > 0.5:
+                        if line.startswith("@progress") and time.time() - last > 0.5:
                             last = time.time()
                             try:
                                 x = json.loads(line.split(" ", 1)[1])
