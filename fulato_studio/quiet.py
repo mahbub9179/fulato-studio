@@ -16,7 +16,7 @@ def hush() -> bool:
     if sys.platform != "win32":
         return False
     try:
-        nowhere = _Proxy(3, b"http=127.0.0.1:9 https=127.0.0.1:9", None)  # 3: use this proxy; 38: the proxy of this process
+        nowhere = _Proxy(3, b"http=0.0.0.0:9 https=0.0.0.0:9", None)  # 3: use this proxy; 38: the proxy of this process. 0.0.0.0 fails at once, a closed port only after two seconds
         f = ctypes.WinDLL("wininet").InternetSetOptionA
         f.argtypes, f.restype = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32], ctypes.c_int
         return bool(f(None, 38, ctypes.byref(nowhere), ctypes.sizeof(nowhere)))
