@@ -12,11 +12,11 @@ import types
 import urllib.request
 from pathlib import Path
 
-from .config import DATA
+from .config import DATA, ROOT
 from . import studio
 
 log = logging.getLogger(__name__)
-MODELS = DATA / "models"
+MODELS = ROOT / "data" / "models"
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 OUT = studio.DERIVED
 

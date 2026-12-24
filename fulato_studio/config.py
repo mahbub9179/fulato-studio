@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
+DATA = Path(os.environ.get("FULATO_STUDIO_DATA") or ROOT / "data").resolve()  # another folder: for tests, so that they never touch real projects
 LOGS = ROOT / "logs"
 CONFIG_FILE = DATA / "settings.json"
 PORT = 8770

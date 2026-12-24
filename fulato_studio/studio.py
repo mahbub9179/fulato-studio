@@ -25,9 +25,10 @@ import urllib.parse
 from pathlib import Path
 
 from . import studio_deliver, studio_gfx, studio_load, studio_mix
+from .config import DATA as HOME
 from .config import ROOT
 
-DATA = ROOT / "data" / "studio"
+DATA = HOME / "studio"
 DERIVED = DATA / "derived"  # reversed / stabilised copies and still frames
 KEYED = DATA / "keyed"  # green-screen versions of overlay videos, made once
 PROJECTS = DATA / "projects"
@@ -41,7 +42,7 @@ TPL_DIR = DATA / "templates"  # the generated template backgrounds
 PROXIES = DATA / "proxies"  # small copies of big videos (over 1920 px), for smooth editing; export always uses the original
 THUMBS = DATA / "thumbs"
 MEDIA = DATA / "media.json"
-OUT_DIR = Path.home() / "Videos" / "Edited"
+OUT_DIR = Path(os.environ.get("FULATO_STUDIO_OUT") or Path.home() / "Videos" / "Edited")
 HF_DIR = ROOT / "tools" / "hyperframes"
 HF_BIN = HF_DIR / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
 HF_CMD = [shutil.which("node") or "node", str(HF_BIN)]  # started directly: through the .cmd file, Windows would read a “&” in a file name as a second command
