@@ -162,7 +162,11 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             tools.set_who(request.state.user, remote=not local)
         if path != "/api/ping" and path != "/api/update":
             update.last_use[0] = time.time()
-        if path.startswith("/review/") and int(request.headers.get("content-length") or 0) > 100_000:
+        size = request.headers.get("content-length") or ("0" if "transfer-encoding" not in request.headers else "x")
+        if path.startswith("/review/") and (not size.isdigit() or int(size) > 100_000):
+            if size.isdigit() and int(size) < 5_000_000:
+                async for _ in request.stream():  # taken in and dropped: a door that shuts while somebody still sends looks like a broken network
+                    pass
             return JSONResponse({"error": "That is too long."}, status_code=413)
         resp = await call_next(request)
         h = resp.headers

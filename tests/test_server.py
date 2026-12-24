@@ -209,6 +209,7 @@ class Engine(unittest.TestCase):
         self.assertEqual(self.ask("/review/" + "x" * 32, **out)[0], 404)
         self.assertEqual(self.ask("/api/review/aabbccddee/links", **out)[0], 401)
         self.assertEqual(self.ask("/review/" + "x" * 32 + "/answer", {"notes": [{"text": "y" * 200_000}]}, **out)[0], 413)
+        self.assertEqual(self.ask("/review/" + "x" * 32 + "/answer", raw=iter([b"{}"]), **out)[0], 413)  # no length told
         self.assertEqual(self.ask("/review/" + "x" * 32 + "/answer", {}, Origin="https://evil.example")[0], 403)
         self.assertEqual([self.ask("/review/" + "y" * 32, **out)[0] for _ in range(25)][-1], 429)
 
