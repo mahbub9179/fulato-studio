@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Install guide
+    url: https://github.com/mahbub9179/fulato-studio/blob/main/docs/install.md#common-problems
+    about: The usual problems and how to solve them

@@ -1,0 +1,39 @@
+# Privacy and internet use
+
+The studio runs on your computer and answers only your computer. It has no account and sends no usage statistics.
+
+## What stays here
+
+Your videos, projects, captions, transcripts, voices, settings and keys. Cutting, listening, speaking, music, effects, color and export all work on your computer.
+
+## What your AI app gets
+
+An AI app works through its own service. It receives what it asks the studio for: names of files, the timeline, transcripts and still frames. It does not get your video files from the studio. What the AI company does with that is in its own terms.
+
+You can see what is being done at the top of the page, stop it, pause all AI apps, or use the studio without any.
+
+## When the studio goes online
+
+| When | What is loaded | From |
+| --- | --- | --- |
+| Setup | Packages, the export browser, voice and face models | PyPI, npm, GitHub, Google |
+| The first captions | The speech model | Hugging Face |
+| You open **Motion**, or your AI searches the graphics | The list, the moving previews, and each graphic you use | GitHub and HeyGen, who make HyperFrames |
+| You or your AI search free media | Your search words are sent, files you choose are loaded | Openverse and Wikimedia Commons; Pexels and Pixabay only with your own free key |
+| You add a font by name | That font | Google Fonts |
+| You add a sticker pack | That pack | GitHub |
+| You use an AI repair for the first time | Its model | Hugging Face, Meta |
+| A scene uses a library from the web | That library | The address in the scene |
+| Your AI captures a website | That page | The page you named |
+| You set up a message for when an export is done | The message you wrote is sent | Discord, Slack or Telegram, whichever you chose |
+| You press **Check for Updates** | The number of the newest version | GitHub |
+
+After setup, and once the speech model is there, you can edit, caption and export without the internet.
+
+## Other devices
+
+Off until you turn them on. A phone or a second computer in your own network then needs a pairing code, and the connection is encrypted with a certificate made on your computer. You can remove a device at any time.
+
+## Something missing?
+
+If you see the studio connect to a place that is not in this list, that is a mistake. Please [open an issue](https://github.com/mahbub9179/fulato-studio/issues/new/choose).

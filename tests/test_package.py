@@ -51,6 +51,34 @@ class Package(unittest.TestCase):
         self.assertIn("name: fulato-studio", head)
         self.assertLess(len(re.search(r"description: (.+)", head)[1]), 1024)
 
+    def test_every_link_and_picture_in_the_guides_is_there(self):
+        slug = lambda h: re.sub(r"[^\w\- ]", "", re.sub(r"[*`]|\[([^\]]*)\]\([^)]*\)", r"\1", h).strip().lower()).replace(" ", "-")
+        guides = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]
+        heads = {f: {slug(h) for h in re.findall(r"^#+ (.+)$", f.read_text(encoding="utf-8"), re.M)} for f in guides}
+        for f in guides:
+            t = f.read_text(encoding="utf-8")
+            for to in [*re.findall(r"\]\(([^)\s]+)\)", t), *re.findall(r'(?:src|href)="([^"]+)"', re.sub(r"```.*?```", "", t, flags=re.S))]:
+                if to.startswith("http"):
+                    continue
+                rel, _, part = to.partition("#")
+                there = (f.parent / rel).resolve() if rel else f
+                self.assertTrue(there.exists(), f"{f.name}: {to}")
+                if part:
+                    self.assertIn(part, heads[there], f"{f.name}: {to}")
+
+    def test_the_guides_give_the_right_numbers(self):
+        from fulato_studio import ai_tools
+        own = lambda name: [k for k in read(f"fulato_studio/{name}.json") if not k.startswith("_")]
+        self.assertEqual(sorted(re.findall(r"^\| `(\w+)` \|", (ROOT / "docs" / "tools.md").read_text(encoding="utf-8"), re.M)), sorted(t["name"] for t in ai_tools.TOOLS))
+        motion, sounds = read("fulato_studio/motion.json"), read("fulato_studio/studio_sounds.json")
+        made = lambda kind: sum(len(s["items"]) for s in sounds if s["kind"] == kind)
+        page, names = ((ROOT / f).read_text(encoding="utf-8") for f in ("README.md", "docs/catalog.md"))
+        for title, n in (("Text designs", len(own("textdesign"))), ("Transitions", len(own("transitions"))), ("Clip effects", len(own("effects"))), ("Effect nodes", len(read("fulato_studio/gfx.json")["kinds"])),
+                         ("Filters", len(own("filters"))), ("Animations", sum(len(motion[k]) for k in ("in", "out", "loop", "combo"))), ("Music", made("music")), ("Sound effects", made("sounds")), ("Templates", len(own("studio_templates")))):
+            self.assertRegex(page, rf"\| \*\*{title}\*\* \| {n}\b")
+            self.assertRegex(names, rf"## {title}\n\n{n}\b")
+        self.assertIn(f"{len(ai_tools.TOOLS)} tools", page)
+
     def test_setup_lists_packages_with_versions(self):
         for rel in ("requirements.txt", "requirements-ai.txt"):
             for line in (ROOT / rel).read_text(encoding="utf-8").splitlines():

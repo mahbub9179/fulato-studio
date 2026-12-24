@@ -1,0 +1,87 @@
+# The 42 tools
+
+What an AI app can do in Fulato Studio. You never need to type these names. Ask in your own words, and the AI chooses.
+
+### Start
+
+| Tool | What it does |
+| --- | --- |
+| `guide` | How to edit here, and how a good film of each kind is made |
+| `options` | Looks up names: transitions, effects, designs, voices, music, sounds |
+| `list_projects` | Your projects, newest first |
+| `create_project` | A new project, with files placed one after another |
+| `get_project` | The timeline with every clip, text, sound and marker, your notes, and what you have selected |
+
+### Look and listen
+
+| Tool | What it does |
+| --- | --- |
+| `list_media` | The files in Media |
+| `import_media` | Adds files from this computer. They stay where they are |
+| `view_media` | Frames of a file, to see what is in it |
+| `transcript` | What is said, with times |
+| `measure_media` | Cuts, movement, brightness, color, faces and sound of a video, or how alike two videos move |
+| `find_beats` | Tempo and beats of a music file |
+
+### Edit
+
+| Tool | What it does |
+| --- | --- |
+| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions |
+| `remove_silence` | Cuts the pauses between words |
+| `add_captions` | Listens to the film and writes captions on it |
+| `keep_subject_in_frame` | Keeps a person or thing in the picture when the shape changes |
+| `follow` | A label, arrow, blur or sticker that moves with a face or a thing |
+| `cut_cameras` | Lines up several cameras by their sound and cuts to whoever speaks |
+| `edit_media` | A new file from an old one: stabilize, reverse, freeze, slow motion, cut out, sharpen, separate the voice and more |
+| `undo` | Takes back the AI's last change |
+
+### Voice, music and sound
+
+| Tool | What it does |
+| --- | --- |
+| `make_voice` | A voice-over from text |
+| `dub_captions` | A new voice in another language, at the times of the captions |
+| `make_music` | An original track in one of 14 moods |
+| `make_sound` | A sound effect |
+
+### Free media
+
+| Tool | What it does |
+| --- | --- |
+| `find_free_media` | Searches open libraries for music, sounds, pictures and videos that may be used in any film |
+| `get_free_media` | Downloads what was found, and keeps the license and the maker's name |
+
+### Video from code
+
+| Tool | What it does |
+| --- | --- |
+| `scene_guide` | How to write a scene, by topic |
+| `find_blocks` | Searches the ready motion graphics |
+| `list_scenes` | The scenes made so far |
+| `make_scene` | A new scene from code, from ready graphics, or both |
+| `edit_scene` | Changes the code or the words of a scene |
+| `read_scene` | The files of a scene |
+| `view_scene` | Frames of a scene before it is in the film |
+| `place_scene` | Renders the scene and puts it on the timeline |
+| `make_versions` | One scene several times, for example for each name or language |
+| `capture_website` | The colors, fonts, words and pictures of a web page, to make a film about it |
+
+### Work with you
+
+| Tool | What it does |
+| --- | --- |
+| `show_to_user` | Opens the project, or the finished film, for you |
+| `read_notes` | Reads the notes you wrote on the film |
+| `answer_note` | Ticks a note off, with a short answer |
+
+### Check and finish
+
+| Tool | What it does |
+| --- | --- |
+| `view_project` | Real frames of the edited film |
+| `check_film` | Looks for text over faces, words outside the picture, cuts inside a word, black pictures, captions that are too fast |
+| `export_video` | Renders the film and checks the file |
+| `wait_for` | Waits for a longer job |
+
+The tools can't delete or overwrite your original files. See [Safety](../README.md#safety) and [Privacy](privacy.md).

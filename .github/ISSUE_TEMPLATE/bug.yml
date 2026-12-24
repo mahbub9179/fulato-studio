@@ -1,0 +1,38 @@
+name: Something is broken
+description: The studio, the setup or an AI connection does not do what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for telling us. Please leave out private paths, names and keys. For a security problem, read SECURITY.md first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what came instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your system
+      options: [Windows 11, Windows 10, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where?
+      options: [Setup, Editing by hand, An AI app is editing, Captions or voice, Motion or scenes, Export, Something else]
+    validations:
+      required: true
+  - type: input
+    id: ai
+    attributes:
+      label: AI app, if one was used
+      placeholder: Claude Code, Codex, Cursor …
+  - type: textarea
+    id: lines
+    attributes:
+      label: Last lines of the window, or a picture
+      render: text

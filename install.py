@@ -161,6 +161,7 @@ def main() -> None:
     if not done(tool) or not HF_BIN.is_file():
         print("\nExport tool")
         run("npm", "ci", "--no-audit", "--no-fund", cwd=HF)
+        os.environ["HYPERFRAMES_NO_TELEMETRY"] = "1"  # as in the studio itself: no usage statistics
         run(HF_BIN, "browser", "ensure")
         mark(tool)
     if left:

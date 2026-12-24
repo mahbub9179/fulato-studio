@@ -1,0 +1,26 @@
+name: I tried it on macOS or Linux
+description: Tell us how the setup and the first film went
+labels: [system report]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: System and computer
+      placeholder: macOS 26 on M2, or Ubuntu 26.04 with an Intel processor
+    validations:
+      required: true
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked?
+      options:
+        - label: Setup finished
+        - label: The editor opened
+        - label: I could cut and add a title
+        - label: Captions
+        - label: An AI app could edit
+        - label: Export
+  - type: textarea
+    id: more
+    attributes:
+      label: Where did it stop, or what looked wrong?
