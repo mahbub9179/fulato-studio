@@ -1,6 +1,7 @@
 """What people install: the plugins for each AI app, the skill, and the setup. No studio needs to run."""
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -58,7 +59,8 @@ class Package(unittest.TestCase):
 
     def test_nothing_personal_is_in_the_package(self):
         bad = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+(?!you\b|me\b|name\b)\w+|[\w.]+@gmail\.com|\bmahbub\b|\bjarvis\b", re.I)
-        for rel in read(".shared.json"):
+        made = ROOT / ".shared.json"  # the list of the last build; a clone has git instead
+        for rel in json.loads(made.read_text(encoding="utf-8")) if made.exists() else subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")[:-1]:
             if Path(rel).suffix in (".png", ".cube", ".bin", ".webp", ".mp4", ".woff2"):
                 continue
             t = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
