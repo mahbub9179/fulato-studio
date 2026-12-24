@@ -18,6 +18,7 @@ import secrets
 import subprocess
 import threading
 import time
+import urllib.parse
 from collections import deque
 from fractions import Fraction
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -226,7 +227,6 @@ class Job:
 
     def file(self, rel: str) -> Path | None:
         """A file of this page and nothing else on the computer."""
-        import urllib.parse
         p = self.folder / urllib.parse.unquote(rel.split("?")[0].split("#")[0]).lstrip("/")
         return p if ".." not in p.relative_to(self.folder).parts and p.is_file() else None
 
@@ -589,18 +589,7 @@ class Tab:
             self.page.run("__fulato.onlyTop()")
         self.still = not got["canvas"] and not got["videos"] and not self.page.run("document.getAnimations().length")
         self.last = None
-        feed = {}
-        for v in got["videos"]:
-            src = job.file(v["src"])
-            if not src:
-                continue
-            i = job.probe(src)
-            k = min(1.0, max(job.W / i["w"], job.H / i["h"]) * (1 if job.film else 1.5))  # never more pixels than can be seen
-            w, h = max(2, round(i["w"] * k / 2) * 2), max(2, round(i["h"] * k / 2) * 2)
-            key = secrets.token_hex(6)
-            job.feeds[key] = {**v, "file": src, "info": i, "w": w, "h": h, "feed": None, "n": -1}
-            self.keys.append(key)
-            feed[v["id"]] = {"key": key, "w": w, "h": h, "clear": i["clear"], "shownW": i["w"], "shownH": i["h"]}
+        self.keys, feed = open_videos(job, got["videos"])
         self.page.run(f"__fulato.feed({json.dumps(feed)})")
 
     def shot(self, n: int, kind: str = "png", quality: int = 100, moving: bool = False) -> bytes | None:
@@ -623,6 +612,23 @@ class Tab:
             if f and f["feed"]:
                 f["feed"].close()
         self.page.close()
+
+
+def open_videos(job: Job, videos: list) -> tuple[list, dict]:
+    """A place where the frames of each video wait, for one page. (keys, what the page is told)"""
+    keys, feed = [], {}
+    for v in videos:
+        src = job.file(v["src"])
+        if not src:
+            continue
+        i = job.probe(src)
+        k = min(1.0, max(job.W / i["w"], job.H / i["h"]) * (1 if job.film else 1.5))  # never more pixels than can be seen
+        w, h = max(2, round(i["w"] * k / 2) * 2), max(2, round(i["h"] * k / 2) * 2)
+        key = secrets.token_hex(6)
+        job.feeds[key] = {**v, "file": src, "info": i, "w": w, "h": h, "feed": None, "n": -1}
+        keys.append(key)
+        feed[v["id"]] = {"key": key, "w": w, "h": h, "clear": i["clear"], "shownW": i["w"], "shownH": i["h"]}
+    return keys, feed
 
 
 def yuv(css: str, deep: int) -> tuple:
@@ -654,6 +660,36 @@ def serve(job: Job) -> ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(body)
 
+        def player(self, rest: list) -> bool:
+            """The exact preview in the person's browser (player.py)."""
+            job.used = time.time()
+            what, _, more = rest[0].partition("?")
+            if len(rest) != 1 or what not in ("play", "open", "sound") and rest[0] != "index.html?clock":
+                return False
+            if what == "play":
+                self.answer(200, job.play.encode(), MIME[".html"])
+            elif what == "open":
+                self.answer(200, json.dumps(open_videos(job, json.loads(urllib.parse.unquote(more)))[1]).encode(), MIME[".json"])
+            elif what == "sound":
+                f = job.sound
+                if not f or not f.is_file():
+                    self.answer(202 if f else 404)
+                elif more:
+                    self.answer(200)
+                else:
+                    raw, m = f.read_bytes(), re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range") or "")
+                    a, b = (int(m[1]), min(int(m[2] or len(raw) - 1), len(raw) - 1)) if m else (0, len(raw) - 1)
+                    self.send_response(206 if m else 200)
+                    for k, v in (("Content-Type", "audio/mp4"), ("Accept-Ranges", "bytes"), ("Content-Length", str(b - a + 1)), *([("Content-Range", f"bytes {a}-{b}/{len(raw)}")] if m else [])):
+                        self.send_header(k, v)
+                    self.end_headers()
+                    self.wfile.write(raw[a:b + 1])
+            else:
+                page = (job.folder / "index.html").read_text(encoding="utf-8")
+                tag = f"<script>{CLOCK}</script>"
+                self.answer(200, (re.sub(r"<head[^>]*>", lambda m: m[0] + tag, page, count=1, flags=re.I) if re.search(r"<head[\s>]", page, re.I) else tag + page).encode(), MIME[".html"])
+            return True
+
         def do_GET(self):
             try:
                 _, token, *rest = self.path.split("/")
@@ -662,6 +698,8 @@ def serve(job: Job) -> ThreadingHTTPServer:
                 if rest[0] == "v":
                     f = job.feeds.get(rest[1])
                     return self.answer(200, frame(job, f, int(rest[2])), "application/octet-stream") if f else self.answer(404)
+                if hasattr(job, "play") and (got := self.player(rest)):
+                    return got
                 p = job.file("/".join(rest))
                 if not p or p.suffix.lower() in MEDIA:
                     return self.answer(404)

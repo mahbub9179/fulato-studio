@@ -8,7 +8,6 @@ in Videos\\Edited.
 """
 from __future__ import annotations
 
-import atexit
 import glob
 import html
 import json
@@ -48,7 +47,7 @@ OUT_DIR = Path(os.environ.get("FULATO_STUDIO_OUT") or Path.home() / "Videos" / "
 HF_DIR = ROOT / "tools" / "hyperframes"
 HF_BIN = HF_DIR / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
 HF_CMD = [shutil.which("node") or "node", str(HF_BIN)]  # started directly: through the .cmd file, Windows would read a “&” in a file name as a second command
-GSAP = HF_DIR / "node_modules" / "gsap" / "dist" / "gsap.min.js"
+MOTION_JS = Path(__file__).with_name("motion.js")  # our own timelines
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi"}
@@ -799,8 +798,7 @@ def clear_cache(uid: str, admin: bool, pid: str = "", proxies: bool = False) -> 
             raise Problem("Wait for the export to finish first.")
         files = [f for x in mids for f in _media_cache(x, proxies)]
         freed = sum(_size(RENDERS / p) + _size(DATA / "chunks" / p) for p in pids) + sum(_size(f) for f in files)
-        if any(RENDERS / p in _previews for p in pids):
-            stop_previews()
+        stop_previews()
         for p in pids:
             shutil.rmtree(RENDERS / p, ignore_errors=True)
             shutil.rmtree(DATA / "chunks" / p, ignore_errors=True)
@@ -1377,8 +1375,7 @@ def delete(pid: str, uid: str, admin: bool) -> None:
     _mine(pid, uid, admin)  # a project whose password was forgotten can still be thrown away, only not opened
     if pid in _renders:
         raise Problem("Wait for the export to finish first.")
-    if RENDERS / pid in _previews:
-        stop_previews()  # it can no longer be stopped once its folder is gone
+    stop_previews()  # it may be showing this very project
     _pp(pid).unlink(missing_ok=True)
     shutil.rmtree(RENDERS / pid, ignore_errors=True)
     shutil.rmtree(DATA / "chunks" / pid, ignore_errors=True)
@@ -1677,7 +1674,7 @@ def _loop(sel: str, a: dict, b: dict, lp: dict, start: float, dur: float, yoyo: 
         return ""
     y = ",yoyo:true" if yoyo else ""
     n = math.ceil((dur + gone) / lp["d"])
-    return (f'tl.fromTo(gsap.fromTo("{sel}",{json.dumps(a)},{{...{json.dumps(b)},duration:{lp["d"]},ease:"{lp["ease"]}",repeat:{n}{y},paused:true,immediateRender:false}}),'
+    return (f'tl.fromTo(motion.fromTo("{sel}",{json.dumps(a)},{{...{json.dumps(b)},duration:{lp["d"]},ease:"{lp["ease"]}",repeat:{n}{y},paused:true,immediateRender:false}}),'
             f'{{totalTime:{round(gone, 4)}}},{{totalTime:{round(dur + gone, 4)},duration:{round(dur, 4)},ease:"none",immediateRender:false}},{start});')
 
 
@@ -1924,7 +1921,7 @@ def _once(sel: str, a: dict, b: dict, lp: dict, t0: float, d: float, gone: float
     left = round(dd - gone, 4)
     if left <= 0:
         return f'tl.set("{sel}",{json.dumps(b)},{t0});'
-    return (f'tl.fromTo(gsap.fromTo("{sel}",{json.dumps(a)},{{...{json.dumps(b)},duration:{dd},ease:"{lp["ease"]}",paused:true,immediateRender:false}}),'
+    return (f'tl.fromTo(motion.fromTo("{sel}",{json.dumps(a)},{{...{json.dumps(b)},duration:{dd},ease:"{lp["ease"]}",paused:true,immediateRender:false}}),'
             f'{{time:{round(gone, 4)}}},{{time:{dd},duration:{left},ease:"none",immediateRender:false}},{t0});')
 
 
@@ -2007,7 +2004,7 @@ def composition(pr: dict, folder: Path) -> Path:
     for k in ("overlays", "adjust", "texts", "audio"):
         pr[k] = [x for x in pr[k] if not x.get("off")]
     (folder / "assets").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(GSAP, folder / "assets" / "gsap.min.js")
+    shutil.copy2(MOTION_JS, folder / "assets" / "motion.js")
     m = media()
     if pr.get("useProxy"):  # Use Proxy Media: quicker, less sharp
         m = {k: {**it, "path": str(proxy_file(k)), "hdr": 0} if it.get("kind") == "video" and proxy_file(k).is_file() else it for k, it in m.items()}
@@ -2327,7 +2324,7 @@ def composition(pr: dict, folder: Path) -> Path:
 <meta charset="UTF-8">
 <meta name="viewport" content="width={w}, height={h}">
 <title>{html.escape(pr["name"])}</title>
-<script src="assets/gsap.min.js"></script>{dscript}
+<script src="assets/motion.js"></script>{dscript}
 <style>
 {FONT_FACES}{dfonts}{studio_kit.font_css(pr, folder)}
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
@@ -2356,7 +2353,7 @@ html, body {{ width: {w}px; height: {h}px; overflow: hidden; background: {pr["bg
 </div>
 <script>
 {_ARC_JS if any(x.get("arc") for x in pr["texts"]) else ""}
-const tl = gsap.timeline({{ paused: true }});
+const tl = motion.timeline({{ paused: true }});
 tl.to({{}}, {{ duration: {round(total, 4)} }}, 0); // the clock runs to the end of the film even when nothing on it moves
 {chr(10).join(tl)}
 window.__timelines["main"] = tl;
@@ -2367,7 +2364,6 @@ tl.seek(0);
 </html>
 """
     (folder / "index.html").write_text(page, encoding="utf-8")
-    (folder / "hyperframes.json").write_text(json.dumps({"paths": {"assets": "assets"}, "media": {"autoProxy": True}}), encoding="utf-8")
     (folder / "film.json").write_text(json.dumps(film), encoding="utf-8")
     (folder / "plan.json").write_text(json.dumps({"mix": pr.get("mix") or {}, "items": plan}), encoding="utf-8")
     if studio_mix.used(pr) and plan:
@@ -2386,8 +2382,6 @@ def engine_env() -> dict:
     return {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
 
 
-def _hf_env() -> dict:
-    return {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_SKIP_SKILLS": "1", "NO_COLOR": "1"}
 
 
 def _sub(v) -> list:
@@ -3057,45 +3051,17 @@ def cancel(pid: str, uid: str, admin: bool) -> None:
         subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True, creationflags=NO_WINDOW)
 
 
-_previews: set[Path] = set()  # folders whose preview server this engine started
-
-
-def stop_previews(keep: Path | None = None) -> None:
-    """Closes the preview servers Fulato Studio started (each is a program of its own that would run on for ever)."""
-    if not HF_BIN.exists():
-        return
-    for folder in _previews | {f.parent.parent for f in RENDERS.glob("*/.hyperframes/preview") if any(f.iterdir())}:
-        if folder == keep or not folder.is_dir():
-            continue
-        _previews.discard(folder)
-        try:
-            subprocess.run([*HF_CMD, "preview", "--stop"], cwd=folder, capture_output=True, timeout=30, env=_hf_env(), creationflags=NO_WINDOW)
-        except (OSError, subprocess.SubprocessError):
-            pass
+def stop_previews(keep=None) -> None:
+    """Closes the exact preview when one is open."""
+    if player := sys.modules.get("fulato_studio.engine.player"):
+        player.close()
 
 
 def preview(pid: str, uid: str, admin: bool) -> str:
-    """Open the project in the HyperFrames preview on localhost (frame-exact, the same engine as the export)."""
-    pr = get(pid, uid, admin)
-    folder = RENDERS / pid
-    composition(pr, folder)
-    stop_previews(folder)  # one at a time
-    if not getattr(preview, "tidy", False):
-        preview.tidy = True
-        atexit.register(stop_previews)
-    port = 3002 + int(pid[:4], 16) % 200
-    _previews.add(folder)
-    p = subprocess.Popen([*HF_CMD, "preview", "--background", "--no-open", "--port", str(port)], cwd=folder,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="ignore",
-                         env=_hf_env(), creationflags=NO_WINDOW)
-    from . import sandbox
-    sandbox.end_with_us(p)  # the desktop app ends the engine by force, so tidying up at the end is not enough
-    try:
-        said = p.communicate(timeout=90)[0]
-    except subprocess.TimeoutExpired:
-        p.kill()
-        raise Problem("The HyperFrames preview did not start in time.") from None
-    m = re.search(r"https?://(?:localhost|127\.0\.0\.1):\d+\S*", said)
-    if not m:
-        raise Problem("The HyperFrames preview did not start. " + said.strip()[-200:])
-    return m.group(0).rstrip(".,)")
+    """Plays the film in the browser, on this computer only, frame by frame as the export will draw it."""
+    from .engine import player
+    ensure_all(get(pid, uid, admin))
+    folder = RENDERS / f"{pid}-play"
+    player.close()
+    composition(get(pid, uid, admin), folder)
+    return player.open_film(folder)
