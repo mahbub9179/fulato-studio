@@ -4070,6 +4070,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
   c: Clip | null; m?: Media; start: number; t: number; playing: boolean; sc: number; show: boolean; style: React.CSSProperties; z: number; muted?: boolean; split?: number; aspect?: number
 }) {
   const v = useRef<HTMLVideoElement>(null), b = useRef<HTMLVideoElement>(null), im = useRef<HTMLImageElement>(null), cv = useRef<HTMLCanvasElement>(null)
+  const [bad, setBad] = useState('')
   const [glFail, setGlFail] = useState(false)
   const pkey = c && phoneOnly() ? tfOf(c).key : '', plut = c?.lut?.id && phoneOnly() ? c.lut : undefined
   const nodes = !!c && !!proj && touched(proj, c, start, clipLen(c)), view = useView()
@@ -4126,7 +4127,10 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
         {blur && (isVid
           ? <video ref={b} playsInline muted preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', filter: `blur(${Math.max(8, 60 * sc)}px) brightness(.8)`, transform: 'scale(1.15)' }} />
           : <img src={pic(c!.media)} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', filter: `blur(${Math.max(8, 60 * sc)}px) brightness(.8)`, transform: 'scale(1.15)' }} />)}
-        <video ref={v} playsInline preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: c?.fit || 'cover', objectPosition: op, filter: own ? undefined : filter, display: isVid ? 'block' : 'none', opacity: own ? 0 : 1 }} />
+        <video ref={v} onError={() => setBad(c?.media || '')} onLoadedData={(e) => setBad(e.currentTarget.videoWidth ? '' : c?.media || '')  /* only the sound could be read */} playsInline preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: c?.fit || 'cover', objectPosition: op, filter: own ? undefined : filter, display: isVid ? 'block' : 'none', opacity: own ? 0 : 1 }} />
+        {c && isVid && bad === c.media && m?.proxy === 'making' && <div data-wait="" className="absolute inset-0 grid place-items-center bg-black">{/* this browser cannot show the original: its first picture until the small copy is there */}
+          <img src={mediaUrl(`/api/video/studio/media/${c.media}/thumb`)} alt="" className="absolute inset-0 w-full h-full opacity-60" style={{ objectFit: c.fit || 'cover', objectPosition: op }} />
+          <span className="relative rounded-full bg-black/70 px-3 py-1.5 text-xs text-white inline-flex items-center gap-2"><Loader2 size={13} className="animate-spin" />{tr('Getting this clip ready. You can go on editing.')}</span></div>}
         {c && m?.kind === 'image' && <img ref={im} src={tfOf(c).key ? keyedUrl(c.media, tfOf(c).key, tfOf(c).keyStrength) : soundUrl(c.media, false, undefined, c.lut)} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: c.fit, objectPosition: op, filter: own ? undefined : filter, opacity: own ? 0 : 1 }} />}
         {c && <LiveScene mid={c.media} at={Math.max(c.in, c.in + (t - start) * c.speed)} fit={c.fit} on={show} />}
         {gl && <canvas ref={cv} data-grade="" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" style={{ filter: filter || undefined }} />}

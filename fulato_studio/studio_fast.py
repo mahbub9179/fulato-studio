@@ -105,6 +105,8 @@ def small_copy(src: Path, out: Path, w: int, h: int, short: int, quality: int, g
             ways.append((["-hwaccel", "cuda", "-hwaccel_output_format", "cuda", *still], f"scale_cuda={a}:{b}:format=p010le,hwdownload,format=p010le,{TO_SDR_CPU}{spin}"))
         else:
             ways.append((["-hwaccel", "cuda", "-hwaccel_output_format", "cuda", *still], f"scale_cuda={a}:{b}:format=yuv420p" + (f",hwdownload,format=yuv420p{spin}" if spin else "")))
+    if hdr and hw and vulkan():  # what the card cannot read (ProRes, for example): shrunk by the processor, the colors still on the card
+        ways.append((["-init_hw_device", "vulkan=vk:0", "-filter_hw_device", "vk", "-hwaccel", "auto"], f"scale={W}:{H}:flags=bicubic,format=p010le,libplacebo={TO_SDR}"))
     for accel in (["-hwaccel", "auto"], []) if hw else ([],):
         ways.append((accel, f"scale={W}:{H}:flags=bicubic{tags}" + (f",{TO_SDR_CPU}" if hdr else "")))
     for first, vf in ways:
