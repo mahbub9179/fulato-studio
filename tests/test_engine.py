@@ -76,6 +76,17 @@ class Engine(unittest.TestCase):
             self.assertLessEqual(abs(int(red[0]) - n * 5), 1, n)
         self.assertEqual([x.name for x in self.d.iterdir() if x.is_file()], ["a.mp4"])
 
+    def test_a_page_that_stands_still_stays_in_every_part(self):
+        page = (PAGE % ("#204060", 12, 12, "")).replace("Math.round(t*100)", "Math.round(Math.min(t,1)*100)")
+        (self.d / "index.html").write_text(page, encoding="utf-8")
+        out = self.d / "o.mp4"
+        r = engine(self.d, "-o", out, "--fps", 30)
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+        got = pictures(out, 320, 180)
+        self.assertEqual(len(got), 360)
+        for n in range(30, 360, 7):
+            self.assertGreater(int(got[n][80, 120, 0]), 200, n)
+
     def test_see_through(self):
         out = self.d / "a.mov"
         r = engine(self.page("transparent"), "-o", out, "--format", "mov", "--profile", "4444", "--alpha", "--fps", 10)

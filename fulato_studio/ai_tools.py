@@ -562,9 +562,7 @@ def _place_scene(app, who, a: dict) -> dict:
         there = [x["id"] for k in ("clips", "overlays") for x in q.get(k) or [] if x.get("media") == m["media"]]
         ids = scenes.swap(q, m)
         if (ids or there) and not a.get("again"):
-            if not ids:
-                raise Problem("This version of the scene is in the project already. Change it with edit_scene, move it with edit_project, or give again: true to add it once more.")
-            return ids
+            return ids or there  # the open editor puts a changed scene in by itself
         if how == "clip":
             s = {"op": "add_clip", "media": m["media"], **({"at": a["start"]} if a.get("start") is not None else {})}
         else:

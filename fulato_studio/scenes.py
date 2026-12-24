@@ -311,13 +311,13 @@ def _use_site(work: Path, site: str) -> list:
     return out[:80]
 
 
-def write(a: dict, who: str, sid: str = "") -> dict:
-    """Makes a scene, or changes one. Nothing is kept when a part of the change is wrong."""
+def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
+    """Makes a scene, or changes one. Nothing is kept when a part of the change is wrong. Without `look` the check of its pictures is left out: the open editor shows them anyway."""
     new = not sid
     sid = sid or secrets.token_hex(4)
     folder = SCENES / sid
-    old = None if new else get(sid)
     with _lock(sid):
+        old = None if new else get(sid)  # as it is now, not as it was before the wait
         work = SCENES / f".{sid}-{secrets.token_hex(3)}"
         try:
             if new:
@@ -372,7 +372,7 @@ def write(a: dict, who: str, sid: str = "") -> dict:
                 shutil.rmtree(back, ignore_errors=True)
         finally:
             shutil.rmtree(work, ignore_errors=True)
-    return {"scene": sid, "name": m["name"], "size": f"{m['w']}x{m['h']}", "seconds": m["seconds"], **({"blocks": blocks} if blocks else {}), **({"media_files": used} if used else {}), **({"site_files": site} if site else {}), **check(sid)}
+    return {"scene": sid, "name": m["name"], "size": f"{m['w']}x{m['h']}", "seconds": m["seconds"], **({"blocks": blocks} if blocks else {}), **({"media_files": used} if used else {}), **({"site_files": site} if site else {}), **(check(sid) if look else {})}
 
 
 def _fill(work: Path, folder: Path) -> None:
@@ -554,27 +554,44 @@ def _draw(folder: Path, out: Path, m: dict, quality: str) -> None:
 
 def render(sid: str, quality: str = "looks") -> dict:
     """The scene as a file in Media. The same scene is not rendered twice."""
-    folder = _folder(sid)
-    with _lock(sid):
-        m = get(sid)
-        state = f"{_state(folder, m)}-{quality}"
-        if m.get("state") == state and m.get("media") in studio.media() and Path(studio.media_path(m["media"])).is_file():
-            return m
-        SHOTS.mkdir(parents=True, exist_ok=True)
-        name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", m["name"]).strip() or "Scene"
-        out = SHOTS / f"{name} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
-        _draw(folder, out, m, quality)
+    with _lock(f"{sid} film"):  # one film at a time; the scene itself can be changed while its film is made from a copy
+        work = SCENES / f".{sid}-film-{secrets.token_hex(3)}"
+        try:
+            with _lock(sid):
+                folder, m = _folder(sid), get(sid)
+                state = f"{_state(folder, m)}-{quality}"
+                if m.get("state") == state and m.get("media") in studio.media() and Path(studio.media_path(m["media"])).is_file():
+                    return m
+                shutil.copytree(folder, work, ignore=shutil.ignore_patterns(".*", "frames"), copy_function=_copy)
+            SHOTS.mkdir(parents=True, exist_ok=True)
+            name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", m["name"]).strip() or "Scene"
+            out = SHOTS / f"{name} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
+            _draw(work, out, m, quality)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
         it = studio.add_media(out, "owner")
-        m = get(sid)
-        return _save({**m, "state": state, "media": it["id"], "was": [*m.get("was", []), *([m["media"]] if m.get("media") else [])][-20:]})
+        with _lock(sid):
+            m = get(sid)
+            return _save({**m, "state": state, "media": it["id"], "was": [*m.get("was", []), *([m["media"]] if m.get("media") else [])][-20:]})
 
 
-def swap(pr: dict, m: dict) -> list[str]:
+def _copy(a: str, b: str) -> str:
+    """Long videos are not written a second time."""
+    if os.path.getsize(a) > 4_000_000:
+        try:
+            os.link(a, b)
+            return b
+        except OSError:
+            pass
+    return shutil.copy2(a, b)
+
+
+def swap(pr: dict, m: dict, only: set | None = None) -> list[str]:
     """Puts the newest file of a scene wherever this project shows an earlier one."""
     ids, it = [], studio.media()[m["media"]]
     for kind in ("clips", "overlays", "audio"):
         for x in pr.get(kind) or []:
-            if x.get("media") in m.get("was", []):
+            if x.get("media") in (only or m.get("was", [])):
                 full = abs((x.get("out") if kind != "overlays" else x.get("in", 0) + x.get("dur", 0)) - (studio.media().get(x["media"]) or it)["duration"]) < 0.1
                 x["media"] = m["media"]
                 if kind == "overlays":

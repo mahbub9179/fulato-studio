@@ -460,6 +460,7 @@ class Job:
                         browser = Browser(self.gpu)
                     if x[0] not in tabs:
                         tabs[x[0]] = Tab(self, browser, x[0] == "top")
+                    tabs[x[0]].last = None  # the first picture of a part is always taken, also when the page stands still
                     (self.top if x[0] == "top" else self.page)(tabs[x[0]], x[2], x[3], putter(layers if x[0] == "top" else frames))
             except BaseException as e:
                 fail(e)
@@ -647,6 +648,14 @@ def root_of(page: str) -> dict:
     return {"w": g("width", 1920), "h": g("height", 1080), "total": g("duration", 5)}
 
 
+# A scene inside the editor (scene_link.py): the editor says the time, the page answers when its picture is there.
+LIVE = """(()=>{let up=false,busy=false,want=null;const say=(k,x)=>parent.postMessage({fulato:k,...x},'*')
+const show=async()=>{if(busy||!up)return;busy=true;while(want!==null){const t=want;want=null;try{await window.__fulatoSeek(t,Math.round(t*30))}catch(e){say('bad',{why:String(e).slice(0,300)})}}busy=false;say('at')}
+addEventListener('message',(e)=>{if(e.source===parent&&e.data&&Number.isFinite(e.data.t)){want=Math.max(0,e.data.t);show()}})
+addEventListener('error',(e)=>say('bad',{why:String(e.message||'').slice(0,300)}))
+addEventListener('load',async()=>{try{const g=await window.__fulato.ready();window.__fulato.feed(await(await fetch('open?'+encodeURIComponent(JSON.stringify(g.videos)))).json());up=true;if(want===null)want=0;await show();say('ready')}catch(e){say('bad',{why:String(e).slice(0,300)})}})})()"""
+
+
 def serve(job: Job) -> ThreadingHTTPServer:
     """The page's files and the frames of its videos, for our own browser only: nobody else knows the address."""
     class H(BaseHTTPRequestHandler):
@@ -665,7 +674,7 @@ def serve(job: Job) -> ThreadingHTTPServer:
             """The exact preview in the person's browser (player.py)."""
             job.used = time.time()
             what, _, more = rest[0].partition("?")
-            if len(rest) != 1 or what not in ("play", "open", "sound") and rest[0] != "index.html?clock":
+            if len(rest) != 1 or what not in ("play", "open", "sound") and rest[0] not in ("index.html?clock", "index.html?live"):
                 return False
             if what == "play":
                 self.answer(200, job.play.encode(), MIME[".html"])
@@ -687,7 +696,7 @@ def serve(job: Job) -> ThreadingHTTPServer:
                     self.wfile.write(raw[a:b + 1])
             else:
                 page = (job.folder / "index.html").read_text(encoding="utf-8")
-                tag = f"<script>{CLOCK}</script>"
+                tag = f"<script>{CLOCK}</script>" + (f"<script>{LIVE}</script>" if more == "live" else "")
                 self.answer(200, (re.sub(r"<head[^>]*>", lambda m: m[0] + tag, page, count=1, flags=re.I) if re.search(r"<head[\s>]", page, re.I) else tag + page).encode(), MIME[".html"])
             return True
 

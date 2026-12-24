@@ -30,6 +30,7 @@ import { Scan, Working } from './Working'
 import { EDITION } from './edition'
 import { LANGS } from './studio/langs'
 import { glow, handsOff, idleFor, join, onLive, sameCut } from './studio/together'
+import { LiveScene, SceneFields, sceneOf, scenesReady, useSceneLinks, useSceneOf } from './studio/scenes'
 import { ColorPanel, type CTab } from './ColorPanel'
 import { COLOR_PRESETS, FILTERS, Grader, LOOKS, lookId, PRESET_CSS, gradeOf, gradeThumb, isGraded, withFilter, type Grade } from './grade'
 import { VEC_TARGETS, renderScope, vecPoint, type ScopeKind } from './scopes'
@@ -497,7 +498,7 @@ function MobSheet({ mob, open, close, title, children }: { mob: boolean; open: b
     </motion.div></>}</AnimatePresence>
 }
 export type LTab = 'media' | 'audio' | 'text' | 'captions' | 'effects' | 'trans' | 'filters' | 'stickers' | 'cutout' | 'templates' | 'smart'
-type ITab = 'video' | 'audio' | 'text' | 'color' | 'speed' | 'anim'
+type ITab = 'scene' | 'video' | 'audio' | 'text' | 'color' | 'speed' | 'anim'
 type VSub = 'basic' | 'cutout' | 'mask' | 'enhance'
 const MODES: [Mode, string][] = [['media', 'Bins, details, syncing and copies of your files'], ['photo', 'Edit and sort photos'], ['cut', 'Fast first cut'], ['edit', 'The full timeline'],
   ['effects', 'Node tree, effects and keyframes'], ['color', 'Grade the picture'], ['audio', 'Mix the sound'], ['deliver', 'Export your film']]
@@ -1230,7 +1231,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   useEffect(() => {
     const off = onLive((m) => {
       if (m.type !== 'studio_edit' || m.project !== pid || !pRef.current || (m.at || 0) <= sync.current.at) return
-      void takeAi().then((x) => { const ids = m.ids || []; glow(ids)
+      void takeAi().then((x) => { if (m.by === 'You') return  // by hand, from a panel: the playhead stays where the person looks
+        const ids = m.ids || []; glow(ids)
         const i = x.clips.findIndex((c) => ids.includes(c.id)), row: any = [...x.texts, ...x.overlays, ...x.audio, ...(x.adjust || [])].find((y) => ids.includes(y.id))
         if (!playRef.current && idleFor(6000) && ids.length) { tRef.current = Math.max(0, Math.min((i >= 0 ? starts(x)[i] : row?.start ?? tRef.current) + 0.05, total(x))); setT(tRef.current) } }).catch(() => {})
     })
@@ -1238,6 +1240,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     const hold = () => holdRef.current()  // an AI app starts to work: stop playing and keep what the person did last
     window.addEventListener('fulato-ai-undo', back); window.addEventListener('fulato-hold', hold); return () => { off(); window.removeEventListener('fulato-ai-undo', back); window.removeEventListener('fulato-hold', hold) }
   }, [pid])
+  useSceneLinks(pid, p, (mid) => (media[mid]?.kind === 'video' ? media[mid].duration : 1e9))
   const persist = useCallback((next: Project) => {
     setSaved('unsaved')
     clearTimeout(saveTimer.current)
@@ -1814,18 +1817,18 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     return x ? [x.start, x.start + (x.dur ?? x.out - x.in)] : null
   }
   holdRef.current = () => { setPlaying(false); if (saved === 'unsaved' && pRef.current) void saveNow().catch(() => {}) }
-  const saveNow = async () => { clearTimeout(saveTimer.current); await store(pRef.current!); setSaved('saved'); wrote() }
+  const saveNow = async () => { clearTimeout(saveTimer.current); await store(pRef.current!); if (await scenesReady()) await takeAi(); setSaved('saved'); wrote() }  // changed scenes are in their clips before anything is rendered
   const doExport = async (quality: string, range?: [number, number], opts?: ExpOpts, shapes?: string[]) => {
     clearTimeout(saveTimer.current)
     try {
-      await store(p); setSaved('saved'); wrote()
-      const r = await post(`/api/video/studio/projects/${pid}/${shapes && shapes.length ? 'versions' : 'export'}`, { quality, opts, aspects: shapes, ...(range ? { range: [+range[0].toFixed(3), +Math.min(range[1], dur).toFixed(3)] } : {}) }); setP({ ...p, export: r.export }); setExCard(true)
+      await saveNow(); await aiRun.current.catch(() => {})
+      const r = await post(`/api/video/studio/projects/${pid}/${shapes && shapes.length ? 'versions' : 'export'}`, { quality, opts, aspects: shapes, ...(range ? { range: [+range[0].toFixed(3), +Math.min(range[1], dur).toFixed(3)] } : {}) }); setP((o) => ({ ...(o || p), export: r.export })); setExCard(true)
     } catch (e) { err(e) }
   }
   const exactPreview = async () => {
     const w = window.open('', '_blank')
     try {
-      await store(p)
+      await saveNow()
       const r = await post(`/api/video/studio/projects/${pid}/preview`, {})
       if (w) w.location.href = r.url; else window.open(r.url, '_blank')
     } catch (e) { w?.close(); err(e) }
@@ -4089,6 +4092,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
           : <img src={pic(c!.media)} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', filter: `blur(${Math.max(8, 60 * sc)}px) brightness(.8)`, transform: 'scale(1.15)' }} />)}
         <video ref={v} playsInline preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: c?.fit || 'cover', objectPosition: op, filter: own ? undefined : filter, display: isVid ? 'block' : 'none', opacity: own ? 0 : 1 }} />
         {c && m?.kind === 'image' && <img ref={im} src={tfOf(c).key ? keyedUrl(c.media, tfOf(c).key, tfOf(c).keyStrength) : soundUrl(c.media, false, undefined, c.lut)} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: c.fit, objectPosition: op, filter: own ? undefined : filter, opacity: own ? 0 : 1 }} />}
+        {c && <LiveScene mid={c.media} at={Math.max(c.in, c.in + (t - start) * c.speed)} fit={c.fit} on={show} />}
         {gl && <canvas ref={cv} data-grade="" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" style={{ filter: filter || undefined }} />}
         {nodes && c && (m?.kind === 'video' || m?.kind === 'image') && <GfxCanvas on={show} src={() => (m.kind === 'video' ? v.current : im.current)} opts={{ ...clipOpts(proj!, media || {}, c, start, t, playing && show), split, view: view.node?.pic === c.id && view.node.m !== 'out' ? view.node : undefined }} />}
         {!!view.tool && !!c && show && (view.node ? view.node.pic === c.id : view.tool === 'pick') && <svg data-pic={c.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
@@ -4199,6 +4203,7 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
         {m?.kind === 'video'
           ? <video ref={v} key={src} src={src} playsInline preload="auto" className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />
           : <img ref={im} src={src} alt="" draggable={false} className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />}
+        <LiveScene mid={o.media} at={o.in + Math.max(0, t - o.start)} on={show} />
         {nodes && <GfxCanvas on={show} style={{ borderRadius: r }} src={() => (m?.kind === 'video' ? v.current : im.current)} opts={{ ...ovlOpts(proj, media, o, t, playing && show), view: view.node?.pic === o.id && view.node.m !== 'out' ? view.node : undefined }} />}
         {!!view.tool && show && (view.node ? view.node.pic === o.id : view.tool === 'pick') && <svg data-pic={o.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
         {o.key && phoneOnly() && <KeyedView color={o.key} strength={o.keyStrength} on={show} r={r} />}
@@ -4912,16 +4917,19 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
   const j = sel?.kind === 'adjust' ? (p.adjust || []).find((y) => y.id === sel.id) : undefined
   const jg = j?.gfx?.n.find((n) => n.k === 'show')
   const cm = c ? media[c.media] : o ? media[o.media] : undefined
+  const link = useSceneOf(sel?.kind === 'trans' ? undefined : c?.media || o?.media)
+  useEffect(() => { if (link) setTab('scene') }, [selId, !!link])  // a scene is chosen: its words and colors come first
   const avail: ITab[] = sel?.kind === 'trans' && c ? ['video']
-    : c ? ['video', ...(cm?.kind === 'video' ? ['audio' as ITab] : []), 'speed', 'anim', 'color']
-      : o ? ['video', 'color', ...(cm?.kind === 'video' && cm.has_audio ? ['audio' as ITab] : [])]
+    : c ? [...(link ? ['scene' as ITab] : []), 'video', ...(cm?.kind === 'video' ? ['audio' as ITab] : []), 'speed', 'anim', 'color']
+      : o ? [...(link ? ['scene' as ITab] : []), 'video', 'color', ...(cm?.kind === 'video' && cm.has_audio ? ['audio' as ITab] : [])]
         : x ? ['text'] : a ? ['audio'] : ['video']
   const cur: ITab = avail.includes(tab) ? tab : avail[0]
-  const LABEL: Record<ITab, string> = { video: sel?.kind === 'trans' ? 'Transition' : sel?.kind === 'adjust' ? jg?.name || 'Adjustment' : 'Video', audio: 'Audio', text: 'Text', color: 'Color', speed: 'Speed', anim: 'Animation' }
+  const LABEL: Record<ITab, string> = { scene: 'Scene', video: sel?.kind === 'trans' ? 'Transition' : sel?.kind === 'adjust' ? jg?.name || 'Adjustment' : 'Video', audio: 'Audio', text: 'Text', color: 'Color', speed: 'Speed', anim: 'Animation' }
   const H = ({ children }: { children: React.ReactNode }) => <div className="text-[13px] font-semibold pt-1">{children}</div>
 
   let body: React.ReactNode
-  if (j) {
+  if (cur === 'scene' && (c || o)) body = <SceneFields key={link?.scene} mid={(c || o)!.media} pid={p.id} media={media} />
+  else if (j) {
     const setJ = (ch: Partial<Adj>, now = false) => upd('adjust' as any, j.id, ch as any, now)
     const sl = (label: string, k: keyof typeof ADJ0, min: number, max: number, step: number, show: (v: number) => string) =>
       <Slider label={label} value={j[k]} def={ADJ0[k]} min={min} max={max} step={step} fmt={show} center={ADJ0[k] === 1 || k === 'h'} onChange={(v) => setJ({ [k]: v })} onCommit={done} />
@@ -5389,7 +5397,7 @@ function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, marks = 
   const mapA = (b: Project, id: string, f: (c: Aud) => Aud) => ({ ...b, audio: b.audio.map((c) => (c.id === id ? f(c) : c)) })
   const mapO = (b: Project, id: string, f: (c: Ovl) => Ovl) => ({ ...b, overlays: (b.overlays || []).map((c) => (c.id === id ? f(c) : c)) })
   const mapJ = (b: Project, id: string, f: (c: Adj) => Adj) => ({ ...b, adjust: (b.adjust || []).map((c) => (c.id === id ? f(c) : c)) })
-  const maxOut = (c: Clip) => (media[c.media]?.kind === 'video' ? media[c.media].duration : 3600)
+  const maxOut = (c: Clip) => (media[c.media]?.kind === 'video' && !sceneOf(c.media)?.newest ? media[c.media].duration : 3600)  // a scene grows with its clip
   const still = (c: Clip) => media[c.media]?.kind !== 'video'
   // move a block so its start (or end) snaps
   const moved = (start: number, len: number, dt: number) => {
@@ -5576,7 +5584,7 @@ function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, marks = 
           <div key={r} data-row={`O:${r}`} className={`nle-lane ${dim('O', r)} ${spare('O', r) ? 'is-spare' : ''}`} style={{ height: rowH('O', r) }} {...laneProps('O')}>
             {r === 0 && !ovs.length && !(p.adjust || []).length && !rowFlags(flags, 'O', 0).collapse && <span className="nle-lane-hint">Put a logo, picture or second video on top here</span>}
             {ovs.filter((o) => rowOf(o) === r).map((o) => {
-              const m = media[o.media], top = m?.kind === 'video' ? m.duration : 36000
+              const m = media[o.media], top = m?.kind === 'video' && !sceneOf(o.media)?.newest ? m.duration : 36000
               return (
                 <div key={o.id} data-id={o.id} data-lost={media[o.media]?.lost || undefined} title={media[o.media]?.lost ? `${media[o.media].name} is missing. The Media page can find it again.` : undefined} className={`absolute top-0.5 bottom-0.5 nle-item is-over ${ring(o.id)} ${o.off ? 'is-off' : ''}`}
                   style={{ left: 8 + o.start * zoom, width: Math.max(6, o.dur * zoom), ...tint('O', r) }}

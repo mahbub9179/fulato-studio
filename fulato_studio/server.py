@@ -290,7 +290,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             return wsfail(e)
 
     # ── the Scenes page ──────────────────────────────────────────────────────
-    from . import scenes
+    from . import scene_link, scenes
 
     async def scene_do(fn, *args):
         try:
@@ -323,6 +323,30 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             return {"ids": ai_tools._place_scene(studio_app, {"app": "You", "where": "This computer"}, {"scene": sid, "project": pr["id"], "start": max(0.0, float(body.get("start") or 0)), "as": "overlay", **fit})["ids"]}
         return await scene_do(go)
 
+    @app.get("/api/scenes/for")
+    async def scene_for(media: str = ""):
+        return await scene_do(lambda: {"media": scene_link.of([x for x in media.split(",") if x][:400])})
+
+    @app.get("/api/scenes/{sid}/fields")
+    async def scene_fields(sid: str):
+        return await scene_do(scene_link.fields, sid)
+
+    @app.post("/api/scenes/{sid}/fields")
+    async def scene_put(sid: str, body: dict):
+        return await scene_do(lambda: scene_link.change(sid, body.get("put") or {}, body.get("was") or {}))
+
+    @app.post("/api/scenes/{sid}/watch")
+    async def scene_watch(sid: str):
+        return await scene_do(lambda: scene_link.watch(sid, studio_app.hub.emit))
+
+    @app.post("/api/scenes/{sid}/fresh")
+    async def scene_fresh(sid: str, body: dict):
+        """The person changed a scene: its new picture takes the place of the old one in this project."""
+        def go():
+            pr = studio.get(str(body.get("project") or ""), ai_tools.UID, ai_tools.ADMIN)
+            return scene_link.fresh(studio_app, {"app": "You", "where": "This computer"}, sid, pr["id"])
+        return await scene_do(go)
+
     @app.get("/api/scenes/blocks")
     async def scene_blocks(search: str = "", count: int = 40):
         return await scene_do(scenes.find, search, count)
@@ -337,7 +361,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
 
     @app.post("/api/scenes/{sid}")
     async def scene_edit(sid: str, body: dict):
-        return await scene_do(lambda: scenes.write({k: body[k] for k in ("name", "files", "values", "see_through") if k in body}, "You", sid))
+        return await scene_do(lambda: scenes.write({k: body[k] for k in ("name", "files", "values", "see_through") if k in body}, "You", sid, look=not body.get("quick")))
 
     @app.delete("/api/scenes/{sid}")
     async def scene_drop(sid: str):

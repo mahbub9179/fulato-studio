@@ -75,6 +75,10 @@ The studio checks a scene and says what is wrong before it is rendered.
 
 ## On the timeline
 
+Click the clip of a scene and open **Scene** in the inspector. The words, colors, length and pictures of the code are fields there. Change one and the viewer shows it at once; a moment later the clip has its new file. Only the letters of that field change in the code, so everything you wrote by hand stays. If the code was changed meanwhile, nothing is overwritten and the fields show the new state.
+
+It works the other way too: change the code in the box **Edit the code**, in your own code editor, or let your AI app do it. The open viewer follows in under a second for most scenes. Pull the end of the clip to make the whole scene longer.
+
 - **As a clip or as a layer.** A scene without a background can lie see-through over your footage.
 - **Change the words.** The **Scenes** page shows the values of a scene: words, colors, numbers.
 - **Replace.** Change the scene and place it again. The new version takes the place of the old one in that project.
