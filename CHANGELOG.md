@@ -20,6 +20,8 @@ What each release brings. The studio installs only releases, never single change
 
 **65 new clip effects**, from falling leaves and fog to fireworks, blueprints and broken glass. Wavy, Ripple and Heat haze now really make waves.
 
+**Videos inside a scene** follow every movement you give them, and `loop` runs them again.
+
 **Exports** go into any folder you name, and file names keep one ending.
 
 **Smaller setup.** Speaking voices load with the first voice you make.

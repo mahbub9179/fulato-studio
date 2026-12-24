@@ -1,4 +1,5 @@
 """The studio's own render engine: right pictures, right sound, and nothing left behind."""
+import io
 import json
 import os
 import subprocess
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import psutil
+from PIL import Image
 
 from fulato_studio import studio
 from fulato_studio.engine import browser, loud, stills
@@ -100,6 +102,24 @@ class Engine(unittest.TestCase):
         r = engine(self.page(js="window.__timelines.main.totalTime=function(){}"), "-o", out, "--format", "png", "--fps", 10)  # nothing moves: every file must be there all the same
         self.assertEqual(r.returncode, 0, r.stdout[-400:])
         self.assertEqual(len(list(out.glob("*.png"))), 10)
+
+    def test_a_video_in_a_scene_moves_fades_and_runs_again(self):
+        """One second of film, one gray per tenth of a second: it is moved, made half clear, hidden, looped, and stays at its last picture."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x64:r=10:d=1", "-vf", "geq=lum='16+20*N':cb=128:cr=128,format=yuv420p", "-c:v", "libx264", "-qp", "0", str(d / "v.mp4")], check=True, creationflags=studio.NO_WINDOW)
+            tag = '<video id="%s" src="v.mp4" muted style="position:absolute;left:%dpx;top:0;width:64px;height:64px" data-start="0" data-duration="3" %s></video>'
+            js = "function(t){const a=document.getElementById('a').style;a.transform='translateX('+(t>=1.5?100:0)+'px)';a.opacity=t>=2?.5:1;a.visibility=t>=2.5?'hidden':'visible';this.t=t}"
+            page = (PAGE % ("#000", 3, 3, "")).replace('<div id="b"', tag % ("a", 0, "loop") + tag % ("z", 250, "") + '<div id="b"').replace("background:#ff0000", "display:none")
+            i = page.index("function(t)"); page = page[:i] + js + page[page.index(",duration:"):]
+            (d / "index.html").write_text(page, encoding="utf-8")
+            got, said = stills.stills(d, [0.2, 1.2, 1.7, 2.2, 2.7])
+            self.assertFalse(said)
+            at = [np.asarray((x if hasattr(x, "convert") else Image.open(io.BytesIO(x))).convert("L")).astype(int) for _, x in got]
+            gray = lambda n: 20 * n * 255 / 219  # noqa: E731
+            for k, x, want in ((0, 32, gray(2)), (1, 32, gray(2)), (2, 32, 0), (2, 132, gray(7)), (3, 132, gray(2) / 2), (4, 132, 0), (0, 282, gray(2)), (1, 282, gray(9)), (4, 282, gray(9))):
+                with self.subTest(picture=k, x=x):
+                    self.assertAlmostEqual(at[k][32, x], want, delta=5)
 
     def test_stills_are_quick_the_second_time(self):
         f = self.page(secs=2)

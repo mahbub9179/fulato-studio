@@ -49,9 +49,11 @@ def rate(fps: float) -> Fraction:
 
 
 def ffprobe(path: Path) -> dict:
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height,pix_fmt,color_space,color_range,sample_aspect_ratio:stream_tags=alpha_mode:stream_side_data=rotation", "-of", "json", str(path)],
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height,pix_fmt,color_space,color_range,sample_aspect_ratio,avg_frame_rate,duration:format=duration:stream_tags=alpha_mode:stream_side_data=rotation", "-of", "json", str(path)],
                        capture_output=True, text=True, errors="ignore", creationflags=NO_WINDOW, timeout=60)
-    s = (json.loads(r.stdout or "{}").get("streams") or [{}])[0]
+    d = json.loads(r.stdout or "{}")
+    s = (d.get("streams") or [{}])[0]
+    a, _, b = str(s.get("avg_frame_rate") or "").partition("/")
     w, h = int(s.get("width") or 0), int(s.get("height") or 0)
     if not w or not h:
         raise RuntimeError(f"{path.name} has no picture that can be read.")
@@ -61,7 +63,8 @@ def ffprobe(path: Path) -> dict:
     vp = s.get("codec_name") in ("vp8", "vp9") and (s.get("tags") or {}).get("alpha_mode") == "1"
     space = s.get("color_space") or "unknown"
     return {"w": w, "h": h, "codec": s.get("codec_name"), "clear": vp or bool(re.match(r"yuva|rgba|argb|bgra|abgr|gbrap|ya\d|pal8", pix)), "vp": vp, "rgb": bool(re.match(r"rgb|bgr|gbr|argb|abgr|pal8", pix)),
-            "matrix": "bt601" if space in ("smpte170m", "bt470bg") or (space == "unknown" and min(w, h) < 720) else "bt2020" if space.startswith("bt2020") else "bt709", "full": s.get("color_range") == "pc" or pix.startswith("yuvj")}
+            "matrix": "bt601" if space in ("smpte170m", "bt470bg") or (space == "unknown" and min(w, h) < 720) else "bt2020" if space.startswith("bt2020") else "bt709", "full": s.get("color_range") == "pc" or pix.startswith("yuvj"),
+            "dur": float(next((x for x in (s.get("duration"), (d.get("format") or {}).get("duration")) if x and x != "N/A"), 0)), "step": float(b or 1) / float(a) if a.strip("0") else 0.04}
 
 
 class Pix:
@@ -736,13 +739,14 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
 
 def frame(job: Job, f: dict, n: int):
     """Frame n of the film as it is in this video. Frames are asked for in order; after a jump the file is opened again at the right place."""
-    fd = f["feed"]
-    if fd is None or n < f["first"] + fd.n or n > f["first"] + fd.n + 40:
+    fd, i = f["feed"], f["info"]
+    at = max(0.0, f["from"] + max(0.0, float(job.a + n / job.fps) - f["start"]) * f["rate"])
+    end = max(0.0, i["dur"] - i["step"])  # the last picture starts here
+    lap, at = (int(at // i["dur"]), min(at % i["dur"], end)) if f.get("loop") and i["dur"] > i["step"] else (0, min(at, end) if i["dur"] else at)
+    if fd is None or f.get("lap") != lap or n < f["first"] + fd.n or n > f["first"] + fd.n + 40:
         if fd:
             fd.close()
-        t = float(job.a + n / job.fps)
-        at = max(0.0, f["from"] + max(0.0, t - f["start"]) * f["rate"])
-        i, clear = f["info"], f["info"]["clear"]
+        f["lap"], clear = lap, i["clear"]
         mat = f":in_color_matrix={i['matrix']}:in_range={'pc' if i['full'] else 'tv'}" if not i["rgb"] else ""
         vf = f"scale={f['w']}:{f['h']}{mat}:flags=bicubic+accurate_rnd+full_chroma_int" + (",format=rgba" if clear else ":out_color_matrix=bt709:out_range=tv,format=yuv420p")
         size = f["w"] * f["h"] * 4 if clear else f["w"] * f["h"] * 3 // 2

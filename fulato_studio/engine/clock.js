@@ -36,14 +36,21 @@
       F.videos.push({ el: v, id: v.id, src, start: begin(v), dur: num(v, 'data-duration', 1e9), from: num(v, 'data-media-start'), rate: num(v, 'data-playback-rate', 1) || 1, loop: v.hasAttribute('loop') })
     }
   }
+  const LOOK = ['objectFit', 'objectPosition', 'borderRadius', 'filter', 'transform', 'transformOrigin', 'opacity', 'mixBlendMode', 'clipPath', 'zIndex', 'boxShadow', 'border', 'maskImage', 'maskSize', 'maskPosition', 'maskRepeat']
+  function follow(x, on) { // the page may move, fade or hide the video itself: its picture does the same
+    const g = getComputedStyle(x.el), c = x.cv
+    for (const k of LOOK.slice(0, 12)) if (x.was[k] !== g[k]) c.style[k] = x.was[k] = g[k]
+    const vis = on && g.visibility !== 'hidden' ? '' : 'hidden'; if (c.style.visibility !== vis) c.style.visibility = vis
+    const at = `${x.el.offsetLeft},${x.el.offsetTop},${x.el.offsetWidth},${x.el.offsetHeight}`; if (at !== x.at) { x.at = at; F.lay(x) }
+  }
   function place(x) { // a canvas exactly over the video, shown the way the video would be
     const v = x.el, c = document.createElement('canvas'); c.id = `__render_frame_${x.id}__`; c.width = x.w; c.height = x.h
     v.style.aspectRatio ||= `${x.shownW || x.w} / ${x.shownH || x.h}`
     const g = getComputedStyle(v)
-    for (const k of ['objectFit', 'objectPosition', 'borderRadius', 'filter', 'transform', 'transformOrigin', 'opacity', 'mixBlendMode', 'clipPath', 'zIndex', 'boxShadow', 'border']) c.style[k] = g[k]
+    x.was = {}; for (const k of LOOK) c.style[k] = x.was[k] = g[k]
     if (g.position === 'static' && getComputedStyle(v.parentElement).position === 'static') v.parentElement.style.position = 'relative'
     c.style.position = 'absolute'; c.style.margin = '0'; c.style.boxSizing = g.boxSizing
-    v.insertAdjacentElement('afterend', c); v.style.opacity = '0'
+    v.insertAdjacentElement('afterend', c); v.style.maskImage = 'linear-gradient(transparent, transparent)' // hidden, with its own look still readable
     x.cv = c; x.g = c.getContext('2d', { willReadFrequently: false }); x.n = -1; F.lay(x)
   }
   F.lay = (x) => { const v = x.el, c = x.cv; c.style.left = `${v.offsetLeft}px`; c.style.top = `${v.offsetTop}px`; c.style.width = `${v.offsetWidth}px`; c.style.height = `${v.offsetHeight}px` }
@@ -53,7 +60,7 @@
     await Promise.all(F.videos.map(async (x) => {
       if (!x.cv) return
       const on = t >= x.start - EPS && t < x.start + x.dur - EPS
-      const vis = on ? '' : 'hidden'; if (x.cv.style.visibility !== vis) x.cv.style.visibility = vis
+      follow(x, on)
       if (!on || x.n === n) return
       const r = await fetch(`v/${x.key}/${n}`); if (!r.ok) throw new Error(`No frame ${n} of ${x.src}`)
       const b = await r.arrayBuffer()
@@ -63,7 +70,6 @@
         x.g.drawImage(f, 0, 0); f.close()
       }
       x.n = n
-      if (x.el.offsetWidth !== x.lw) { x.lw = x.el.offsetWidth; F.lay(x) }
     }))
   }
 
