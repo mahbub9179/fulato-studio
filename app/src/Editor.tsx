@@ -32,6 +32,7 @@ import { LANGS } from './studio/langs'
 import { glow, handsOff, idleFor, join, onLive, sameCut } from './studio/together'
 import { LiveScene, SceneFields, sceneOf, scenesReady, useSceneLinks, useSceneOf } from './studio/scenes'
 import { ColorPanel, type CTab } from './ColorPanel'
+import { creatorTab, CREATOR_TABS, isPro, keepPro, ProSwitch, QuickLook, QuickSound } from './studio/Creator'
 import { COLOR_PRESETS, FILTERS, Grader, LOOKS, lookId, PRESET_CSS, gradeOf, gradeThumb, isGraded, withFilter, type Grade } from './grade'
 import { VEC_TARGETS, renderScope, vecPoint, type ScopeKind } from './scopes'
 import { Progress, Section, Seg, Slider } from './ui'
@@ -1153,6 +1154,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const setFlags = (f: Flags) => { if (p) commit({ ...p, tracks: f }) }
   const [mode, setMode] = useState<Mode>('edit')
   useEffect(() => { if (p) setDesk(p.mix, [...p.clips, ...p.audio, ...p.overlays].map((x) => x.sfx), mode === 'audio') }, [p?.mix, p?.clips, p?.audio, p?.overlays, mode])
+  const [pro, setPro0] = useState(isPro), creator = !pro
+  const setPro = (v: boolean) => { keepPro(v); setPro0(v); setBig(''); setSheet(''); setMarkList(null); setBox(false); if (!v) { setMode('edit'); setTool('select') } }
   const [slot, setSlot] = useState<Record<string, HTMLElement | null>>({})
   const slotRef = useMemo(() => Object.fromEntries(['L', 'R', 'B', 'X', 'F', 'O', 'G', 'C', 'M', 'S'].map((k) => [k, (el: HTMLElement | null) => setSlot((x) => (x[k] === el ? x : { ...x, [k]: el }))])), [])
   const [pageH, setPageH] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem('fulato.pageH') || '{}') } catch { return {} } })
@@ -1838,9 +1841,9 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const playToggle = () => { startMeter(); setShuttle(1); until.current = null; setPlaying((v) => !v) }
   /** Plays from a to b and stops there (or goes on from a again while Loop is on). */
   const playSpan = (a: number, b: number, back?: number) => { if (b - a < 0.02) return; startMeter(); setShuttle(1); tRef.current = a; setT(a); until.current = { a, b, back }; setPlaying(true) }
-  const hide = { ...(hides[mode] || {}), ...(big ? { L: true, R: true } : {}), ...(big === 'cinema' ? { B: true, T: true, V: true } : {}) }, cinema = big === 'cinema'
+  const hide: Record<string, boolean> = { ...(creator ? { R: !sel && !mob } : hides[mode] || {}), ...(big ? { L: true, R: true } : {}), ...(big === 'cinema' ? { B: true, T: true, V: true } : {}) }, cinema = big === 'cinema'
   // the small mixer beside the timeline, and the second viewer: shown by themselves only where there is room
-  const mixOn = !mob && !big && (mode === 'edit' ? !!hides.edit?.MX : mode === 'cut' && (hides.cut?.MX ?? innerWidth >= 1500)), dualOn = !mob && !big && (mode === 'edit' || mode === 'effects') && (hides[mode]?.DV ?? innerWidth >= 1600)
+  const mixOn = pro && !mob && !big && (mode === 'edit' ? !!hides.edit?.MX : mode === 'cut' && (hides.cut?.MX ?? innerWidth >= 1500)), dualOn = pro && !mob && !big && (mode === 'edit' || mode === 'effects') && (hides[mode]?.DV ?? innerWidth >= 1600)
   const poolProps = { media, setMedia, onAdd: addMedia, onOverlay: addOverlay, onText: addText, onSource: (id: string) => openSource(id), pid }
   const tear = { scopes: () => <Scopes box={stageBox} t={t} playing={playing} />, pool: () => <MediaBin {...poolProps} />, viewer: () => stageView(true), mixer: slotRef.M }
   const setPanel = (k: string, v: boolean) => { setBig(''); setHides({ ...hides, [mode]: { ...(hides[mode] || {}), [k]: v } }) }
@@ -1857,7 +1860,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     const next = Math.sign(cur) === dir ? Math.min(8, Math.abs(cur) * 2) * dir : dir
     setShuttle(next); setPlaying(true)
   }
-  const pickMode = (m: Mode) => { setMode(m); setBig(''); setSheet(''); if (m === 'audio') setLtab('audio'); if (m === 'cut') setLtab('media') }
+  const pickMode = (m: Mode) => { if (creator && m !== 'edit') { keepPro(true); setPro0(true); toast('This page is part of Pro Mode, which is on now. The switch at the top brings you back.') } setMode(m); setBig(''); setSheet(''); if (m === 'audio') setLtab('audio'); if (m === 'cut') setLtab('media') }
   /** pages with their own bottom part take the timeline's place */
   const own = mode === 'media' || mode === 'effects' || mode === 'color', classic = mode === 'edit' || mode === 'cut'
   // the timeline gives way on a low screen, so the viewer above keeps its buttons
@@ -2099,7 +2102,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const sourceView = (dock = false) => <SourceView key={`${source}@${srcFrom}`} from={srcFrom} dock={dock} src={mediaUrl(`/api/video/studio/media/${source}/file`)} name={media[source].name} dur={media[source].duration} audio={media[source].kind === 'audio'} touch={TOUCH} close={() => setSource('')} place={(a, b, how) => placePart(source, a, b, how)} />
 
   return (
-    <motion.div className="nle fixed inset-0 z-[60] flex flex-col pt-safe pb-safe select-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div data-creator={creator || undefined} className="nle fixed inset-0 z-[60] flex flex-col pt-safe pb-safe select-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <MenuHost c={{ count, tear, tree, hold, readAgain: () => { clearTimeout(saveTimer.current); past.current = [...past.current, pRef.current!]; future.current = []; setSel(null); setTry((x) => x + 1); toast('The newer version is open. Undo goes back to yours.') }, p, pid, mode, ids, sel, media, t, tRef, pRef, past, future, pickClip, setSel, setMulti, commit, setP, persist, whole, saveNow, onOpen: onOpen || (() => {}), onClose, onHome, setMedia, setBusy, busy, vw, setVw, flags, setFlags, compound, breakApart, openCompound, insideOn, ATTR_GROUPS, stageView, pickMode, hides, hide: hides[mode] || {}, setHides,
         scopes, setScopes: (v: boolean) => { localStorage.setItem('nle.scopes', v ? '1' : '0'); setScopes(v) }, big, setBig, tlH, setTlH: setTlHs, pageH, setPageH: (v: Record<string, number>) => { setPageH(v); localStorage.setItem('fulato.pageH', JSON.stringify(v)) }, pz, setPz, keyMap, setKeyMap, keysOpen, setKeysOpen, seek: (v: number) => { setPlaying(false); seek(v) }, runAi, tool, setTool, dyn, toggleDyn, snap, setSnap, dropMedia, posLock, togglePosLock: () => { posFrom.current = null; setPosLock(!posLock) }, loop, setLoop, playing, setPlaying, playToggle, shuttleGo,
         stopAt: () => { until.current = null; setShuttle(1) }, playSpan, grid, setGrid, bypass, setBypass, compare, setCompare, undo, redo, openCut, openSource, reverse, freeze, setLtab, setSheet, setItab, openMarks, jumpMark, proxyOn, setProxy: (v: boolean) => { localStorage.setItem('nle.proxy', v ? '1' : '0'); setProxyOn(v) }, exactPreview, phone: phoneOnly(), remove, trimTo, more, split, swapSel, addText, stageBox, box, setBox, setZoom, live0: before0, zoomBy, zoomFit, switchAngle, mcAt, mob, slot: burger, mixer: mixOn, setMixer: (v: boolean) => setPanel('MX', v), dual: dualOn, setDual: (v: boolean) => setPanel('DV', v), dur, exporting, doExport }} />
@@ -2109,14 +2112,17 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
         <div className="flex items-center gap-1 shrink-0">
           {onHome && <HomeButton title="Home (your work is saved)" onClick={() => { onClose(); onHome() }} />}
           <BackTo onClick={onClose} label="Projects" title="Back to your projects" />
-          {mob && <span ref={setBurger} className="contents" />}
+          {mob && <span ref={setBurger} className={creator ? 'hidden' : 'contents'} />}
         </div>
-        {!mob && <PageStrip side="l" c={stripC} />}
+        {pro && !mob && <PageStrip side="l" c={stripC} />}
+        {creator && !mob && <div className="cr-undo"><button className="nle-icon" title="Undo (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 size={17} /></button>
+          <button className="nle-icon" title="Redo (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 size={17} /></button></div>}
         {mob && nameBox}
         </div>
         {mob ? <span /> : nameBox}
         <div className="flex items-center gap-2 justify-end min-w-0">
-        {!mob && <PageStrip side="r" c={stripC} />}
+        {pro && !mob && <PageStrip side="r" c={stripC} />}
+        <ProSwitch on={pro} set={setPro} />
         {busy && <span role="status" title={busy} className="nh-busy relative hidden md:inline-flex shrink-0 items-center gap-1.5 h-7 pl-2.5 pr-3 max-w-[240px] rounded-full overflow-hidden text-[12px] text-[var(--nle-t1)] bg-[var(--nle-panel)] border border-[var(--nle-line)]">
           <Loader2 size={13} className="animate-spin shrink-0 text-[var(--nle-acc-hi)]" /><span className="truncate">{busy}</span>
           <span className="absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><i className="block h-full w-1/3 bg-[var(--nle-acc-hi)] animate-[fx-busy_1.2s_ease-in-out_infinite]" /></span></span>}
@@ -2124,8 +2130,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
         <div className="nh-hist hidden md:flex items-center shrink-0">
           <HistoryMenu pid={pid} onRestore={(q) => { commit(q, p); toast(`Went back to that version. ${say('Ctrl+Z', 'Undo')} brings your edit back.`) }} />
         </div>
-        {EDITION.Review && !insideOn && <EDITION.Review pid={pid} t={t} ids={multi.length ? multi : sel ? [sel.id] : []} seek={(v) => { setPlaying(false); seek(v) }} save={saveNow} />}
-        {mob && <HistoryMenu pid={pid} onRestore={(q) => { commit(q, p); toast(`Went back to that version. ${say('Ctrl+Z', 'Undo')} brings your edit back.`) }} />}
+        {EDITION.Review && !insideOn && <EDITION.Review pid={pid} t={t} ids={multi.length ? multi : sel ? [sel.id] : []} seek={(v) => { setPlaying(false); seek(v) }} save={saveNow} pro={pro} />}
+        {mob && pro && <HistoryMenu pid={pid} onRestore={(q) => { commit(q, p); toast(`Went back to that version. ${say('Ctrl+Z', 'Undo')} brings your edit back.`) }} />}
         {exporting
           ? <button className="hud-btn" onClick={() => post(`/api/video/studio/projects/${pid}/cancel`, {}).catch(err)}><XCircle size={15} />Stop export</button>
           : insideOn ? <div className="flex items-center gap-1.5">
@@ -2137,7 +2143,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
             lufs={p.master?.lufs} setLufs={(v) => commit({ ...p, master: v ? { lufs: v } : {} })} short={Math.min(p.w, p.h)} aspect={p.w * 16 === p.h * 9 ? '9:16' : p.w * 9 === p.h * 16 ? '16:9' : p.w === p.h ? '1:1' : p.w * 5 === p.h * 4 ? '4:5' : ''} />}
         </div>
       </header>}
-      {mob && <nav role="tablist" aria-label="Pages" className="nle-pages is-mob">{MODES.map(([k]) => <button key={k} role="tab" aria-selected={mode === k} onClick={(e) => { pickMode(k); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }}>{PAGE_NAMES[k]}</button>)}</nav>}
+      {mob && pro && <nav role="tablist" aria-label="Pages" className="nle-pages is-mob">{MODES.map(([k]) => <button key={k} role="tab" aria-selected={mode === k} onClick={(e) => { pickMode(k); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }}>{PAGE_NAMES[k]}</button>)}</nav>}
       {keysOpen && <KeysWin map={keyMap} set={(m, k) => { saveKeys(m, k); setKeyMap(loadKeys()) }} close={() => setKeysOpen(false)} />}
       <AnimatePresence>{(mob || mode !== 'deliver') && (exporting || (exCard && (ex.status === 'done' || ex.status === 'error'))) && (
         <motion.div key="exp" initial={{ opacity: 0, y: -12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12 }}
@@ -2173,25 +2179,25 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       <div className={`flex-1 min-h-0 flex ${mob ? 'flex-col p-1.5' : 'flex-row gap-2 p-2'}`}>
         {!mob && (mode === 'effects' || mode === 'color' || mode === 'media' || mode === 'deliver') && <div ref={slotRef.L} className="st-side" hidden={hide.L} data-page={mode} />}
         {mode === 'photo' && <div ref={slotRef.F} className="flex-1 min-w-0 min-h-0" />}
-        {(classic || mode === 'audio') && (mob || !hide.L) && <MobSheet mob={mob} open={sheet === 'left'} close={() => setSheet('')} title={(RAIL.find(([k]) => k === ltab)?.[1] as string) || 'AI Tools'}>
-        <LeftPanel bare={mob} tab={ltab} setTab={setLtab} sel={sel} setSel={setSel} at={t} busy={busy} onCut={cutBg} onOpenCut={openCut} onAi={aiTool} onFix={fixClip} onMatch={matchColor} media={media} setMedia={setMedia} onAdd={addMedia} onOverlay={addOverlay} onSource={(id) => openSource(id)} onText={addText} pid={pid} onNest={nestProject} onMulticam={makeMulticam} setPeek={setPeek}
+        {(classic || mode === 'audio') && (mob || !hide.L) && <MobSheet mob={mob} open={sheet === 'left'} close={() => setSheet('')} title={(creator && CREATOR_TABS.find(([k]) => k === creatorTab(ltab))?.[1]) || (RAIL.find(([k]) => k === ltab)?.[1] as string) || 'AI Tools'}>
+        <LeftPanel creator={creator} setP={setP} onAuto={autoColor} bare={mob} tab={ltab} setTab={setLtab} sel={sel} setSel={setSel} at={t} busy={busy} onCut={cutBg} onOpenCut={openCut} onAi={aiTool} onFix={fixClip} onMatch={matchColor} media={media} setMedia={setMedia} onAdd={addMedia} onOverlay={addOverlay} onSource={(id) => openSource(id)} onText={addText} pid={pid} onNest={nestProject} onMulticam={makeMulticam} setPeek={setPeek}
           p={p} ai={ai} run={runAi} commit={commit} beats={beats} latest={() => pRef.current!} seek={(v) => { setPlaying(false); seek(v) }} />
         </MobSheet>}
         {dualOn && <section className="nle-panel v1" aria-label={mode === 'edit' ? 'Source viewer' : 'Viewer 1'}>{mode === 'effects' ? <div ref={slotRef.S} className="v1-in" /> : source && media[source] ? sourceView(true)
           : <><header className="v1-h"><span><b>Source</b></span><button className="nle-icon" title="Close the source viewer" aria-label="Close the source viewer" onClick={() => setPanel('DV', false)}><X size={14} /></button></header><div className="v1-b"><p>Double-click a file in the Media Pool to look at it here and choose a part.</p></div></>}</section>}
         <section ref={stageBox} className={`nle-panel flex-1 min-w-0 ${mob && own ? 'min-h-[180px]' : 'min-h-[220px]'} flex-col overflow-hidden ${mode === 'photo' ? 'hidden' : 'flex'}`}>
           <div className="nle-progbar flex items-center gap-2 px-3 h-11 border-b border-[var(--nle-line)] shrink-0 overflow-x-auto scroll-thin">
-            {!mob && (mode === 'edit' || mode === 'effects') && <button className="nle-icon shrink-0" aria-pressed={dualOn} title={mode === 'edit' ? 'Two viewers: the source beside the timeline' : 'Two viewers: the chosen node beside the finished picture'} aria-label="Two viewers" onClick={() => setPanel('DV', !dualOn)}><Columns2 size={15} /></button>}
+            {pro && !mob && (mode === 'edit' || mode === 'effects') && <button className="nle-icon shrink-0" aria-pressed={dualOn} title={mode === 'edit' ? 'Two viewers: the source beside the timeline' : 'Two viewers: the chosen node beside the finished picture'} aria-label="Two viewers" onClick={() => setPanel('DV', !dualOn)}><Columns2 size={15} /></button>}
             <span className="text-[13px] font-medium whitespace-nowrap">{mode === 'effects' ? 'MediaOut' : mode === 'edit' && dualOn ? 'Timeline' : 'Program'} <span className="nle-tbl text-[var(--nle-t3)] font-normal">· {aspect}</span></span>
             <div className="flex-1" />
-            <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Rule-of-thirds grid and centre lines" aria-label="Grid">
+            {pro && <><button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Rule-of-thirds grid and centre lines" aria-label="Grid">
               <Grid3x3 size={13} /><span className="nle-tbl">Grid</span></button>
             <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={safe} onClick={() => setSafe(!safe)} title="Show safe areas: titles inside the yellow line; on phones keep clear of the red app-button area" aria-label="Safe zone">
-              <ScanIcon size={13} /><span className="nle-tbl">Safe Zone</span></button>
+              <ScanIcon size={13} /><span className="nle-tbl">Safe Zone</span></button></>}
             <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={compare} onClick={() => setCompare(!compare)} title="Before / after the color grade, split down the middle (\\)" aria-label="Before and after">
               <Blend size={13} /><span className="nle-tbl">Before/After</span></button>
-            <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={scopes} onClick={() => { localStorage.setItem('nle.scopes', scopes ? '0' : '1'); setScopes(!scopes) }}
-              title="Scopes: waveform, RGB parade, vectorscope and histogram of the picture" aria-label="Scopes"><Activity size={13} /><span className="nle-tbl">Scopes</span></button>
+            {pro && <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={scopes} onClick={() => { localStorage.setItem('nle.scopes', scopes ? '0' : '1'); setScopes(!scopes) }}
+              title="Scopes: waveform, RGB parade, vectorscope and histogram of the picture" aria-label="Scopes"><Activity size={13} /><span className="nle-tbl">Scopes</span></button>}
             <select aria-label="Preview zoom" className="nle-tbw field !h-7 !min-h-0 !py-0 !w-20 !text-xs" value={String(pz)} onChange={(e) => setPz(e.target.value === 'fit' ? 'fit' : (+e.target.value as 0.5 | 1))}>
               <option value="fit">Fit</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="1">100%</option><option value="2">200%</option>{pz !== 'fit' && ![0.25, 0.5, 1, 2].includes(pz) && <option value={String(pz)}>{Math.round(pz * 100)}%</option>}
             </select>
@@ -2200,8 +2206,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
           <div className="flex-1 min-h-0 flex">
             <div data-monitor className="relative flex-1 min-w-0 min-h-0 flex" style={vw.cb ? { filter: `url(#fl-cb-${vw.cb})` } : undefined}>{vw.cb && <span className="fv-cb">{({ prot: 'Protanopia', deut: 'Deuteranopia', trit: 'Tritanopia' } as any)[vw.cb]}</span>}<Frame on={mode === 'deliver'} p={shown!}>{(fp, tight) => <Stage p={fp} tight={tight} media={media} t={t} playing={playing && shuttle === 1} sel={sel} setSel={setSel} setP={undress(setP)} commit={undress(commit)} grid={grid} pz={pz} flags={vflags} vw={vw} compare={compare} peek={peek}
               scan={ai?.status === 'running' ? ai.step || 'Working…' : ''} />}</Frame><div ref={slotRef.O} className="absolute inset-0 pointer-events-none z-[20]" /></div>
-            {scopes && !mob && mode !== 'color' && !scopeFar && <Scopes box={stageBox} t={t} playing={playing} />}
-            {!mob && mode !== 'audio' && mode !== 'deliver' && !hide.V && (mode !== 'edit' || !!hide.T) && <VuMeter on={playing} />}
+            {pro && scopes && !mob && mode !== 'color' && !scopeFar && <Scopes box={stageBox} t={t} playing={playing} />}
+            {pro && !mob && mode !== 'audio' && mode !== 'deliver' && !hide.V && (mode !== 'edit' || !!hide.T) && <VuMeter on={playing} />}
           </div>
           {!mob && mode === 'deliver' && <div ref={slotRef.G} className="shrink-0" />}
           <div className="flex items-center gap-1 h-12 px-2 border-t border-[var(--nle-line)] shrink-0">
@@ -2217,7 +2223,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
                 <button className="nle-icon" title="Redo" onClick={redo} disabled={!future.current.length}><Redo2 size={15} /></button></>}
               {!mob && <button className="nle-icon" aria-pressed={loop} title="Loop playback" onClick={() => setLoop(!loop)}><Repeat size={15} /></button>}
               {!mob && <button className="nle-icon" title="Snapshot: save this frame to the Media Pool" onClick={snapshot} disabled={!!busy}><Camera size={15} /></button>}
-              {hasBig && <button className={'hud-btn !h-7 !px-2 !text-[11px] ' + (proxyOn ? '!text-[var(--nle-acc-hi)]' : '')} aria-pressed={proxyOn}
+              {pro && hasBig && <button className={'hud-btn !h-7 !px-2 !text-[11px] ' + (proxyOn ? '!text-[var(--nle-acc-hi)]' : '')} aria-pressed={proxyOn}
                 title={proxyOn ? 'Proxy on: big videos play from a small copy while you edit. Export always uses the originals.' : 'Proxy off: big videos play at full size.'}
                 onClick={() => { localStorage.setItem('nle.proxy', proxyOn ? '0' : '1'); setProxyOn(!proxyOn) }}>
                 {proxyMaking ? <Loader2 size={12} className="animate-spin" /> : null}Proxy</button>}
@@ -2228,7 +2234,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
         </section>
         {!mob && !classic && mode !== 'photo' && <div ref={slotRef.R} hidden={hide.R} className={`st-side is-right ${mode === 'color' || mode === 'effects' ? 'is-wide' : mode === 'audio' ? 'is-mix' : ''}`} data-page={mode} />}
         {classic && (mob || !hide.R) && <MobSheet mob={mob} open={sheet === 'insp'} close={() => setSheet('')} title="Edit">
-        <Inspector bare={mob} tab={itab} setTab={setItab} p={p} media={media} sel={sel} setP={setP} commit={commit} onSplit={() => split()} onDelete={remove} onDuplicate={duplicate}
+        <Inspector simple={creator} bare={mob} tab={itab} setTab={setItab} p={p} media={media} sel={sel} setP={setP} commit={commit} onSplit={() => split()} onDelete={remove} onDuplicate={duplicate}
           t={t} vsub={vsub} setVsub={setVsub} busy={busy} onStab={stabilize} onAuto={autoColor} onCut={cutBg} onRamp={rampClip} onRenest={renest} onAngle={switchAngle} onTrack={trackItem} />
         </MobSheet>}
       </div>
@@ -2246,6 +2252,19 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
           onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setTlH((h) => { const n = Math.max(200, Math.min(640, h + (e.key === 'ArrowUp' ? 20 : -20))); localStorage.setItem('fulato.tlH', String(n)); return n }) } }}>
           <div className="mx-auto mt-1 w-12 h-1 rounded-full bg-[var(--nle-line)] group-hover:bg-[var(--nle-acc-hi)]" /></div>
         <div className="nle-tbar" hidden={hide.K} role="toolbar" aria-label="Timeline tools">
+          {creator ? <>
+          <button className="nle-split" title="Split at the playhead (S)" onClick={() => split()}><Scissors size={15} />Split{!TOUCH && <kbd>S</kbd>}</button>
+          <button className="nle-alltools" title="Take away everything up to the playhead (Q)" onClick={() => trimTo('l')}><ArrowLeftToLine size={15} />Cut start</button>
+          <button className="nle-alltools" title="Take away everything after the playhead (W)" onClick={() => trimTo('r')}><ArrowRightToLine size={15} />Cut end</button>
+          <button className="nle-alltools" title="Delete the selected item (Del)" onClick={remove} disabled={!sel}><Trash2 size={15} />Delete</button>
+          <span className="nle-sep" />
+          <button className="nle-alltools" title="Add text at the playhead (T)" onClick={addText}><Type size={15} />Text</button>
+          <button className={`nle-alltools ${recOn ? '!text-rose-400' : ''}`} aria-pressed={recOn} title={recOn ? 'Stop recording' : 'Record your voice from the playhead'} onClick={voice} disabled={!!busy && !recOn}><Mic size={15} />{recOn ? 'Stop' : 'Voice'}</button>
+          <div className="flex-1 min-w-4" />
+          <button className="nle-icon" title="Zoom to fit the whole video" onClick={zoomFit}><MoveHorizontal size={16} /></button>
+          <button className="nle-icon" title="Zoom out" onClick={() => zoomBy(1 / 1.4)}><Minus size={15} /></button>
+          <button className="nle-icon" title="Zoom in" onClick={() => zoomBy(1.4)}><Plus size={15} /></button>
+          </> : <>
           {!mob && <><button className="nle-icon" title="Undo (Ctrl+Z)" onClick={undo} disabled={!past.current.length}><Undo2 size={16} /></button>
           <button className="nle-icon" title="Redo (Ctrl+Y)" onClick={redo} disabled={!future.current.length}><Redo2 size={16} /></button>
           <span className="nle-sep" /></>}
@@ -2287,11 +2306,12 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
           <button className="nle-icon" title="Zoom out" onClick={() => zoomBy(1 / 1.4)}><Minus size={15} /></button>
           <input aria-label="Timeline zoom" type="range" min={Math.log(6)} max={Math.log(300)} step={0.01} value={Math.log(zoom)} onChange={(e) => setZoom(Math.exp(+e.target.value))} className="w-28 shrink-0" />
           <button className="nle-icon" title="Zoom in" onClick={() => zoomBy(1.4)}><Plus size={15} /></button>
+          </>}
         </div>
         <div className="flex min-w-0"><div className="flex-1 min-w-0 relative"><Timeline marks={beatMarks(p, beats)} p={p} media={media} t={t} playing={playing} zoom={zoom} sel={sel} setSel={setSel} seek={(v) => { setPlaying(false); seek(v) }} setP={vw.tl === 'lock' && !posLock && tool !== 'trim' ? ((n) => setP((c) => (c && typeof n !== 'function' && n ? holdTime((posFrom.current ||= c), n, media) : (n as any)))) : posLock ? ((n) => setP((c) => (c && typeof n !== 'function' && n ? holdPlace((posFrom.current ||= c), n) : (n as any)))) : setP} commit={vw.tl === 'lock' && !posLock ? ((n, b) => { const from = b || posFrom.current || p; posFrom.current = null; if (tool === 'trim') commit(n, b); else commit(holdTime(from, n, media), b, false, true) }) : posLock ? ((n, b) => { const from = b || posFrom.current || p; posFrom.current = null; commit(holdPlace(from, n), b) }) : commit}
           tool={tool} flags={flags} setFlags={setFlags} snap={snap} onRazor={razor} zoomBy={zoomBy} onDrop={dropMedia} height={mob ? 200 : tlV} onMenu={(x, y) => setMenu({ x, y })} onMark={openMarks} ids={ids} onPick={pickMore} onBox={pickBox} vw={vw} /></div>
           {mixOn && !mixFar && <div ref={slotRef.M} className="tl-mix" style={{ height: tlV }} />}
-          {!mob && mode === 'edit' && !hide.V && <div className="tl-vu" style={{ height: tlV }}><b>Master</b><VuMeter on={playing} /></div>}</div>
+          {pro && !mob && mode === 'edit' && !hide.V && <div className="tl-vu" style={{ height: tlV }}><b>Master</b><VuMeter on={playing} /></div>}</div>
         {box && <ToolBox close={() => setBox(false)} groups={(() => {
           const k = (id: string) => (keyMap[id] || []).slice(0, 1).map(keyLabel).join(''), z = 17, c = pickClip(), vid = !!c && media[c.media]?.kind === 'video', free = !!sel && sel.kind !== 'clip' && sel.kind !== 'trans'
           const on = (f: (c: Clip) => void) => () => { const x = pickClip(); if (x) f(x); else noClip() }
@@ -2324,11 +2344,12 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
         {markList && <MarkerList at={markList} p={p} t={t} commit={commit} seek={(v) => { setPlaying(false); seek(v) }} close={() => setMarkList(null)} onAdd={addMark} />}
       </div>}
       {source && media[source] && !(dualOn && mode === 'edit') && createPortal(<div className="nle">{sourceView()}</div>, document.body)}
-      {!mob && !cinema && !hides.bar && <PageBar mode={mode} pick={pickMode} pages={MODES.map(([k, d]) => [k, PAGE_IC[k], d])} />}
+      {pro && !mob && !cinema && !hides.bar && <PageBar mode={mode} pick={pickMode} pages={MODES.map(([k, d]) => [k, PAGE_IC[k], d])} />}
       {mob && (busy || ai?.status === 'running') && <div role="status" className="nle-mobbusy"><Loader2 size={15} className="animate-spin shrink-0" /><span className="truncate">{busy || ai?.step || 'Working…'}</span></div>}
       {mob && (classic || mode === 'audio') && <nav className="nle-mobbar" aria-label="Tools">
         <button aria-current={sheet === 'insp' ? 'page' : undefined} disabled={!sel} onClick={() => setSheet('insp')} className={sel ? 'nle-mob-on' : ''}><SlidersHorizontal size={20} /><span>Edit</span></button>
-        {RAIL.map(([k, l, ic]) => <button key={k} aria-current={sheet === 'left' && ltab === k ? 'page' : undefined} onClick={() => { setLtab(k); setSheet('left') }}>{ic}<span>{l}</span></button>)}
+        {creator && CREATOR_TABS.map(([k, l, ic, to]) => <button key={k} aria-current={sheet === 'left' && creatorTab(ltab) === k ? 'page' : undefined} onClick={() => { setLtab(to); setSheet('left') }}>{ic}<span>{l}</span></button>)}
+        {pro && RAIL.map(([k, l, ic]) => <button key={k} aria-current={sheet === 'left' && ltab === k ? 'page' : undefined} onClick={() => { setLtab(k); setSheet('left') }}>{ic}<span>{l}</span></button>)}
       </nav>}
     </motion.div>
   )
@@ -2841,7 +2862,7 @@ function Templates({ p, commit }: { p: Project; commit: (p: Project) => void }) 
   )
 }
 
-type LeftProps = React.ComponentProps<typeof MediaBin> & React.ComponentProps<typeof SmartTools> & { tab: LTab; setTab: (t: LTab) => void; sel: Sel; setSel: (s: Sel) => void; at: number; busy: string; onCut: (c: Clip, on: boolean) => void | Promise<void>; onAi: (op: AiOp, o?: any) => void; onOpenCut: () => void; setPeek: (p: Peek) => void
+type LeftProps = { creator?: boolean; setP: (p: Project) => void; onAuto: (c: Clip, on: boolean) => void | Promise<void> } & React.ComponentProps<typeof MediaBin> & React.ComponentProps<typeof SmartTools> & { tab: LTab; setTab: (t: LTab) => void; sel: Sel; setSel: (s: Sel) => void; at: number; busy: string; onCut: (c: Clip, on: boolean) => void | Promise<void>; onAi: (op: AiOp, o?: any) => void; onOpenCut: () => void; setPeek: (p: Peek) => void
   onFix: (op: string) => void; onMatch: (ref: string, all: boolean) => void }
 const RAIL: [LTab, string, React.ReactNode][] = [
   ['media', 'Media', <Film size={19} key="m" />], ['audio', 'Audio', <Music size={19} key="a" />], ['text', 'Text', <Type size={19} key="t" />],
@@ -2852,6 +2873,18 @@ function LeftPanel(props: LeftProps & { bare?: boolean }) {
   const { tab, setTab } = props
   useEffect(() => { if (props.ai?.status === 'running' && tab !== 'captions' && tab !== 'cutout') setTab(props.ai?.tool === 'captions' ? 'captions' : 'cutout') }, [props.ai?.status])
   const active = tab === 'templates' ? 'filters' : tab === 'smart' ? 'cutout' : tab
+  if (props.creator) {
+    const on = creatorTab(tab), q = { p: props.p, media: props.media, sel: props.sel, at: props.at, setP: props.setP, commit: props.commit }
+    return <div data-library className={props.bare ? 'flex-1 min-h-0 flex' : 'flex gap-2 shrink-0 min-h-0'}>
+      {!props.bare && <nav className="nle-rail nle-panel w-[80px] shrink-0 flex flex-col py-1.5 gap-0.5" aria-label="Creator Mode">
+        {CREATOR_TABS.map(([k, l, ic, to]) => <button key={k} aria-current={on === k ? 'page' : undefined} onClick={() => setTab(to)}>{ic}<span>{l}</span></button>)}</nav>}
+      <aside className={`flex flex-col min-h-0 overflow-hidden ${props.bare ? 'flex-1 w-full' : 'nle-panel w-[300px] xl:w-[340px] shrink-0'}`} aria-label={CREATOR_TABS.find(([k]) => k === on)![1]}>
+        {on === 'text' && <div className="cr-seg p-2.5 pb-0"><button className="nle-seg" aria-pressed={tab !== 'captions'} onClick={() => setTab('text')}>Titles</button><button className="nle-seg" aria-pressed={tab === 'captions'} onClick={() => setTab('captions')}>Captions</button></div>}
+        <div className={`nle-lp-body flex-1 min-h-0 ${on === 'media' || (on === 'text' && tab !== 'captions') ? 'flex' : 'overflow-y-auto scroll-thin'}`}>
+          {on === 'media' ? <MediaBin {...props} onNest={undefined} onMulticam={undefined} /> : on === 'sound' ? <QuickSound {...q} library={<MediaBin key="audio" {...props} only="audio" />} />
+            : on === 'look' ? <QuickLook {...q} busy={props.busy} onAuto={props.onAuto} /> : tab === 'captions' ? <div className="flex min-h-full"><SmartTools {...props} part="captions" /></div> : <TextPane p={props.p} commit={props.commit} at={props.at} setSel={props.setSel} />}
+        </div></aside></div>
+  }
   const title = tab === 'smart' || tab === 'cutout' ? 'AI Tools' : tab === 'templates' ? 'Templates' : RAIL.find(([k]) => k === tab)?.[1]
   return (
     <div data-library className={props.bare ? 'flex-1 min-h-0 flex' : 'flex gap-2 shrink-0 min-h-0'}>
@@ -4882,8 +4915,8 @@ function BezierPad({ b, set, done }: { b: number[]; set: (b: number[], now?: boo
   </div>
 }
 
-function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate, tab, setTab, t, vsub, setVsub, busy, onStab, onAuto, onCut, onRamp, onRenest, onAngle, onTrack, bare }: {
-  bare?: boolean; onRenest?: (c: Clip) => void; onAngle?: (b: number) => void; onTrack?: (kind: 'text' | 'overlay', id: string, face: boolean) => void
+function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate, tab, setTab, t, vsub, setVsub, busy, onStab, onAuto, onCut, onRamp, onRenest, onAngle, onTrack, bare, simple }: {
+  simple?: boolean; bare?: boolean; onRenest?: (c: Clip) => void; onAngle?: (b: number) => void; onTrack?: (kind: 'text' | 'overlay', id: string, face: boolean) => void
   p: Project; media: Record<string, Media>; sel: Sel; setP: (p: Project) => void; commit: (p: Project, before?: Project) => void
   onSplit: () => void; onDelete: () => void; onDuplicate: () => void; tab: ITab; setTab: (t: ITab) => void
   t: number; vsub: VSub; setVsub: (v: VSub) => void; busy: string; onStab: (c: Clip, on: boolean) => void; onAuto: (c: Clip, on: boolean) => void; onCut: (c: Clip, on: boolean) => void
@@ -4920,6 +4953,7 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
   const link = useSceneOf(sel?.kind === 'trans' ? undefined : c?.media || o?.media)
   useEffect(() => { if (link) setTab('scene') }, [selId, !!link])  // a scene is chosen: its words and colors come first
   const avail: ITab[] = sel?.kind === 'trans' && c ? ['video']
+    : simple && c ? [...(link ? ['scene' as ITab] : []), 'video', ...(cm?.kind === 'video' ? ['audio' as ITab] : []), 'speed']
     : c ? [...(link ? ['scene' as ITab] : []), 'video', ...(cm?.kind === 'video' ? ['audio' as ITab] : []), 'speed', 'anim', 'color']
       : o ? [...(link ? ['scene' as ITab] : []), 'video', 'color', ...(cm?.kind === 'video' && cm.has_audio ? ['audio' as ITab] : [])]
         : x ? ['text'] : a ? ['audio'] : ['video']
@@ -5136,10 +5170,10 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
         <TransEditor p={p} c={c} onNow={(tr) => upd('clips', c.id, { trans: tr }, true)} onLive={(tr) => upd('clips', c.id, { trans: tr })} done={done} />
       </Section>
     </> : <>
-      <div className="flex gap-1 p-1 rounded-lg bg-[var(--nle-card)] border border-[var(--nle-line)]">{subs.map(([k, l]) => (
-        <button key={k} className="nle-seg" aria-pressed={vsub === k} onClick={() => setVsub(k)}>{l}</button>))}</div>
+      {!simple && <div className="flex gap-1 p-1 rounded-lg bg-[var(--nle-card)] border border-[var(--nle-line)]">{subs.map(([k, l]) => (
+        <button key={k} className="nle-seg" aria-pressed={vsub === k} onClick={() => setVsub(k)}>{l}</button>))}</div>}
       {head}
-      {vsub === 'basic' ? <>{transform}{blend}{cutout}{canvas}{enhance}</> : vsub === 'cutout' ? cutout : vsub === 'mask' ? <>{shapes}{mask}</> : enhance}
+      {simple ? <>{transform}{canvas}</> : vsub === 'basic' ? <>{transform}{blend}{cutout}{canvas}{enhance}</> : vsub === 'cutout' ? cutout : vsub === 'mask' ? <>{shapes}{mask}</> : enhance}
       {tools()}
     </>
   } else if (o) {
