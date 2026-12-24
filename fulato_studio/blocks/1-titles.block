@@ -1,0 +1,348 @@
+=== big-title | Big title | Titles | 4
+Large words rise line by line out of nothing, with a small line above and a thin rule that grows.
+- kicker: text = New this week
+- title: text = Make it\nhappen
+- sub: text = One tool for the whole film
+- ink: color = #f6f3ec
+- accent: color = #ff5a36
+- back: color = #14161c
+--html
+<div class="in"><p data-v="kicker" class="k"></p><h1 data-v="title"></h1><i class="r"></i><p data-v="sub" class="s"></p></div>
+--css
+.in{position:absolute;left:8%;right:8%;top:50%;translate:0 -50%}
+.k{font:600 2.6u/1.3 Inter;color:var(--accent);margin:0 0 2u}
+h1{font:800 13u/1.02 Inter;letter-spacing:-.045em;margin:0}
+.r{display:block;width:16u;height:.7u;background:var(--accent);margin:4u 0 3u;transform-origin:0 0}
+.s{font:400 3.2u/1.4 Inter;opacity:.75;margin:0;max-width:60u}
+--js
+tl.from('.k',{opacity:0,x:-3*u,duration:.5,ease:'power3.out'},.1)
+tl.from(words($('h1'),'words',true),{yPercent:115,duration:.8,stagger:.09,ease:'power4.out'},.2)
+tl.from('.r',{scaleX:0,duration:.7,ease:'expo.out'},.7).from('.s',{opacity:0,y:2*u,duration:.6,ease:'power2.out'},.85)
+tl.to('.in',{x:2*u,duration:D,ease:'none'},0)
+
+=== word-by-word | Word by word | Titles, Captions | 5
+A sentence said one word at a time, each word filling the picture.
+- words: text = This is how you make a point
+- ink: color = #ffffff
+- accent: color = #ffd23f
+- back: color = #1b1033
+--html
+<div class="w"></div>
+--css
+.w b{position:absolute;inset:0;display:grid;place-items:center;font:900 24u/1 Inter;letter-spacing:-.05em;text-align:center;white-space:nowrap}
+--js
+const l=String(v.words).split(/\s+/).filter(Boolean),each=(D-.3)/l.length,box=$('.w')
+l.forEach((w,i)=>{const b=el('b','',box,w);const k=Math.min(1,W*.9/(w.length*24*u*.6));b.style.fontSize=24*u*k+'px';if(i===l.length-1)b.style.color='var(--accent)'
+tl.fromTo(b,{opacity:0,scale:1.5,rotation:i%2?2:-2},{opacity:1,scale:1,rotation:0,duration:Math.min(.28,each*.6),ease:'expo.out'},.05+i*each)
+if(i<l.length-1)tl.set(b,{opacity:0},.05+(i+1)*each)})
+
+=== split-title | Split title | Titles | 4
+A line opens in the middle; one half of the title rises above it, the other drops below.
+- top: text = The quiet
+- bottom: text = Revolution
+- ink: color = #101418
+- accent: color = #1c7c54
+- back: color = #e9ede4
+--html
+<div class="c"><div class="t"><h1 data-v="top"></h1></div><i></i><div class="b"><h1 data-v="bottom"></h1></div></div>
+--css
+.c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.t,.b{overflow:hidden;padding:1.4u 3u}h1{font:300 10u/1.1 'Noto Serif';margin:0}.b h1{font-weight:700;color:var(--accent)}
+i{width:62u;max-width:80%;height:.35u;background:var(--ink)}
+--js
+tl.from('i',{scaleX:0,duration:.8,ease:'expo.inOut'},.1).from('.t h1',{yPercent:120,duration:.8,ease:'power4.out'},.6).from('.b h1',{yPercent:-120,duration:.8,ease:'power4.out'},.72)
+
+=== type-on | Typed line | Titles, Code | 5
+Words are typed letter by letter behind a blinking cursor.
+- text: text = Tell me a story about the sea.
+- ink: color = #d9ffe3
+- accent: color = #3dff8b
+- back: color = #06130c
+- speed: number(5..40) = 14
+--html
+<p><span></span><i></i></p>
+--css
+p{position:absolute;left:9%;right:9%;top:50%;translate:0 -50%;margin:0;font:500 7u/1.35 Consolas,'Courier New',monospace}
+i{display:inline-block;width:.55em;height:1.05em;background:var(--accent);vertical-align:-.18em;margin-left:.08em}
+--js
+const s=[...String(v.text)],o=$('span'),c=$('i')
+frame(t=>{const n=clamp(Math.floor((t-.4)*v.speed),0,s.length);o.textContent=s.slice(0,n).join('');c.style.opacity=n>0&&n<s.length?1:Math.floor(t*2)%2?0:1})
+
+=== outline-fill | Outline that fills | Titles | 4
+Letters stand as thin outlines, then color runs up through them.
+- title: text = LAUNCH
+- ink: color = #ff4d6d
+- back: color = #fff3ec
+--html
+<div class="h"><h1 class="o" data-v="title"></h1><h1 class="f" data-v="title"></h1></div>
+--css
+.h{position:absolute;inset:0;display:grid;place-items:center}h1{grid-area:1/1;margin:0;font:900 22u/1.05 Inter;letter-spacing:-.04em;text-align:center}
+.o{color:transparent;-webkit-text-stroke:.35u var(--ink)}
+--js
+for(const h of $$('h1')){const k=Math.min(1,W*.88/h.offsetWidth);h.style.fontSize=22*u*k+'px'}
+tl.from('.o',{opacity:0,scale:.94,duration:.6,ease:'power3.out'},.05)
+tl.fromTo('.f',{clipPath:'inset(100% -5% 0% -5%)'},{clipPath:'inset(0% -5% 0% -5%)',duration:1.3,ease:'power2.inOut'},.6).to('.h',{scale:1.05,duration:D,ease:'none'},0)
+
+=== number-hook | Number first | Titles, Charts and maps | 4
+One huge number counts up, then the line that explains it arrives.
+- number: number = 92
+- after: text = %
+- line: text = of people decide in the\nfirst three seconds
+- ink: color = #fdf6e3
+- accent: color = #ffb000
+- back: color = #20232b
+--html
+<div class="n"><b></b><p data-v="line"></p></div>
+--css
+.n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5u;padding:0 7%}.tall .n,.tall.n{flex-direction:column;gap:2u;text-align:center}
+b{font:900 34u/.9 Inter;letter-spacing:-.06em;color:var(--accent);font-variant-numeric:tabular-nums}p{font:500 4.6u/1.3 Inter;margin:0}
+--js
+count($('b'),+v.number,.1,1.3,{after:v.after})
+tl.from('b',{scale:.7,opacity:0,duration:.6,ease:'back.out(1.6)'},.05).from(words($('p')),{opacity:0,y:2*u,stagger:.05,duration:.45,ease:'power3.out'},.95)
+
+=== marker-title | Marker highlight | Titles, Hand drawn | 4
+A plain sentence; a marker runs behind the words written between stars.
+- text: text = Good film is *mostly* listening
+- ink: color = #15171c
+- accent: color = #ffe14d
+- back: color = #faf8f3
+--html
+<h1></h1>
+--css
+h1{position:absolute;left:10%;right:10%;top:50%;translate:0 -50%;margin:0;font:700 9u/1.25 Inter;letter-spacing:-.03em}
+.m{position:relative;display:inline-block;isolation:isolate}.m i{position:absolute;left:-.12em;right:-.12em;top:.14em;bottom:.04em;background:var(--accent);z-index:-1;transform-origin:0 50%;border-radius:.1em .3em .15em .25em;rotate:-1deg}
+--js
+const h=$('h1');String(v.text).split(/(\*[^*]+\*)/).forEach(p=>{const m=p.match(/^\*(.+)\*$/);for(const w of (m?[m[1]]:p.split(/(?<=\s)/))){if(!w)continue;const s=el('span',m?'m w':'w',h,w.trimEnd());s.style.display='inline-block';if(m)el('i','',s);h.append(' ')}})
+tl.from('.w',{opacity:0,y:2.5*u,stagger:.07,duration:.5,ease:'power3.out'},.1).from('.m i',{scaleX:0,duration:.55,stagger:.25,ease:'power2.inOut'},.95)
+
+=== echo-title | Repeated title | Titles, Movement | 4
+The same word in rows of outlines sliding past each other, with one solid row in front.
+- title: text = LOUDER
+- ink: color = #f4ff61
+- back: color = #2b2bd8
+--html
+<div class="s"></div>
+--css
+.s{position:absolute;inset:-6% -30%;display:flex;flex-direction:column;justify-content:center}
+.s p{margin:0;white-space:nowrap;font:900 17u/1.02 Inter;letter-spacing:-.04em;text-align:center;color:transparent;-webkit-text-stroke:.18u var(--ink);opacity:.75}
+.s p.on{color:var(--ink);opacity:1}
+--js
+const n=Math.ceil(H/(17*u))+1|1,s=$('.s'),t=String(v.title);for(let i=0;i<n;i++){const m=i===(n-1)/2,p=el('p',m?'on':'',s,m?t:Array(7).fill(t).join(' '));if(m){tl.from(p,{scale:1.35,opacity:0,duration:.55,ease:'expo.out'},.25)}else{tl.fromTo(p,{x:(i%2?-1:1)*9*u},{x:(i%2?1:-1)*9*u,duration:D,ease:'none'},0);tl.from(p,{opacity:0,duration:.4},.05*Math.abs(i-(n-1)/2))}}
+
+=== chapter-card | Chapter card | Titles | 3.5
+A chapter number and a name on a colored half that slides in.
+- number: text = 02
+- title: text = The long\nway home
+- ink: color = #fbf7ef
+- accent: color = #d1495b
+- back: color = #10242b
+--html
+<div class="p"><b data-v="number"></b></div><h1 data-v="title"></h1>
+--css
+.p{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--accent);display:grid;place-items:center}.p b{font:200 26u/1 Inter;letter-spacing:-.06em}
+h1{position:absolute;left:45%;right:5%;top:50%;translate:0 -50%;margin:0;font:600 9u/1.1 'Noto Serif'}
+:scope .tall .p{right:0;width:auto;bottom:58%}:scope .tall h1{left:9%;top:62%}
+--js
+const tall=H>W*1.1;tl.from('.p',{[tall?'yPercent':'xPercent']:-101,duration:.7,ease:'expo.out'},0).from('.p b',{opacity:0,y:5*u,duration:.6,ease:'power3.out'},.35)
+tl.from(words($('h1'),'words',true),{yPercent:115,stagger:.08,duration:.7,ease:'power4.out'},.4)
+
+=== glitch-title | Broken signal | Titles | 3.5
+A title that jumps apart in slices of red and blue before it holds still.
+- title: text = SIGNAL LOST
+- ink: color = #f5f7fa
+- back: color = #0b0b0f
+--html
+<div class="g"></div>
+--css
+.g{position:absolute;inset:0;display:grid;place-items:center}.g h1{grid-area:1/1;margin:0;font:900 14u/1 Inter;letter-spacing:-.03em;white-space:nowrap}
+.r{color:#ff2b4e;mix-blend-mode:screen}.c{color:#1fd5ff;mix-blend-mode:screen}
+--js
+const g=$('.g'),L=['r','c',''].map(c=>el('h1',c,g,v.title)),fit=Math.min(1,W*.86/L[0].offsetWidth);L.forEach(h=>h.style.fontSize=14*u*fit+'px')
+frame(t=>{const f=Math.floor(t*18),r=(n)=>{const x=Math.sin((f+1)*127.1+n*311.7)*43758.5453;return x-Math.floor(x)},wild=t<.9?1-t/.9*.7:(t>2.1&&t<2.3?.7:0),on=wild&&r(9)<.75
+L.forEach((h,i)=>{const a=r(i)*85,b=a+8+r(i+4)*30;h.style.transform=on?`translate(${(r(i+1)-.5)*wild*14*u}px,${(r(i+2)-.5)*wild*2*u}px)`:i<2?`translate(${(i?1:-1)*wild*.5*u}px,0)`:'none';h.style.clipPath=on&&i<2?`inset(${a}% -9% ${Math.max(0,100-b)}% -9%)`:'none';h.style.opacity=i<2?(wild?1:0):(t<.08?0:1)})})
+
+=== stamp-title | Stamped word | Titles | 3
+A word lands like a rubber stamp and shakes the paper.
+- title: text = APPROVED
+- ink: color = #c0272d
+- back: color = #efe7d6
+--html
+<div class="sh"><div class="st" data-v="title"></div></div>
+--css
+.sh{position:absolute;inset:0;display:grid;place-items:center}.st{font:900 13u/1 Inter;letter-spacing:.03em;padding:2.2u 4u 2u;border:1.1u solid var(--ink);border-radius:1.6u;rotate:-8deg;white-space:nowrap}
+--js
+const s=$('.st');s.style.zoom=Math.min(1,W*.8/s.offsetWidth)
+tl.from(s,{scale:3.2,opacity:0,duration:.28,ease:'power3.in'},.3)
+tl.to('.sh',{keyframes:{x:[0,1.4*u,-1.1*u,.6*u,-.3*u,0],y:[0,-.9*u,.8*u,-.4*u,.2*u,0]},duration:.35},.58).to(s,{scale:1.03,duration:D-1,ease:'none'},.95)
+
+=== name-line | Name with a line | Names | 5 | over
+A name and a job, with a line that draws itself between them.
+- name: text = Maya Lindqvist
+- job: text = Marine biologist
+- ink: color = #ffffff
+- accent: color = #ffcf33
+- leave: yes = yes
+--html
+<div class="n"><b data-v="name"></b><i></i><span data-v="job"></span></div>
+--css
+.n{position:absolute;left:7%;bottom:11%;text-shadow:0 .3u 1.6u rgb(0 0 0/.55)}b{display:block;font:700 5.6u/1.15 Inter;letter-spacing:-.02em}i{display:block;height:.45u;background:var(--accent);margin:1.1u 0;transform-origin:0 0}span{font:500 3u/1.3 Inter}
+:scope .tall .n{bottom:22%}
+--js
+tl.from('i',{scaleX:0,duration:.6,ease:'expo.out'},.1).from('b',{opacity:0,y:3*u,duration:.5,ease:'power3.out'},.3).from('span',{opacity:0,y:-2*u,duration:.5,ease:'power3.out'},.42);leave('.n')
+
+=== name-box | Name on a plate | Names | 5 | over
+Two solid plates open one after the other, the name on the first and the job on the second.
+- name: text = Daniel Okafor
+- job: text = Head of design
+- ink: color = #11141a
+- plate: color = #ffffff
+- accent: color = #3ddc97
+- leave: yes = yes
+--html
+<div class="n"><p class="a"><b data-v="name"></b></p><br><p class="b"><b data-v="job"></b></p></div>
+--css
+.n{position:absolute;left:6%;bottom:10%}p{display:inline-block;margin:0;overflow:hidden}p b{display:block}.a{background:var(--plate)}.a b{font:800 5.2u/1 Inter;padding:1.6u 2.6u 1.7u;letter-spacing:-.02em}.b{background:var(--accent)}.b b{font:600 2.7u/1 Inter;padding:1.3u 2.6u}
+:scope .tall .n{bottom:22%}
+--js
+tl.fromTo('.a',{clipPath:'inset(0% 100% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.55,ease:'expo.out'},.05).from('.a b',{x:-6*u,duration:.6,ease:'power3.out'},.1)
+tl.fromTo('.b',{clipPath:'inset(0% 100% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.55,ease:'expo.out'},.25).from('.b b',{x:-6*u,duration:.6,ease:'power3.out'},.3)
+if(v.leave!==false)tl.to(['.b','.a'],{clipPath:'inset(0% 0% 0% 100%)',duration:.4,stagger:.07,ease:'expo.in'},D-.55)
+
+=== name-glass | Name on glass | Names | 5 | over
+A soft frosted card with a round picture, a name and a line below it.
+- name: text = Amara Chen
+- job: text = Founder, Northwind Bakery
+- picture: picture =
+- ink: color = #ffffff
+- leave: yes = yes
+--html
+<div class="g"><i class="p"></i><div><b data-v="name"></b><span data-v="job"></span></div></div>
+--css
+.g{position:absolute;left:6%;bottom:10%;display:flex;align-items:center;gap:2.2u;padding:1.8u 4u 1.8u 1.8u;border-radius:9u;background:rgb(22 26 34/.62);border:.15u solid rgb(255 255 255/.22)}.p{width:9u;height:9u;border-radius:50%;background-size:cover;background-position:center}b{display:block;font:700 3.9u/1.2 Inter}span{font:400 2.4u/1.3 Inter;opacity:.85}
+:scope .tall .g{bottom:22%}
+--js
+$('.p').style.backgroundImage=picture(v.picture,1)
+tl.from('.g',{opacity:0,y:6*u,scale:.92,duration:.7,ease:'back.out(1.5)'},.05).from('.p',{scale:0,duration:.6,ease:'back.out(2)'},.25).from(['b','span'],{opacity:0,x:-2*u,stagger:.09,duration:.45,ease:'power2.out'},.35);leave('.g')
+
+=== name-corner | Corner name | Names | 5 | over
+A small name with a bracket that folds around it, for the lower right corner.
+- name: text = Reykjavik, Iceland
+- job: text = 64.1° N, 21.9° W
+- ink: color = #ffffff
+- accent: color = #ff7a59
+- leave: yes = yes
+--html
+<div class="c"><i class="h"></i><i class="l"></i><b data-v="name"></b><span data-v="job"></span></div>
+--css
+.c{position:absolute;right:7%;bottom:11%;padding:2u 2.6u;text-align:right;text-shadow:0 .2u 1.2u rgb(0 0 0/.6)}b{display:block;font:700 4u/1.2 Inter}span{font:500 2.3u/1.4 Consolas,monospace;letter-spacing:.02em}.h,.l{position:absolute;right:0;bottom:0;background:var(--accent)}.h{width:100%;height:.4u;transform-origin:100% 0}.l{width:.4u;height:100%;transform-origin:0 100%}
+:scope .tall .c{bottom:22%}
+--js
+tl.from('.h',{scaleX:0,duration:.5,ease:'power3.inOut'},.05).from('.l',{scaleY:0,duration:.35,ease:'power3.out'},.5).from(['b','span'],{opacity:0,x:2*u,stagger:.1,duration:.45,ease:'power2.out'},.45);leave('.c')
+
+=== name-social | Account name | Names, Phones and social | 4 | over
+A round mark opens into a pill with an account name and a call to follow.
+- handle: text = @riverandpine
+- call: text = Follow
+- ink: color = #0f1419
+- plate: color = #ffffff
+- accent: color = #6c4dff
+- leave: yes = yes
+--html
+<div class="s"><i class="m">@</i><b data-v="handle"></b><em data-v="call"></em></div>
+--css
+.s{position:absolute;left:50%;bottom:12%;translate:-50% 0;display:flex;align-items:center;gap:2u;background:var(--plate);border-radius:9u;padding:1.1u 1.4u;box-shadow:0 1u 4u rgb(0 0 0/.3);overflow:hidden;white-space:nowrap}.m{flex:none;width:6.4u;height:6.4u;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:700 3.6u/1 Inter}b{font:700 3.4u/1.2 Inter}em{font:700 2.6u/1 Inter;color:#fff;background:var(--accent);border-radius:9u;padding:1.6u 2.6u}
+:scope .tall .s{bottom:24%}
+--js
+const s=$('.s'),w=s.offsetWidth;tl.from(s,{scale:0,duration:.5,ease:'back.out(1.8)'},.05).fromTo(s,{width:9.2*u},{width:w,duration:.7,ease:'expo.inOut'},.4).to('em',{keyframes:{scale:[1,.88,1.06,1]},duration:.4},1.6);leave(s)
+
+=== name-credits | Two names | Names | 5 | over
+Two people side by side with their jobs, for an interview with a guest.
+- left: text = Ines Duarte
+- leftjob: text = Host
+- right: text = Tom Baird
+- rightjob: text = Sound recordist
+- ink: color = #ffffff
+- accent: color = #54c6eb
+- leave: yes = yes
+--html
+<div class="a"><b data-v="left"></b><span data-v="leftjob"></span></div><div class="b"><b data-v="right"></b><span data-v="rightjob"></span></div>
+--css
+.a,.b{position:absolute;bottom:10%;width:40%;text-align:center;text-shadow:0 .3u 1.5u rgb(0 0 0/.6)}.a{left:5%}.b{right:5%}b{display:block;font:700 4.4u/1.2 Inter}span{display:inline-block;font:500 2.5u/1.3 Inter;color:var(--accent);margin-top:.5u}
+:scope .tall .a,:scope .tall .b{bottom:22%}
+--js
+tl.from('.a',{x:-6*u,opacity:0,duration:.6,ease:'power3.out'},.05).from('.b',{x:6*u,opacity:0,duration:.6,ease:'power3.out'},.2);leave(['.a','.b'])
+
+=== captions-pop | Captions that light up | Captions | 6 | over
+Lines of speech; the word that is spoken now is larger and colored.
+- lines: lines = Nobody told us\nthe hard part comes\nafter you press record
+- ink: color = #ffffff
+- accent: color = #ffe600
+- place: number(5..90) = 74
+--html
+<div class="c"></div>
+--css
+.c p{position:absolute;left:5%;right:5%;margin:0;text-align:center;font:900 7u/1.15 Inter;letter-spacing:-.02em;-webkit-text-stroke:1.1u #0c0d10;paint-order:stroke fill}.c span{display:inline-block;margin:0 .13em}
+--js
+const l=String(v.lines).split('\n').filter(Boolean),all=l.join(' ').split(/\s+/).length,each=(D-.2)/all;let n=0
+for(const x of l){const p=el('p','',$('.c'));p.style.top=v.place+'%';const a=.1+n*each,ws=x.trim().split(/\s+/).map(w=>{const s=el('span','',p,w);p.append(' ');return s})
+tl.set(p,{opacity:0},0).set(p,{opacity:1},a).from(p,{scale:.85,duration:.18,ease:'back.out(2)'},a)
+ws.forEach((s,i)=>{const t=a+i*each;tl.set(s,{color:v.accent},t).to(s,{scale:1.14,duration:.1,ease:'power2.out'},t).to(s,{scale:1,duration:.12},t+each*.8).set(s,{color:v.ink},t+each)});n+=ws.length;if(n<all)tl.set(p,{opacity:0},.1+n*each)}
+
+=== captions-plate | Captions on a plate | Captions | 6 | over
+Calm lines on a rounded dark plate, for interviews and lessons.
+- lines: lines = We started with one camera\nand a borrowed microphone\nin the back of a van
+- ink: color = #ffffff
+- plate: color = #101319
+- place: number(5..90) = 80
+--html
+<div class="c"></div>
+--css
+.c div{position:absolute;left:4%;right:4%;display:grid;justify-items:center}p{margin:0;background:color-mix(in srgb,var(--plate) 82%,transparent);border-radius:1.4u;padding:1.3u 2.6u;font:600 4.2u/1.3 Inter;text-align:center}
+--js
+const l=String(v.lines).split('\n').filter(Boolean),len=l.map(x=>x.length+6),sum=len.reduce((a,b)=>a+b);let t=.05
+l.forEach((x,i)=>{const d=(D-.1)*len[i]/sum,b=el('div','',$('.c')),p=el('p','',b,x);b.style.top=v.place+'%';tl.set(b,{opacity:0},0).set(b,{opacity:1},t).from(p,{y:1.4*u,opacity:0,duration:.18,ease:'power2.out'},t);if(i<l.length-1)tl.set(b,{opacity:0},t+d);t+=d})
+
+=== captions-karaoke | Sing-along line | Captions | 6 | over
+Color runs through each line in time, as in a sing-along.
+- lines: lines = Oh the lights are coming on\nand the night is ours to keep
+- ink: color = #ffffff
+- accent: color = #ff4fa3
+- place: number(5..90) = 72
+--html
+<div class="c"></div>
+--css
+.c p{position:absolute;left:4%;right:4%;margin:0;display:grid;justify-items:center;font:800 6u/1.2 'Baloo Da 2',Inter;text-align:center;filter:drop-shadow(0 .3u .8u rgb(0 0 0/.6))}.c span{grid-area:1/1}.f{color:var(--accent)}
+--js
+const l=String(v.lines).split('\n').filter(Boolean),d=(D-.2)/l.length
+l.forEach((x,i)=>{const p=el('p','',$('.c')),t=.1+i*d;p.style.top=v.place+'%';el('span','',p,x);const f=el('span','f',p,x);tl.set(p,{opacity:0},0).set(p,{opacity:1},t).from(p,{y:2*u,duration:.25,ease:'power2.out'},t).fromTo(f,{clipPath:'inset(-20% 100% -20% 0%)'},{clipPath:'inset(-20% 0% -20% 0%)',duration:d*.86,ease:'none'},t+.08);if(i<l.length-1)tl.set(p,{opacity:0},t+d)})
+
+=== quote-card | Quote | Captions, Titles | 6
+A quotation in large serif letters with the name of the person who said it.
+- quote: text = The best camera is the one you forgot you were holding.
+- who: text = Lena Ortiz, photographer
+- ink: color = #2b2118
+- accent: color = #c4622d
+- back: color = #f3e9da
+--html
+<div class="q"><i>“</i><h1 data-v="quote"></h1><p data-v="who"></p></div>
+--css
+.q{position:absolute;left:10%;right:10%;top:50%;translate:0 -50%}i{font:700 22u/.7 'Noto Serif';color:var(--accent);display:block;height:9u;font-style:normal}h1{font:500 7.2u/1.3 'Noto Serif';margin:0;letter-spacing:-.01em}p{font:600 2.7u/1.4 Inter;color:var(--accent);margin:4u 0 0}
+--js
+tl.from('i',{opacity:0,scale:.5,transformOrigin:'0% 50%',duration:.5,ease:'back.out(2)'},.05).from(words($('h1')),{opacity:0,filter:'blur(8px)',y:1.5*u,stagger:.07,duration:.55,ease:'power2.out'},.3).from('p',{opacity:0,x:-3*u,duration:.5,ease:'power2.out'},.6+String(v.quote).split(' ').length*.07)
+
+=== question-card | Question and answers | Captions, Titles | 6
+A question with choices; the right one is marked near the end.
+- question: text = Which planet has the longest day?
+- answers: lines = Mars\nVenus\nJupiter
+- right: number(1..6) = 2
+- ink: color = #ffffff
+- accent: color = #0f8f4a
+- back: color = #27306b
+--html
+<div class="q"><h1 data-v="question"></h1><ul></ul></div>
+--css
+.q{position:absolute;left:9%;right:9%;top:50%;translate:0 -50%}h1{font:800 6.4u/1.2 Inter;margin:0 0 4.5u;letter-spacing:-.02em}ul{list-style:none;margin:0;padding:0;display:grid;gap:1.8u}li{position:relative;font:600 3.8u/1.2 Inter;padding:2u 3u;border-radius:1.6u;background:rgb(255 255 255/.13);overflow:hidden}li i{position:absolute;inset:0;background:var(--accent);transform-origin:0 0;z-index:-1}li{isolation:isolate}
+--js
+const l=String(v.answers).split('\n').filter(Boolean).map((x,i)=>{const e=el('li','',$('ul'),x);if(i===v.right-1)el('i','',e);return e})
+tl.from(words($('h1')),{opacity:0,y:2*u,stagger:.05,duration:.4,ease:'power3.out'},.05).from(l,{opacity:0,x:-6*u,stagger:.13,duration:.5,ease:'power3.out'},.8)
+const at=Math.max(1.8,D*.62);tl.from('li i',{scaleX:0,duration:.5,ease:'expo.out'},at).to(l.filter((_,i)=>i!==v.right-1),{opacity:.35,duration:.4},at)

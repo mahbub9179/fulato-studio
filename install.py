@@ -15,13 +15,17 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WIN = os.name == "nt"
 PY = ROOT / ".venv" / ("Scripts/python.exe" if WIN else "bin/python")
-HF = ROOT / "tools" / "hyperframes"
-HF_BIN = HF / "node_modules" / ".bin" / ("hyperframes.cmd" if WIN else "hyperframes")
+SCENES = ROOT / "tools" / "scenes"  # builds scenes written with React
+BROWSER = ROOT / "tools" / "browser"  # draws the films
+CHROME = "158.0.8127.107"  # Chrome for Testing, the small build without a window
+CHROME_FROM = os.environ.get("FULATO_BROWSER_FROM") or "https://storage.googleapis.com/chrome-for-testing-public"
+CHROME_SHA = {"win64": "aee9722746aeb07693b43bde860e393ef4f1507bc39508676ab24cbdc8b88f9c"}  # of the program itself
 KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 FACE = "https://storage.googleapis.com/mediapipe-models/"
 FILES = [  # (where, address, size, sha256)
@@ -95,12 +99,59 @@ def fetch(rel: str, url: str, size: int, sha: str) -> None:
             f.write(b)
             h.update(b)
             got += len(b)
-            print(f"\r  {dest.name}  {got / 1e6:.0f} of {size / 1e6:.0f} MB", end="", flush=True)
+            total = size or int(r.headers.get("Content-Length") or 0)
+            print(f"\r  {dest.name}  {got / 1e6:.0f}{f' of {total / 1e6:.0f}' if total else ''} MB", end="", flush=True)
     print()
     if sha and h.hexdigest() != sha:
         part.unlink()
         raise SystemExit(f"{dest.name} is not the expected file (checksum), so it was not used.")
     part.replace(dest)
+
+
+def platform_name() -> str:
+    """The build of the browser for this computer, or nothing when there is none."""
+    import platform
+    arm = platform.machine().lower() in ("arm64", "aarch64")
+    return "win64" if WIN else ("mac-arm64" if arm else "mac-x64") if sys.platform == "darwin" else "" if arm else "linux64"
+
+
+def browser_at() -> Path:
+    return BROWSER / f"{platform_name()}-{CHROME}"
+
+
+def browser_ready() -> bool:
+    return not platform_name() or any(f.is_file() for f in browser_at().glob("*/chrome-headless-shell*") if f.suffix in ("", ".exe"))
+
+
+def browser() -> None:
+    """A browser of its own for drawing films. The person's own browser is never used for it, except when this one can't be had."""
+    name, at = platform_name(), browser_at()
+    pack = BROWSER / "browser.zip"
+    new = BROWSER / ".new"
+    shutil.rmtree(new, ignore_errors=True)
+    try:
+        fetch(pack.relative_to(ROOT).as_posix(), f"{CHROME_FROM}/{CHROME}/{name}/chrome-headless-shell-{name}.zip", 0, "")
+        with zipfile.ZipFile(pack) as z:
+            for i in z.infolist():
+                if i.filename.startswith(("/", "\\")) or ".." in Path(i.filename).parts or ":" in i.filename:
+                    raise SystemExit("The browser package is not the expected file, so it was not used.")
+                z.extract(i, new)
+                if not WIN and (i.external_attr >> 16) & 0o111 and not i.is_dir():
+                    os.chmod(new / i.filename, 0o755)
+        exe = next((f for f in new.glob("*/chrome-headless-shell*") if f.suffix in ("", ".exe") and f.is_file()), None)
+        if not exe or CHROME_SHA.get(name) and hashlib.sha256(exe.read_bytes()).hexdigest() != CHROME_SHA[name]:
+            raise SystemExit("The browser is not the expected file (checksum), so it was not used.")
+        shutil.rmtree(at, ignore_errors=True)
+        new.rename(at)
+        for old in BROWSER.iterdir():  # earlier versions of it
+            if old.is_dir() and old != at and old.name.startswith(name + "-"):
+                shutil.rmtree(old, ignore_errors=True)
+    except (OSError, zipfile.BadZipFile) as e:
+        print(f"  It could not be loaded ({e}). Films are drawn with Chrome or Edge of this computer until the setup runs again.")
+    finally:
+        pack.unlink(missing_ok=True)
+        pack.with_name(pack.name + ".part").unlink(missing_ok=True)
+        shutil.rmtree(new, ignore_errors=True)
 
 
 def programs(plan: bool) -> None:
@@ -134,13 +185,13 @@ def main() -> None:
     pip, ai = stamp("python", ROOT / "requirements.txt"), stamp("ai", ROOT / "requirements-ai.txt")
     card = stamp("card", ROOT / "requirements-gpu.txt")
     page = stamp("page", app / "package-lock.json", *sorted(f for f in (app / "src").rglob("*") if f.is_file()))
-    tool = stamp("export", HF / "package-lock.json")
+    tool = stamp("scenes", SCENES / "package-lock.json")
     left = [f for f in FILES if not whole(f[0], f[2])]
     print("Fulato Studio setup\n\nPrograms")
     programs(a.plan)
     if a.plan:
         for name, ok, what in (("Python packages", done(pip), "about 400 MB"), ("Editor page", done(page) and (app / "dist" / "index.html").is_file(), "about 60 MB"),
-                               ("Export tool and its browser", done(tool), "about 250 MB"), ("Voice and face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
+                               ("Browser for drawing films", browser_ready(), "about 120 MB"), ("Scene builder", done(tool), "about 12 MB"), ("Voice and face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
                                *([("Speech on the graphics card", done(card), "about 1.3 GB")] if a.gpu else []), *([("Large AI packages", done(ai), "about 3 GB")] if a.ai else [])):
             print(f"  {name}: {'ready' if ok else 'to do, ' + what}")
         print("  Speech recognition: loads by itself with the first captions (0.5 GB, or 3 GB with an NVIDIA card and --gpu or --ai)")
@@ -165,12 +216,13 @@ def main() -> None:
         run("npm", "ci", "--no-audit", "--no-fund", cwd=app)
         run("npm", "run", "build", cwd=app)
         mark(page)
-    if not done(tool) or not HF_BIN.is_file():
-        print("\nExport tool")
-        run("npm", "ci", "--no-audit", "--no-fund", cwd=HF)
-        os.environ["HYPERFRAMES_NO_TELEMETRY"] = "1"  # as in the studio itself: no usage statistics
-        run(HF_BIN, "browser", "ensure")
+    if not done(tool) or not (SCENES / "node_modules" / "esbuild").is_dir():
+        print("\nScene builder")
+        run("npm", "ci", "--no-audit", "--no-fund", cwd=SCENES)
         mark(tool)
+    if not browser_ready():
+        print("\nBrowser for drawing films")
+        browser()
     if left:
         print("\nVoice and face models")
         for f in left:

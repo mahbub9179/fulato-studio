@@ -1,0 +1,190 @@
+=== logo-open | Logo opens | Logos | 4
+A ring closes around your logo, the logo lands, and the name slides out next to it.
+- logo: picture =
+- name: text = Northwind
+- line: text = Films with a view
+- ink: color = #ffffff
+- accent: color = #ff8a3d
+- back: color = #171923
+--html
+<div class="c"><div class="m"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke-width="4" stroke-linecap="round"/></svg><i></i></div><div class="t"><div><b data-v="name"></b><span data-v="line"></span></div></div></div>
+--css
+.c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4u}:scope .tall .c{flex-direction:column;text-align:center}.m{position:relative;width:26u;height:26u;flex:none}svg{position:absolute;inset:0;rotate:-90deg}circle{stroke:var(--accent)}.m i{position:absolute;inset:17%;background-size:contain;background-repeat:no-repeat;background-position:center}.m i.none{border-radius:50%;background:var(--accent);clip-path:polygon(50% 0,100% 100%,50% 74%,0 100%)}.t{overflow:hidden}.t b{display:block;font:800 9u/1.15 Inter;letter-spacing:-.04em}.t span{font:500 3u/1.4 Inter;opacity:.75}
+--js
+const i=$('.m i');v.logo?i.style.backgroundImage=picture(v.logo):i.classList.add('none');const w=H>W*1.1?'height':'width',t=$('.t');tl.from('circle',{drawSVG:'0% 0%',duration:.9,ease:'power2.inOut'},.05).from(i,{scale:0,rotation:-90,duration:.7,ease:'back.out(1.8)'},.55).from(t,{[w]:0,duration:.8,ease:'expo.inOut'},1).from('.t span',{opacity:0,duration:.6},1.7).to('.c',{scale:1.04,duration:D,ease:'none'},0)
+
+=== logo-pieces | Logo from pieces | Logos | 4
+Squares fly together from everywhere and become the logo or the name.
+- logo: picture =
+- name: text = FULATO
+- ink: color = #18181b
+- back: color = #ffe08a
+--js
+const w=Math.min(W*.74,H*1.2),h=w*.42,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),n=26,s=w/n,m=Math.ceil(h/s),P=[];for(let y=0;y<m;y++)for(let x=0;x<n;x++)P.push({x,y,a:rand(0,6.283),r:rand(.6,1.3),d:rand(0,.6),q:rand(-3,3)})
+q.fillStyle=v.ink;q.textAlign='center';q.textBaseline='middle';q.font=`900 ${h*.8}px Inter`;const k=Math.min(1,w*.96/q.measureText(v.name).width);q.font=`900 ${h*.8*k}px Inter`;if(!v.logo)q.fillText(v.name,w/2,h/2)
+else{const im=new Image();im.onload=()=>{const z=Math.min(w/im.width,h/im.height);q.drawImage(im,(w-im.width*z)/2,(h-im.height*z)/2,im.width*z,im.height*z)};im.src=v.logo;root.style.setProperty('--wait',0)}
+canvas((g,t)=>{const X=(W-w)/2,Y=(H-h)/2;if(t>1.75){g.drawImage(c,X,Y);return}for(const p of P){const e=1-(1-clamp((t-p.d)/1.05))**4,o=1-e,R=Math.max(W,H)*.75*p.r*o;if(!e)continue;g.save();g.translate(X+(p.x+.5)*s+Math.cos(p.a)*R,Y+(p.y+.5)*s+Math.sin(p.a)*R);g.rotate(p.q*o);g.drawImage(c,p.x*s,p.y*s,s,s,-s/2,-s/2,s+.6,s+.6);g.restore()}})
+
+=== logo-end | End card | Logos, Titles | 5
+The last picture of a film: logo or name, what to do next, and where.
+- logo: picture =
+- name: text = Northwind Films
+- call: text = Watch the next one
+- where: text = northwind.example
+- ink: color = #1d1b16
+- accent: color = #1f6f54
+- back: color = #f1ead9
+--html
+<div class="c"><i></i><b data-v="name"></b><em data-v="call"></em><span data-v="where"></span></div>
+--css
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6%}i{height:18u;width:60u;background-size:contain;background-repeat:no-repeat;background-position:center;margin-bottom:2u}b{font:800 9u/1.15 Inter;letter-spacing:-.04em}em{font:700 3.4u/1 Inter;font-style:normal;background:var(--accent);color:#fff;border-radius:9u;padding:2u 3.8u;margin:4u 0 2.4u}span{font:500 3u/1.4 Inter;opacity:.8}
+--js
+v.logo?$('i').style.backgroundImage=picture(v.logo):$('i').remove();tl.from(words($('b'),'chars'),{opacity:0,y:4*u,rotation:8,stagger:.025,duration:.5,ease:'back.out(1.8)'},.1).from('em',{scale:0,duration:.55,ease:'back.out(1.7)'},.8).from('span',{opacity:0,y:-1.5*u,duration:.5},1.15).to('em',{keyframes:{scale:[1,1.06,1]},duration:.8,repeat:Math.max(0,Math.floor((D-2.2)/.8)-1)},2)
+
+=== code-type | Code being written | Code | 6
+An editor window in which code is typed, with its words colored.
+- file: text = hello.js
+- lines: lines = const film = open('summer.mp4')\n\nfor (const shot of film.shots) {\n  if (shot.length > 4) shot.trim(3)\n}\n\nfilm.export() // done
+- ink: color = #d7dce6
+- accent: color = #ff9f5a
+- back: color = #5d7bd5
+--html
+<div class="w"><header><i></i><i></i><i></i><span data-v="file"></span></header><pre></pre></div>
+--css
+.w{position:absolute;left:10%;right:10%;top:50%;translate:0 -50%;background:#161a23;border-radius:2u;box-shadow:0 3u 9u rgb(0 0 0/.4);overflow:hidden}:scope .tall .w{left:5%;right:5%}header{display:flex;gap:1u;align-items:center;padding:1.6u 2u;background:#1f2430;font:500 2.3u/1 Inter}header i{width:1.7u;height:1.7u;border-radius:50%;background:#4a5164}header span{margin-left:1.6u;opacity:.8}pre{margin:0;padding:3u 3.4u 4u;font:500 3.3u/1.55 Consolas,'Courier New',monospace;white-space:pre-wrap;min-height:30u}.k{color:#c792ea}.s{color:#a5d977}.n{color:#f7b267}.f{color:#6cb8ff}.r{color:#8b94a8}.cur{display:inline-block;width:.12em;height:1.15em;vertical-align:-.2em;background:var(--accent)}
+--js
+const src=String(v.lines),T=[],re=/(\/\/[^\n]*|#[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|\b(const|let|var|function|return|if|else|for|of|in|while|import|from|export|default|class|new|await|async|def|print|True|False|None|true|false|null|and|or|not|with|as)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)(?=\()/g;let at=0;for(const m of src.matchAll(re)){if(m.index>at)T.push(['',src.slice(at,m.index)]);T.push([['r','s','k','n','f'][m.slice(1).findIndex(x=>x!==undefined)],m[0]]);at=m.index+m[0].length}T.push(['',src.slice(at)])
+const p=$('pre'),L=[];for(const[c,x]of T)for(const ch of x){const s=el('span',c,p,ch);L.push(s)}const cur=el('i','cur',p),type=D-1.4;let old=-1;tl.from('.w',{y:8*u,opacity:0,scale:.96,duration:.6,ease:'expo.out'},0)
+frame(t=>{const n=clamp(Math.floor((t-.5)/type*L.length),0,L.length);if(n!==old){L.forEach((s,i)=>{s.style.visibility=i<n?'visible':'hidden'});n?L[n-1].after(cur):p.prepend(cur);old=n}cur.style.opacity=n>0&&n<L.length||Math.floor(t*2)%2===0?1:0})
+
+=== code-terminal | Terminal | Code | 6
+Commands are typed after a prompt and their answers appear. Lines that begin with $ are typed.
+- lines: lines = $ studio open summer\nOpened “Summer” (42 clips)\n$ studio cut --silence\nRemoved 3 min 12 s of silence\n$ studio export\nDone in 20 seconds
+- ink: color = #d8f5dc
+- accent: color = #57e389
+- back: color = #0d1411
+--html
+<pre></pre>
+--css
+pre{position:absolute;left:8%;right:8%;top:50%;translate:0 -50%;margin:0;font:500 4u/1.6 Consolas,'Courier New',monospace;white-space:pre-wrap}pre div{min-height:1.6em}.c::before{content:'$ ';color:var(--accent);font-weight:700}.o{opacity:.8}
+--js
+const l=String(v.lines).split('\n'),cost=x=>x.startsWith('$')?x.length+14:9,sum=l.reduce((a,x)=>a+cost(x),0),k=(D-1)/sum;let t=.3;const J=l.map(x=>{const c=x.startsWith('$'),d=el('div',c?'c':'o',$('pre')),j={d,c,x:x.replace(/^\$\s*/,''),t,e:t+(c?x.length*k:0)};t+=cost(x)*k;return j});frame(t=>{for(const j of J){j.d.style.visibility=t>=j.t?'visible':'hidden';j.d.textContent=j.c?j.x.slice(0,Math.ceil(clamp((t-j.t)/(j.e-j.t+1e-6))*j.x.length))+(t>=j.t&&t<j.e+.25?'▌':''):j.x}})
+
+=== code-rain | Falling signs | Code, Backgrounds | 7
+Columns of signs run down the screen.
+- signs: text = 01ABCDEF<>/{}[]=+*
+- ink: color = #38f27f
+- back: color = #020a05
+--js
+const s=3.4*u,n=Math.ceil(W/s),m=Math.ceil(H/s),C=Array.from({length:n},()=>({v:rand(9,22),o:rand(0,m*1.8),l:Math.floor(rand(8,24))})),S=[...v.signs];canvas((g,t)=>{g.font=`600 ${s*.92}px Consolas,monospace`;g.textAlign='center';C.forEach((c,x)=>{const head=Math.floor(t*c.v+c.o)%(m+c.l);for(let i=0;i<c.l;i++){const y=head-i;if(y<0||y>m)continue;const q=Math.sin(x*12.9+y*78.2+Math.floor(t*5+x)*(i%5===0?3.1:0))*43758.5;g.globalAlpha=i?(1-i/c.l)*.85:1;g.fillStyle=i?v.ink:'#fff';g.fillText(S[Math.floor((q-Math.floor(q))*S.length)],x*s+s/2,y*s+s)}})})
+
+=== reveal-curtain | Curtain opens | Reveals, Transitions | 3 | over
+Two halves of a heavy cloth part and let the film be seen.
+- ink: color = #8c1c2b
+- shade: color = #4a0c17
+--js
+canvas((g,t)=>{const e=clamp((t-.35)/(D-.7)),k=e<.5?2*e*e:1-(-2*e+2)**2/2,n=11;for(const side of[0,1]){g.save();if(side){g.translate(W,0);g.scale(-1,1)}const w=W*.53*(1-k)+W*.0*k;for(let i=0;i<n;i++){const a=i/n*w,b=(i+1)/n*w+1,sway=Math.sin(t*2.2+i*.9)*.7*u*(1+k*3),c=g.createLinearGradient(a,0,b,0);c.addColorStop(0,v.shade);c.addColorStop(.45,v.ink);c.addColorStop(1,v.shade);g.fillStyle=c;g.beginPath();g.moveTo(a,-1);g.lineTo(b,-1);g.lineTo(b+sway,H+1);g.lineTo(a+sway,H+1);g.fill()}g.restore()}})
+
+=== reveal-brush | Painted open | Reveals, Hand drawn | 3 | over
+Broad brush strokes wipe a colored cover off the film.
+- ink: color = #fff6e6
+--js
+const n=6,B=Array.from({length:n*26},()=>({y:rand(),o:rand(0,.1),w:rand(.5,1.5)}));canvas((g,t)=>{g.fillStyle=v.ink;g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';g.lineCap='round';const each=(D-.7)/n;for(let i=0;i<n;i++){const p=clamp((t-.3-i*each*.8)/(each*1.35)),e=1-(1-p)**2.4;if(!p)continue;const y0=H*(i+.5)/n,h=H/n*1.5;for(let j=0;j<26;j++){const b=B[i*26+j],k=clamp(e*1.12-b.o);if(k<=0)continue;const y=y0+(b.y-.5)*h,a=i%2?W+6*u:-6*u,z=a+(i%2?-1:1)*(W+12*u)*k;g.lineWidth=h/26*2.6*b.w;g.beginPath();g.moveTo(a,y);g.quadraticCurveTo((a+z)/2,y-2.4*u,z,y+1.2*u);g.stroke()}}if(t>D-.35){g.globalAlpha=clamp((t-D+.35)/.3);g.fillRect(0,0,W,H)}})
+
+=== reveal-letters | Film inside letters | Reveals, Titles | 4 | over
+A cover with the word cut out of it: the film shows through the letters, then the letters grow until the cover is gone.
+- title: text = OCEAN
+- ink: color = #0c1824
+--js
+canvas((g,t)=>{g.fillStyle=v.ink;g.fillRect(-2,-2,W+4,H+4);g.globalCompositeOperation='destination-out';g.textAlign='center';g.textBaseline='middle';g.font=`900 ${20*u}px Inter`;const k=Math.min(W*.84/g.measureText(v.title).width,2.2),e=clamp((t-D*.52)/(D*.44)),z=k*(1+.05*t)*Math.pow(60,e**2.2);g.translate(W/2,H/2);g.scale(z,z);const w=g.measureText(v.title).width;g.translate(-.012*w*e,0);g.globalAlpha=clamp(t/.4);g.fillText(v.title,0,0);if(e>.72){g.setTransform(1,0,0,1,0,0);g.globalAlpha=clamp((e-.72)/.2);g.fillRect(0,0,W*2,H*2)}})
+
+=== move-marquee | Running words | Movement, Overlays | 6 | over
+A band of words runs along the edge of the picture.
+- text: text = out now ✦ in every cinema ✦
+- place: number(0..100) = 90
+- turn: number(-20..20) = 0
+- speed: number(2..60) = 16
+- ink: color = #111318
+- accent: color = #ffe14d
+--html
+<div class="b"><p></p></div>
+--css
+.b{position:absolute;left:-10%;right:-10%;top:calc(var(--place)*1%);translate:0 -50%;rotate:calc(var(--turn)*1deg);background:var(--accent);overflow:hidden}p{margin:0;white-space:pre;width:max-content;font:800 5u/1 Inter;padding:1.8u 0}
+--js
+const p=$('p'),x=String(v.text)+'  ';p.textContent=x;const w=p.offsetWidth;p.textContent=x.repeat(Math.ceil(W*1.3/w)+1);const s=w/x.length*x.length;frame(t=>{p.style.transform=`translateX(${-((t*v.speed*u)%s)}px)`});tl.from('.b',{scaleY:0,duration:.5,ease:'expo.out'},0)
+
+=== move-shapes | Shapes in rhythm | Movement, Backgrounds | 6
+Circles, squares and arcs turn and change places on every beat.
+- beat: number(0.25..2) = 0.6
+- a: color = #ef476f
+- b: color = #ffd166
+- c: color = #06d6a0
+- d: color = #118ab2
+- back: color = #f8f4ec
+--js
+const n=W>H?6:3,s=W/n,m=Math.ceil(H/s),C=[v.a,v.b,v.c,v.d],K=[];for(let y=0;y<m;y++)for(let x=0;x<n;x++)K.push({x,y,k:Math.floor(rand(0,4)),c:Math.floor(rand(0,4)),r:Math.floor(rand(0,4)),o:(x+y)%3});canvas((g,t)=>{const b=t/v.beat;for(const p of K){const q=b+p.o/3,i=Math.floor(q),f=q-i,e=f<.55?1-(1-f/.55)**4:1,rot=(p.r+i-1+e)*Math.PI/2,h=s/2;g.save();g.translate((p.x+.5)*s,(p.y+.5)*s);g.fillStyle=C[(p.c+(i%2?p.o:0))%4];g.rotate(rot);const z=clamp((t-(p.x+p.y)*.05)/.4);g.scale(z,z);g.beginPath();if(p.k===0){g.moveTo(-h,-h);g.arc(-h,-h,s,0,Math.PI/2)}else if(p.k===1)g.arc(0,0,h*(.5+.32*e*(i%2)+.32*(1-e)*((i+1)%2)),0,7);else if(p.k===2){g.arc(0,-h,h,0,Math.PI);g.moveTo(h,h);g.arc(0,h,h,0,Math.PI,true)}else g.rect(-h*.62,-h*.62,h*1.24,h*1.24);g.fill();g.restore()}})
+
+=== move-path | Paper plane | Movement, Hand drawn | 4 | over
+A paper plane flies a loop over the film and leaves a dashed trail.
+- ink: color = #ffffff
+- trail: color = #ffe27a
+--html
+<svg><g class="d"></g><g class="p"><path d="M-40-22L46 0-40 22-26 0z"/><path d="M-26 0L46 0-40 22z" fill="#000" fill-opacity=".22"/></g></svg>
+--css
+svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.p path:first-child{fill:var(--ink)}
+--js
+const d=`M${-.08*W},${.78*H}C${.2*W},${.8*H} ${.42*W},${.62*H} ${.5*W},${.42*H}C${.58*W},${.2*H} ${.4*W},${.1*H} ${.38*W},${.32*H}C${.36*W},${.56*H} ${.7*W},${.6*H} ${1.1*W},${.14*H}`,b=svg('path',{d,fill:'none',stroke:v.trail,'stroke-width':.6*u,'stroke-dasharray':`${1.8*u} ${1.8*u}`,'stroke-linecap':'round'},$('.d')),L=b.getTotalLength(),m=svg('path',{d,fill:'none',stroke:'#fff','stroke-width':3*u},svg('mask',{id:'tr',maskUnits:'userSpaceOnUse',x:-W,y:-H,width:3*W,height:3*H},$('svg')));b.setAttribute('mask','url(#tr)');m.setAttribute('stroke-dasharray',`${L} ${L}`)
+frame(t=>{const x=clamp(t/(D*.86)),e=x<.5?2*x*x:1-(-2*x+2)**2/2,a=b.getPointAtLength(L*e),c=b.getPointAtLength(Math.min(L,L*e+2)),o=b.getPointAtLength(Math.max(0,L*e-2));m.setAttribute('stroke-dashoffset',L*(1-e));$('.p').setAttribute('transform',`translate(${a.x},${a.y}) rotate(${Math.atan2(c.y-o.y,c.x-o.x)*57.296}) scale(${u*.12})`);$('.d').style.opacity=clamp((D-t)/.5)})
+
+=== cube-pictures | Cube of pictures | 3D, Pictures | 7 | three
+A cube turns in space with a picture on each side.
+- one: picture =
+- two: picture =
+- three: picture =
+- four: picture =
+- back: color = #1c2030
+--js
+const g=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});g.setPixelRatio(Math.min(2,devicePixelRatio));g.setSize(W,H);root.append(g.domElement);const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(W>H?34:52,W/H,.1,100);c.position.set(0,.9,W>H?6.4:7);c.lookAt(0,0,0)
+const col=[['#ffb36b','#7a2ea0'],['#8be0ff','#152a6b'],['#d8f39a','#0b4f4a'],['#ffe29a','#8a3b12'],['#e6c8ff','#3b1d8f'],['#ffd1dc','#7a1f4a']],P=[v.one,v.two,v.three,v.four],side=i=>{const x=document.createElement('canvas');x.width=x.height=1024;const q=x.getContext('2d'),r=q.createLinearGradient(0,0,1024,1024);r.addColorStop(0,col[i][0]);r.addColorStop(1,col[i][1]);q.fillStyle=r;q.fillRect(0,0,1024,1024);const t=new THREE.CanvasTexture(x);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(P[i]){const im=new Image();im.onload=()=>{const k=Math.max(1024/im.width,1024/im.height);q.drawImage(im,(1024-im.width*k)/2,(1024-im.height*k)/2,im.width*k,im.height*k);t.needsUpdate=true;draw(now)};im.src=P[i]}return new THREE.MeshStandardMaterial({map:t,roughness:.55})}
+const m=new THREE.Mesh(new THREE.BoxGeometry(2.3,2.3,2.3),[1,3,4,5,0,2].map(side));s.add(m);const l=new THREE.DirectionalLight('#fff',2.6);l.position.set(3,4,6);s.add(l,new THREE.AmbientLight('#fff',1.5));let now=0;const draw=t=>{now=t;const e=1-(1-clamp(t/1.1))**4;m.scale.setScalar(Math.max(.001,e));m.rotation.y=-.5+t/D*Math.PI*2-2.6*(1-e);m.rotation.x=.12*Math.sin(t*.8);m.position.y=.06*Math.sin(t*1.6);g.render(s,c)};frame(draw)
+
+=== title-solid | Solid letters | 3D, Titles | 5
+Thick letters stand in space and turn slowly in the light.
+- title: text = DEEP
+- ink: color = #ffd166
+- side: color = #c2410c
+- back: color = #241a3a
+--html
+<div class="s" data-check="off"><div class="r"></div></div>
+--css
+.s{position:absolute;inset:0;display:grid;place-items:center;perspective:130u}.r{position:relative;transform-style:preserve-3d;font:900 26u/1 Inter;letter-spacing:-.03em;white-space:nowrap}.r b{display:block}.r b+b{position:absolute;inset:0}
+--js
+const r=$('.r'),n=22;for(let i=0;i<n;i++){const b=el('b','',r,v.title);b.style.transform=`translateZ(${(i-n/2)*.32*u}px)`;b.style.color=i===n-1?v.ink:`color-mix(in srgb,${v.side} ${60+40*i/n}%,#000)`}const k=Math.min(1,W*.8/r.offsetWidth);r.style.fontSize=26*u*k+'px'
+tl.fromTo(r,{rotationY:-75,rotationX:18,scale:.5,opacity:0},{rotationY:-24,rotationX:8,scale:1,opacity:1,duration:1.1,ease:'expo.out'},0).to(r,{rotationY:26,rotationX:-6,duration:D-1.1,ease:'sine.inOut'},1.1)
+
+=== cards-3d | Cards in space | 3D, Pictures | 7
+Cards with a picture and a name come from the depth and turn around a middle.
+- rows: lines = Record\nEdit\nColor\nMix\nPublish\nShare
+- one: picture =
+- two: picture =
+- three: picture =
+- ink: color = #ffffff
+- back: color = #10212b
+--html
+<div class="s" data-check="off"><div class="r"></div></div>
+--css
+.s{position:absolute;inset:0;display:grid;place-items:center;perspective:150u}.r{position:relative;width:46u;height:58u;transform-style:preserve-3d}.r div{position:absolute;inset:0;border-radius:2.4u;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:2.4u;font:800 4.4u/1.1 Inter;letter-spacing:-.02em;backface-visibility:hidden;text-shadow:0 .2u 1u rgb(0 0 0/.5)}
+--js
+const l=String(v.rows).split('\n').filter(Boolean),n=l.length,R=Math.max(44,46/2/Math.tan(Math.PI/n)+5)*u,r=$('.r'),P=[v.one,v.two,v.three];for(const back of[1,0])l.forEach((x,i)=>{const d=el('div','',r,back?'':x);d.style.backgroundImage=picture(P[i]||'',i);d.style.transform=`rotateY(${i*360/n+(back?180:0)}deg) translateZ(${(back?-1:1)*R}px)`;if(back)d.style.filter='brightness(.45)'})
+tl.fromTo(r,{z:-300*u,rotationY:-200,rotationX:-10},{z:-R*(W>H?1:1.15),rotationY:0,duration:1.6,ease:'expo.out'},0).to(r,{rotationY:-360*(n-1)/n,duration:D-1.7,ease:'none'},1.6)
+
+=== globe-3d | Turning globe | 3D, Charts and maps | 7
+A globe of dots turns, and arcs of light jump between places. Each line: latitude, longitude.
+- places: lines = 40.7, -74\n51.5, -0.1\n1.3, 103.8\n-33.9, 151.2\n35.7, 139.7
+- ink: color = #7cc6ff
+- accent: color = #ffb84d
+- back: color = #060d1c
+--js
+const R=Math.min(W,H)*.39,N=1700,S=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r,y,Math.sin(a)*r]}),at=(la,lo)=>{const a=la/57.296,b=lo/57.296;return[Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)]},P=rows(v.places).map(r=>at(+r[0],+r[1])),mix=(a,b,t)=>{const w=Math.acos(clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1))||1e-6,s=Math.sin(w),k=Math.sin((1-t)*w)/s,m=Math.sin(t*w)/s;return a.map((x,i)=>x*k+b[i]*m)}
+canvas((g,t)=>{const y=-.5+t*.5,z=.38,e=1-(1-clamp(t/1.2))**4,T=(p,h=1)=>{const x=p[0]*Math.cos(y)+p[2]*Math.sin(y),q=-p[0]*Math.sin(y)+p[2]*Math.cos(y),b=p[1]*Math.cos(z)-q*Math.sin(z),d=p[1]*Math.sin(z)+q*Math.cos(z);return[W/2+x*R*h*e,H/2-b*R*h*e,d]};const s=g.createRadialGradient(W/2-R*.3,H/2-R*.35,0,W/2,H/2,R*1.25);s.addColorStop(0,v.ink);s.addColorStop(.78,'transparent');g.globalAlpha=.2;g.fillStyle=s;g.beginPath();g.arc(W/2,H/2,R*1.25*e,0,7);g.fill()
+g.fillStyle=v.ink;for(const p of S){const[a,b,d]=T(p);g.globalAlpha=d>0?.25+.75*d:.09;g.beginPath();g.arc(a,b,(d>0?.2+.2*d:.16)*u,0,7);g.fill()}g.lineCap='round';P.forEach((p,i)=>{const[a,b,d]=T(p),n=P[(i+1)%P.length],c=clamp((t-.9-i*.75)/1.1);if(d>0){g.globalAlpha=1;g.fillStyle=v.accent;g.beginPath();g.arc(a,b,.85*u*clamp((t-.5-i*.5)/.3),0,7);g.fill()}if(!c)return;g.strokeStyle=v.accent;g.lineWidth=.4*u;let was=null;for(let k=0;k<=50*c;k++){const q=k/50,w=T(mix(p,n,q),1+.32*Math.sin(q*Math.PI));if(was){g.globalAlpha=w[2]>-.1?.95:.12;g.beginPath();g.moveTo(was[0],was[1]);g.lineTo(w[0],w[1]);g.stroke()}was=w}})})

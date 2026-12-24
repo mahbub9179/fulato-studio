@@ -1,0 +1,186 @@
+=== chart-bars | Bar chart | Charts and maps | 5
+Bars grow from the ground with their values counting on top; the highest one is colored.
+- title: text = Visitors per day
+- rows: lines = Mon, 320\nTue, 410\nWed, 380\nThu, 560\nFri, 720\nSat, 940
+- after: text =
+- ink: color = #1b2230
+- accent: color = #ff6b35
+- bar: color = #c9cfda
+- back: color = #f5f6f8
+--html
+<div class="c"><h2 data-v="title"></h2><div class="b"></div></div>
+--css
+.c{position:absolute;inset:9% 9% 8%;display:flex;flex-direction:column}h2{font:700 5u/1.2 Inter;margin:0 0 3u;letter-spacing:-.02em}
+.b{flex:1;display:flex;gap:2.4%;align-items:stretch}.b div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;min-width:0}.b i{background:var(--bar);border-radius:1u 1u 0 0;transform-origin:50% 100%}.b .on i{background:var(--accent)}.b b{font:700 3.2u/1.6 Inter;font-variant-numeric:tabular-nums}.b span{font:500 2.7u/2 Inter;border-top:.25u solid var(--ink);opacity:.85;white-space:nowrap}
+--js
+const l=rows(v.rows),max=Math.max(...l.map(r=>+r[1]||0)),room=$('.b').offsetHeight-11*u
+tl.from('h2',{opacity:0,y:2*u,duration:.5,ease:'power2.out'},.05)
+l.forEach((r,i)=>{const d=el('div',r[1]===max?'on':'',$('.b')),n=el('b','',d),b=el('i','',d);el('span','',d,r[0]);b.style.height=Math.max(1,room*r[1]/max)+'px'
+const t=.3+i*.1;tl.from(b,{scaleY:0,duration:.9,ease:'expo.out'},t).from(n,{y:room*r[1]/max,duration:.9,ease:'expo.out'},t);count(n,r[1],t,.9,{after:v.after,ease:'expo.out'})})
+
+=== chart-ranking | Ranking | Charts and maps | 5
+Horizontal bars from the largest to the smallest, each with its name and value.
+- title: text = Most watched
+- rows: lines = Documentaries, 48\nComedy, 35\nMusic, 29\nSport, 22\nNews, 14
+- after: text = %
+- ink: color = #f3f1ea
+- accent: color = #7ee081
+- back: color = #14231c
+--html
+<div class="c"><h2 data-v="title"></h2><div class="l"></div></div>
+--css
+.c{position:absolute;left:9%;right:9%;top:50%;translate:0 -50%}h2{font:700 5.4u/1.2 Inter;margin:0 0 4u;letter-spacing:-.02em}.l{display:grid;gap:2.4u}.l div{display:grid;grid-template-columns:1fr auto;font:600 3.2u/1.3 Inter;row-gap:.8u}.l b{font-variant-numeric:tabular-nums}.l i{grid-column:1/-1;height:2.4u;border-radius:1.2u;background:color-mix(in srgb,var(--accent) 80%,var(--back));transform-origin:0 0}.l div:first-child i{background:var(--accent)}
+--js
+const l=rows(v.rows).sort((a,b)=>b[1]-a[1]),max=l[0][1];tl.from('h2',{opacity:0,x:-3*u,duration:.5,ease:'power2.out'},.05)
+l.forEach((r,i)=>{const d=el('div','',$('.l'));el('span','',d,r[0]);const n=el('b','',d),b=el('i','',d);b.style.width=r[1]/max*100+'%';const t=.25+i*.13;tl.from([d.children[0],n],{opacity:0,duration:.35},t).from(b,{scaleX:0,duration:1,ease:'expo.out'},t);count(n,r[1],t,1,{after:v.after})})
+
+=== chart-line | Line chart | Charts and maps | 5
+A line draws itself from left to right with a soft area under it and the last value in a bubble.
+- title: text = Subscribers
+- rows: lines = Jan, 12\nFeb, 18\nMar, 16\nApr, 27\nMay, 34\nJun, 52
+- after: text = k
+- ink: color = #eef2ff
+- accent: color = #5b8cff
+- back: color = #0e1426
+--html
+<div class="c"><h2 data-v="title"></h2><div class="p"><svg></svg><b class="tip"></b></div></div>
+--css
+.c{position:absolute;inset:9% 9% 7%;display:flex;flex-direction:column}h2{font:700 5u/1.2 Inter;margin:0 0 2u;letter-spacing:-.02em}.p{flex:1;position:relative}svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}text{font:500 2.5u Inter;fill:var(--ink);opacity:.8}.tip{position:absolute;translate:-50% -170%;background:var(--accent);color:#fff;font:700 3.2u/1 Inter;padding:1.3u 1.8u;border-radius:1.2u;white-space:nowrap}
+--js
+const l=rows(v.rows),s=$('svg'),w=s.clientWidth,h=s.clientHeight-6*u,max=Math.max(...l.map(r=>r[1]))*1.18,pt=l.map((r,i)=>[4*u+i*(w-8*u)/(l.length-1),h-h*r[1]/max])
+for(let i=0;i<4;i++)svg('line',{x1:0,x2:w,y1:h-h*i/3.4,y2:h-h*i/3.4,stroke:'currentColor','stroke-opacity':i?.13:.5,'stroke-width':.2*u},s)
+let d=`M${pt[0]}`;for(let i=1;i<pt.length;i++){const a=pt[i-1],b=pt[i],m=(b[0]-a[0])*.42;d+=`C${a[0]+m},${a[1]} ${b[0]-m},${b[1]} ${b[0]},${b[1]}`}
+const g=svg('linearGradient',{id:'fillup',x1:0,y1:0,x2:0,y2:1},s);svg('stop',{offset:0,'stop-color':v.accent,'stop-opacity':.5},g);svg('stop',{offset:1,'stop-color':v.accent,'stop-opacity':0},g)
+const area=svg('path',{d:d+`L${pt.at(-1)[0]},${h}L${pt[0][0]},${h}Z`,fill:'url(#fillup)'},s),line=svg('path',{d,fill:'none',stroke:v.accent,'stroke-width':.9*u,'stroke-linecap':'round'},s)
+l.forEach((r,i)=>{const t=svg('text',{x:pt[i][0],y:h+4.6*u,'text-anchor':'middle'},s);t.textContent=r[0];tl.from(t,{opacity:0,duration:.3},.2+i*1.3/l.length)})
+const dot=svg('circle',{cx:pt.at(-1)[0],cy:pt.at(-1)[1],r:1.3*u,fill:'#fff',stroke:v.accent,'stroke-width':.7*u},s),tip=$('.tip');tip.style.left=Math.min(pt.at(-1)[0],w-5*u)+'px';tip.style.top=pt.at(-1)[1]+'px'
+tl.from('h2',{opacity:0,y:2*u,duration:.5},.05).from(line,{drawSVG:'0% 0%',duration:1.7,ease:'power2.inOut'},.3).from(area,{opacity:0,duration:.8},1.4).from(dot,{scale:0,transformOrigin:'50% 50%',duration:.4,ease:'back.out(2.5)'},1.9).from(tip,{opacity:0,y:2*u,duration:.4,ease:'power2.out'},2)
+count(tip,l.at(-1)[1],1.95,.7,{after:v.after})
+
+=== chart-ring | Ring chart | Charts and maps | 5
+Parts of a whole as a ring that closes, with names and shares beside it.
+- title: text = Where time goes
+- rows: lines = Editing, 46, #ff5d5d\nFilming, 28, #ffc145\nPlanning, 16, #35c5b1\nMusic, 10, #6a7bff
+- ink: color = #20242c
+- back: color = #ffffff
+--html
+<div class="c"><div class="r"><svg viewBox="-50 -50 100 100"></svg><b data-v="title"></b></div><ul></ul></div>
+--css
+.c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8u}:scope .tall .c{flex-direction:column}.r{position:relative;width:58u;height:58u}svg{width:100%;height:100%;rotate:-90deg}.r b{position:absolute;inset:25%;display:grid;place-items:center;text-align:center;font:700 4u/1.2 Inter}ul{list-style:none;margin:0;padding:0;display:grid;gap:2.4u}li{display:flex;align-items:center;gap:1.8u;font:500 3.4u/1.2 Inter}li i{width:2.6u;height:2.6u;border-radius:.8u}li b{min-width:9u;font-weight:800;font-variant-numeric:tabular-nums}
+--js
+const l=rows(v.rows),sum=l.reduce((a,r)=>a+r[1],0),C=2*Math.PI*40,col=['#ff5d5d','#ffc145','#35c5b1','#6a7bff','#c76bff','#ff8fb1'];let at=0
+l.forEach((r,i)=>{const c=r[2]||col[i%6],len=C*r[1]/sum,o={n:0},a=at,p=svg('circle',{r:40,fill:'none',stroke:c,'stroke-width':13,'stroke-dashoffset':-a},$('svg')),put=()=>p.setAttribute('stroke-dasharray',`${Math.max(0,len*o.n-.8)} ${C}`);put();const t=.2+1.5*at/C;tl.to(o,{n:1,duration:1.5*len/C,ease:'none',onUpdate:put},t);at+=len
+const li=el('li','',$('ul')),d=el('i','',li),n=el('b','',li);d.style.background=c;el('span','',li,r[0]);tl.from(li,{opacity:0,x:3*u,duration:.45,ease:'power2.out'},t+.1);count(n,Math.round(r[1]/sum*100),t+.1,.7,{after:'%'})})
+tl.from('.r b',{opacity:0,scale:.8,duration:.5,ease:'back.out(1.6)'},.9)
+
+=== chart-compare | Two sides compared | Charts and maps, Titles | 5
+Before and after, or one against the other, with bars that push from the middle.
+- left: text = Before
+- leftvalue: number = 34
+- right: text = After
+- rightvalue: number = 81
+- after: text = min
+- ink: color = #ffffff
+- a: color = #5a6275
+- b: color = #ff4f6d
+- back: color = #181b24
+--html
+<div class="x a"><b></b><span data-v="left"></span></div><div class="x b"><b></b><span data-v="right"></span></div>
+--css
+.x{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.a{left:0;background:var(--a)}.b{right:0;background:var(--b)}.x b{font:900 12u/1 Inter;letter-spacing:-.05em;font-variant-numeric:tabular-nums;white-space:nowrap}.x span{font:600 3.8u/1.8 Inter;white-space:nowrap}
+:scope .tall .x{left:0;right:0;width:100%;top:auto;bottom:auto}:scope .tall .a{top:0}:scope .tall .b{bottom:0}
+--js
+const p=Math.min(.72,Math.max(.28,v.leftvalue/(v.leftvalue+v.rightvalue))),k=H>W*1.1?'height':'width',a=$('.a'),b=$('.b')
+tl.fromTo(a,{[k]:'0%'},{[k]:'50%',duration:.7,ease:'expo.out'},0).fromTo(b,{[k]:'0%'},{[k]:'50%',duration:.7,ease:'expo.out'},.1).to(a,{[k]:p*100+'%',duration:1.1,ease:'power3.inOut'},1.1).to(b,{[k]:100-p*100+'%',duration:1.1,ease:'power3.inOut'},1.1)
+count($('.a b'),v.leftvalue,.4,1.5,{after:v.after&&' '+v.after});count($('.b b'),v.rightvalue,.5,1.7,{after:v.after&&' '+v.after});tl.from('.x span',{opacity:0,y:2*u,stagger:.1,duration:.4},.6)
+
+=== chart-counters | Three numbers | Charts and maps | 4.5
+Three facts side by side, each counting up over a thin line.
+- rows: lines = 128, countries\n4.9, average rating\n12000, films made
+- ink: color = #fff7ec
+- accent: color = #ffb35c
+- back: color = #33204a
+--html
+<div class="c"></div>
+--css
+.c{position:absolute;left:7%;right:7%;top:50%;translate:0 -50%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5u}:scope .tall .c{grid-auto-flow:row;gap:7u}.c b{display:block;font:800 13u/1 Inter;letter-spacing:-.05em;color:var(--accent);font-variant-numeric:tabular-nums}.c i{display:block;height:.25u;background:var(--ink);opacity:.5;margin:2.4u 0 1.8u;transform-origin:0 0}.c span{font:500 3u/1.3 Inter}
+--js
+rows(v.rows).slice(0,4).forEach((r,i)=>{const d=el('div','',$('.c')),b=el('b','',d);const ln=el('i','',d),s=el('span','',d,r[1]||''),t=.1+i*.25;tl.from(b,{opacity:0,y:3*u,duration:.5,ease:'power3.out'},t).from(ln,{scaleX:0,duration:.8,ease:'expo.out'},t+.2).from(s,{opacity:0,duration:.5},t+.4);count(b,+r[0],t,1.5);if(b.offsetWidth>d.offsetWidth)b.style.fontSize=13*u*d.offsetWidth/b.offsetWidth+'px'})
+
+=== chart-steps | Timeline of steps | Charts and maps | 6
+Points on a line light up one after the other, each with a date and what happened.
+- rows: lines = 2019 | First film\n2021 | A small team\n2023 | One million views\n2025 | A studio of our own
+- ink: color = #18222d
+- accent: color = #0b7a75
+- back: color = #e6efe9
+--html
+<div class="c"><i class="l"></i></div>
+--css
+.c{position:absolute;left:8%;right:8%;top:50%;translate:0 -50%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3u}.l{position:absolute;left:0;right:0;top:9.1u;height:.5u;background:var(--accent);transform-origin:0 0}.c div{position:relative}.c b{display:block;font:800 4.6u/1.2 Inter;height:7.4u}.c em{display:block;width:3.9u;height:3.9u;border-radius:50%;background:var(--back);border:.8u solid var(--accent)}.c span{display:block;font:500 3u/1.35 Inter;margin-top:2.4u}
+:scope .tall .c{grid-auto-flow:row;gap:6u;left:12%}:scope .tall .l{left:1.7u;right:auto;top:1u;bottom:4u;width:.5u;height:auto;transform-origin:0 0}:scope .tall .c div{padding-left:8u}:scope .tall .c em{position:absolute;left:0;top:.8u}:scope .tall .c b{height:auto}:scope .tall .c span{margin-top:.8u}
+--js
+const l=rows(v.rows),each=Math.min(1,(D-1.6)/l.length),tall=H>W*1.1;tl.from('.l',{[tall?'scaleY':'scaleX']:0,duration:each*l.length,ease:'none'},.2)
+l.forEach((r,i)=>{const d=el('div','',$('.c'));const b=el('b','',d,String(r[0])),e=el('em','',d),s=el('span','',d,String(r[1]??'')),t=.25+i*each;tl.from(e,{scale:0,duration:.45,ease:'back.out(2.4)'},t).to(e,{backgroundColor:v.accent,duration:.25},t+.15).from(b,{opacity:0,y:2*u,duration:.4,ease:'power2.out'},t+.05).from(s,{opacity:0,y:-1.5*u,duration:.4,ease:'power2.out'},t+.15)})
+
+=== map-route | Route on a map | Charts and maps | 6
+A dotted world of land; a line flies from one place to another and marks both. Places are given as latitude, longitude, name.
+- from: text = 51.5, -0.1, London
+- to: text = 35.7, 139.7, Tokyo
+- ink: color = #ffffff
+- land: color = #3f5878
+- accent: color = #ffb703
+- back: color = #0b1a2c
+--html
+<div class="z"></div><div class="lab"><b class="a"></b><b class="b"></b></div>
+--css
+.z,.lab{position:absolute;inset:0}.lab b{position:absolute;font:700 3.6u/1 Inter;background:rgb(0 0 0/.55);padding:1.1u 1.6u;border-radius:1u;translate:-50% 3u;white-space:nowrap}
+--js
+// a coarse map of the land made for the studio: for every 10 degrees north to south, the stretches of land in degrees west to east
+const LAND=[[80,-60,-20],[70,-160,-130],[70,-125,-65],[70,-55,-22],[70,15,30],[70,55,180],[60,-165,-95],[60,-80,-65],[60,-48,-43],[60,5,180],[50,-128,-56],[50,-10,-2],[50,0,142],[50,155,160],[40,-124,-74],[40,-9,0],[40,8,28],[40,30,125],[40,138,142],[30,-116,-81],[30,-10,35],[30,36,50],[30,52,122],[30,130,133],[20,-106,-97],[20,-90,-87],[20,-80,-76],[20,-17,38],[20,42,58],[20,73,87],[20,94,110],[10,-86,-62],[10,-15,50],[10,76,79],[10,99,100],[10,104,108],[10,122,126],[0,-80,-50],[0,9,43],[0,99,103],[0,110,118],[0,120,122],[0,131,140],[-10,-78,-36],[-10,13,40],[-10,121,125],[-10,142,150],[-20,-70,-40],[-20,12,35],[-20,44,49],[-20,118,148],[-30,-71,-50],[-30,16,31],[-30,115,153],[-40,-73,-62],[-40,145,148],[-40,172,177],[-50,-75,-68],[-80,-150,-60],[-80,0,160]]
+const on=(la,lo)=>{const r=Math.round(la/10)*10,f=.5+.5*noiseOf(la,lo);return LAND.some(([y,a,b])=>y===r&&lo>=a-4*f&&lo<=b+4*f)},noiseOf=(a,b)=>{const x=Math.sin(a*12.9+b*78.2)*43758.5;return x-Math.floor(x)}
+const P=s=>{const m=String(s).split(',');return{la:+m[0],lo:+m[1],name:m.slice(2).join(',').trim()}},A=P(v.from),B=P(v.to),K=Math.max(W/360,H/170)
+const flat=p=>[(p.lo+180)*K,(85-p.la)*K],a=flat(A),b=flat(B),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],far=Math.hypot(b[0]-a[0],b[1]-a[1]),zoom=Math.min(3.2,Math.max(1,Math.min(W*.62/Math.max(1,Math.abs(a[0]-b[0])),H*.5/Math.max(1,Math.abs(a[1]-b[1])))))
+const top=[mid[0],mid[1]-far*.34],q=(t)=>[(1-t)**2*a[0]+2*t*(1-t)*top[0]+t*t*b[0],(1-t)**2*a[1]+2*t*(1-t)*top[1]+t*t*b[1]],dots=[];for(let la=83;la>-60;la-=2.5)for(let lo=-180;lo<180;lo+=2.5)if(on(la,lo))dots.push(flat({la,lo}))
+$('.a').textContent=A.name;$('.b').textContent=B.name
+const ease=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,go=Math.min(2.6,D*.45)
+canvas((g,t)=>{const z=1+(zoom-1)*ease(clamp(t/1.4)),cx=W/2+(mid[0]-W/2)*ease(clamp(t/1.4)),cy=H/2+(mid[1]-far*.06-H/2)*ease(clamp(t/1.4)),S=p=>[(p[0]-cx)*z+W/2,(p[1]-cy)*z+H/2]
+g.fillStyle=v.land;for(const d of dots){const[x,y]=S(d);if(x<-9||y<-9||x>W+9||y>H+9)continue;g.beginPath();g.arc(x,y,K*z*.85,0,7);g.fill()}
+const n=ease(clamp((t-1.3)/go));if(t>1.2){g.strokeStyle=v.accent;g.lineWidth=.55*u;g.lineCap='round';g.beginPath();for(let i=0;i<=60*n;i++){const[x,y]=S(q(i/60));i?g.lineTo(x,y):g.moveTo(x,y)}const e=S(q(n));g.lineTo(...e);g.stroke()
+for(const[p,s]of[[a,1.1],[b,1.3+go*.93]]){const r=clamp((t-s)/.35);if(r>0){const[x,y]=S(p),w=((t-s)*.7)%1;g.fillStyle=v.accent;g.beginPath();g.arc(x,y,1.3*u*r,0,7);g.fill();g.globalAlpha=1-w;g.lineWidth=.3*u;g.beginPath();g.arc(x,y,(1.3+4*w)*u,0,7);g.stroke();g.globalAlpha=1}}
+if(n<1){g.fillStyle='#fff';g.beginPath();g.arc(...e,1*u,0,7);g.fill()}}
+for(const[s,p]of[['.a',a],['.b',b]]){const[x,y]=S(p),h=$(s);h.style.left=clamp(x,12*u,W-12*u)+'px';h.style.top=clamp(y,0,H-12*u)+'px'}},'fill')
+root.append($('.lab'));tl.from('.a',{opacity:0,duration:.3},1.2).from('.b',{opacity:0,duration:.3},1.4+go*.93)
+
+=== chart-stars | Rating | Charts and maps, Phones and social | 4
+Stars fill up to a score, with the number and where it comes from.
+- score: number(0..5) = 4.8
+- from: text = 2,314 reviews
+- ink: color = #22252b
+- accent: color = #ffb400
+- back: color = #fffaf0
+--html
+<div class="c"><b></b><div class="s"></div><span data-v="from"></span></div>
+--css
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4u}.c>b{font:800 19u/1 Inter;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.s{display:flex;gap:1.2u}.s svg{width:10u;height:10u}.c span{font:500 3.4u/1.4 Inter}
+--js
+const P='M50 5l13.8 28.5 31.2 4.3-22.7 21.8 5.6 31.1L50 75.8 22.1 90.7l5.6-31.1L5 37.8l31.2-4.3z';count($('.c>b'),+v.score,.1,1.6,{digits:1})
+for(let i=0;i<5;i++){const s=svg('svg',{viewBox:'0 0 100 100'},$('.s')),c=svg('clipPath',{id:'st'+i},s),r=svg('rect',{x:0,y:0,width:100,height:100},c);svg('path',{d:P,fill:'currentColor','fill-opacity':.15},s);svg('path',{d:P,fill:v.accent,'clip-path':`url(#st${i})`},s)
+const part=clamp(v.score-i);tl.from(s,{scale:0,rotation:-40,duration:.45,ease:'back.out(2)'},.1+i*.08).fromTo(r,{attr:{width:0}},{attr:{width:100*part},duration:.3,ease:'none'},.4+i*.24)}
+tl.from('.c span',{opacity:0,y:2*u,duration:.5},1.5)
+
+=== chart-progress | Goal bar | Charts and maps, Overlays | 4 | over
+A slim bar that fills towards a goal, for the top or bottom of a film.
+- label: text = Raised so far
+- value: number = 7400
+- goal: number = 10000
+- before: text = $
+- place: number(5..92) = 88
+- ink: color = #ffffff
+- accent: color = #36d399
+- leave: yes = yes
+--html
+<div class="c"><div class="t"><span data-v="label"></span><b></b></div><div class="b"><i></i></div></div>
+--css
+.c{position:absolute;left:8%;right:8%;top:calc(var(--place)*1%);translate:0 -50%}.t{display:flex;justify-content:space-between;font:600 3u/1.7 Inter;text-shadow:0 .2u 1u rgb(0 0 0/.7)}.t b{font-variant-numeric:tabular-nums}.b{height:2u;border-radius:1u;background:rgb(255 255 255/.28);overflow:hidden}.b i{display:block;height:100%;border-radius:1u;background:var(--accent)}
+--js
+const p=clamp(v.value/v.goal)*100;tl.from('.c',{opacity:0,y:3*u,duration:.45,ease:'power2.out'},.05).fromTo('.b i',{width:'0%'},{width:p+'%',duration:1.7,ease:'power3.out'},.35);count($('.t b'),v.value,.35,1.7,{before:v.before,after:' / '+(v.before||'')+num(v.goal)});leave('.c')

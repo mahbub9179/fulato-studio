@@ -28,7 +28,8 @@ import numpy as np
 
 from .browser import NO_WINDOW, Browser, BrowserError, Page, kill
 
-CLOCK = (Path(__file__).with_name("clock.js")).read_text(encoding="utf-8") + "\n;" + Path(__file__).with_name("mount.js").read_text(encoding="utf-8")  # the clock, and pages inside a page
+CLOCK = "\n;".join(Path(__file__).with_name(f"{n}.js").read_text(encoding="utf-8") for n in ("clock", "mount", "kit"))  # the clock, pages inside a page, and what blocks are made with
+FONTS = Path(__file__).resolve().parents[1] / "fonts"
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
         ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".wasm": "application/wasm", ".hdr": "application/octet-stream"}
 MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
@@ -700,7 +701,7 @@ def serve(job: Job) -> ThreadingHTTPServer:
                     return self.answer(200, frame(job, f, int(rest[2])), "application/octet-stream") if f else self.answer(404)
                 if hasattr(job, "play") and (got := self.player(rest)):
                     return got
-                p = job.file("/".join(rest))
+                p = job.file("/".join(rest)) if rest[0] != "_fonts" else f if (f := FONTS / Path(rest[-1]).name).is_file() else None
                 if not p or p.suffix.lower() in MEDIA:
                     return self.answer(404)
                 self.answer(200, p.read_bytes(), MIME.get(p.suffix.lower(), "application/octet-stream"))

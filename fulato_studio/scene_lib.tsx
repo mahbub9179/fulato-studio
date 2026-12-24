@@ -193,13 +193,13 @@ export { useId }
 export function show(Scene: React.ComponentType<any>) {
   const root = document.querySelector<HTMLElement>('[data-composition-id]')!, n = (k: string, d: number) => Number(root.getAttribute(`data-${k}`)) || d
   const fps = n('fps', 30), film = { width: n('width', 1920), height: n('height', 1080), fps, durationInFrames: Math.round(n('duration', 1) * fps) }
-  const values = (window as any).__hyperframes?.getVariables?.() || {}
+  const values = (window as any).fulatoScene?.getVariables?.() || {}
   const r = createRoot(document.getElementById('react') || root.appendChild(Object.assign(document.createElement('div'), { id: 'react' })))
   let was = -1
   const draw = (t: number) => { const f = Math.min(film.durationInFrames - 1, Math.round(t * fps)); if (f === was) return; was = f; flushSync(() => r.render(<Size.Provider value={film}><Clock.Provider value={f}><Scene {...values} /></Clock.Provider></Size.Provider>)) }
   draw(0)
   const clock = { get t() { return Math.max(0, was) / fps }, set t(v: number) { draw(v) } }, w = window as any
-  const tl = w.gsap.timeline({ paused: true })
+  const tl = w.motion.timeline({ paused: true })
   tl.fromTo(clock, { t: 0 }, { t: film.durationInFrames / fps, duration: film.durationInFrames / fps, ease: 'none' })
   w.__timelines = w.__timelines || {}
   w.__timelines[root.getAttribute('data-composition-id')!] = tl

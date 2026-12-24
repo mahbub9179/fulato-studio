@@ -1,0 +1,206 @@
+=== wipe-bars | Bars across | Transitions | 1.4 | over
+Slanted bars close over the picture one after the other and open again. Put the cut under its middle.
+- a: color = #ff5a36
+- b: color = #14161c
+- bars: number(2..12) = 6
+--js
+for(let i=0;i<v.bars;i++){const e=el('i','');Object.assign(e.style,{position:'absolute',left:'-30%',width:'160%',top:i*100/v.bars-.3+'%',height:100/v.bars+.6+'%',background:i%2?v.a:v.b});const t=i*.035;tl.fromTo(e,{xPercent:-112},{xPercent:0,duration:D*.38,ease:'expo.inOut'},t).to(e,{xPercent:112,duration:D*.38,ease:'expo.inOut'},D*.5+t*.8)}
+
+=== wipe-circle | Circle closes | Transitions | 1.2 | over
+A ring of color closes from the edges to the middle and opens again from there.
+- a: color = #1f2a44
+- b: color = #ffcc33
+--js
+const R=Math.hypot(W,H)/2,e=x=>x<.5?4*x**3:1-(-2*x+2)**3/2;canvas((g,t)=>{const m=D/2,close=e(clamp(t/(m*.92))),open=e(clamp((t-m)/(m*.92)));for(const[c,k]of[[v.b,0],[v.a,.16]]){const ri=t<m?R*1.05*(1-clamp(close*(1.16)-k)):R*1.05*clamp(open*1.16-(.16-k));if(ri>=R*1.04)continue;g.fillStyle=c;g.beginPath();g.rect(-2,-2,W+4,H+4);if(ri>0){g.moveTo(W/2+ri,H/2);g.arc(W/2,H/2,ri,0,6.2832)};g.fill('evenodd')}})
+
+=== wipe-ink | Ink spreads | Transitions, Reveals | 1.6 | over
+Rough blots of ink grow until they cover everything, then they dry away.
+- ink: color = #101014
+--js
+shader(`vec4 color(vec2 p,float s){float t=s/DUR;vec2 q=p*vec2(wide,1.);float n=cloud(q*3.2)+.35*cloud(q*11.);float k=t<.5?t*2.:(1.-t)*2.;float lim=mix(-.15,1.5,clamp(k/.84,0.,1.));float m=1.-smoothstep(lim-.07,lim,n);return vec4(a,m);}`.replace('DUR',D.toFixed(3)),[v.ink])
+--css
+canvas{image-rendering:auto}
+
+=== wipe-blocks | Tiles flip | Transitions | 1.4 | over
+A grid of tiles grows from one corner to the other and shrinks away.
+- a: color = #3557ff
+- b: color = #2746d8
+--js
+const n=W>H?12:7,s=W/n,m=Math.ceil(H/s),far=n+m;canvas((g,t)=>{for(let y=0;y<m;y++)for(let x=0;x<n;x++){const o=(x+y)/far*D*.24,a=clamp((t-o)/(D*.24)),b=clamp((t-D*.5-o)/(D*.24)),k=(1-(1-a)**3)*(1-b**3);if(k<=0)continue;const q=s*k+(k>.99?1.5:0);g.fillStyle=(x+y)%2?v.a:v.b;g.fillRect(x*s+s/2-q/2,y*s+s/2-q/2,q,q)}})
+
+=== wipe-flash | Flash | Transitions | 0.8 | over
+A quick white flash with a warm glow at the edge, for a cut on a beat.
+- ink: color = #ffffff
+- glow: color = #ffb067
+--js
+canvas((g,t)=>{const m=D*.42,k=t<m?(t/m)**3:Math.exp(-(t-m)*7.5);g.globalAlpha=clamp(k);const r=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)*.55);r.addColorStop(.35,v.ink);r.addColorStop(1,v.glow);g.fillStyle=r;g.fillRect(0,0,W,H)})
+
+=== wipe-title | Word wipe | Transitions, Titles | 1.8 | over
+A colored field with one word slides through between two shots.
+- title: text = NEXT
+- ink: color = #ffffff
+- accent: color = #7b2ff7
+--html
+<div class="p"><b data-v="title"></b></div>
+--css
+.p{position:absolute;inset:0 -6%;background:var(--accent);display:grid;place-items:center;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}.p b{font:900 19u/1 Inter;letter-spacing:-.05em;white-space:nowrap}
+--js
+const b=$('.p b');b.style.zoom=Math.min(1,W*.8/b.offsetWidth);tl.fromTo('.p',{xPercent:-115},{xPercent:0,duration:D*.38,ease:'expo.out'},0).to('.p',{xPercent:115,duration:D*.38,ease:'expo.in'},D*.6).fromTo(b,{x:-22*u},{x:22*u,duration:D,ease:'none'},0)
+
+=== back-gradient | Soft colors | Backgrounds | 8
+Four colors flow slowly into each other. Good behind any title.
+- a: color = #2b1a6b
+- b: color = #ff6f61
+- c: color = #ffc46b
+- d: color = #2f6df6
+--js
+shader(`vec4 color(vec2 p,float t){vec2 q=p;float s=t*.16;q+=.22*vec2(sin(q.y*3.1+s*2.3),cos(q.x*2.7-s*1.9));q+=.11*vec2(sin(q.y*5.3-s*3.),cos(q.x*4.9+s*2.6));vec3 x=mix(a,b,smoothstep(.1,.95,q.x+.12*sin(s*2.)));vec3 y=mix(d,c,smoothstep(.15,.9,q.x-.1*cos(s*1.7)));return vec4(mix(x,y,smoothstep(.12,.92,q.y)),1.);}`,[v.a,v.b,v.c,v.d])
+
+=== back-waves | Lines of the sea | Backgrounds | 8
+Rows of thin lines rise and fall like water at night.
+- ink: color = #7fd4ff
+- back: color = #061525
+- lines: number(8..70) = 34
+--js
+canvas((g,t)=>{g.strokeStyle=v.ink;for(let i=0;i<v.lines;i++){const k=i/(v.lines-1),y=H*(.16+.86*k**1.25);g.globalAlpha=.12+.75*k;g.lineWidth=(.08+.22*k)*u;g.beginPath();for(let x=0;x<=W;x+=W/110){const q=x/W*6,h=(Math.sin(q*1.1+t*.9+i*.35)+.6*Math.sin(q*2.7-t*1.2+i*.6)+.3*Math.sin(q*5.1+t*1.7-i))*(1.1+3.6*k)*u;x?g.lineTo(x,y+h):g.moveTo(x,y+h)}g.stroke()}})
+
+=== back-grid | Grid to the horizon | Backgrounds | 8
+A floor of light runs towards a low sun.
+- ink: color = #ff4fd8
+- sun: color = #ffb347
+- back: color = #14062b
+--js
+canvas((g,t)=>{const h=H*.56,s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'transparent');s.addColorStop(1,v.ink);g.globalAlpha=.32;g.fillStyle=s;g.fillRect(0,0,W,h);g.globalAlpha=1;const r=19*u,cy=h-7*u;g.save();g.beginPath();for(let i=0;i<9;i++)g.rect(0,cy-r+i*r*.23+(i>3?(i-3)*.32*u:0),W,r*.23-(i>3?(i-3)*.32*u:-.5));g.clip();const c=g.createLinearGradient(0,cy-r,0,cy+r);c.addColorStop(0,v.sun);c.addColorStop(1,v.ink);g.fillStyle=c;g.beginPath();g.arc(W/2,cy,r,0,7);g.fill();g.restore()
+g.fillStyle=v.back;g.fillRect(0,h,W,H);g.strokeStyle=v.ink;g.lineWidth=.24*u;g.beginPath();g.moveTo(0,h);g.lineTo(W,h);for(let i=-26;i<=26;i++){g.moveTo(W/2+i*3.2*u,h);g.lineTo(W/2+i*38*u,H*1.2)}g.stroke();for(let i=0;i<16;i++){const z=(i+1-(t*1.1)%1)/16,y=h+(H-h)*(.055/z-.05);if(y>H)continue;g.globalAlpha=clamp(1.15-z);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}})
+
+=== back-dots | Dots that breathe | Backgrounds | 8
+A quiet field of dots; waves of size pass through it.
+- ink: color = #c8b8a6
+- back: color = #f6efe6
+--js
+const s=5.4*u,n=Math.ceil(W/s)+1,m=Math.ceil(H/s)+1;canvas((g,t)=>{g.fillStyle=v.ink;for(let y=0;y<m;y++)for(let x=0;x<n;x++){const a=x-n/2,b=y-m/2,k=.5+.5*Math.sin(Math.hypot(a,b)*.62-t*1.8+.4*Math.sin(a*.3+t*.5));g.beginPath();g.arc(x*s,y*s,(.28+1.15*k*k)*u,0,7);g.fill()}})
+
+=== back-stars | Through the stars | Backgrounds, Movement | 8
+Stars come out of the middle and rush past.
+- ink: color = #ffffff
+- back: color = #05060d
+- speed: number(0.2..4) = 1
+--js
+const P=Array.from({length:420},()=>({a:rand(0,6.283),r:rand(.05,1),z:rand(),c:rand()}));canvas((g,t)=>{g.translate(W/2,H/2);g.lineCap='round';g.strokeStyle=v.ink;for(const p of P){const z=1-(p.z+t*.14*v.speed)%1,q=Math.min(1,z+.022*v.speed),R=Math.max(W,H)*.32*p.r,x=Math.cos(p.a)*R,y=Math.sin(p.a)*R;g.globalAlpha=clamp((1-z)*1.6)*(.45+.55*p.c);g.lineWidth=(.1+.42*(1-z)**2)*u;g.beginPath();g.moveTo(x/q,y/q);g.lineTo(x/z,y/z);g.stroke()}})
+
+=== back-paper | Cut paper | Backgrounds | 8
+Layers of colored paper with soft shadows shift against each other.
+- a: color = #f7d9c4
+- b: color = #f0a68c
+- c: color = #c9665b
+- d: color = #59324c
+--js
+canvas((g,t)=>{const l=[v.a,v.b,v.c,v.d];g.fillStyle=l[0];g.fillRect(0,0,W,H);for(let i=1;i<4;i++){g.save();g.shadowColor='rgb(0 0 0/.35)';g.shadowBlur=3*u;g.shadowOffsetY=-.8*u;g.fillStyle=l[i];g.beginPath();g.moveTo(-5*u,H+5*u);for(let x=-5*u;x<=W+5*u;x+=2*u){const q=x/Math.max(W,H)*6.283;g.lineTo(x,H*(.2+.2*i)+(Math.sin(q*(.8+.24*i)+i*2+t*.22*(i%2?1:-1))*8+Math.sin(q*2.1+i*1.3-t*.17)*3.5)*u)}g.lineTo(W+5*u,H+5*u);g.fill();g.restore()}})
+
+=== photo-stack | Photos on a table | Pictures | 6
+Prints fall one after the other onto a table, a little turned. Up to five pictures.
+- one: picture =
+- two: picture =
+- three: picture =
+- four: picture =
+- back: color = #3a4a43
+--html
+<div class="t"></div>
+--css
+.t{position:absolute;inset:0}.t div{position:absolute;left:50%;top:50%;width:62u;height:48u;margin:-24u 0 0 -31u;background:#fdfcf8;padding:2u 2u 6u;box-shadow:0 1.4u 4u rgb(0 0 0/.45)}:scope .tall .t div{width:74u;height:92u;margin:-46u 0 0 -37u}.t i{display:block;height:100%;background-size:cover;background-position:center}
+--js
+const l=[v.one,v.two,v.three,v.four],each=(D-1)/4;l.forEach((p,i)=>{const d=el('div','',$('.t')),im=el('i','',d);im.style.backgroundImage=picture(p,i);const x=[-17,15,-7,9][i]*u*(W>H?1:.35),y=[-5,4,7,-3][i]*u,r=[-8,6,-3,4][i];tl.fromTo(d,{x:x*3,y:-H*.9,rotation:r*5,scale:1.25},{x,y,rotation:r,scale:1,duration:.75,ease:'power3.out'},.05+i*each)});tl.to('.t',{scale:1.05,duration:D,ease:'none'},0)
+
+=== photo-pan | Slow move over a photo | Pictures, Movement | 6
+A still picture comes alive: the camera glides and closes in, with a line of words below.
+- picture: picture =
+- text: text = Winter, 1978
+- ink: color = #ffffff
+- direction: choice(right|left|up|down) = right
+--html
+<div class="im"></div><i class="sh"></i><p data-v="text"></p>
+--css
+.im{position:absolute;inset:-9%;background-size:cover;background-position:center}.sh{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgb(0 0 0/.65))}p{position:absolute;left:7%;bottom:8%;margin:0;font:600 5.4u/1.25 'Noto Serif'}
+--js
+$('.im').style.backgroundImage=picture(v.picture,3);const d={right:[1,0],left:[-1,0],up:[0,-1],down:[0,1]}[v.direction]||[1,0];tl.fromTo('.im',{xPercent:3.6*d[0],yPercent:3.6*d[1],scale:1},{xPercent:-3.6*d[0],yPercent:-3.6*d[1],scale:1.09,duration:D,ease:'sine.inOut'},0).from('p',{opacity:0,y:2*u,duration:.9,ease:'power2.out'},.6)
+
+=== photo-split | Three pictures | Pictures | 5
+Three tall windows open at different speeds, each with its own picture.
+- one: picture =
+- two: picture =
+- three: picture =
+- back: color = #f2efe9
+--html
+<div class="g"><div><i></i></div><div><i></i></div><div><i></i></div></div>
+--css
+.g{position:absolute;inset:7%;display:flex;gap:2.4u}:scope .tall .g{flex-direction:column}.g div{flex:1;overflow:hidden;border-radius:1.6u;position:relative}.g i{position:absolute;inset:-8%;background-size:cover;background-position:center}
+--js
+$$('.g i').forEach((e,i)=>{e.style.backgroundImage=picture([v.one,v.two,v.three][i],i+2);const t=.05+i*.16;tl.fromTo(e.parentElement,{clipPath:i%2?'inset(0% 0% 100% 0% round 14px)':'inset(100% 0% 0% 0% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 14px)',duration:1,ease:'expo.inOut'},t).fromTo(e,{scale:1.3},{scale:1,duration:D-t,ease:'power2.out'},t)})
+
+=== photo-before-after | Before and after | Pictures, Reveals | 5
+A line slides over the picture and shows the second one behind it.
+- one: picture =
+- two: picture =
+- left: text = Before
+- right: text = After
+- ink: color = #ffffff
+--html
+<div class="a"></div><div class="b"></div><i class="l"><em></em></i><b class="x" data-v="left"></b><b class="y" data-v="right"></b>
+--css
+.a,.b{position:absolute;inset:0;background-size:cover;background-position:center}.l{position:absolute;top:0;bottom:0;left:0;width:.6u;margin-left:-.3u;background:#fff;box-shadow:0 0 2u rgb(0 0 0/.5)}em{position:absolute;left:50%;top:50%;width:7u;height:7u;translate:-50% -50%;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2.500'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/60% no-repeat}.x,.y{position:absolute;bottom:7%;font:700 3.4u/1 Inter;background:rgb(0 0 0/.6);padding:1.4u 2u;border-radius:1u}.x{left:5%}.y{right:5%}
+--js
+$('.a').style.backgroundImage=picture(v.one,1);$('.b').style.backgroundImage=picture(v.two,0);const s={p:0},put=()=>{$('.b').style.clipPath=`inset(0 0 0 ${s.p}%)`;$('.l').style.left=s.p+'%';$('.y').style.opacity=clamp((86-s.p)/12);$('.x').style.opacity=clamp((s.p-14)/12)};s.p=100;put()
+tl.to(s,{p:22,duration:D*.34,ease:'power2.inOut',onUpdate:put},.6).to(s,{p:78,duration:D*.26,ease:'power2.inOut',onUpdate:put}).to(s,{p:50,duration:D*.16,ease:'power2.inOut',onUpdate:put})
+
+=== photo-frame | Picture in a frame | Pictures, Overlays | 5 | over
+A picture in a window over the film, with a caption, for showing what you talk about.
+- picture: picture =
+- text: text = The first prototype
+- side: choice(right|left) = right
+- ink: color = #16181d
+- leave: yes = yes
+--html
+<figure><div></div><figcaption data-v="text"></figcaption></figure>
+--css
+figure{position:absolute;top:50%;margin:0;width:62u;translate:0 -50%;background:#fff;border-radius:2.4u;padding:1.4u;box-shadow:0 2u 6u rgb(0 0 0/.4)}:scope .tall figure{width:84%;top:30%}figure div{height:40u;border-radius:1.4u;background-size:cover;background-position:center}figcaption{font:600 3u/1.3 Inter;padding:1.6u 1u .8u}
+--js
+const f=$('figure'),s=v.side==='left'?-1:1;f.style[H>W*1.1?'left':v.side==='left'?'left':'right']=H>W*1.1?'8%':'5%';$('figure div').style.backgroundImage=picture(v.picture,2);tl.from(f,{x:s*40*u,rotation:s*7,opacity:0,duration:.75,ease:'back.out(1.2)'},.05);leave(f,{x:s*30*u,y:0})
+
+=== sketch-circle | Circled by hand | Hand drawn, Overlays | 3 | over
+A loose pen circle around something in the film (x, y and size in percent), with a small note.
+- text: text = here
+- x: number(0..100) = 50
+- y: number(0..100) = 45
+- size: number(5..60) = 24
+- ink: color = #ff3b30
+- leave: yes = yes
+--html
+<svg></svg><b data-v="text"></b>
+--css
+svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .3u .6u rgb(0 0 0/.45))}b{position:absolute;font:700 5.6u/1 'Baloo Da 2',Inter;translate:-50% 0;rotate:-4deg;text-shadow:0 .3u .9u rgb(0 0 0/.6)}
+--js
+const X=v.x/100*W,Y=v.y/100*H,R=v.size/200*Math.min(W,H)*1.25,p=[];for(let i=0;i<=40;i++){const a=-2.1+i/40*7.3,k=1+.055*Math.sin(a*2.3)+i*.0026;p.push(`${(X+Math.cos(a)*R*1.28*k).toFixed(1)},${(Y+Math.sin(a)*R*.86*k).toFixed(1)}`)}
+const s=svg('path',{d:'M'+p.join('L'),fill:'none',stroke:v.ink,'stroke-width':1.05*u,'stroke-linecap':'round','stroke-linejoin':'round'},$('svg')),b=$('b');b.style.left=X+'px';b.style.top=(Y+R*1.05+9*u>H?Y-R*1.05-8*u:Y+R*1.05+2*u)+'px';tl.from(s,{drawSVG:'0% 0%',duration:.8,ease:'power2.inOut'},.1).from(b,{scale:0,duration:.4,ease:'back.out(2)'},.75);leave([s,b],{y:0})
+
+=== sketch-board | Written on a board | Hand drawn, Titles | 6
+A list appears line by line as if a hand drew it, each with a tick.
+- title: text = Before you film
+- rows: lines = Charge the batteries\nClean the lens\nListen to the room
+- ink: color = #f4f7f2
+- accent: color = #ffe27a
+- back: color = #22463b
+--html
+<h2 data-v="title"></h2><svg class="u"></svg><ul></ul>
+--css
+:scope{font-family:'Baloo Da 2',Inter}h2{position:absolute;left:10%;top:12%;margin:0;font-size:9u;line-height:1.15}.u{position:absolute;left:10%;top:calc(12% + 10.6u);width:60u;height:4u;overflow:visible}ul{position:absolute;left:10%;right:6%;top:calc(12% + 19u);margin:0;padding:0;list-style:none;font-size:5.4u;line-height:1.3}li{display:flex;align-items:center;gap:2.4u;padding:1.5u 0}li svg{width:6.4u;height:6.4u;flex:none;overflow:visible}
+--js
+const pen=(d,to,w,c)=>svg('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},to),write=(e,t,d)=>tl.fromTo(e,{clipPath:'inset(-20% 100% -20% 0%)'},{clipPath:'inset(-20% -2% -20% 0%)',duration:d,ease:'none'},t)
+write($('h2'),.1,.8);tl.from(pen(`M0,${1.6*u}C${18*u},${.2*u} ${40*u},${2.8*u} ${58*u},${.9*u}`,$('.u'),.7*u,v.accent),{drawSVG:'0% 0%',duration:.5,ease:'power1.inOut'},.9)
+const l=String(v.rows).split('\n').filter(Boolean),each=(D-2.4)/l.length;l.forEach((x,i)=>{const li=el('li','',$('ul')),s=svg('svg',{viewBox:'0 0 64 64'},li),n=el('span','',li,x),t=1.4+i*each;tl.from(pen('M10,12C28,8 46,9 55,11C57,26 55,42 54,54C38,56 22,55 10,53C8,38 9,24 10,12',s,4,v.ink),{drawSVG:'0% 0%',duration:.4},t);write(n,t+.2,Math.min(.8,each*.5));tl.from(pen('M18,32L30,45L60,6',s,7,v.accent),{drawSVG:'0% 0%',duration:.25,ease:'power2.out'},t+each*.75)})
+
+=== sketch-frame | Scribbled frame | Hand drawn, Overlays | 5 | over
+A wobbly line of chalk around the whole picture that never sits quite still.
+- ink: color = #ffffff
+- width: number(0.3..3) = 0.9
+--js
+canvas((g,t)=>{const f=Math.floor(t*8),r=k=>{const x=Math.sin(f%3*31.7+k*78.2)*43758.5;return x-Math.floor(x)-.5},m=5*u,draw=clamp(t/.9);g.strokeStyle=v.ink;g.lineWidth=v.width*u;g.lineCap=g.lineJoin='round';const P=[],n=26,side=(a,b,c,d)=>{for(let i=0;i<n;i++)P.push([a+(c-a)*i/n,b+(d-b)*i/n])};side(m,m,W-m,m);side(W-m,m,W-m,H-m);side(W-m,H-m,m,H-m);side(m,H-m,m,m);P.push([m,m]);for(let q=0;q<2;q++){g.beginPath();P.slice(0,Math.ceil(P.length*draw)).forEach(([x,y],i)=>{x+=r(i+q*200)*1.1*u;y+=r(i+q*200+500)*1.1*u;i?g.lineTo(x,y):g.moveTo(x,y)});g.globalAlpha=q?.5:1;g.stroke()}})

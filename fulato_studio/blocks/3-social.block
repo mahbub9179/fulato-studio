@@ -1,0 +1,184 @@
+=== phone-chat | Chat on a phone | Phones and social | 7
+A phone with a conversation; each message arrives after the dots of typing. Lines that begin with > are the answers.
+- name: text = Sam
+- lines: lines = Are we still on for tonight?\n> Yes! Bringing the projector\nPerfect. What are we watching?\n> The film we made
+- ink: color = #101318
+- accent: color = #2f7cf6
+- back: color = #cfe3ff
+--html
+<div class="ph"><div class="scr"><header><i></i><b data-v="name"></b></header><div class="m"></div></div></div>
+--css
+.ph{position:absolute;left:50%;top:50%;width:46u;height:92u;margin:-46u 0 0 -23u;background:#0c0d11;border-radius:7u;padding:1.3u;box-shadow:0 3u 9u rgb(20 40 90/.35)}:scope .tall .ph{width:74u;height:140u;margin:-70u 0 0 -37u}.scr{height:100%;background:#fff;border-radius:5.8u;overflow:hidden;display:flex;flex-direction:column}header{display:flex;align-items:center;justify-content:center;gap:1.2u;padding:4u 0 1.6u;border-bottom:.15u solid #e4e6ea;font:600 2.8u/1 Inter}header i{width:4.4u;height:4.4u;border-radius:50%;background:linear-gradient(135deg,#ffb36b,#ff5a5f)}.m{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:1.3u;padding:2u 1.8u 4u}.m p{margin:0;max-width:78%;font:500 2.75u/1.32 Inter;padding:1.4u 2u;border-radius:2.6u;background:#e9ebef;align-self:flex-start;border-bottom-left-radius:.6u}.m p.me{align-self:flex-end;background:var(--accent);color:#fff;border-radius:2.6u;border-bottom-right-radius:.6u}
+:scope .tall .m p{font-size:4u;padding:2u 2.8u;border-radius:3.6u}:scope .tall header{font-size:4u}
+.dots{position:absolute;display:flex;gap:.7u}
+--js
+const l=String(v.lines).split('\n').filter(Boolean),each=(D-1.4)/l.length;tl.from('.ph',{y:H*.9,rotation:6,duration:.9,ease:'expo.out'},0)
+l.forEach((x,i)=>{const me=x.startsWith('>'),p=el('p',me?'me':'',$('.m'),x.replace(/^>\s*/,'')),h=p.offsetHeight+1.3*u,t=.8+i*each;tl.set(p,{display:'none'},0).set(p,{display:'block'},t).from(p,{scale:.6,opacity:0,transformOrigin:me?'100% 100%':'0% 100%',duration:.35,ease:'back.out(1.7)'},t).fromTo('.m',{y:h},{y:0,duration:.35,ease:'power3.out',immediateRender:false},t)})
+
+=== phone-frame | Phone with a picture | Phones and social, Pictures | 5
+A phone turns into view and shows a picture that scrolls slowly.
+- picture: picture =
+- title: text = See it first\non your phone
+- ink: color = #ffffff
+- back: color = #22333b
+--html
+<div class="st"><div class="ph"><i class="im"></i><em></em></div><h1 data-v="title"></h1></div>
+--css
+.st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9u;perspective:160u}:scope .tall .st{flex-direction:column-reverse;gap:6u;text-align:center}.ph{position:relative;width:40u;height:82u;border-radius:6u;border:1.2u solid #0b0c10;background:#000;overflow:hidden;box-shadow:0 4u 10u rgb(0 0 0/.45);flex:none}:scope .tall .ph{width:56u;height:114u}.im{position:absolute;inset:0 0 -40%;background-size:cover;background-position:50% 0}em{position:absolute;left:50%;top:1.6u;width:11u;height:2.8u;margin-left:-5.5u;border-radius:2u;background:#0b0c10}h1{font:800 8.4u/1.1 Inter;letter-spacing:-.03em;margin:0}
+--js
+$('.im').style.backgroundImage=picture(v.picture,1);tl.from('.ph',{rotationY:-65,x:-20*u,opacity:0,duration:1.1,ease:'expo.out'},0).to('.ph',{rotationY:12,duration:D-1,ease:'sine.inOut'},1).to('.im',{yPercent:-26,duration:D-.8,ease:'sine.inOut'},.6).from(words($('h1'),'words',true),{yPercent:115,stagger:.07,duration:.7,ease:'power4.out'},.5)
+
+=== notification | Notification | Phones and social, Overlays | 4 | over
+A message drops in from the top, as on a phone, and leaves again.
+- app: text = Calendar
+- title: text = Premiere tonight
+- text: text = Doors open at 7. Don't be late.
+- accent: color = #ff5a5f
+- ink: color = #15171c
+- leave: yes = yes
+--html
+<div class="n"><i></i><div><small><span data-v="app"></span><span>now</span></small><b data-v="title"></b><p data-v="text"></p></div></div>
+--css
+.n{position:absolute;left:50%;top:6%;width:70u;max-width:90%;translate:-50% 0;display:flex;gap:2u;background:rgb(250 250 252/.95);border-radius:3.6u;padding:2.2u;box-shadow:0 1.5u 5u rgb(0 0 0/.35)}:scope .tall .n{width:90%;top:9%}i{flex:none;width:8u;height:8u;border-radius:2u;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent))}.n div{flex:1;min-width:0}small{display:flex;justify-content:space-between;font:500 2.1u/1.4 Inter;opacity:.65}b{display:block;font:700 3.1u/1.35 Inter}p{font:400 2.8u/1.35 Inter;margin:0}
+--js
+tl.from('.n',{y:-26*u,scale:.92,duration:.75,ease:'back.out(1.3)'},.1).to('i',{keyframes:{rotation:[0,-9,8,-5,0]},duration:.5},.8);if(v.leave!==false)tl.to('.n',{y:-30*u,duration:.4,ease:'power3.in'},D-.5)
+
+=== follow-button | Follow button | Phones and social, Overlays | 4 | over
+A cursor comes, presses a button, and the button changes; small sparks fly out.
+- before: text = Subscribe
+- after: text = Subscribed
+- accent: color = #e62f3c
+- done: color = #3a3f4b
+- ink: color = #ffffff
+- leave: yes = yes
+--html
+<div class="b"><i class="f"></i><i class="g"></i><b class="x" data-v="before"></b><b class="y" data-v="after"></b></div><svg class="cur" viewBox="0 0 24 24"><path d="M4 2l15 11-6.6 1.2L16 21l-3 1.4-3.4-7L5 19z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+--css
+.b{position:absolute;left:50%;top:78%;translate:-50% -50%;display:grid;place-items:center;border-radius:6u;padding:2.6u 5.4u;font:800 4.4u/1 Inter;box-shadow:0 1u 3u rgb(0 0 0/.35);isolation:isolate}.f,.g{position:absolute;inset:0;border-radius:inherit;z-index:-1}.f{background:var(--accent)}.g{background:var(--done)}.b b{grid-area:1/1;white-space:nowrap}.cur{position:absolute;left:50%;top:78%;width:7u;height:7u;filter:drop-shadow(0 .5u .8u rgb(0 0 0/.5))}.sp{position:absolute;left:50%;top:78%;width:1.2u;height:1.2u;border-radius:50%;background:var(--accent)}
+--js
+tl.from('.b',{scale:0,duration:.5,ease:'back.out(1.8)'},.05).fromTo('.cur',{x:26*u,y:26*u,opacity:0},{x:5*u,y:1*u,opacity:1,duration:.7,ease:'power3.out'},.45).to(['.b','.cur'],{scale:.9,duration:.1},1.25).to(['.b','.cur'],{scale:1,duration:.4,ease:'elastic.out(1,.5)'},1.36)
+tl.set('.g',{opacity:0},0).to('.g',{opacity:1,duration:.12},1.32).set('.y',{opacity:0},0).to('.x',{opacity:0,duration:.1},1.3).to('.y',{opacity:1,duration:.15},1.36).to('.cur',{x:30*u,y:30*u,opacity:0,duration:.6,ease:'power2.in'},2)
+for(let i=0;i<14;i++){const s=el('i','sp'),a=i/14*6.283,r=rand(12,20)*u;tl.set(s,{opacity:0},0).set(s,{opacity:1},1.33).fromTo(s,{x:Math.cos(a)*7*u,y:Math.sin(a)*3*u,scale:rand(.6,1.3)},{x:Math.cos(a)*r*1.3,y:Math.sin(a)*r*.75,scale:0,duration:.7,ease:'power2.out',immediateRender:false},1.33)}leave('.b')
+
+=== post-card | Social post | Phones and social | 5
+A post with a picture, a name, words, and a heart that fills while the likes count up.
+- name: text = Nora Fields
+- handle: text = @norafields
+- text: text = Three years, forty mornings, one mountain. The film is out today.
+- picture: picture =
+- likes: number = 24800
+- ink: color = #14171c
+- accent: color = #f0365e
+- back: color = #dfe7ee
+--html
+<div class="c"><header><i></i><div><b data-v="name"></b><span data-v="handle"></span></div></header><p data-v="text"></p><div class="im"></div><footer><svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12.300 2 8.500 2 5.400 4.400 3 7.300 3c1.900 0 3.700 1 4.700 2.600C13 4 14.800 3 16.700 3 19.600 3 22 5.400 22 8.500c0 3.800-3 7-10 12.500z"/></svg><b class="n"></b></footer></div>
+--css
+.c{position:absolute;left:50%;top:50%;width:76u;translate:-50% -50%;background:#fff;border-radius:3.4u;padding:3u;box-shadow:0 2u 7u rgb(20 30 50/.18)}:scope .tall .c{width:88u}header{display:flex;gap:1.6u;align-items:center}header i{width:7u;height:7u;border-radius:50%;background:linear-gradient(135deg,#8be0ff,#2f7de1)}header b{display:block;font:700 2.9u/1.25 Inter}header span{font:400 2.3u/1.3 Inter;opacity:.6}p{font:400 3u/1.42 Inter;margin:1.8u 0}.im{height:35u;border-radius:2u;background-size:cover;background-position:center}:scope .tall .im{height:60u}footer{display:flex;gap:1.1u;align-items:center;margin-top:1.8u;font:600 2.7u/1 Inter}svg{width:4.4u;height:4.4u;fill:transparent;stroke:var(--ink);stroke-width:1.8;overflow:visible}.n{font-variant-numeric:tabular-nums}
+--js
+$('.im').style.backgroundImage=picture(v.picture,0);tl.from('.c',{y:14*u,opacity:0,scale:.95,duration:.7,ease:'expo.out'},.05).from('.im',{clipPath:'inset(50% 0% 50% 0% round 20px)',duration:.8,ease:'expo.out'},.45).to('svg path',{fill:v.accent,stroke:v.accent,duration:.12},1.5).to('svg',{keyframes:{scale:[1,.7,1.35,1]},duration:.5},1.42);count($('.n'),v.likes,1.5,D-2.2,{from:Math.round(v.likes*.82),ease:'power2.out'})
+
+=== search-bar | Search | Phones and social, Titles | 5
+A question is typed into a search field and suggestions fall open below it.
+- text: text = how to make a short film
+- rows: lines = with a phone\nwith no money\nin one weekend\nthat people finish
+- ink: color = #1f2329
+- accent: color = #3367d6
+- back: color = #eef1f6
+--html
+<div class="s"><div class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><span></span><i></i></div><ul></ul></div>
+--css
+.s{position:absolute;left:50%;top:32%;width:min(100u,86%);translate:-50% 0;background:#fff;border-radius:4.4u;box-shadow:0 1.2u 5u rgb(30 45 80/.18);overflow:hidden}.q{display:flex;align-items:center;font:500 4u/1.3 Inter;padding:2.6u 3u;white-space:nowrap}svg{width:4.4u;height:4.4u;margin-right:2u;color:var(--accent);flex:none}i{width:.35u;height:4.6u;background:var(--accent);margin-left:.3u}ul{list-style:none;margin:0;padding:0 3u 2u 9.4u;font:400 3.4u/1.2 Inter}li{padding:1.3u 0}li b{font-weight:700}
+--js
+const s=[...String(v.text)],o=$('.q span'),type=Math.min(2.2,D*.45);if(s.length*2.2*u>W*.6)$('.q').style.fontSize=Math.max(2.4*u,W*.66/(s.length*.56))+'px'
+tl.from('.s',{scale:.86,opacity:0,duration:.5,ease:'back.out(1.5)'},.05);frame(t=>{const n=clamp(Math.ceil((t-.5)/type*s.length),0,s.length);o.textContent=s.slice(0,n).join('');$('.q i').style.opacity=n>0&&n<s.length||Math.floor(t*2)%2===0?1:0})
+const l=String(v.rows).split('\n').filter(Boolean).map(x=>{const li=el('li','',$('ul'));el('span','',li,'… ');el('b','',li,x);return li});tl.from('ul',{height:0,paddingBottom:0,duration:.6,ease:'expo.out'},.6+type).from(l,{opacity:0,y:-1.5*u,stagger:.07,duration:.35},.7+type)
+
+=== browser-window | Browser window | Phones and social, Pictures | 5
+A plain browser window with an address and a picture of a page that scrolls.
+- address: text = yourstudio.com
+- picture: picture =
+- ink: color = #2a2f38
+- back: color = #7c93c3
+--html
+<div class="w"><header><i></i><i></i><i></i><span data-v="address"></span></header><div class="p"><div class="im"></div></div></div>
+--css
+.w{position:absolute;inset:11% 12%;border-radius:2u;overflow:hidden;background:#fff;box-shadow:0 3u 9u rgb(10 20 50/.4);display:flex;flex-direction:column}:scope .tall .w{inset:24% 6%}header{display:flex;align-items:center;gap:1u;padding:1.4u 2u;background:#e8ebf0}header i{width:1.8u;height:1.8u;border-radius:50%;background:#b3bac6}header span{flex:1;margin:0 5u 0 2u;background:#fff;border-radius:1u;font:500 2.2u/1 Inter;padding:1u 1.6u}.p{flex:1;position:relative;overflow:hidden}.im{position:absolute;inset:0 0 -60%;background-size:cover;background-position:50% 0}
+--js
+$('.im').style.backgroundImage=picture(v.picture,4);tl.from('.w',{y:H*.6,rotationX:-28,opacity:0,transformPerspective:140*u,duration:1,ease:'expo.out'},0).to('.im',{yPercent:-34,duration:D-1.5,ease:'sine.inOut'},1)
+
+=== overlay-recording | Camera frame | Overlays | 5 | over
+The marks of a camera screen: corners, a red dot, and running time.
+- label: text = REC
+- ink: color = #ffffff
+- accent: color = #ff2d2d
+--html
+<div class="f"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div><p class="r"><em></em><b data-v="label"></b></p><p class="t"></p><i class="x"></i>
+--css
+.f{position:absolute;inset:6%}.f i{position:absolute;width:8u;height:8u;border:.4u solid var(--ink);opacity:.9}.a{left:0;top:0;border-width:.4u 0 0 .4u!important}.b{right:0;top:0;border-width:.4u .4u 0 0!important}.c{left:0;bottom:0;border-width:0 0 .4u .4u!important}.d{right:0;bottom:0;border-width:0 .4u .4u 0!important}p{position:absolute;margin:0;font:600 3u/1 Consolas,monospace;text-shadow:0 0 1u rgb(0 0 0/.6)}.r{left:10%;top:10%;display:flex;gap:1.1u;align-items:center}em{width:2.2u;height:2.2u;border-radius:50%;background:var(--accent)}.t{right:10%;bottom:10%;font-variant-numeric:tabular-nums}.x{position:absolute;left:50%;top:50%;width:5u;height:5u;translate:-50% -50%;background:linear-gradient(var(--ink),var(--ink)) 50%/100% .2u no-repeat,linear-gradient(var(--ink),var(--ink)) 50%/.2u 100% no-repeat;opacity:.7}
+--js
+frame(t=>{const f=Math.floor(t*25+1e-3),z=n=>String(n).padStart(2,'0');$('.t').textContent=`00:${z(Math.floor(f/1500))}:${z(Math.floor(f/25)%60)}:${z(f%25)}`;$('em').style.opacity=t%1<.6?1:.12});tl.from('.f',{scale:1.08,opacity:0,duration:.5,ease:'power2.out'},0)
+
+=== overlay-confetti | Confetti | Overlays | 5 | over
+Paper pieces burst from both lower corners and flutter down.
+- a: color = #ff4d6d
+- b: color = #ffd23f
+- c: color = #3ddc97
+- d: color = #4d9dff
+- pieces: number(20..400) = 160
+--js
+const P=Array.from({length:v.pieces},(_,i)=>({s:i%2,a:rand(.95,1.5),p:rand(70,190)*u,c:v['abcd'[i%4]],w:rand(1,2)*u,h:rand(1.6,3)*u,r:rand(0,6.3),q:rand(3,11),d:rand(0,.25),f:rand(1.2,2.6)}))
+canvas((g,t)=>{for(const p of P){const x=t-p.d;if(x<0)continue;const k=(1-Math.exp(-1.9*x))/1.9,X=(p.s?W+2*u:-2*u)+(p.s?-1:1)*Math.cos(p.a)*p.p*k*(W>H?1.8:.95)+Math.sin(x*p.f+p.r)*2.5*u,Y=H+2*u-Math.sin(p.a)*p.p*k*(H>W?1.5:1)+17*u*x*x*.55;if(Y>H+5*u&&x>.5)continue;g.save();g.translate(X,Y);g.rotate(p.r+x*p.q*.35);g.scale(1,Math.cos(x*p.q));g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}})
+
+=== overlay-snow | Snow | Overlays | 6 | over
+Snow in three depths, drifting with a soft wind.
+- ink: color = #ffffff
+- amount: number(20..600) = 220
+- wind: number(-10..10) = 3
+--js
+const P=Array.from({length:v.amount},()=>{const z=rand();return{x:rand(),y:rand(),z,r:(.18+z*z*.75)*u,v:(5+z*17)*u,a:.35+z*.6,s:rand(0,6.3)}}).sort((a,b)=>a.z-b.z)
+canvas((g,t)=>{g.fillStyle=v.ink;for(const p of P){const h=H+4*u,w=W+8*u,y=(p.y*h+p.v*t)%h-2*u,x=((p.x*w+(v.wind*u*(.5+p.z)+0)*t+Math.sin(t*.9+p.s)*2*u*p.z)%w+w)%w-4*u;g.globalAlpha=p.a;g.beginPath();g.arc(x,y,p.r,0,7);g.fill()}})
+
+=== overlay-rain | Rain | Overlays | 6 | over
+Thin streaks of rain with small splashes at the bottom.
+- ink: color = #dfeaf5
+- amount: number(20..600) = 200
+--js
+const P=Array.from({length:v.amount},()=>({x:rand(-.1,1.1),o:rand(),v:rand(1.5,2.4),l:rand(5,12)*u,a:rand(.15,.5)}))
+canvas((g,t)=>{g.strokeStyle=v.ink;g.lineCap='round';for(const p of P){const c=t*p.v+p.o,y=(c%1)*(H+14*u)-8*u,x=((p.x+Math.floor(c)*.371)%1.2)*W-y*.12;g.globalAlpha=p.a;g.lineWidth=.16*u;g.beginPath();g.moveTo(x,y);g.lineTo(x-p.l*.12,y+p.l);g.stroke();const s=(c%1)*4;if(s<1&&c>1&&p.a>.3){g.globalAlpha=p.a*(1-s);g.beginPath();g.ellipse(((p.x+(Math.floor(c)-1)*.371)%1.2)*W-H*.12,H-2*u-p.o*7*u,(.5+2*s)*u,(.2+.6*s)*u,0,0,7);g.stroke()}}})
+
+=== overlay-film | Old film | Overlays | 5 | over
+Grain, dust, scratches and a flicker, over whatever lies below.
+- strength: number(0..1) = 0.6
+--js
+const n=el('canvas'),s=n.width=n.height=256;n.remove();const q=n.getContext('2d'),im=q.createImageData(s,s);for(let i=0;i<im.data.length;i+=4){const x=rand(0,255);im.data[i]=im.data[i+1]=im.data[i+2]=x;im.data[i+3]=rand(0,70)*v.strength}q.putImageData(im,0,0)
+canvas((g,t)=>{const f=Math.floor(t*16)+1,r=k=>{const x=Math.sin(f*91.7+k*47.3)*43758.5;return x-Math.floor(x)};g.fillStyle=`rgba(30,15,0,${(.05+.1*r(1))*v.strength})`;g.fillRect(0,0,W,H);g.save();g.scale(2,2);g.translate(-r(2)*200,-r(3)*200);g.fillStyle=g.createPattern(n,'repeat');g.fillRect(0,0,W+400,H+400);g.restore()
+g.globalAlpha=v.strength;g.strokeStyle='rgba(255,250,235,.45)';for(let i=0;i<3;i++)if(r(10+i)<.4){const x=((i+.7)/3.2+.03*r(20+i))*W;g.lineWidth=.12*u;g.beginPath();g.moveTo(x,0);g.lineTo(x+r(30+i)*u,H);g.stroke()}
+g.fillStyle='rgba(20,12,5,.75)';for(let i=0;i<7;i++)if(r(40+i)<.35){g.beginPath();g.ellipse(r(50+i)*W,r(60+i)*H,(.2+r(70+i)*.7)*u,(.15+r(80+i)*.4)*u,r(90+i)*3,0,7);g.fill()}
+const v2=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.hypot(W,H)*.55);v2.addColorStop(0,'rgba(0,0,0,0)');v2.addColorStop(1,'rgba(10,5,0,.75)');g.fillStyle=v2;g.fillRect(0,0,W,H)})
+
+=== overlay-light | Light leak | Overlays | 5 | over
+Warm light wanders over the edge of the picture.
+- a: color = #ff7a2f
+- b: color = #ffd36b
+- strength: number(0..1) = 0.7
+--css
+canvas{mix-blend-mode:screen}
+--js
+canvas((g,t)=>{const S=[[-.05,.2,.55,v.a,.5,0],[1.05,.75,.6,v.a,.37,2],[.1,1.05,.45,v.b,.6,4]];for(const[x,y,r,c,f,o]of S){const X=(x+.1*Math.sin(t*f+o))*W,Y=(y+.14*Math.cos(t*f*.8+o))*H,R=r*Math.max(W,H)*(1+.12*Math.sin(t*.9+o)),k=g.createRadialGradient(X,Y,0,X,Y,R);g.globalAlpha=v.strength*(.75+.25*Math.sin(t*1.3+o))*clamp(t*2)*clamp((D-t)*2);k.addColorStop(0,c);k.addColorStop(1,'transparent');g.fillStyle=k;g.fillRect(0,0,W,H)}})
+
+=== overlay-arrow | Look here | Overlays, Hand drawn | 4 | over
+A hand-drawn arrow and a word point at a place in the film (x and y in percent).
+- text: text = this one!
+- x: number(0..100) = 60
+- y: number(0..100) = 45
+- ink: color = #fff04d
+- leave: yes = yes
+--html
+<svg></svg><b data-v="text"></b>
+--css
+svg{position:absolute;inset:0;width:100%;height:100%}b{position:absolute;font:700 6.4u/1.1 'Baloo Da 2',Inter;translate:-50% -50%;rotate:-5deg;text-shadow:0 .3u 1u rgb(0 0 0/.6);white-space:nowrap}
+--js
+const X=v.x/100*W,Y=v.y/100*H,s=v.x>50?-1:1,b=$('b'),bx=X+s*27*u,by=Y+(v.y>65?-20:20)*u;b.style.left=clamp(bx,b.offsetWidth*.55,W-b.offsetWidth*.55)+'px';b.style.top=clamp(by,6*u,H-6*u)+'px'
+const e=[X+s*2.4*u,Y+(v.y>65?-1:1)*2*u],m=[bx-s*2*u,Y-(v.y>65?-2:2)*u],g=svg('g',{fill:'none',stroke:v.ink,'stroke-width':1*u,'stroke-linecap':'round','stroke-linejoin':'round',style:'filter:drop-shadow(0 3px 5px rgb(0 0 0/.5))'},$('svg')),a=Math.atan2(e[1]-m[1],e[0]-m[0]),w=(o)=>[e[0]-Math.cos(a+o)*5*u,e[1]-Math.sin(a+o)*5*u]
+const p=svg('path',{d:`M${bx},${by+(v.y>65?4:-4)*u}Q${m} ${e}`},g),h=svg('path',{d:`M${w(.55)}L${e}L${w(-.55)}`},g)
+tl.from(b,{scale:0,rotation:20,duration:.45,ease:'back.out(2)'},.05).from(p,{drawSVG:'0% 0%',duration:.5,ease:'power2.inOut'},.4).from(h,{drawSVG:'50% 50%',duration:.25},.85).to([g,b],{x:-s*1.2*u,repeat:Math.max(1,2*Math.floor((D-2)/.7)+1),yoyo:true,duration:.35,ease:'sine.inOut'},1.2);leave([g,b],{y:0})

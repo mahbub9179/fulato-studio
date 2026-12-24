@@ -69,9 +69,11 @@
 
   /** everything the page needs before the first picture: fonts, pictures, 3D models */
   F.ready = async () => {
+    const own = window.__gfxData || document.querySelector('.wr') ? [] : window.fulatoScene?.fonts?.('_fonts') || [] // a film brings its fonts itself
+    if (own.length && document.querySelector('[data-composition-src]')) await Promise.all([...document.fonts].filter((f) => f.unicodeRange.startsWith('U+0-FF') || f.unicodeRange.startsWith('U+0000-00FF')).map((f) => f.load().catch(() => 0))) // blocks measure their words
     await F.mount?.()
     takeVideos()
-    for (const f of document.fonts) f.load().catch(() => 0)
+    for (const f of document.fonts) if (!own.includes(f.family.replace(/["']/g, ''))) f.load().catch(() => 0)
     const until = real.now() + 20000
     await Promise.race([document.fonts.ready, wait(8000)])
     await Promise.all([...document.images].map((i) => (i.complete ? i.decode().catch(() => 0) : new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); real.st(r, 15000) }))))

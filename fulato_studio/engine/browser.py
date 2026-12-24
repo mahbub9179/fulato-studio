@@ -42,7 +42,7 @@ def find() -> str:
     own = os.environ.get("FULATO_BROWSER", "")
     if own and Path(own).is_file():
         return own
-    for base in (ROOT / "tools" / "browser", Path.home() / ".cache" / "fulato-studio" / "browser", Path.home() / ".cache" / "hyperframes" / "chrome", Path.home() / ".cache" / "puppeteer"):
+    for base in (ROOT / "tools" / "browser", Path.home() / ".cache" / "fulato-studio" / "browser", Path.home() / ".cache" / "puppeteer"):
         for name in EXE:
             got = [p for p in base.rglob(name) if p.is_file()] if base.is_dir() else []
             if got:

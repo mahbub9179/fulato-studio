@@ -97,22 +97,32 @@ def stills(folder: Path, ts: list, width: int = 0, tabs: int = 6, jpeg: bool = F
         job.server.server_close()
 
 
-def ask(folder: Path, js: str, t: float = 0) -> tuple:
-    """What an expression says in the page at that moment, for checks. (value, complaints)"""
+def visit(folder: Path, f, width: int = 0):
+    """f(tab, job) with one open page of this scene. What it returns, and what the page complained about."""
     job = Job(folder, Path(folder) / "still", fps=1000, fmt="png")
+    if width and width < job.w:
+        job = Job(folder, Path(folder) / "still", fps=1000, fmt="png", scale=width / job.w)
     job.server = serve(job)
     try:
         with warm() as b:
             tab = Tab(job, b, False)
             try:
-                tab.page.run(f"__fulatoSeek({float(t)!r},{round(t * 1000)})", 60)
-                got = tab.page.run(js, 60)
+                got = f(tab, job)
             finally:
                 tab.close()
-        return json.loads(json.dumps(got)), list(dict.fromkeys(getattr(job, "errors_of", [])))
+        return got, list(dict.fromkeys(getattr(job, "errors_of", [])))
     finally:
         job.halt.set()
         for p in list(job.procs):
             job.end(p)
         job.server.shutdown()
         job.server.server_close()
+
+
+def ask(folder: Path, js: str, t: float = 0) -> tuple:
+    """What an expression says in the page at that moment, for checks. (value, complaints)"""
+    def f(tab, job):
+        tab.page.run(f"__fulatoSeek({float(t)!r},{round(t * 1000)})", 60)
+        return tab.page.run(js, 60)
+    got, said = visit(folder, f)
+    return json.loads(json.dumps(got)), said
