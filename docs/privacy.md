@@ -2,6 +2,8 @@
 
 The studio runs on your computer and answers only your computer. It has no account and sends no usage statistics.
 
+MediaPipe, the library by Google that finds faces, reports its own use to Google and offers no switch for that. On Windows the studio blocks these reports, and a test watches that none gets out. On macOS and Linux we have not been able to check it: there the library may still tell Google that it was used. Block `play.googleapis.com` if you don't want that.
+
 ## What stays here
 
 Your videos, projects, captions, transcripts, voices, settings and keys. Cutting, listening, speaking, music, effects, color and export all work on your computer.
@@ -17,7 +19,7 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 | When | What is loaded | From |
 | --- | --- | --- |
 | Setup | Packages, the browser that draws films, face models | PyPI, npm, GitHub, Google |
-| The first captions | The speech model | Hugging Face |
+| The first captions, or the first check of a film with speech | The speech model | Hugging Face |
 | The first voice made from text | The speaking voices | GitHub |
 | You or your AI search free media | Your search words are sent, files you choose are loaded | Openverse and Wikimedia Commons; Pexels and Pixabay only with your own free key |
 | You add a font by name | That font | Google Fonts |

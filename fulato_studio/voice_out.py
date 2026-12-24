@@ -127,9 +127,11 @@ class Speaker:
 
     def _load_kokoro(self):
         if self.kokoro is None:
+            import onnxruntime
             from kokoro_onnx import Kokoro
 
             from . import studio, voices
+            onnxruntime.disable_telemetry_events()
             d = path(self.cfg["tts"]["en"]["model"])
             if says := voices.need(d):
                 raise studio.Problem(says)

@@ -22,6 +22,8 @@ What each release brings. The studio installs only releases, never single change
 
 **Videos inside a scene** follow every movement you give them, and `loop` runs them again.
 
+**Nobody is told.** MediaPipe, the library that finds faces, reported every use to Google. On Windows the studio now blocks that; [Privacy](docs/privacy.md) says how it is on other systems. The speech model is no longer looked up on the internet each time.
+
 **Exports** go into any folder you name, and file names keep one ending.
 
 **Smaller setup.** Speaking voices load with the first voice you make.

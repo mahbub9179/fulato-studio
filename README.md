@@ -137,7 +137,7 @@ More in the [connection guide](docs/connect.md).
 - **The AI checks its work.** It sees real frames, reads transcripts, and looks for text over faces, words outside the picture and black or frozen frames before it exports.
 - **The parts that AI video tools often leave out.** A color page with wheels, curves and scopes, a mixer, 121 effect nodes, a photo page and professional export formats, next to motion graphics and scenes from code.
 - **Beautiful words in any language.** 131 moving text designs, for titles and for captions, in every script your fonts cover.
-- **Yours.** MIT license. It works on your computer, your originals are never changed, and the studio sends no usage statistics.
+- **Yours.** MIT license. It works on your computer, your originals are never changed, and the studio sends no usage statistics ([one note about a library in it](docs/privacy.md)).
 
 ## Compare
 

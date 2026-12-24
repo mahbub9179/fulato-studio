@@ -196,6 +196,15 @@ def on_time(words: list[dict], sound) -> list[dict]:
     return out
 
 
+def model_here(name: str) -> str:
+    """The folder of a speech model that was loaded before, so that nobody is asked for it again. The first time: its name, and it is loaded."""
+    from faster_whisper import download_model
+    try:
+        return download_model(name, local_files_only=True)
+    except Exception:
+        return name
+
+
 def transcribe(path: Path, lang: str):
     """Returns (words for timing/cuts from large-v3, words for caption text, language)."""
     import numpy as np
@@ -228,13 +237,13 @@ def transcribe(path: Path, lang: str):
         return on_time(got, raw), info
 
     local = ROOT / "models" / "stt" / "faster-whisper-large-v3"
-    bangla = ROOT / "models" / "stt" / "whisper-turbo-bn-ct2"  # Bengali fine-tune: far better spelling
+    bengali = ROOT / "models" / "stt" / "whisper-turbo-bn-ct2"  # Bengali fine-tune: far better spelling
     small = ROOT / "models" / "stt" / "faster-whisper-small"
     # large-v3 needs a graphics card: on the processor alone the small model listens (many times faster), unless "exact" is asked
     first = local if gpu or how == "exact" else small
-    timing, info = run(str(first) if first.exists() else first.name.removeprefix("faster-whisper-"), None if lang == "auto" else lang)
-    if timing and info.language == "bn" and bangla.exists():
-        text_words, _ = run(str(bangla), "bn")
+    timing, info = run(str(first) if first.exists() else model_here(first.name.removeprefix("faster-whisper-")), None if lang == "auto" else lang)
+    if timing and info.language == "bn" and bengali.exists():
+        text_words, _ = run(str(bengali), "bn")
         return timing, text_words or timing, "bn"
     return timing, timing, info.language
 
