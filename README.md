@@ -29,7 +29,7 @@ No account, no watermark, no paid plan.
 | | Best for | Start with |
 | --- | --- | --- |
 | **Ask your AI** | Getting from raw clips to a finished film by describing it | [Connect your AI](#connect-your-ai) |
-| **Edit by hand** | Full control, with or without an AI | [The eight pages](#eight-pages-one-project) |
+| **Edit by hand** | Full control, with or without an AI | [The editor](#simple-first-everything-when-you-want-it) |
 | **Fill in a template or graphic** | Titles, name cards, charts and maps without drawing them | [Catalog](#catalog) |
 | **Write video as code** | Animated scenes in HTML or React, next to real footage | [Video from code](#video-from-code) |
 
@@ -198,7 +198,11 @@ Say "I don't like this caption style" and the AI writes a new one in CSS. The ca
 
 See [every name in the catalog](docs/catalog.md).
 
-## Eight pages, one project
+## Simple first, everything when you want it
+
+The editor opens in **Creator Mode**: the picture, the timeline, and four tabs for media, text, look and sound. Undo, notes for your AI and the export are always there. One switch at the top, **Pro**, brings all eight pages, and the studio remembers your choice. It is the same project in both, so nothing is lost when you change over.
+
+### The eight pages of Pro Mode
 
 | Media | Photo |
 | --- | --- |
@@ -231,13 +235,21 @@ export default function Scene() {
 }
 ```
 
-The scene becomes a clip on the timeline, or a see-through layer over your footage. Change its words on the **Scenes** page, make one version for each name or language, or ask the AI for another take, which replaces the old one. The [scenes guide](docs/scenes.md) shows both ways step by step.
+The scene becomes a clip on the timeline, or a see-through layer over your footage. Change its words on the **Scenes** page, make one version for each name or language, or ask the AI for another take, which replaces the old one. A change in the code shows in the viewer at once, and mistakes such as a missing font, a word outside the picture or a gap are found before the export, with file and line. The [scenes guide](docs/scenes.md) shows both ways step by step.
+
+The `fulato` command does the same without the editor, for one film or for a whole table of names:
+
+```bash
+fulato preview my-scene
+fulato lint my-scene
+fulato batch "Name tag" --data people.csv --out-dir films
+```
 
 ## The Fulato Studio stack
 
 | Piece | What it does | Where |
 | --- | --- | --- |
-| **Editor** | The eight pages you see, in React | [`app/`](app) |
+| **Editor** | The pages you see, in React | [`app/`](app) |
 | **Engine** | Projects, media, analysis and export, in Python | [`fulato_studio/`](fulato_studio) |
 | **AI tools** | The 42 tools and their rules | [`ai_tools.py`](fulato_studio/ai_tools.py) |
 | **Bridge** | Connects any MCP app and starts the studio when needed | [`connect/`](connect) |
@@ -266,6 +278,7 @@ The scene becomes a clip on the timeline, or a see-through layer over your foota
 - Each AI connection has its own key. Remove one, pause all AI editing, or switch it off in **Connect AI**.
 - The AI can't delete or overwrite your original files. It can read only media you imported or named.
 - Every AI change is one step of Undo.
+- Updates come only from finished releases, are compared with their checksum, and go in when nobody works with the studio. You can go back to the version before, or switch them off.
 - While an AI works, the page is locked so that you don't get in each other's way. **Stop the AI** opens it at once.
 
 ## Questions
@@ -308,10 +321,10 @@ The studio puts no limits on your videos. Free media you download has its own li
 
 ## How far it is
 
-This is the first public version. It is made and tested on Windows 11 with an NVIDIA card.
+This is a young project. It is made and tested on Windows 11 with an NVIDIA card.
 
-- **Works and is tested:** editing by hand and by AI, captions, text designs, scenes from code, color, sound and export.
-- **Not tried enough yet:** downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, macOS and Linux.
+- **Works and is tested:** editing by hand and by AI, captions, text designs, scenes from code, color, sound, export, the `fulato` command and notes from a reviewer in your own network.
+- **Not tried enough yet:** updates from a real release (tried with a pretend one), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, macOS and Linux.
 - **Does not work yet:** the optional large AI packages (`--ai`) for background removal, smooth slow motion, voice and music separation, AI remove and upscaling. Two of them ask for different versions of a third, so that step stops. Everything else installs without it.
 
 ## Community
@@ -340,7 +353,7 @@ Run the tests from the main folder. They need no running studio:
 .venv\Scripts\python -m unittest discover -s tests -t .
 ```
 
-On macOS and Linux it is `.venv/bin/python`. No Git LFS and no submodules are needed. Most of the engine and the page are shared with [FULATO](https://github.com/mahbub9179/fulato-ai-assistant), a free AI assistant for your computer that has this studio inside it, so an accepted change goes into both. [CONTRIBUTING.md](CONTRIBUTING.md) has the map of the code.
+On macOS and Linux it is `.venv/bin/python`. No Git LFS and no submodules are needed. [CONTRIBUTING.md](CONTRIBUTING.md) has the map of the code.
 
 ## Built with
 

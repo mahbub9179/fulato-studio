@@ -45,7 +45,7 @@ Which tool fits depends on what you make. This page says where Fulato Studio is 
 
 **Where Fulato Studio goes further:** color grading, mixing with effects, effect nodes, motion graphics, scenes from code, and music.
 
-**Where MakeMyClip is ahead:** it is smaller and quicker to install, has a command line, and hands your cut to Final Cut Pro, Resolve or Premiere as a project.
+**Where MakeMyClip is ahead:** it is smaller and quicker to install, and hands your cut to Final Cut Pro, Resolve or Premiere as a project.
 
 ## FFmpeg servers
 
@@ -53,8 +53,8 @@ Servers such as [video-audio-mcp](https://github.com/misbahsy/video-audio-mcp) g
 
 ## What we don't have
 
-- No cloud, no team accounts, no sharing by link.
+- No cloud and no team accounts. A draft can be shown as a file, or by a link inside your own network, not on the internet.
 - No desktop or phone app yet. The editor opens in your browser.
-- Little time in other people's hands: this is the first public version, tested on Windows 11.
+- Little time in other people's hands: this is a young project, tested on Windows 11.
 
 Something wrong or out of date? [Open an issue](https://github.com/mahbub9179/fulato-studio/issues/new/choose) with a link to the source, and we will correct it.

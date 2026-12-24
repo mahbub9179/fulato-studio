@@ -33,7 +33,9 @@ Follow the [install guide](docs/install.md). It gives you everything needed for 
 | `app/src/sound` | The mixer and the audio effects |
 | `fulato_studio/studio.py` | Projects, media, the timeline and export |
 | `fulato_studio/ai_tools.py`, `ai_edit.py`, `ai_more.py` | The tools for AI apps and the steps of `edit_project` |
-| `fulato_studio/scenes.py` | Video from code and the motion graphics |
+| `fulato_studio/engine/` | Our render engine: pages drawn frame by frame, and FFmpeg |
+| `fulato_studio/scenes.py`, `motion.js`, `lint.py` | Video from code, the motion graphics, and the check for mistakes |
+| `fulato_studio/cli.py`, `update.py` | The `fulato` command, and updates |
 | `fulato_studio/server.py`, `safety.py`, `connect.py` | The local server, what it lets through, and the AI connections |
 | `fulato_studio/*.json` | Designs, transitions, filters, effects, sounds |
 | `connect/bridge.mjs` | The MCP connection the AI app starts |
