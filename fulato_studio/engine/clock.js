@@ -69,6 +69,7 @@
 
   /** everything the page needs before the first picture: fonts, pictures, 3D models */
   F.ready = async () => {
+    await F.mount?.()
     takeVideos()
     for (const f of document.fonts) f.load().catch(() => 0)
     const until = real.now() + 20000
@@ -85,7 +86,7 @@
     for (const k of Object.keys(all)) {
       const tl = all[k]; if (!tl) continue
       let u = t
-      if (k !== 'main') { const host = document.querySelector(`[data-composition-id="${CSS.escape(k)}"]`), a = host && host.parentElement?.closest('[data-composition-id]') ? begin(host) : 0; u = t - a }
+      if (k !== 'main') { const host = document.querySelector(`[data-mount="${CSS.escape(k)}"]`) || document.querySelector(`[data-composition-id="${CSS.escape(k)}"]`), a = host && host.parentElement?.closest('[data-composition-id]') ? begin(host) : 0; u = t - a }
       const d = typeof tl.duration === 'function' ? tl.duration() : 1e9
       const v = Math.max(0, Math.min(u, d))
       if (typeof tl.totalTime === 'function') { tl.pause?.(); tl.totalTime(v, false) } else if (typeof tl.seek === 'function') tl.seek(v)

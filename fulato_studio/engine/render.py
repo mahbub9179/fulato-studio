@@ -28,7 +28,7 @@ import numpy as np
 
 from .browser import NO_WINDOW, Browser, BrowserError, Page, kill
 
-CLOCK = (Path(__file__).with_name("clock.js")).read_text(encoding="utf-8")
+CLOCK = (Path(__file__).with_name("clock.js")).read_text(encoding="utf-8") + "\n;" + Path(__file__).with_name("mount.js").read_text(encoding="utf-8")  # the clock, and pages inside a page
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
         ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".wasm": "application/wasm", ".hdr": "application/octet-stream"}
 MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
