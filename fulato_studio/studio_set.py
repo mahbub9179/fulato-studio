@@ -311,7 +311,7 @@ def report(uid: str, admin: bool) -> str:
              f"Renderer: {'installed' if studio.HF_BIN.exists() else 'missing'}", f"Disk free: {shutil.disk_usage(studio.DATA).free // 1024 ** 3} GB", "", f"Projects: {len(studio.projects(uid, False))}", f"Files: {len(studio.media_for(uid, False))}", "", "Last renders:"]
     for f in sorted(studio.RENDERS.glob("*/render.log"), key=lambda x: -x.stat().st_mtime)[:3] if admin else []:
         t = f.read_text(encoding="utf-8", errors="ignore").splitlines()
-        lines += [f"-- {time.strftime('%Y-%m-%d %H:%M', time.localtime(f.stat().st_mtime))}", *(x[:300] for x in t if not x.startswith("@hf-progress"))][-40:]
+        lines += [f"-- {time.strftime('%Y-%m-%d %H:%M', time.localtime(f.stat().st_mtime))}", *(x[:300] for x in t if not x.startswith("@"))][-40:]
     return "\n".join(lines).replace(home, "~").replace(home.replace("\\", "/"), "~") + "\n"
 
 

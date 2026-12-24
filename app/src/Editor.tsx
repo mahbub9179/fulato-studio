@@ -2519,9 +2519,9 @@ function ExportMenu({ onPick, t, dur, span, cover, setCover, lufs, setLufs, shor
           </div>
           <div className="pt-2 px-3 pb-2 border-t border-white/10">
             <div className="text-[12px] text-[var(--nle-t1)] mb-1.5">Sound loudness</div>
-            <div className="grid grid-cols-4 gap-1">{([[undefined, 'As is'], [-14, '−14'], [-16, '−16'], [-23, '−23']] as const).map(([k, l]) => (
-              <button key={l} className="nle-seg !h-7 !text-[11px]" aria-pressed={lufs === k} onClick={() => setLufs(k)}>{l}</button>))}</div>
-            <div className="text-[11px] text-slate-500 mt-1.5">{lufs === -14 ? '−14 LUFS: YouTube, TikTok, Instagram, Spotify.' : lufs === -16 ? '−16 LUFS: podcasts and Apple.' : lufs === -23 ? '−23 LUFS: TV broadcast.' : 'Sound is kept as mixed. Pick a target to level the whole video after export.'}</div>
+            <div className="grid grid-cols-4 gap-1">{([[undefined, 'As is'], [-14.5, '−14.5'], [-16, '−16'], [-23, '−23']] as const).map(([k, l]) => (
+              <button key={l} className="nle-seg !h-7 !text-[11px]" aria-pressed={lufs === k || (k === -14.5 && lufs === -14)} onClick={() => setLufs(k)}>{l}</button>))}</div>
+            <div className="text-[11px] text-slate-500 mt-1.5">{lufs === -14.5 ? '−14.5 LUFS: YouTube, TikTok, Instagram, Spotify.' : lufs === -16 ? '−16 LUFS: podcasts and Apple.' : lufs === -23 ? '−23 LUFS: TV broadcast.' : 'Sound is kept as mixed. Pick a target to bring the whole video to one loudness.'}</div>
           </div>
           <div className="pt-2 px-3 pb-1 border-t border-white/10">
             <div className="text-[12px] text-[var(--nle-t1)]">Cover picture</div>

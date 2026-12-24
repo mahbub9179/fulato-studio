@@ -709,7 +709,7 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
                     raise _Stop
                 if not code and dst.exists():
                     return
-                said = log.read_text(encoding="utf-8", errors="ignore").strip()
+                said = "\n".join(l for l in log.read_text(encoding="utf-8", errors="ignore").splitlines() if l.strip() and not l.startswith("@"))
                 if not again and _BRIEF.search(said):  # Windows was out of connections for a moment, or the drawing window was closed: once more
                     time.sleep(3)
                     continue

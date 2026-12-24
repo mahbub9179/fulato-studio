@@ -326,8 +326,10 @@ class Job:
     def page(self, tab: "Tab", n0: int, n1: int, put) -> None:
         """Pictures of the whole page. They go through one FFmpeg, which turns them into the encoder's layout."""
         if self.fmt == "png":
+            was = None
             for n in range(n0, n1):
-                put(n, tab.shot(n, "png"), False)
+                was = tab.shot(n, "png") or was  # nothing changed: the picture before is this one too
+                put(n, was, False)
             return
         kind = "png" if self.pix.packed or self.pix.deep > 8 else "jpeg"
         p = self.start(["ffmpeg", "-v", "error", "-f", "image2pipe", "-c:v", "png" if kind == "png" else "mjpeg", "-framerate", "30", "-i", "pipe:0", "-vf", (f"scale={self.W}:{self.H}," if self.scale != 1 else "") + tv(self.pix.name), "-f", "rawvideo", "-pix_fmt", self.pix.name, "pipe:1"],
@@ -632,7 +634,9 @@ def yuv(css: str, deep: int) -> tuple:
 
 def root_of(page: str) -> dict:
     m = re.search(r"<[^>]*\bdata-composition-id=[^>]*>", page)
-    g = lambda k, d: float(x[1]) if m and (x := re.search(rf'\bdata-{k}="([\d.]+)"', m[0])) else d  # noqa: E731
+    if not m:
+        raise RuntimeError("index.html has no stage: one element needs data-composition-id, data-width, data-height and data-duration.")
+    g = lambda k, d: float(x[1]) if (x := re.search(rf'\bdata-{k}="([\d.]+)"', m[0])) else d  # noqa: E731
     return {"w": g("width", 1920), "h": g("height", 1080), "total": g("duration", 5)}
 
 

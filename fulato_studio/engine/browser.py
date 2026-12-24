@@ -60,8 +60,21 @@ def find() -> str:
     return hit
 
 
+def _sweep() -> None:
+    """Profiles of browsers that were ended by force more than an hour ago."""
+    for d in Path(tempfile.gettempdir()).glob("fulato-browser-*"):
+        try:
+            if time.time() - d.stat().st_mtime > 3600 and time.time() - (d / "stderr.log").stat().st_mtime > 3600:
+                (d / "stderr.log").unlink()  # refused by Windows while that browser still runs
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            pass
+
+
 class Browser:
     def __init__(self, gpu: bool = True):
+        if not _all and os.name == "nt":
+            _sweep()
         self.dir = Path(tempfile.mkdtemp(prefix="fulato-browser-"))
         exe = find()
         args = [exe, "--remote-debugging-port=0", f"--user-data-dir={self.dir}", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-sync",

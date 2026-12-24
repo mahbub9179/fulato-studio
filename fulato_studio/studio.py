@@ -9,6 +9,7 @@ in Videos\\Edited.
 from __future__ import annotations
 
 import atexit
+import glob
 import html
 import json
 import logging
@@ -908,7 +909,7 @@ def create(uid: str, name: str = "", aspect: str = "9:16", mids: list[str] | Non
     w, h = SIZES.get(aspect, SIZES["9:16"])
     pr = {"id": secrets.token_hex(5), "owner": uid, "name": (name or "").strip()[:40] or _next_name(uid), "w": w, "h": h,
           "fps": 30, "bg": "#000000", "clips": [], "texts": [], "audio": [], "overlays": [], "created": time.time(),
-          "updated": time.time(), "export": {}}
+          "updated": time.time(), "export": {}, "master": {"lufs": -14.5}}
     if from_job:
         _from_job(pr, from_job)
     for mid in mids or []:
@@ -1365,29 +1366,6 @@ def save(pid: str, body: dict, uid: str, admin: bool) -> dict:
 
 # text anchored by its left or right edge instead of its centre (lower thirds); the editor does the same
 ANCHOR = {"l": ";transform:translate(0,-50%);text-align:left", "r": ";transform:translate(-100%,-50%);text-align:right"}  # streaming / podcasts / TV
-
-
-def level_loudness(path: Path, lufs: int) -> dict:
-    """Brings a finished video's sound to a loudness target (two-pass EBU R128, true peak -1.5 dB); the picture is copied."""
-    meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-vn", "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11:print_format=json",
-                           "-f", "null", "-"], capture_output=True, text=True, errors="ignore", creationflags=NO_WINDOW, timeout=3600)
-    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas.stderr)
-    if not m:
-        raise Problem("This video has no sound to level.")
-    j = json.loads(m.group(0))
-    if float(j["input_i"]) < -70:  # silence: nothing to level
-        return {"before": None, "after": None}
-    af = (f"loudnorm=I={lufs}:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:"
-          f"measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true,aresample=48000")
-    tmp = path.with_name(path.stem + ".level" + path.suffix)
-    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-map", "0:v?", "-map", "0:a:0", "-c:v", "copy", "-af", af,
-                        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], capture_output=True, text=True,
-                       errors="ignore", creationflags=NO_WINDOW, timeout=3600)
-    if r.returncode or not tmp.exists():
-        tmp.unlink(missing_ok=True)
-        raise Problem("Could not level the sound. " + r.stderr.strip()[-200:])
-    tmp.replace(path)
-    return {"before": round(float(j["input_i"]), 1), "after": lufs}
 
 
 def _trans(v) -> dict:
@@ -2847,7 +2825,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
             return info
         log = (folder / "render.log").open("w", encoding="utf-8", errors="ignore")
         proc = subprocess.Popen(engine_cmd("render", folder, "-o", target, "--fps", o["fps"], "--quality", "draft" if o["fmt"] in ("audio", "gif") else q, "--scale", _scale(o, view["w"], view["h"]),
-                                           *(["--alpha"] if x.get("alpha") else []), *(["--format", "webm"] if o["fmt"] == "webm" else []), *(["--codec", "hevc"] if o["fmt"] == "hevc" else []), *(["--rate", o["rate"]] if o["rate"] else []), *more,
+                                           *(["--loud", pr["master"]["lufs"]] if (pr.get("master") or {}).get("lufs") is not None else []), *(["--alpha"] if x.get("alpha") else []), *(["--format", "webm"] if o["fmt"] == "webm" else []), *(["--codec", "hevc"] if o["fmt"] == "hevc" else []), *(["--rate", o["rate"]] if o["rate"] else []), *more,
                                            *(["--start", rng[0], "--end", rng[1]] if rng else [])),
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                 errors="ignore", env=engine_env(), creationflags=NO_WINDOW)
@@ -2870,17 +2848,17 @@ def _sound_export(pid: str, folder: Path, out: Path, x: dict, rng: list, lufs) -
         if not plan["items"]:
             raise Problem("This video has no sound to export.")
         _update(pid, pct=20, step="Mixing sound")
-        tmp = out.with_name(out.stem + ".mix.wav")
+        tmp, even = out.with_name(out.stem + ".mix.wav"), out.with_name(out.stem + ".even.wav")
         try:
-            loud = studio_mix.render(folder, plan, rng[0], rng[1], tmp, studio_deliver.SOUND["wav"])
-            gain = []
-            if isinstance(lufs, (int, float)) and loud.get("i", -99) > -70:
-                _update(pid, pct=80, step="Levelling sound")
-                gain = ["-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=20:measured_I={loud['i']}:measured_TP={loud.get('tp', -1)}:measured_LRA={loud.get('lra', 5)}:measured_thresh={loud['i'] - 10}:linear=true,aresample=48000"]
-            if bad := studio_deliver._ff(["-i", str(tmp), *studio_deliver.speakers(x, gain), *studio_deliver.SOUND[x["fmt"]], str(out)]):
+            from .engine import loud as level
+            loud = studio_mix.render(folder, plan, rng[0], rng[1], tmp, ["-c:a", "pcm_f32le"])
+            _update(pid, pct=80, step="Leveling sound")
+            loud.update(level.finish(tmp, even, ["-c:a", "pcm_f32le"], lufs))
+            if bad := studio_deliver._ff(["-i", str(even), *studio_deliver.speakers(x, []), *studio_deliver.SOUND[x["fmt"]], str(out)]):
                 raise Problem(bad)
         finally:
             tmp.unlink(missing_ok=True)
+            even.unlink(missing_ok=True)
         stopped = pid in _stopped
         if stopped:
             out.unlink(missing_ok=True)
@@ -2950,15 +2928,8 @@ def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None 
     pics = out.is_dir()  # a folder of pictures has no sound and no cover
     if code == 0 and out.exists() and (any(out.iterdir()) if pics else out.stat().st_size > 0):
         now = _read(_pp(pid)) or {}
-        if loud and (RENDERS / pid / "mix.json").exists():
+        if loud:
             _update(pid, loud=loud)
-        lufs = (now.get("master") or {}).get("lufs")
-        if not pics and isinstance(lufs, (int, float)) and (o or {}).get("fmt") != "gif":
-            try:
-                _update(pid, pct=99, step="Levelling sound")
-                level_loudness(out, lufs)
-            except Exception:
-                pass  # the video is still good, only not levelled
         if final is not None:  # HEVC, another size, GIF or sound only: convert the render
             try:
                 _update(pid, pct=99, step="Converting")
@@ -2988,8 +2959,12 @@ def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None 
             cover = ""
         _update(pid, status="done", pct=100, step="Done", finished=time.time(), cover=cover)
     else:
-        tail = (RENDERS / pid / "render.log").read_text(encoding="utf-8", errors="ignore").strip().splitlines()[-4:]
+        tail = [x for x in (RENDERS / pid / "render.log").read_text(encoding="utf-8", errors="ignore").splitlines() if x.strip() and not x.startswith("@")][-4:]
         stopped = code == -9 or pid in _stopped
+        if code:  # ended by force: the engine had no time to tidy up
+            for part in ("picture", "sound"):
+                for f in out.parent.glob(glob.escape(out.stem) + f".{part}.*"):
+                    f.unlink(missing_ok=True)
         _stopped.discard(pid)
         _update(pid, status="cancelled" if stopped else "error", step="Stopped",
                 error=" ".join(tail)[-300:] or "The export failed.")

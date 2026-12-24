@@ -78,13 +78,13 @@ def rendered(x: dict) -> tuple[str, list[str]]:
         return ".mov", ["--format", "mov", "--profile", x["profile"]]
     if f == "dnxhr":
         return ".mov", ["--format", "mov", "--profile", "hq"]
-    if f in ("png", "tiff", "exr"):
+    if f in ("png", "tiff", "exr", "dpx"):
         return "", ["--format", "png"]
     return ".mp4", []
 
 
 def needs_post(x: dict, small: bool) -> bool:
-    return x.get("fmt") in ("dnxhr", "av1", "tiff", "exr") or (small and x.get("fmt") in ("prores", "png"))
+    return x.get("fmt") in ("dnxhr", "av1", "tiff", "exr", "dpx") or (small and x.get("fmt") in ("prores", "png"))
 
 
 def _ff(args: list, timeout: int = 7200) -> str:
@@ -135,6 +135,15 @@ def post(src: Path, final: Path, x: dict, w: int, h: int, small: int = 0, rate: 
     raise RuntimeError(bad or "Could not convert the video.")
 
 
+def _lay_over(index: Path) -> None:
+    """Tells the engine that something now lies over the picture for the whole film."""
+    f = index.with_name("film.json")
+    if f.is_file():
+        film = json.loads(f.read_text(encoding="utf-8"))
+        film["top"].append([0, film["total"], False])
+        f.write_text(json.dumps(film), encoding="utf-8")
+
+
 def burn(index: Path, x: dict, pr: dict, fps: float, names: list, day: str, drop: bool = False) -> None:
     """Puts timecode, clip names or a text over the picture of the export only; the project does not change."""
     if not x.get("burn"):
@@ -167,6 +176,7 @@ def burn(index: Path, x: dict, pr: dict, fps: float, names: list, day: str, drop
     page = page[:at] + "\n".join(els) + "\n" + page[at:]
     k = page.rindex("tl.seek(0);\n</script>") + len("tl.seek(0);\n</script>")
     index.write_text(page[:k] + "\n" + js + page[k:], encoding="utf-8")
+    _lay_over(index)
 
 
 # ── screeners: the name of the reviewer on the picture, and a faint pattern that tells copies apart ──
@@ -210,6 +220,7 @@ def screener(index: Path, x: dict, pr: dict) -> None:
     page = index.read_text(encoding="utf-8")
     at = page.index("</div>\n<script>")
     index.write_text(page[:at] + "\n".join(els) + "\n" + page[at:], encoding="utf-8")
+    _lay_over(index)
 
 
 def whose(film: Path, codes: dict, secs: float) -> list:

@@ -23,11 +23,14 @@ def main() -> int:
     p.add_argument("--profile", default="")
     p.add_argument("--codec", default="h264", choices=["h264", "hevc"])
     p.add_argument("--rate", default="", help="video bits per second, such as 8M")
+    p.add_argument("--loud", type=float, help="loudness of the whole film in LUFS; without it the sound stays as it was mixed")
     p.add_argument("--no-sound", action="store_true")
     p.add_argument("--tabs", type=int, default=0)
     p.add_argument("--no-gpu", action="store_true")
     a = p.parse_args()
-    from .. import studio_mix
+    from .. import sandbox, studio_mix
+    sandbox.all_end_with_me()
+    from .loud import finish
     from .render import Job
 
     def tell(code: str, pct: float) -> None:
@@ -38,14 +41,23 @@ def main() -> int:
     seq = a.format == "png"
     pic = a.out if seq else a.out.with_name(a.out.stem + ".picture" + a.out.suffix)
     snd = a.out / "audio.wav" if seq else a.out.with_name(a.out.stem + ".sound" + {"mov": ".wav", "webm": ".webm"}.get(a.format, ".m4a"))
-    job = Job(a.folder, pic, a.fps, a.start, a.end, a.scale, a.format, a.alpha, a.quality, a.profile, a.tabs, not a.no_gpu, tell, a.codec, a.rate)
+    try:
+        job = Job(a.folder, pic, a.fps, a.start, a.end, a.scale, a.format, a.alpha, a.quality, a.profile, a.tabs, not a.no_gpu, tell, a.codec, a.rate)
+    except (RuntimeError, OSError, ValueError) as e:
+        print(e, flush=True)
+        return 1
     bad, th = [], None
     if sounds["items"]:
         def mix():
             try:
                 snd.parent.mkdir(parents=True, exist_ok=True)
                 codec = {"mov": ["-c:a", "pcm_s24le"], "png": ["-c:a", "pcm_s24le"], "webm": ["-c:a", "libopus", "-b:a", "192k"]}.get(a.format, ["-c:a", "aac", "-b:a", "320k"])
-                loud = studio_mix.render(a.folder, sounds, job.a, job.a + float(job.count / job.fps), snd, codec)
+                raw = snd.with_name(snd.name + ".mix.wav")
+                try:
+                    loud = studio_mix.render(a.folder, sounds, job.a, job.a + float(job.count / job.fps), raw, ["-c:a", "pcm_f32le"])
+                    loud.update(finish(raw, snd, codec, a.loud))
+                finally:
+                    raw.unlink(missing_ok=True)
                 print("@sound " + json.dumps(loud), flush=True)
             except Exception as e:
                 bad.append(e)

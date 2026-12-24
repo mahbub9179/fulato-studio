@@ -5,6 +5,7 @@ which the video renderer needs anyway. Without mixer settings an export keeps th
 from __future__ import annotations
 
 import json
+import secrets
 import re
 import subprocess
 from pathlib import Path
@@ -140,9 +141,12 @@ def render(folder: Path, plan: dict, a: float, b: float, out: Path, codec: list[
         if it["path"] not in mono:
             mono[it["path"]] = _mono(it["path"])
         it["mono"] = mono[it["path"]]
-    f = folder / "mix-run.json"
+    f = folder / f"mix-run-{secrets.token_hex(3)}.json"  # two renders of one folder must not share it
     f.write_text(json.dumps({**plan, "a": a, "b": b, "out": str(out), "codec": codec, **({"video": str(video)} if video else {})}), encoding="utf-8")
-    r = subprocess.run(["node", str(HERE / "mix.cjs"), str(f)], capture_output=True, text=True, encoding="utf-8", errors="ignore", creationflags=NO_WINDOW, timeout=timeout)
+    try:
+        r = subprocess.run(["node", str(HERE / "mix.cjs"), str(f)], capture_output=True, text=True, encoding="utf-8", errors="ignore", creationflags=NO_WINDOW, timeout=timeout)
+    finally:
+        f.unlink(missing_ok=True)
     if r.returncode or not out.exists():
         raise RuntimeError("Mixing the sound failed. " + r.stderr.strip()[-300:])
     try:

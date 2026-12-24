@@ -1,0 +1,132 @@
+"""The studio's own render engine: right pictures, right sound, and nothing left behind."""
+import json
+import os
+import subprocess
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+import numpy as np
+import psutil
+
+from fulato_studio import studio
+from fulato_studio.engine import browser, loud, stills
+from fulato_studio.engine.render import rate
+
+PAGE = """<!doctype html><html><body style="margin:0;background:%s"><div id="r" data-composition-id="main" data-width="320" data-height="180" data-duration="%s" style="position:relative;width:320px;height:180px;overflow:hidden">
+<div id="b" style="position:absolute;left:0;top:60px;width:40px;height:40px;background:#ff0000"></div></div>
+<script>window.__timelines={main:{totalTime:function(t){document.getElementById('b').style.transform='translateX('+Math.round(t*100)+'px)';this.t=t},duration:()=>%s,pause(){},paused(){return true}}};%s</script></body></html>"""
+
+
+def has_browser() -> bool:
+    try:
+        return bool(browser.find())
+    except Exception:
+        return False
+
+
+def engine(*args, **kw):
+    return subprocess.run(studio.engine_cmd("render", *args), capture_output=True, text=True, encoding="utf-8", errors="replace", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=120, **kw)
+
+
+def pictures(f: Path, w: int, h: int, pix: str = "rgb24") -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "rawvideo", "-pix_fmt", pix, "-"], capture_output=True, creationflags=studio.NO_WINDOW).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, len(raw) and {"rgb24": 3, "rgba": 4}[pix])
+
+
+class Plain(unittest.TestCase):
+    def test_frame_rates_of_television(self):
+        self.assertEqual((rate(29.97).numerator, rate(29.97).denominator), (30000, 1001))
+        self.assertEqual(rate(25), 25)
+
+    def test_loudness_and_peak(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.wav", Path(d) / "b.m4a"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "anoisesrc=d=5:a=0.05:c=pink:r=48000:seed=3", "-ac", "2", "-c:a", "pcm_f32le", str(a)], check=True)
+            for want in (-14.5, -23):
+                got = loud.finish(a, b, ["-c:a", "aac", "-b:a", "320k"], want)
+                i, tp = loud.measure(b)
+                self.assertAlmostEqual(i, want, delta=0.3)
+                self.assertLessEqual(tp, -0.9)
+                self.assertEqual(got["i"], i)
+
+
+@unittest.skipUnless(has_browser(), "no browser here")
+class Engine(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def page(self, bg="#0000ff", secs=1, js=""):
+        f = self.d / "film"
+        f.mkdir(exist_ok=True)
+        (f / "index.html").write_text(PAGE % (bg, secs, secs, js), encoding="utf-8")
+        return f
+
+    def test_every_picture_is_the_right_moment(self):
+        out = self.d / "a.mp4"
+        r = engine(self.page(), "-o", out, "--fps", 20)
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+        v = pictures(out, 320, 180)
+        self.assertEqual(len(v), 20)
+        for n in (0, 7, 19):
+            red = np.nonzero(v[n, 80, :, 0] > 128)[0]
+            self.assertLessEqual(abs(int(red[0]) - n * 5), 1, n)
+        self.assertEqual([x.name for x in self.d.iterdir() if x.is_file()], ["a.mp4"])
+
+    def test_see_through(self):
+        out = self.d / "a.mov"
+        r = engine(self.page("transparent"), "-o", out, "--format", "mov", "--profile", "4444", "--alpha", "--fps", 10)
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+        v = pictures(out, 320, 180, "rgba")
+        self.assertLess(int(v[0, 10, 300, 3]), 4)
+        self.assertGreater(int(v[0, 80, 20, 3]), 250)
+
+    def test_pictures_as_files(self):
+        out = self.d / "pics"
+        r = engine(self.page(js="window.__timelines.main.totalTime=function(){}"), "-o", out, "--format", "png", "--fps", 10)  # nothing moves: every file must be there all the same
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+        self.assertEqual(len(list(out.glob("*.png"))), 10)
+
+    def test_stills_are_quick_the_second_time(self):
+        f = self.page(secs=2)
+        self.addCleanup(stills.close)
+        stills.stills(f, [0.1])
+        t = time.time()
+        got, said = stills.stills(f, [0.5, 1.5])
+        self.assertLess(time.time() - t, 3)
+        self.assertEqual([t for t, _ in got], [0.5, 1.5])
+        self.assertEqual(got[1][1].convert("RGB").getpixel((170, 80)), (255, 0, 0))
+
+    def test_nothing_is_left_after_a_stop(self):
+        p = subprocess.Popen(studio.engine_cmd("render", self.page(secs=600), "-o", self.d / "a.mp4"), stdout=subprocess.PIPE, env=studio.engine_env(), creationflags=studio.NO_WINDOW)
+        me, end, kids = psutil.Process(p.pid), time.time() + 40, []
+        while time.time() < end and not any("chrome" in k.name().lower() for k in kids):
+            time.sleep(0.2)
+            kids = me.children(recursive=True)
+        self.assertTrue(any("chrome" in k.name().lower() for k in kids))
+        kids = {k.pid: k for k in [*kids, *me.children(recursive=True)]}.values()
+        p.kill()  # as hard as it gets: the engine can't tidy up itself
+        p.wait(10)
+        p.stdout.close()
+        if os.name == "nt":
+            _, alive = psutil.wait_procs(list(kids), timeout=10)
+            self.assertEqual([k.name() for k in alive], [])
+        else:
+            for k in kids:
+                if k.is_running():
+                    k.kill()
+
+    def test_a_page_that_fails_says_so_and_leaves_no_file(self):
+        f = self.page()
+        (f / "index.html").write_text("<html><body>nothing here</body></html>", encoding="utf-8")
+        r = engine(f, "-o", self.d / "a.mp4")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertTrue([x for x in r.stdout.splitlines() if not x.startswith("@")])
+        self.assertEqual([x for x in self.d.iterdir() if x.is_file()], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

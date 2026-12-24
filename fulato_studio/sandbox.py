@@ -103,22 +103,33 @@ def _need(ok, what: str):
         raise OSError(f"{what} failed (Windows error {ctypes.get_last_error()})")
 
 
+_tying = threading.Lock()
 _own = None  # kept open for as long as Fulato Studio runs
 
 
 def end_with_us(p) -> bool:
     """The program (and what it starts from now on) ends when Fulato Studio ends, also when Fulato Studio is ended by force."""
+    return _tie(int(p._handle))
+
+
+def _tie(handle: int) -> bool:
     global _own
     if not available():
         return False
     k = _api()[0]
-    if _own is None:
-        job, lim = k.CreateJobObjectW(None, None), _EXT()
-        lim.basic.LimitFlags = 0x2000  # end with the job, which ends with its last handle
-        if not job or not k.SetInformationJobObject(job, 9, ctypes.byref(lim), ctypes.sizeof(lim)):
-            return False
-        _own = job
-    return bool(k.AssignProcessToJobObject(_own, int(p._handle)))
+    with _tying:
+        if _own is None:
+            job, lim = k.CreateJobObjectW(None, None), _EXT()
+            lim.basic.LimitFlags = 0x2000  # end with the job, which ends with its last handle
+            if not job or not k.SetInformationJobObject(job, 9, ctypes.byref(lim), ctypes.sizeof(lim)):
+                return False
+            _own = job
+    return bool(k.AssignProcessToJobObject(_own, handle))
+
+
+def all_end_with_me() -> bool:
+    """For a program of its own, such as a render: everything it starts from now on ends with it, from the first moment."""
+    return _tie(-1)  # -1 is Windows' name for "this process"
 
 
 def _sid(u, a, k):
