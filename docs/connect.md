@@ -42,6 +42,20 @@ agy plugin install <the fulato-studio folder>
 
 The plugin does not install the studio itself. Follow the [install guide](install.md) first.
 
+### When there is a new version
+
+The tools come from the studio that runs on your computer, so they are always as new as the studio. Only the skill in the plugin is a copy. Every AI app brings a new copy in its own way, and sees one only when the version number changes, which happens with a release:
+
+| App | How the plugin is updated |
+| --- | --- |
+| Claude Code | `claude plugin marketplace update fulato-studio`, then `claude plugin update fulato-studio@fulato-studio`. To let it happen by itself: `/plugin`, **Marketplaces**, `fulato-studio`, and turn on auto-update. It is off for marketplaces that are not Anthropic's |
+| Codex | `codex plugin marketplace upgrade fulato-studio` |
+| Gemini CLI | `gemini extensions update fulato-studio`. Gemini CLI looks at the newest release by itself |
+| Cursor | A marketplace that imports the repository has **Enable Auto Refresh** |
+| Antigravity | Run `agy plugin install <the fulato-studio folder>` again after the studio was updated. Its guide names no other way for a plugin from a folder |
+
+This is what the guides of these apps said in December 2026. We have not tried every one of them with a second version yet.
+
 ## Any other app
 
 Add an MCP server with this command. The app starts it, and it starts the studio when that is not running.

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { api, post, toast, useStore } from './api'
 import { mouseOn, setMouseOn } from './studio/AiMouse'
 import { onLive } from './studio/together'
+import { UpdateText, useUpdate } from './studio/Updates'
 
 type Client = { id: string; name: string; here: boolean; connected: boolean; how: 'cli' | 'json'; text: string; file: string }
 type State = {
@@ -66,8 +67,15 @@ export default function ConnectAI() {
           <div className="ca-code" aria-label="Pair code">{s.share.code}</div><button className="ca-mini" onClick={() => act('code', {})}><RefreshCw size={13} />New code</button>
           <p className="ca-sub">The browser warns once, because the certificate was made on this computer. Its fingerprint starts with <code>{s.share.fingerprint.slice(0, 23)}</code></p></div>}
         {s.devices.length > 0 && <ul className="ca-list">{s.devices.map((d) => <li key={d.id}><div className="ca-row"><MonitorSmartphone size={15} /><b>{d.name}</b><span className="ca-state">{ago(d.last)}</span><button className="ca-mini is-w" onClick={() => act('forget', { id: d.id })}><Trash2 size={13} />Remove</button></div></li>)}</ul>}</section>
+      <Updates />
     </div>
   </div>
+}
+
+function Updates() {
+  const u = useUpdate(false)
+  return <section><h2>Updates</h2><UpdateText u={u} />{!u.now && <div className="sc-acts"><button className="btn" disabled={!u.r} onClick={u.look}><RefreshCw size={14} />Look now</button>
+    {u.r?.ready && <button className="btn btn-primary" onClick={() => void u.put('install')}>Install now</button>}{u.r?.back && <button className="btn" onClick={() => void u.put('back')}>Back to {u.r.back}</button>}</div>}</section>
 }
 
 /** What the person always wants: every AI app gets it with every project. */

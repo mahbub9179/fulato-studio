@@ -140,13 +140,21 @@ The AI packages are for background removal, smooth slow motion, voice and music 
 
 ## Update
 
-Stop the studio, then in its folder:
+From version 1.1.0 on, the studio updates itself. When it starts, and once a day while it runs, it looks for a finished release. It loads it, compares its SHA-256 checksum with the one that was published, and installs it when no editor is open, no AI app is working and nothing is exported, or the next time you start it.
+
+- **Look now, install now, switch it off:** on the page **Connect AI** under **Updates**, or in the editor's menu in Pro Mode.
+- **Go back:** the version before is kept. The same window has **Back to**. A version that does not start goes back by itself, and is not tried again until you ask for it.
+- **Your work stays.** An update never writes into `data/`, `models/` or `logs/`.
+- **Only releases** are installed, never single changes that are pushed to the repository.
+- **A copy made with `git clone`** moves to the release with git. When you have changed files or commits of your own, the studio leaves the copy alone and says so.
+
+Version 1.0.0 can't do this yet. Update it once by hand: stop the studio, then in its folder
 
 ```bash
 git pull
 ```
 
-Run setup again (`.\Install.bat` or `./install.sh`). Only what changed is done. Your projects stay.
+and run setup again (`.\Install.bat` or `./install.sh`). Only what changed is done.
 
 ## Your files
 

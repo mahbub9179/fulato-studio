@@ -57,4 +57,4 @@ On macOS and Linux it is `.venv/bin/python`. If you add a tool, a guide or a des
 - Use only code, fonts, sounds and pictures that you may share under the MIT license, or name their license. Please don't bring code from projects with another license.
 - Nothing that needs an account, sends statistics or adds a watermark.
 
-Most files are shared with [FULATO](https://github.com/mahbub9179/fulato-ai-assistant), so an accepted change is brought into both projects. By sending a pull request you agree that your work is under the [MIT license](LICENSE).
+Fulato Studio is a project of its own: its engine, its look and its guides live here. A tested version becomes a release with `python tools/release.py`, and copies of the studio install only releases, never single commits. By sending a pull request you agree that your work is under the [MIT license](LICENSE).
