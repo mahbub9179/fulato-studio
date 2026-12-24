@@ -73,7 +73,7 @@ def serve(show: str = "") -> None:
     try:
         while control.main and not control.main.should_exit:
             time.sleep(0.5)
-            if not any(t.name == "server" and t.is_alive() for t in __import__("threading").enumerate()):
+            if not control.main.should_exit and not any(t.name == "server" and t.is_alive() for t in __import__("threading").enumerate()):
                 sys.exit(f"Port {port} is used by another program. Start with: python -m fulato_studio --port 8790")
     except KeyboardInterrupt:
         pass
