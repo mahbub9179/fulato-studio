@@ -1,4 +1,4 @@
-import { Code2, Loader2, RefreshCw } from 'lucide-react'
+import { Code2, ListChecks, Loader2, RefreshCw } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api, post, toast } from '../api'
 import { Field, type Value } from '../Scenes'
@@ -7,6 +7,7 @@ import { onLive } from './together'
 type Info = { scene: string; name: string; seconds: number; see: boolean; newest: boolean; stale: boolean }
 type Live = { rev: number; url: string; w: number; h: number; seconds: number; see: boolean }
 type Fld = Value & { group: string; uses?: number; kind?: string }
+type Found = { level: 'error' | 'warning' | 'note'; rule: string; what: string; fix?: string; file?: string; line?: number; at?: number }
 type Fields = { scene: string; name: string; seconds: number; size: string; react: boolean; fields: Fld[] }
 
 /** What the open editor knows about its scenes. One picture of it for all parts of the page. */
@@ -103,12 +104,13 @@ function Page({ x, at, fit, shown, ready }: { x: Live; at: number; fit: string; 
 /** The words, colors, length and pictures of a scene, beside its clip. */
 export function SceneFields({ mid, pid, media }: { mid: string; pid: string; media: Record<string, { name: string; kind: string }> }) {
   const s = useAll(), i = s.of[mid], sid = i?.scene || '', rev = s.live[sid]?.rev
-  const [d, setD] = useState<Fields | null>(null), [mine, setMine] = useState<Record<string, any>>({}), [err, setErr] = useState(''), [code, setCode] = useState(false)
+  const [d, setD] = useState<Fields | null>(null), [mine, setMine] = useState<Record<string, any>>({}), [err, setErr] = useState(''), [code, setCode] = useState<{ file: string; line: number; n: number } | boolean>(false), [found, setFound] = useState<Found[] | null>(null), [looking, setLooking] = useState(false)
   const q = useRef<Record<string, any>>({}), timer = useRef(0), run = useRef<Promise<void> | null>(null), last = useRef<Fields | null>(null)
   const take = (r: Fields) => { last.current = r; setD(r) }
   const load = () => api<Fields>(`/api/scenes/${sid}/fields`).then((r) => { if (!run.current && !Object.keys(q.current).length) { take(r); setMine({}) } }).catch((e) => setErr(String(e.message || e)))
   useEffect(() => { if (sid) { setD(null); setMine({}); void load() } }, [sid])
-  useEffect(() => { if (sid && rev) void load() }, [rev])
+  useEffect(() => { if (sid && rev) { void load(); setFound(null) } }, [rev])
+  const check = async () => { setLooking(true); try { await scenesReady(); setFound((await api<{ found: Found[] }>(`/api/scenes/${sid}/lint`)).found) } catch (e: any) { setErr(String(e.message || e)) } finally { setLooking(false) } }
   const send = (): Promise<void> => run.current || (Object.keys(q.current).length ? (run.current = sending()) : Promise.resolve())
   const sending = async () => {
     const put = q.current; q.current = {}
@@ -129,24 +131,40 @@ export function SceneFields({ mid, pid, media }: { mid: string; pid: string; med
       {groups.map((g) => <fieldset key={g}><legend>{g}</legend>{d.fields.filter((x) => x.group === g).map((x) => x.type === 'media'
         ? <label className="sc-field" key={x.id}><span>{x.kind === 'image' ? 'Picture' : x.kind === 'video' ? 'Video' : 'Sound'}</span><select className="field" value="" onChange={(e) => change(x.id, e.target.value, 0)}><option value="">{x.label}</option>{Object.entries(media).filter(([, m]) => m.kind === x.kind).map(([id, m]) => <option key={id} value={id}>{m.name}</option>)}</select></label>
         : <Field key={x.id} v={x.uses && x.uses > 1 ? { ...x, label: `${x.label} (${x.uses} places)` } : x} now={mine[x.id] ?? x.value} set={(v) => change(x.id, v)} />)}</fieldset>)}
-      <button className="btn" aria-expanded={code} onClick={() => setCode(!code)}><Code2 size={15} />{code ? 'Close the code' : 'Edit the code'}</button>
-      {code && <Code sid={sid} rev={rev} react={d.react} />}</>}
+      <div className="sc-acts"><button className="btn" aria-expanded={!!code} onClick={() => setCode(!code)}><Code2 size={15} />{code ? 'Close the code' : 'Edit the code'}</button>
+        <button className="btn" disabled={looking} onClick={() => void check()}>{looking ? <Loader2 size={15} className="animate-spin" /> : <ListChecks size={15} />}Check the scene</button></div>
+      {found && (found.length ? <Finds l={found} go={(f) => setCode({ file: f.file || 'index.html', line: f.line || 1, n: Date.now() })} /> : <p className="ca-note" role="status">No mistakes were found.</p>)}
+      {code && <Code sid={sid} rev={rev} react={d.react} to={typeof code === 'object' ? code : undefined} />}</>}
   </div>
 }
 
 /** The code itself. What is typed shows in the viewer at once; a line that is wrong leaves the last good picture. */
-function Code({ sid, rev, react }: { sid: string; rev?: number; react: boolean }) {
+function Finds({ l, go }: { l: Found[]; go: (f: Found) => void }) {
+  return <ul className="sc-finds">{l.map((f, i) => <li key={i}><button type="button" onClick={() => go(f)}><b data-k={f.level}>{f.level === 'error' ? 'Error' : f.level === 'warning' ? 'Look at' : 'Note'}</b><code>{f.file}{f.line ? `:${f.line}` : ''}</code><span>{f.what}</span>{f.fix && <small>{f.fix}</small>}</button></li>)}</ul>
+}
+function Code({ sid, rev, react, to }: { sid: string; rev?: number; react: boolean; to?: { file: string; line: number; n: number } }) {
+  const area = useRef<HTMLTextAreaElement>(null), [quick, setQuick] = useState<Found[]>([]), goal = useRef<{ file: string; line: number } | null>(null)
   const [files, setFiles] = useState<string[]>([]), [path, setPath] = useState(react ? 'scene.tsx' : 'index.html'), [text, setText] = useState(''), [err, setErr] = useState(''), kept = useRef(''), timer = useRef(0), typed = useRef('')
   const load = async () => {
     const r = await api(`/api/scenes/${sid}`); setFiles(Object.keys(r.files).filter((f) => /\.(html|tsx?|jsx|css|js|json|svg)$/.test(f) && !f.startsWith('assets/lib/') && f !== 'scene.js'))
     const t = path === 'index.html' ? r['index.html'] : (await api(`/api/scenes/${sid}?path=${encodeURIComponent(path)}`)).text
     if (typed.current === kept.current) { kept.current = typed.current = t; setText(t) }
   }
+  useEffect(() => { api<{ found: Found[] }>(`/api/scenes/${sid}/lint?quick=1`).then((r) => setQuick(r.found)).catch(() => {}) }, [sid, rev])
+  const jump = () => {
+    const g = goal.current, e = area.current; if (!g || !e || g.file !== path || !e.value) return
+    goal.current = null; const l = e.value.split('\n'), a = l.slice(0, g.line - 1).join('\n').length + (g.line > 1 ? 1 : 0)
+    e.focus(); e.setSelectionRange(a, a + (l[g.line - 1] || '').length); e.scrollTop = Math.max(0, (g.line - 6) * (e.scrollHeight / Math.max(1, l.length))); e.scrollIntoView({ block: 'nearest' })
+  }
+  const goTo = async (f: string, line: number) => { goal.current = { file: f, line }; if (f !== path) { clearTimeout(timer.current); await save(); setPath(f) } else jump() }
+  useEffect(() => { if (to) void goTo(to.file, to.line) }, [to?.n])
+  useEffect(jump, [text])
   useEffect(() => { typed.current = kept.current = ''; void load().catch((e) => setErr(String(e.message || e))) }, [path])
   useEffect(() => { if (rev) void load().catch(() => {}) }, [rev])
   const save = async () => { const t = typed.current; if (t === kept.current) return setErr(''); try { await post(`/api/scenes/${sid}`, { files: { [path]: t }, quick: true }); dirty.add(sid); kept.current = t; setErr('') } catch (e: any) { setErr(String(e.message || e)) } }
   useFlush(async () => { clearTimeout(timer.current); await save() })
   return <div className="sc-code"><select className="field" value={path} aria-label="File" onChange={async (e) => { const n = e.target.value; clearTimeout(timer.current); await save(); setPath(n) }}>{files.map((f) => <option key={f}>{f}</option>)}</select>
-    <textarea className="field" spellCheck={false} rows={18} aria-label={`Code of ${path}`} value={text} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => { setText(e.target.value); typed.current = e.target.value; clearTimeout(timer.current); timer.current = window.setTimeout(() => void save(), 350) }} />
-    {err && <p className="ca-note is-bad" role="alert">{err}</p>}</div>
+    <textarea ref={area} wrap="off" className="field" spellCheck={false} rows={18} aria-label={`Code of ${path}`} value={text} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => { setText(e.target.value); typed.current = e.target.value; clearTimeout(timer.current); timer.current = window.setTimeout(() => void save(), 350) }} />
+    {err && <p className="ca-note is-bad" role="alert">{err}</p>}
+    {quick.length > 0 && <Finds l={quick} go={(f) => void goTo(f.file || 'index.html', f.line || 1)} />}</div>
 }

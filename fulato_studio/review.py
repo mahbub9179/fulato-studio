@@ -361,6 +361,8 @@ def film(pr: dict, shots, times: list | None = None) -> tuple[dict, list]:
                     found.append({"what": "Text runs out of the picture: " + ", ".join(f"“{q['text'][:40]}”" for q in on[:2]) + ".", "fix": "Make it smaller, break the line, or move it in."})
                 elif H > W * 1.5 and (y1 > H * 0.87 or y0 < H * 0.06):
                     found.append({"what": "On phones the app's own buttons lie over this text: " + ", ".join(f"“{q['text'][:40]}”" for q in on[:2]) + ".", "fix": "Keep text between y 0.12 and 0.8."})
+                elif x0 < W * 0.025 or x1 > W * 0.975 or y0 < H * 0.025 or y1 > H * 0.975:
+                    found.append({"what": "Text stands very close to the edge: " + ", ".join(f"“{q['text'][:40]}”" for q in on[:2]) + ".", "fix": "Move it in: text is safe between 5 and 95 percent of the picture."})
         under = next((c for s, c in zip(st, pr["clips"]) if s <= t < s + ai_edit.length(c)), None)
         if under and under["media"] in drawn and 0.0004 < mask.mean() < 0.6 and not found:
             import cv2

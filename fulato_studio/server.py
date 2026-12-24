@@ -290,7 +290,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             return wsfail(e)
 
     # ── the Scenes page ──────────────────────────────────────────────────────
-    from . import scene_link, scenes
+    from . import lint, scene_link, scenes
 
     async def scene_do(fn, *args):
         try:
@@ -338,6 +338,11 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     @app.post("/api/scenes/{sid}/watch")
     async def scene_watch(sid: str):
         return await scene_do(lambda: scene_link.watch(sid, studio_app.hub.emit))
+
+    @app.get("/api/scenes/{sid}/lint")
+    async def scene_lint(sid: str, quick: int = 0):
+        """Mistakes in a scene, with file and line. quick: from the code alone."""
+        return await scene_do(lambda: {"found": lint.scene(sid, bool(quick))})
 
     @app.post("/api/scenes/{sid}/fresh")
     async def scene_fresh(sid: str, body: dict):

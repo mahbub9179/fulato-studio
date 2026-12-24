@@ -3,6 +3,7 @@ text, can't be read or is too small, moments where nothing is to be seen, and mo
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 LOOK = r"""(() => {
@@ -60,8 +61,6 @@ def _light(c) -> float:
 
 def _contrast(im, k: float, t: dict) -> float | None:
     """How well a text stands out from what is behind it, as drawn (1 to 21)."""
-    import re
-
     import numpy as np
     n = [float(x) for x in re.findall(r"[\d.]+", t["color"])]
     if len(n) < 3 or t["op"] < 0.6:
@@ -78,8 +77,8 @@ def _contrast(im, k: float, t: dict) -> float | None:
     return (y + 0.05) / (x + 0.05)
 
 
-def inspect(folder: Path, seconds: float, see_through: bool = False) -> tuple[list, list]:
-    """(errors, warnings), each {what, where, at, fix}."""
+def inspect(folder: Path, seconds: float, see_through: bool = False, keep: dict | None = None) -> tuple[list, list]:
+    """(errors, warnings), each {what, where, at, fix}. `keep` gets the texts that stand still at each moment, and the picture without its words."""
     import numpy as np
     from PIL import Image
 
@@ -103,10 +102,17 @@ def inspect(folder: Path, seconds: float, see_through: bool = False) -> tuple[li
                 tab.page.run(f"__fulatoSeek({at!r},{round(at * 1000)})", 60)
                 out.append((t, d, tab.page.run(LOOK, 60)))
             out[-1] = (*out[-1], tab.page.shot("png"))
+            if keep is not None:
+                bare = tab.page.run("!!document.querySelector('img,video,canvas') || [...document.querySelectorAll('body *')].some((e) => getComputedStyle(e).backgroundImage.includes('url('))", 60)
+                if bare:
+                    tab.page.run("(()=>{const s=document.createElement('style');s.id='__bare';s.textContent='*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important}';document.head.append(s)})()", 60)
+                keep.setdefault("bare", []).append(tab.page.shot("png") if bare else None)
+                if bare:
+                    tab.page.run("document.getElementById('__bare').remove()", 60)
         return out, tab.page.run(FACTS, 60)
     (seen, facts), said = stills.visit(folder, look, 640)
     for x in said[:6]:
-        say(True, f"The page has an error: {x.splitlines()[0][:240]}", "Repair the script. Nothing after an error runs.", "")
+        say(True, f"The page has an error: {x.splitlines()[0][:240]}", "Repair the script. Nothing after an error runs.", f"{m[1]}:{m[2]}" if (m := re.search(r"/[0-9a-f]{8,}/((?:[\w-]+/)*[\w.-]+\.(?:html|m?js|jsx|tsx?)):(\d+):\d+", x)) else "")
     for src in facts["mounts"]:
         say(True, f"A block is empty: {src}", "Its file is missing or has an error.", src)
     for src in facts["bad"]:
@@ -120,8 +126,8 @@ def inspect(folder: Path, seconds: float, see_through: bool = False) -> tuple[li
         say(False, "Some files come from the internet: " + ", ".join(facts["net"][:3]), "They can change or be gone, and the scene then looks different. Put them into assets/.")
     if facts["gone"]:
         say(False, f"These fonts are not on this computer: {', '.join(facts['gone'][:4])}", "Another font is drawn instead. Use one from the list of fonts, or a file in assets/ with @font-face.")
-    pics, small, whole, cut = [], None, set(), {}
-    for (_, _, was), (t, _, now, raw) in zip(seen[::2], seen[1::2]):
+    pics, small, whole, cut, out, came = [], None, set(), {}, {}, set()
+    for n, ((_, _, was), (t, _, now, raw)) in enumerate(zip(seen[::2], seen[1::2])):
         im = Image.open(io.BytesIO(raw))
         im.load()
         k, W, H = im.width / now["W"], now["W"], now["H"]
@@ -133,12 +139,19 @@ def inspect(folder: Path, seconds: float, see_through: bool = False) -> tuple[li
             b = before.get((x["e"], x["t"]))
             if b and all(abs(b[q] - x[q]) < 1 for q in "xywh") and abs(b["op"] - x["op"]) < 0.02 and x["op"] > 0.3:
                 still[i] = x
+        if keep is not None:
+            raw = keep["bare"][n]
+            keep.setdefault("still", []).append((t, W, H, [x for x in still.values() if x["seen"] > 0.9], Image.open(io.BytesIO(raw)).convert("RGB") if raw else None))
         for i, x in still.items():
             word, big = f"“{x['t'][:40]}”", x["size"] > H * 0.2 or x["w"] > W * 1.15
             over = max(-x["x"], -x["y"], x["x"] + x["w"] - W, x["y"] + x["h"] - H) / min(W, H)
+            if x["x"] + x["w"] <= 0 or x["y"] + x["h"] <= 0 or x["x"] >= W or x["y"] >= H:  # it waits outside for its moment
+                out.setdefault((x["e"], x["t"]), (word, t))
+                continue
+            came.add((x["e"], x["t"]))
             if x["seen"] > 0.98 and over > 0.015:
                 say(not big, f"Text leaves the picture: {word} by {round(over * min(W, H))} px", "Make it smaller, let it wrap (max-width), or move it. If it is meant to be cut, put data-check=\"off\" on it.", x["e"], t)
-            if x["seen"] < 0.78:
+            if x["seen"] < 0.78 and len(x["t"]) > 1:  # single figures roll through their box in a counter
                 cut.setdefault((x["e"], x["t"]), (word, t))
             else:
                 whole.add((x["e"], x["t"]))
@@ -152,6 +165,9 @@ def inspect(folder: Path, seconds: float, see_through: bool = False) -> tuple[li
                     w, h = min(x["x"] + x["w"], y["x"] + y["w"]) - max(x["x"], y["x"]), min(x["y"] + x["h"], y["y"] + y["h"]) - max(x["y"], y["y"])
                     if w > 4 and h > 4 and w * h > 0.18 * min(x["w"] * x["h"], y["w"] * y["h"]) and min(x["size"], y["size"]) > 0.3 * max(x["size"], y["size"]):
                         say(True, f"Two texts lie on each other: {word} and “{y['t'][:40]}”", "Move one of them, or let the first leave before the second comes.", x["e"], t)
+    for key, (word, t) in out.items():
+        if key not in came and not any((x["e"], x["t"]) == key and x["x"] + x["w"] > 0 and x["y"] + x["h"] > 0 and x["x"] < q[2]["W"] and x["y"] < q[2]["H"] for q in seen for x in q[2]["texts"]):
+            say(False, f"Text stands outside the picture: {word}", "It is never to be seen at the moments that were checked. Move it in, or delete it.", key[0], t)
     for key, (word, t) in cut.items():
         if key not in whole:  # it may be on its way in or out: only what is never whole is a mistake
             say(False, f"Text is cut off by the box around it: {word}", "Give the box more room, or a line height of 1.2 or more.", key[0], t)

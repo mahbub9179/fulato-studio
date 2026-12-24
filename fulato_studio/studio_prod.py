@@ -376,6 +376,16 @@ def scan(pid: str, uid: str, admin: bool) -> dict:
                 continue
             for f in scan_file(it["path"], a, d, it["kind"] == "video", loud and (it["kind"] == "audio" or bool(it.get("has_audio")))):
                 out.append({**f, "t": round(at + f["t"] / sp, 3), "d": round(f["d"] / sp, 3), "id": x["id"], "kind": kind, "name": it.get("name", "")})
+        if not j["stop"]:
+            from . import ai_tools, lint
+            try:
+                j.update(step="Titles, fonts and scenes", pct=90)
+                for f in lint.film(pr, lambda p, ts: ai_tools._shots(p, ts, 540), files=False):
+                    if f["rule"] in ("missing-file", "missing-id") and "scene" not in f:
+                        continue  # the page says this all the time
+                    out.append({"k": "lint", "t": f.get("at") or 0, "d": 0, "id": f.get("id") or "", **f})
+            except (Problem, ai_tools.Problem, RuntimeError, OSError) as e:
+                out.append({"k": "lint", "t": 0, "d": 0, "level": "note", "rule": "code", "what": f"The titles and scenes could not be checked: {str(e)[:200]}"})
         return {"found": sorted(out, key=lambda q: q["t"])[:2000]}
     if not parts:
         raise Problem("There is nothing on the timeline yet.")

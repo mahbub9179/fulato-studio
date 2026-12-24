@@ -453,12 +453,9 @@ def _set_words(f: Path, vals: dict) -> None:
 
 def check(sid: str) -> dict:
     """What is wrong with a scene: code, layout, unreadable text. The AI app repairs it before it places the scene."""
-    from . import scene_check
-    folder, m = _folder(sid), get(sid)
-    try:
-        errors, warnings = scene_check.inspect(folder, m["seconds"], m["see_through"])
-    except (RuntimeError, OSError) as e:
-        return {"check": "The scene could not be opened: " + str(e)[-300:]}
+    from . import lint
+    got = lint.scene(sid)
+    errors, warnings = ([{k: v for k, v in x.items() if k not in ("level", "rule")} for x in got if (x["level"] == "error") is bad] for bad in (True, False))
     return {**({"errors": errors[:12]} if errors else {}), **({"warnings": warnings[:8]} if warnings else {}), "next": "Repair the errors with edit_scene." if errors else "Look at it with view_scene, then place_scene."}
 
 

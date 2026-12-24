@@ -559,7 +559,7 @@ class Job:
             if self.pix.packed:
                 c = ["-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int", *c]
         elif self.fmt == "webm":
-            c = ["-c:v", "libvpx-vp9", "-crf", {"draft": "36", "looks": "24", "delivery": "18"}[self.quality], "-b:v", "0", "-row-mt", "1", "-cpu-used", "4", "-pix_fmt", "yuva420p" if self.alpha else "yuv420p", *(["-auto-alt-ref", "0"] if self.alpha else []), *tags]
+            c = ["-c:v", "libvpx-vp9", "-crf", {"draft": "36", "looks": "24", "delivery": "18"}[self.quality], "-b:v", "0", "-g", str(max(1, round(self.fps * 2))), "-row-mt", "1", "-cpu-used", "4", "-pix_fmt", "yuva420p" if self.alpha else "yuv420p", *(["-auto-alt-ref", "0"] if self.alpha else []), *tags]
             if self.pix.packed:
                 c = ["-vf", "scale=out_color_matrix=bt709:out_range=tv", *c]
         else:
