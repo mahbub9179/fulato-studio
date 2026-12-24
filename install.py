@@ -126,10 +126,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Sets up Fulato Studio in this folder.")
     ap.add_argument("--plan", action="store_true", help="only say what would be done")
     ap.add_argument("--ai", action="store_true", help="also the large AI packages (about 3 GB)")
+    ap.add_argument("--gpu", action="store_true", help="speech to text on an NVIDIA card, without the large AI packages (about 1.3 GB)")
     a = ap.parse_args()
-    nvidia = bool(shutil.which("nvidia-smi"))
+    nvidia = bool(shutil.which("nvidia-smi")) and sys.platform != "darwin"
+    a.gpu = a.gpu and nvidia and not a.ai  # the large packages bring the same libraries
     app = ROOT / "app"
     pip, ai = stamp("python", ROOT / "requirements.txt"), stamp("ai", ROOT / "requirements-ai.txt")
+    card = stamp("card", ROOT / "requirements-gpu.txt")
     page = stamp("page", app / "package-lock.json", *sorted(f for f in (app / "src").rglob("*") if f.is_file()))
     tool = stamp("export", HF / "package-lock.json")
     left = [f for f in FILES if not whole(f[0], f[2])]
@@ -138,9 +141,9 @@ def main() -> None:
     if a.plan:
         for name, ok, what in (("Python packages", done(pip), "about 400 MB"), ("Editor page", done(page) and (app / "dist" / "index.html").is_file(), "about 60 MB"),
                                ("Export tool and its browser", done(tool), "about 250 MB"), ("Voice and face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
-                               *([("Large AI packages", done(ai), "about 3 GB")] if a.ai else [])):
+                               *([("Speech on the graphics card", done(card), "about 1.3 GB")] if a.gpu else []), *([("Large AI packages", done(ai), "about 3 GB")] if a.ai else [])):
             print(f"  {name}: {'ready' if ok else 'to do, ' + what}")
-        print("  Speech recognition: loads by itself with the first captions (0.5 GB, or 3 GB with an NVIDIA card and --ai)")
+        print("  Speech recognition: loads by itself with the first captions (0.5 GB, or 3 GB with an NVIDIA card and --gpu or --ai)")
         return
     if not done(pip) or not PY.is_file():
         print("\nPython packages")
@@ -150,9 +153,13 @@ def main() -> None:
         mark(pip)
     if a.ai and not done(ai):
         print("\nLarge AI packages")
-        extra = ["--index", "https://download.pytorch.org/whl/cu126", "--index-strategy", "unsafe-best-match"] if nvidia and sys.platform != "darwin" else []
+        extra = ["--index", "https://download.pytorch.org/whl/cu126", "--index-strategy", "unsafe-best-match"] if nvidia else []
         run("uv", "pip", "install", "--python", PY, "-r", "requirements.txt", "-r", "requirements-ai.txt", *extra)
         mark(ai)
+    if a.gpu and not done(card):
+        print("\nSpeech on the graphics card")
+        run("uv", "pip", "install", "--python", PY, "-r", "requirements-gpu.txt")
+        mark(card)
     if not done(page) or not (app / "dist" / "index.html").is_file():
         print("\nEditor page")
         run("npm", "ci", "--no-audit", "--no-fund", cwd=app)

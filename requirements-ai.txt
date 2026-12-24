@@ -1,4 +1,4 @@
-# Optional, about 3 GB: captions on an NVIDIA graphics card, background removal, voice and music separation, AI remove, upscaling.
+# Optional, about 3 GB: speech to text on an NVIDIA graphics card, background removal, voice and music separation, AI remove, upscaling.
 # On Windows and Linux with an NVIDIA card, install.py takes torch from https://download.pytorch.org/whl/cu126
 torch==2.14.1
 torchvision==0.29.1

@@ -32,6 +32,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 BN_DIGITS = str.maketrans("0123456789", "\u09e6\u09e7\u09e8\u09e9\u09ea\u09eb\u09ec\u09ed\u09ee\u09ef")
 FILLERS = {"\u0989\u09ae", "\u0989\u09ae\u09ae", "\u0986", "\u0986\u09b9", "\u098f", "um", "uh", "umm", "uhh", "er", "ah", "hmm"}
 STYLES = {
@@ -77,22 +78,154 @@ def probe(path: Path) -> dict:
             "h": v.get("height", 1920), "audio": a}
 
 
+def _cuda_folders() -> list[Path]:
+    """Where the CUDA libraries of this computer can be: PyTorch's own, NVIDIA's Python packages, or the CUDA toolkit."""
+    out = []
+    for base in dict.fromkeys(Path(p) for p in sys.path if p.endswith("site-packages") or p.endswith("dist-packages")):
+        out += [base / "torch" / "lib", *(base / "nvidia" / k / d for k in ("cublas", "cudnn", "cuda_runtime", "cuda_nvrtc") for d in ("bin", "lib"))]
+    out += [Path(v) / "bin" for k, v in os.environ.items() if k.startswith("CUDA_PATH")]
+    out += [Path(d) for d in os.environ.get("LD_LIBRARY_PATH", "").split(os.pathsep) if d]
+    return [d for d in out if d.is_dir()]
+
+
+def graphics_card() -> bool:
+    """True when CTranslate2 can listen on the graphics card. It is asked itself, and only the libraries it needs are opened:
+    PyTorch does not have to be there, and is not started."""
+    if os.environ.get("FULATO_STT_DEVICE") == "cpu":
+        return False
+    import ctypes
+    folders = _cuda_folders()
+    if os.name == "nt":
+        for d in folders:  # must stay open for as long as the model lives, so the handles are kept
+            _dll_folders.append(os.add_dll_directory(str(d)))
+            os.environ["PATH"] = f"{d}{os.pathsep}{os.environ.get('PATH', '')}"
+    try:
+        import ctranslate2
+        if not ctranslate2.get_cuda_device_count():
+            return False
+    except Exception:  # no driver, or a build without CUDA
+        return False
+    for win, linux in (("cublas64_12.dll", "libcublas.so.12"), ("cudnn64_9.dll", "libcudnn.so.9")):
+        name = win if os.name == "nt" else linux
+        for at in [str(d / name) for d in folders if (d / name).is_file()] + [name]:
+            try:
+                ctypes.CDLL(at) if os.name == "nt" else ctypes.CDLL(at, mode=ctypes.RTLD_GLOBAL)
+                break
+            except OSError:
+                continue
+        else:
+            return False
+    return True
+
+
+_dll_folders: list = []
+RATE = 16000  # what Whisper hears
+QUIET = 0.0012  # about -58 dB: below this there is nothing to hear
+# What Whisper writes when it hears music or wind: lines from the videos it learned from. Dropped only when they are all there is.
+PHANTOMS = re.compile(r"(thank(s| you)( so much| very much)?( for (watching|listening))?|please (like|subscribe).*|(like and )?subscribe.*|subtitles? by.*|you|bye( bye)?)[.!। ]*", re.I)
+
+
+def listen_to(path: Path, clean: bool = True):
+    """The sound as Whisper wants it. `clean` takes off rumble and evens out steady noise such as traffic, wind and fans, lightly:
+    strong noise reduction hurts the words more than the noise does."""
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(RATE), *(["-af", "highpass=f=90,afftdn=nr=8:nf=-35:tn=1,dynaudnorm=f=250:g=15:m=8:p=0.7"] if clean else []), "-f", "f32le", "-"],
+                       capture_output=True, creationflags=NO_WINDOW)
+    x = np.frombuffer(r.stdout[: len(r.stdout) // 4 * 4], np.float32)
+    if r.returncode and not len(x):
+        raise RuntimeError("The sound of this file could not be read.")
+    return x
+
+
+def heard(segments: list, guard: bool) -> list[dict]:
+    """The words of the segments that hold real speech. `guard` is for the second try, which listens to everything:
+    there a model that hears no voice starts to invent sentences, or repeats itself."""
+    good = []
+    for s in segments:
+        words = [w for w in s.words or [] if w.word.strip()]
+        if not words:
+            continue
+        sure = sum(w.probability for w in words) / len(words)
+        if s.no_speech_prob > 0.85 and sure < 0.6 or s.compression_ratio > 2.6:
+            continue
+        if guard and (s.no_speech_prob > 0.5 and sure < 0.7 or sure < 0.42 or s.avg_logprob < -1.1):
+            continue
+        good.append((s.text.strip(), words))
+    if good and all(PHANTOMS.fullmatch(t) for t, _ in good):
+        return [] if guard or len(good) == 1 and sum(w.probability for w in good[0][1]) / len(good[0][1]) < 0.8 else _flat(good)
+    if guard and len(good) > 2 and len({t.lower() for t, _ in good}) == 1:
+        return []
+    return _flat(good)
+
+
+def _flat(good: list) -> list[dict]:
+    return [{"w": w.word.strip(), "s": float(w.start), "e": float(w.end)} for _, words in good for w in words]
+
+
+def on_time(words: list[dict], sound) -> list[dict]:
+    """Whisper is up to half a second wrong about the first word after a pause, mostly too early. Its start is moved to where the voice
+    really begins, but only when the voice stands out from what is heard in the pauses; in loud noise the time stays as it was."""
+    import numpy as np
+    step = RATE // 50
+    lvl = np.sqrt(np.maximum((sound[: len(sound) // step * step].reshape(-1, step).astype(np.float64) ** 2).mean(1), 1e-12))
+    if len(lvl) < 25 or not words:
+        return words
+    floor, out, end = float(np.percentile(lvl, 10)), [], 0.0
+    for w in words:
+        w = dict(w)
+        first = w["s"] - end > 0.3 or not out
+        i, stop = int(w["s"] * 50), min(max(int(w["s"] * 50) + 5, int(w["e"] * 50)), len(lvl) - 1)
+        voice = float(np.sort(lvl[i:stop])[-3:].min()) if i + 3 < stop else 0
+        need = max(floor * 3, voice * 0.12)
+        loud = [k for k in range(i, stop) if lvl[k] > need and lvl[k + 1] > need] if voice > need else []
+        if loud:
+            if loud[-1] / 50 < w["e"] - 0.25:  # the word was stretched over the pause after it
+                w["e"] = round(max(loud[-1] / 50 + 0.08, w["s"] + 0.08), 3)
+            if loud[0] > i + (2 if first else 10):  # still quiet where the word is said to begin
+                w["s"] = round(min(loud[0] / 50, w["e"] - 0.04), 3)
+            elif first:
+                low, j, quiet = max(int(end * 50) + 2, i - 25, 0), i, i
+                while j > low and quiet - j < 6:  # a closed sound such as p or t may be silent for a tenth of a second
+                    j -= 1
+                    if lvl[j] > need:
+                        quiet = j
+                if quiet > low + 1 or low == 0:
+                    w["s"] = round(min(w["s"], quiet / 50), 3)
+        out.append(w)
+        end = w["e"]
+    return out
+
+
 def transcribe(path: Path, lang: str):
     """Returns (words for timing/cuts from large-v3, words for caption text, language)."""
-    try:
-        import torch  # noqa: F401  (loads the CUDA libraries CTranslate2 needs)
-        gpu = torch.cuda.is_available()
-    except ImportError:
-        gpu = False  # without torch the CUDA libraries are not there either
+    import numpy as np
+    gpu = graphics_card()
     from faster_whisper import WhisperModel
     how = os.environ.get("FULATO_STT", "")  # the Video Studio's choice: fast or exact
+    raw = listen_to(path, False)
+    if not len(raw) or float(np.sqrt(np.percentile(raw[: len(raw) // 400 * 400].reshape(-1, 400).astype(np.float64).var(1), 99.5) if len(raw) >= 400 else 0)) < QUIET:
+        return [], [], "" if lang == "auto" else lang
+    sound = listen_to(path)
+    models = {}
 
     def run(model_path: str, language):
-        model = WhisperModel(model_path, device="cuda", compute_type="int8_float16") if gpu else WhisperModel(model_path, device="cpu", compute_type="int8")
-        segs, info = model.transcribe(str(path), language=language, word_timestamps=True, vad_filter=True,
-                                      beam_size={"fast": 1, "exact": 10}.get(how, 5), condition_on_previous_text=False)
-        return [{"w": w.word.strip(), "s": w.start, "e": w.end} for s in segs for w in (s.words or [])
-                if w.word.strip()], info
+        nonlocal gpu
+        if model_path not in models:
+            try:
+                models[model_path] = WhisperModel(model_path, device="cuda", compute_type="int8_float16") if gpu else WhisperModel(model_path, device="cpu", compute_type="int8")
+            except RuntimeError:  # the card is there but too old or too full
+                if not gpu:
+                    raise
+                gpu = False
+                models[model_path] = WhisperModel(model_path, device="cpu", compute_type="int8")
+        model = models[model_path]
+        ask = dict(language=language, word_timestamps=True, beam_size={"fast": 1, "exact": 10}.get(how, 5), condition_on_previous_text=False)
+        segs, info = model.transcribe(sound, vad_filter=True, vad_parameters={"threshold": 0.3, "min_silence_duration_ms": 700, "speech_pad_ms": 400}, **ask)
+        got = heard(list(segs), False)
+        if not got:  # a voice in the street, behind music or far away: listen to everything once more
+            segs, info = model.transcribe(sound, vad_filter=False, hallucination_silence_threshold=2, **ask)
+            got = heard(list(segs), True)
+        return on_time(got, raw), info
 
     local = ROOT / "models" / "stt" / "faster-whisper-large-v3"
     bangla = ROOT / "models" / "stt" / "whisper-turbo-bn-ct2"  # Bengali fine-tune: far better spelling
@@ -100,7 +233,7 @@ def transcribe(path: Path, lang: str):
     # large-v3 needs a graphics card: on the processor alone the small model listens (many times faster), unless "exact" is asked
     first = local if gpu or how == "exact" else small
     timing, info = run(str(first) if first.exists() else first.name.removeprefix("faster-whisper-"), None if lang == "auto" else lang)
-    if info.language == "bn" and bangla.exists():
+    if timing and info.language == "bn" and bangla.exists():
         text_words, _ = run(str(bangla), "bn")
         return timing, text_words or timing, "bn"
     return timing, timing, info.language

@@ -1090,7 +1090,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const [proxyOn, setProxyOn] = useState(PROXY.on)
   PROXY.on = proxyOn; useEffect(() => { void loadFonts() }, [])
   PROXY.ready = useMemo(() => new Set(Object.entries(media).filter(([, m]) => m.proxy === 'ready').map(([k]) => k)), [media])
-  PROXY.fix = useMemo(() => new Set(Object.entries(media).filter(([, m]) => m.cv && !isBig(m)).map(([k]) => k)), [media])  // the same video with its missing color tags: always shown, else the browser guesses the colors
+  PROXY.fix = useMemo(() => new Set(Object.entries(media).filter(([, m]) => (m.cv && !isBig(m)) || (m as any).hdr).map(([k]) => k)), [media])  // the same video with its missing color tags: always shown, else the browser guesses the colors
   const proxyMaking = Object.values(media).some((m) => m.proxy === 'making')
   const hasBig = Object.values(media).some((m) => !!m.proxy && isBig(m))
   const pf = usePrefs(); useLang(); useEffect(() => { if (actx) toSpeaker() }, [pf.spk])

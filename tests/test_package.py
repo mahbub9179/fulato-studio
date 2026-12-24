@@ -80,7 +80,7 @@ class Package(unittest.TestCase):
         self.assertIn(f"{len(ai_tools.TOOLS)} tools", page)
 
     def test_setup_lists_packages_with_versions(self):
-        for rel in ("requirements.txt", "requirements-ai.txt"):
+        for rel in ("requirements.txt", "requirements-ai.txt", "requirements-gpu.txt"):
             for line in (ROOT / rel).read_text(encoding="utf-8").splitlines():
                 if line and not line.startswith("#"):
                     self.assertRegex(line, r"^[A-Za-z0-9_.-]+(\[[a-z]+\])?==[0-9][0-9.]*$")

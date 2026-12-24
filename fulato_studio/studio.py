@@ -11,6 +11,7 @@ from __future__ import annotations
 import atexit
 import html
 import json
+import logging
 import math
 import os
 import re
@@ -24,7 +25,7 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-from . import studio_deliver, studio_gfx, studio_load, studio_mix
+from . import studio_deliver, studio_fast, studio_gfx, studio_load, studio_mix
 from .config import DATA as HOME
 from .config import ROOT
 
@@ -346,10 +347,11 @@ def probe(path: Path) -> dict:
     st = j.get("streams", [])
     v = next((s for s in st if s.get("codec_type") == "video"), {})
     w, h = v.get("width", 0), v.get("height", 0)
-    if any(abs(float(d.get("rotation") or 0)) % 180 == 90 for d in v.get("side_data_list") or []):  # a phone held upright
+    turn = next((round(-float(d["rotation"])) % 360 for d in v.get("side_data_list") or [] if d.get("rotation")), 0)  # clockwise
+    if turn % 180 == 90:  # a phone held upright
         w, h = h, w
     return {"duration": round(float(j.get("format", {}).get("duration") or 0), 3), "w": w, "h": h, "has_audio": any(s.get("codec_type") == "audio" for s in st),
-            "cv": color_gap(v), **({"hdr": 1} if v.get("color_transfer") in HDR else {})}
+            "cv": color_gap(v), **({"hdr": 1} if v.get("color_transfer") in HDR else {}), **({"turn": turn} if turn else {})}
 
 
 HDR = ("arib-std-b67", "smpte2084")  # iPhone and camera HDR (HLG, PQ)
@@ -372,8 +374,69 @@ def _from_hdr(src: Path, out: Path) -> bool:
 
 
 def hdr_wait(mid: str) -> bool:
-    """True while HDR footage is still being turned into normal colors."""
+    """True while there is no picture of HDR footage in normal colors yet: neither the small copy nor the large one."""
     return bool((media().get(mid) or {}).get("hdr")) and mid in _proxy_busy
+
+
+_sdr_locks: dict = {}
+_sdr_todo: list = []
+_sdr_on = threading.Event()
+
+
+def ensure_sdr(mid: str) -> None:
+    """The large copy of HDR footage in normal colors, made now if it is not there yet. Exports and close looks need it, editing does not."""
+    with _lock:
+        gate = _sdr_locks.setdefault(mid, threading.Lock())
+    with gate:
+        it = media().get(mid) or {}
+        if not it.get("hdr") or it.get("orig") or it.get("kind") != "video":
+            return
+        done = DERIVED / "sdr" / f"{mid}.mp4"
+        done.parent.mkdir(parents=True, exist_ok=True)
+        part = done.with_name(f"{mid}.part.mp4")
+        if not _from_hdr(Path(it["path"]), part):
+            raise Problem(f"The HDR colors of {it['name']} could not be read.")
+        part.replace(done)
+        info = probe(done)
+        with _lock:
+            l = media()
+            if mid in l:
+                l[mid].pop("turn", None)
+                l[mid].update({"orig": l[mid]["path"], "path": str(done), **info, "hdr": 0})
+                _write(MEDIA, l)
+
+
+def ensure_all(pr: dict) -> None:
+    """The same for a whole project. Called before the lock is taken: a copy can need a minute, and writes to Media itself."""
+    m = media()
+    for k in _used(pr):
+        if (m.get(k) or {}).get("hdr") and Path(m[k]["path"]).is_file():
+            ensure_sdr(k)
+
+
+def _sdr_later(mid: str) -> None:
+    """The large copies are made one after another, once all small ones are done, so that they never hold up the editing."""
+    with _lock:
+        if mid not in _sdr_todo:
+            _sdr_todo.append(mid)
+        if _sdr_on.is_set():
+            return
+        _sdr_on.set()
+
+    def go():
+        while True:
+            while _proxy_busy:
+                time.sleep(1)
+            with _lock:
+                if not _sdr_todo:
+                    _sdr_on.clear()
+                    return
+                m = _sdr_todo.pop(0)
+            try:
+                ensure_sdr(m)
+            except Exception as e:  # tried again when it is needed
+                logging.getLogger("fulato_studio").warning("HDR copy of %s: %s", m, e)
+    threading.Thread(target=go, daemon=True, name="hdr-copies").start()
 
 
 def color_gap(v: dict) -> list | int:
@@ -483,7 +546,17 @@ def lost(items: dict) -> set:
 
 # ── proxies: a 720p copy of a big video, made in the background, used only while editing ──
 _proxy_busy: set = set()
-_proxy_gate = threading.Semaphore(1)  # one at a time, so editing stays smooth while they are made
+_gate: list = []
+
+
+def _proxy_gate():
+    """As many copies at once as this computer can make without slowing the editor down (studio_fast.workers)."""
+    with _lock:
+        if not _gate:
+            _gate.append(threading.BoundedSemaphore(studio_fast.workers()))
+        return _gate[0]
+
+
 
 
 def _big(it: dict) -> bool:
@@ -565,43 +638,32 @@ def _tag_copy(src: Path, out: Path, gap: list) -> bool:
 
 def _proxy_run(mid: str, fmt: str = "720") -> None:
     try:
-        with _proxy_gate:
+        with _proxy_gate():
             src = media_path(mid)
             PROXIES.mkdir(parents=True, exist_ok=True)
             tmp = PROXIES / f"{mid}.part.mp4"
             from . import studio_set
-            hw = ["-hwaccel", "auto"] if studio_set.full((media().get(mid) or {}).get("owner", ""))["hwdec"] else []
+            hw = bool(studio_set.full((media().get(mid) or {}).get("owner", ""))["hwdec"])
             z, crf, gop = PROXY.get(fmt, PROXY["720"])
             it = media().get(mid) or {}
-            if it.get("hdr") and not it.get("orig"):
-                done = DERIVED / "sdr" / f"{mid}.mp4"
-                done.parent.mkdir(parents=True, exist_ok=True)
-                part = done.with_name(f"{mid}.part.mp4")
-                if _from_hdr(src, part):
-                    part.replace(done)
-                    with _lock:
-                        l = media()
-                        if mid in l:
-                            l[mid].update({"orig": l[mid]["path"], "path": str(done), **probe(done), "hdr": 0})
-                            _write(MEDIA, l)
-                    src, it = done, media().get(mid) or {}
-            gap, tags = it.get("cv"), ""
+            hdr = bool(it.get("hdr")) and not it.get("orig")  # straight from the original; the large copy comes later
+            gap, tags = 0 if hdr else it.get("cv"), ""
             if gap and not _big(it) and _tag_copy(src, tmp, gap):
                 tmp.replace(proxy_file(mid))
                 return
             if gap:
                 tags = f":in_range={'pc' if gap[2] else 'tv'}:in_color_matrix={'bt709' if gap[1] == 1 else 'bt601'}:out_range=tv:out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
                 z = z if _big(it) else min(1080, int(it.get("h") or z), int(it.get("w") or z)) // 2 * 2
-            r = subprocess.run(["ffmpeg", "-v", "error", "-y", *hw, "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?",
-                                "-vf", f"scale='if(gt(iw,ih),-2,{z})':'if(gt(iw,ih),{z},-2)'{tags}", "-c:v", "libx264", "-preset", "veryfast",
-                                "-crf", str(crf), "-g", str(gop), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
-                                str(tmp)], capture_output=True, creationflags=NO_WINDOW, timeout=4 * 3600)
-            if r.returncode == 0 and tmp.is_file():
+            if "turn" not in it and not it.get("orig"):
+                it = {**it, "turn": probe(src).get("turn", 0)}  # added before this was kept
+            if studio_fast.small_copy(src, tmp, int(it.get("w") or 0), int(it.get("h") or 0), z, crf, gop, hdr, int(it.get("turn") or 0), tags, hw):
                 tmp.replace(proxy_file(mid))
             else:
                 tmp.unlink(missing_ok=True)
-    except Exception:
-        pass
+            if hdr:
+                _sdr_later(mid)
+    except Exception as e:
+        logging.getLogger("fulato_studio").warning("editing copy of %s: %s", mid, e)
     finally:
         _proxy_busy.discard(mid)
 
@@ -1970,8 +2032,12 @@ def composition(pr: dict, folder: Path) -> Path:
     shutil.copy2(GSAP, folder / "assets" / "gsap.min.js")
     m = media()
     if pr.get("useProxy"):  # Use Proxy Media: quicker, less sharp
-        m = {k: {**it, "path": str(proxy_file(k))} if it.get("kind") == "video" and proxy_file(k).is_file() else it for k, it in m.items()}
+        m = {k: {**it, "path": str(proxy_file(k)), "hdr": 0} if it.get("kind") == "video" and proxy_file(k).is_file() else it for k, it in m.items()}
     used = {c["media"] for c in pr["clips"] if not c.get("off")} | {x["media"] for x in pr["overlays"] + pr["audio"]}
+    if wait := [k for k in used if (m.get(k) or {}).get("hdr") and not m[k].get("orig") and Path(m[k]["path"]).is_file()]:  # still only the original
+        for k in wait:
+            ensure_sdr(k)
+        m = {**m, **{k: it for k, it in media().items() if k in wait}}
     if away := lost({k: m[k] for k in used if k in m}):
         names = sorted(m[k]["name"] for k in away)
         raise Problem(f"{names[0]}{f' and {len(names) - 1} more' if len(names) > 1 else ''} {'are' if len(names) > 1 else 'is'} missing. The Media page can find it again.")
@@ -1991,6 +2057,7 @@ def composition(pr: dict, folder: Path) -> Path:
     plan = []  # every sound of the film, for the mixer
     clips = [c for c in pr["clips"] if c["media"] in m]
     st = clip_starts(clips)
+    film = {"w": w, "h": h, "total": total, "bg": pr["bg"], "clips": [], "page": [], "top": []}  # what the engine can do without a browser
 
     def loudness() -> list:  # for settings that move with the sound
         src = [(m[c["media"]]["path"], st[k], c["in"], c["out"], c["speed"], c["volume"]) for k, c in enumerate(clips)
@@ -2000,7 +2067,7 @@ def composition(pr: dict, folder: Path) -> Path:
     from . import studio_kit
     gfx = studio_gfx.Page(pr, w, h, total, asset, m, loudness)
     for i, c in enumerate(clips):
-        it, t0 = m[c["media"]], round(st[i], 4)
+        it, t0, had = m[c["media"]], round(st[i], 4), len(tl)
         d = round((c["out"] - c["in"]) / c["speed"], 4)
         fit = c.get("fit", "cover")
         pos = f'object-position:{round(c.get("fx", 0.5) * 100, 1)}% {round(c.get("fy", 0.5) * 100, 1)}%'
@@ -2073,6 +2140,10 @@ def composition(pr: dict, folder: Path) -> Path:
         blend = f';mix-blend-mode:{tf["blend"]}' if tf["blend"] != "normal" else ""
         fo, fc = _efx_html(i, c, t0, d, tl)
         ca = c.get("ca") or {}
+        simple = (not (tl[had:] or fo or fc or blend or key or times or clip_path or mask_css(c.get("mk") or {}, h / w) or c.get("bgblur") or ca.get("in") or ca.get("out") or ca.get("loop"))
+                  and c.get("motion", "none") == "none" and v0 == {"xPercent": 0, "yPercent": 0, "rotation": 0, "scaleX": 1, "scaleY": 1, "opacity": 1})
+        film["clips"].append({"i": i, "kind": it["kind"], "src": asset(c["media"], _sound(c)) if it["kind"] != "image" and not key else asset(c["media"]), "a": t0, "b": round(t0 + d, 4), "in": c.get("in", 0), "rate": c.get("speed", 1),
+                              "fit": fit, "fx": c.get("fx", 0.5), "fy": c.get("fy", 0.5), "off": bool(c.get("off")), "simple": simple, "drawn": eng})
         els.append(f'<div class="wr" id="w{i}" style="z-index:{i + 1}{blend}"><div class="an" id="an{i}"><div class="mo" id="m{i}">{fo}<div class="tf" id="x{i}" style="{tf_css}">'
                    f'{"".join(inner)}</div>{fc}</div></div></div>')
         # clip animation: in at the start, out at the end, loop in between (same values as the preview)
@@ -2096,6 +2167,10 @@ def composition(pr: dict, folder: Path) -> Path:
         tr = c.get("trans") or {}
         k, td = tr.get("kind", "none"), float(tr.get("dur", 0.5))
         if i and k != "none":
+            if k == "fade":
+                film["clips"][-1]["fade"] = td
+            else:
+                film["page"].append([round(t0 - (td / 2 if k in ("black", "white") else 0), 4), round(t0 + td, 4)])
             if k == "fade":
                 tl.append(f'tl.fromTo("#w{i}",{{opacity:0}},{{opacity:1,duration:{td},ease:"none"}},{t0});')
             elif k == "slide-left":
@@ -2263,6 +2338,11 @@ def composition(pr: dict, folder: Path) -> Path:
             a_in = MOTION["in"].get(k, {"d": 0})["d"] if k not in ("words", "letters") else 0
             tl += _anim_loop(f'"#t{i}l"', x["loop"], round(s0 + a_in, 3), x["dur"] - a_in, x.get("lo", 0))
 
+    film["page"] += [[x["start"], x["start"] + x["dur"]] for x in pr["adjust"]]
+    film["top"] = [[x["start"], x["start"] + x["dur"], False] for x in pr["texts"]] + [[o["start"], o["start"] + o["dur"], m[o["media"]]["kind"] != "image" or studio_gfx.alive(o.get("gfx")) or bool(_look(o.get("look")))] for o in pr["overlays"] if o["media"] in m]
+    if trk["V"]["hide"]:
+        for c in film["clips"]:
+            c["off"] = True
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -2310,6 +2390,7 @@ tl.seek(0);
 """
     (folder / "index.html").write_text(page, encoding="utf-8")
     (folder / "hyperframes.json").write_text(json.dumps({"paths": {"assets": "assets"}, "media": {"autoProxy": True}}), encoding="utf-8")
+    (folder / "film.json").write_text(json.dumps(film), encoding="utf-8")
     (folder / "plan.json").write_text(json.dumps({"mix": pr.get("mix") or {}, "items": plan}), encoding="utf-8")
     if studio_mix.used(pr) and plan:
         (folder / "mix.json").write_text(json.dumps({"mix": pr.get("mix") or {}, "items": plan}), encoding="utf-8")
@@ -2725,6 +2806,7 @@ def out_folder(path) -> Path:
 def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, opts=None, aspect=None, batch=None, deliver: bool = False, out_dir=None) -> dict:
     if not HF_BIN.exists():
         raise Problem("The HyperFrames renderer is not installed (tools\\hyperframes).")
+    ensure_all(get(pid, uid, admin))
     with _lock:
         pr = get(pid, uid, admin)
         if pid in _renders:

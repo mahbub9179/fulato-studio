@@ -1,0 +1,3 @@
+# Optional, about 1.3 GB: speech to text on an NVIDIA card, without PyTorch. Not needed when requirements-ai.txt is installed.
+nvidia-cublas-cu12==12.9.2.10
+nvidia-cudnn-cu12==9.29.0.40

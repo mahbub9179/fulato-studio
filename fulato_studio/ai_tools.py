@@ -372,12 +372,13 @@ def _import(a: dict, who: dict) -> dict:
     for f in files[:300]:
         try:
             m = studio.add_media(f, UID)
-            while studio.hdr_wait(m["id"]):  # phone HDR becomes a normal picture first, so every look at it is right
-                time.sleep(1)
-            out.append(_media(m["id"], studio.media().get(m["id"]) or m))
+            out.append(m["id"])
         except (*KNOWN, OSError) as e:
             bad.append({"path": str(f), "why": str(e)})
-    return {"media": out, **({"not_added": bad} if bad else {})}
+    while any(studio.hdr_wait(k) for k in out):  # phone HDR: a small copy in normal colors first, so every look at it is right
+        time.sleep(0.2)
+    now = studio.media()
+    return {"media": [_media(k, now[k]) for k in out if k in now], **({"not_added": bad} if bad else {})}
 
 
 def _view_media(a: dict) -> list:
@@ -391,9 +392,11 @@ def _view_media(a: dict) -> list:
             return [_text(_media(mid, it)), _jpeg(im, 1200)]
     n = max(1, min(16, int(a.get("count") or 9)))
     ts = [max(0.0, min(float(t), it["duration"] - 0.05)) for t in (a.get("times") or [])[:16]] or _spread(it["duration"], n)
-    pics = []
+    pics, src = [], studio.media_path(mid)
+    if it.get("hdr") and studio.proxy_file(mid).is_file():
+        src = studio.proxy_file(mid)  # the original has HDR colors, which look washed out here
     for t in ts:
-        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", str(studio.media_path(mid)), "-frames:v", "1", "-vf", "scale='min(720,iw)':-2", "-f", "image2pipe", "-c:v", "png", "-"],
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1", "-vf", "scale='min(720,iw)':-2", "-f", "image2pipe", "-c:v", "png", "-"],
                            capture_output=True, creationflags=NO_WINDOW, timeout=60)
         if r.stdout:
             pics.append(Image.open(io.BytesIO(r.stdout)))
@@ -814,6 +817,14 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         "find_blocks": lambda: scenes.find(a.get("search"), int(a.get("count") or 12)), "make_scene": lambda: scenes.write(a, who["app"]), "edit_scene": lambda: scenes.write(a, who["app"], str(a["scene"])),
         "view_scene": lambda: _view_scene(a), "place_scene": lambda: _place_scene(app, who, a), "make_versions": lambda: _versions(a), "capture_website": lambda: _site(a), "measure_media": lambda: scenes.measure(ai_edit.media_id(a["media"]), {**a, **({"against": ai_edit.media_id(a["against"])} if a.get("against") else {})}),
     }
+
+    for k in ("media", "against"):  # close work on HDR footage needs its large copy in normal colors
+        if name in ("edit_media", "measure_media", "make_scene", "edit_scene", "cut_cameras"):
+            for x in a.get(k) if isinstance(a.get(k), list) else [a[k]] if a.get(k) else []:
+                try:
+                    studio.ensure_sdr(ai_edit.media_id(x))
+                except Problem:
+                    pass  # the tool itself says what is wrong
 
     def run():
         app.hub.emit("studio_busy", project=str(a.get("project") or ""), by=who["app"], text=BUSY[name], tool=name, on=True)
