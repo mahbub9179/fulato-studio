@@ -127,5 +127,5 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-facts > div { display: grid; grid-template-columns: 34% 1fr; align-items: center; min-height: 34px; font-size: 12.5px; } .dv-facts > div + div { border-top: 1px solid var(--fm-hair); }
 .dv-facts dt { color: var(--nle-t3); } .dv-facts dd { color: var(--nle-t1); font-variant-numeric: tabular-nums; }
 .dv-ticks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 14px; } .dv-ticks [data-off] { opacity: .45; }
-.dv-site { margin: 12px 0 0; text-align: center; }
+.fm-p.dv-site { margin: 12px 0 0; text-align: center; }
 @media (max-width: 640px) { .dv-cards { grid-template-columns: repeat(3, 1fr); } .dv-ticks { justify-content: flex-start; } }

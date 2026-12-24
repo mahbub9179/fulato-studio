@@ -805,6 +805,8 @@ function starts(p: Project) {
   return p.clips.map((c, i) => { t -= overlapOf(p.clips, i); const s = t; t += clipLen(c); return s })
 }
 const mainEnd = (p: Project) => { const st = starts(p); return p.clips.length ? st[st.length - 1] + clipLen(p.clips[p.clips.length - 1]) : 0 }
+/** Where the last picture, text or overlay ends. What comes after it is black, with sound only. */
+export const seenEnd = (p: Project) => Math.max(mainEnd(p), ...p.texts.map((t) => t.start + t.dur), ...(p.overlays || []).map((o) => o.start + o.dur), 0)
 function total(p: Project) {
   return Math.max(mainEnd(p), ...p.texts.map((t) => t.start + t.dur), ...p.audio.map((a) => a.start + a.out - a.in),
     ...(p.overlays || []).map((o) => o.start + o.dur), 0)
@@ -3978,10 +3980,11 @@ function MediaBin({ media, setMedia, onAdd, onOverlay, onText, onSource, only, p
                 {m.kind !== 'image' && <span className="absolute left-1 bottom-1 px-1 rounded bg-[color:rgba(0,0,0,0.7)] text-white text-[9.5px] tc">{fmt(m.duration).replace(/\.\d$/, '')}</span>}
                 <button className="absolute bottom-1 right-1 w-6 h-6 rounded-md grid place-items-center bg-[color:rgba(0,0,0,0.7)] text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[var(--nle-acc)] hover:text-[var(--nle-ink)]"
                   title="Insert at the playhead" aria-label={`Insert ${m.name}`} onClick={(e) => { e.stopPropagation(); onAdd(mid, m) }}><Plus size={13} /></button>
-                {onSource && m.kind !== 'image' && <button className="absolute bottom-1 right-8 w-6 h-6 rounded-md grid place-items-center bg-[color:rgba(0,0,0,0.7)] text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[var(--nle-acc)] hover:text-[var(--nle-ink)]"
-                  title="Choose a part, then how to add it" aria-label={`Choose a part of ${m.name}`} onClick={(e) => { e.stopPropagation(); onSource(mid) }}><Scissors size={12} /></button>}
-                {m.kind !== 'audio' && <button className="absolute top-1 left-1 w-6 h-6 rounded-md grid place-items-center bg-[color:rgba(0,0,0,0.7)] text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-violet-600"
-                  title="Put on top (overlay, logo, picture-in-picture)" aria-label={`Put ${m.name} on top`} onClick={(e) => { e.stopPropagation(); onOverlay(mid, m) }}><Layers size={12} /></button>}
+                {/* the middle stays free: people double-click there */}
+                {onSource && m.kind !== 'image' && <button className={`absolute top-1 ${m.kind === 'audio' ? 'left-1' : 'left-[26px]'} w-5 h-5 rounded-md grid place-items-center bg-[color:rgba(0,0,0,0.7)] text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[var(--nle-acc)] hover:text-[var(--nle-ink)]`}
+                  title="Choose a part, then how to add it" aria-label={`Choose a part of ${m.name}`} onClick={(e) => { e.stopPropagation(); onSource(mid) }}><Scissors size={11} /></button>}
+                {m.kind !== 'audio' && <button className="absolute top-1 left-1 w-5 h-5 rounded-md grid place-items-center bg-[color:rgba(0,0,0,0.7)] text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-violet-600"
+                  title="Put on top (overlay, logo, picture-in-picture)" aria-label={`Put ${m.name} on top`} onClick={(e) => { e.stopPropagation(); onOverlay(mid, m) }}><Layers size={11} /></button>}
               </div>
               <button className="nle-lib-star" aria-pressed={fav.includes(mid)} title={fav.includes(mid) ? 'Remove from favourites' : 'Add to favourites'} onClick={() => star(mid)}><Star size={11} fill={fav.includes(mid) ? 'currentColor' : 'none'} /></button>
               <div className="nle-lib-name flex items-center gap-1"><span className="truncate flex-1">{m.name}</span>

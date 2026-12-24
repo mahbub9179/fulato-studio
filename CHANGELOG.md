@@ -24,6 +24,8 @@ What each release brings. The studio installs only releases, never single change
 
 **Nobody is told.** MediaPipe, the library that finds faces, reported every use to Google. On Windows the studio now blocks that; [Privacy](docs/privacy.md) says how it is on other systems. The speech model is no longer looked up on the internet each time.
 
+**No black end by surprise.** When the music is longer than the pictures, the export window says so and ends it with one click. A double click in the middle of a file in Media puts it on the timeline again.
+
 **Exports** go into any folder you name, and file names keep one ending.
 
 **Smaller setup.** Speaking voices load with the first voice you make.
