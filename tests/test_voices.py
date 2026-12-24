@@ -57,5 +57,21 @@ class Voices(unittest.TestCase):
         voices._free.set()
 
 
+class Bengali(unittest.TestCase):
+    def test_without_its_own_voice_a_kokoro_voice_reads_it(self):
+        import threading
+        from unittest import mock
+        import numpy as np
+        from fulato_studio import voice_out
+        sp = voice_out.Speaker.__new__(voice_out.Speaker)
+        sp.cfg, sp.bn, sp.bn_error, sp.bn_ready, sp._online_down_until = {"tts": {"en": {}, "bn": {}}}, None, "not here", threading.Event(), 0.0
+        sp.bn_ready.set()
+        kokoro = mock.Mock()
+        kokoro.create.return_value = (np.zeros(2400), 24000)
+        with mock.patch.object(sp, "_load_kokoro", return_value=kokoro):
+            sp._synth_raw("\u0986\u099c \u0986\u09ae\u09b0\u09be", False)
+        self.assertEqual(kokoro.create.call_args.kwargs["lang"], "bn")
+
+
 if __name__ == "__main__":
     unittest.main()

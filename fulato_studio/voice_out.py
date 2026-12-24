@@ -83,9 +83,13 @@ class Speaker:
 
     # ── loading ─────────────────────────────────────────────────────────────
     def _load_bn(self):
+        kit = ROOT / "vendor" / "chatterbox-finetuning" / "src" / "chatterbox_"
+        if not kit.is_dir():
+            self.bn_error = "its code is not installed"
+            self.bn_ready.set()
+            return
         try:
             import torch
-            kit = ROOT / "vendor" / "chatterbox-finetuning" / "src" / "chatterbox_"
             pkg = types.ModuleType("cbx")
             pkg.__path__ = [str(kit)]
             sys.modules["cbx"] = pkg
@@ -237,7 +241,12 @@ class Speaker:
             self.bn_ready.wait(180)
             if self.bn is not None:
                 return self._synth_bn(text)
-            log.warning("Bengali voice unavailable (%s); using English voice", self.bn_error)
+            log.info("Bengali voice not here (%s); a Kokoro voice reads it", self.bn_error)
+            try:  # an English voice can't read these letters at all
+                samples, sr = self._load_kokoro().create(normalize(text), voice="hf_alpha", speed=1 + self._rate() / 100, lang="bn")
+                return samples.astype(np.float32), sr
+            except Exception as e:
+                log.warning("offline bn voice failed: %s", e)
         return self._synth_en(text)
 
     def _synth_bn(self, text):
