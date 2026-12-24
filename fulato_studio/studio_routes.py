@@ -642,9 +642,10 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
     async def studio_lut_file(lid: str, request: Request):
         from . import studio_ai
         uid, admin = _who(request)
-        if not any(x["id"] == lid for x in studio_ai.luts(uid, admin)):
+        own = next((x["id"] for x in studio_ai.luts(uid, admin) if x["id"] == lid), None)  # the name from our list, not from the request
+        if not own:
             return fail(Problem("LUT not found."), 404)
-        return FileResponse(studio_ai.LUTS / f"{lid}.cube", media_type="text/plain")
+        return FileResponse(studio_ai.LUTS / f"{own}.cube", media_type="text/plain")
 
     @app.delete("/api/video/studio/luts/{lid}")
     async def studio_lut_del(lid: str, request: Request):

@@ -559,7 +559,8 @@ def add_lut(name: str, data: bytes, uid: str) -> dict:
 def delete_lut(lid: str, uid: str, admin: bool) -> None:
     with _lut_lock:
         idx = _lut_index()
-        if lid not in idx or not (admin or idx[lid]["owner"] == uid):
+        lid = next((k for k in idx if k == lid), None)
+        if not lid or not (admin or idx[lid]["owner"] == uid):
             raise Problem("LUT not found.")
         idx.pop(lid)
         (LUTS / "index.json").write_text(json.dumps(idx, indent=1), encoding="utf-8")

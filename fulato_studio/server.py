@@ -128,10 +128,10 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     def wsfail(e: Exception):
         if isinstance(e, PermissionError):
             return fail(e, 403)
-        if isinstance(e, ValueError):
+        if isinstance(e, (ValueError, studio.Problem)):  # sentences written for the person
             return fail(e)
-        log.exception("studio error")
-        return JSONResponse({"error": f"Something went wrong: {wsp.safe_error(e)}"}, status_code=500)
+        log.error("studio error", exc_info=e)  # the details stay on this computer
+        return JSONResponse({"error": "Something went wrong. The details are in the log of Fulato Studio."}, status_code=500)
 
     def need_admin(request: Request):
         if request.state.user.get("role") != "admin":

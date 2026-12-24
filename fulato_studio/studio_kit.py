@@ -935,9 +935,12 @@ def font_google(uid: str, family: str) -> dict:
 
 
 def font_file(i: str, uid: str | None = None) -> Path | None:
-    v = (studio._read(FONTS / "index.json") or {}).get(i) if _ID.fullmatch(i or "") else None
-    f = FONTS / (i + v["ext"]) if v and (uid is None or v.get("owner") == uid) else None
-    return f if f and f.is_file() else None
+    """A person's own font. The file's name comes from our list, never from the request."""
+    for k, v in (studio._read(FONTS / "index.json") or {}).items():
+        if k == i and _ID.fullmatch(k) and (uid is None or v.get("owner") == uid):
+            f = FONTS / (k + v["ext"])
+            return f if f.is_file() else None
+    return None
 
 
 def fonts_of(pr: dict) -> set[str]:

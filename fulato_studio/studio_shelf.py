@@ -30,9 +30,17 @@ def _save(kind: str, idx: dict) -> None:
     tmp.replace(f)
 
 
-def _check(kind: str) -> None:
-    if kind not in KINDS:
-        raise Problem("Unknown shelf.")
+def _check(kind: str) -> str:
+    """The shelf's own name for it: file paths are never built from what a request says."""
+    for k in KINDS:
+        if k == kind:
+            return k
+    raise Problem("Unknown shelf.")
+
+
+def _mine(idx: dict, i: str, uid: str | None) -> str | None:
+    """The key as our own list has it, when that thing is there and belongs to this person."""
+    return next((k for k, v in idx.items() if k == i and _ID.fullmatch(k) and (uid is None or v.get("owner") == uid)), None)
 
 
 def _show(k: str, v: dict) -> dict:
@@ -40,12 +48,12 @@ def _show(k: str, v: dict) -> dict:
 
 
 def items(kind: str, uid: str) -> list[dict]:
-    _check(kind)
+    kind = _check(kind)
     return sorted((_show(k, v) for k, v in _index(kind).items() if v.get("owner") == uid), key=lambda x: -x["at"])
 
 
 def add(kind: str, name: str, data: bytes, uid: str) -> dict:
-    _check(kind)
+    kind = _check(kind)
     exts, mb = KINDS[kind]
     ext = Path(name).suffix.lower().lstrip(".")
     if ext not in exts:
@@ -71,7 +79,7 @@ def add(kind: str, name: str, data: bytes, uid: str) -> dict:
 
 
 def change(kind: str, i: str, uid: str, body: dict) -> dict:
-    _check(kind)
+    kind = _check(kind)
     with _lock:
         idx = _index(kind)
         if idx.get(i, {}).get("owner") != uid:
@@ -85,10 +93,11 @@ def change(kind: str, i: str, uid: str, body: dict) -> dict:
 
 
 def remove(kind: str, i: str, uid: str) -> None:
-    _check(kind)
+    kind = _check(kind)
     with _lock:
         idx = _index(kind)
-        if idx.get(i, {}).get("owner") != uid:
+        i = _mine(idx, i, uid)
+        if not i:
             raise Problem("Not found.")
         v = idx.pop(i)
         _save(kind, idx)
@@ -97,10 +106,12 @@ def remove(kind: str, i: str, uid: str) -> None:
 
 def path(kind: str, i: str, uid: str | None = None) -> Path | None:
     """The file, when it is there (and, with uid, belongs to that person)."""
-    if kind not in KINDS or not _ID.fullmatch(i or ""):
+    if kind not in KINDS:
         return None
-    v = _index(kind).get(i)
-    if not v or (uid is not None and v.get("owner") != uid):
+    kind = _check(kind)
+    idx = _index(kind)
+    i = _mine(idx, i, uid)
+    if not i:
         return None
-    f = ROOT / kind / f"{i}.{v['ext']}"
+    f = ROOT / kind / f"{i}.{idx[i]['ext']}"
     return f if f.is_file() else None
