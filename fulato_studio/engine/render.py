@@ -549,6 +549,8 @@ class Job:
                     raise RuntimeError("The video could not be encoded. " + self._why())
                 with self.lock:
                     self.procs.discard(enc)
+        except Stopped:
+            raise self.errors[0] if self.errors else Stopped() from None
         except OSError as e:
             raise self.errors[0] if self.errors else RuntimeError(f"The encoder stopped. {self._why() or e}") from None
         finally:

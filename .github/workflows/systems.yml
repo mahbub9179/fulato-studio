@@ -48,7 +48,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           choco install -y --no-progress ffmpeg
-          curl -LsSf https://astral.sh/uv/install.sh | sh
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
           echo "$USERPROFILE\\.local\\bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@v7
         if: runner.os != 'macOS'
@@ -58,7 +58,7 @@ jobs:
         run: uname -a; node -v; ffmpeg -version | head -1; uv --version; df -h . | tail -1
       - name: Set up
         run: |
-          if [ "$RUNNER_OS" = Windows ]; then uv run --no-project --python 3.11 install.py; else ./install.sh --plan; ./install.sh; fi
+          if [ "$RUNNER_OS" = Windows ]; then uv run --no-project --python 3.11 install.py; else ./install.sh --plan; .github/setup.sh; fi
       - name: Use it like an AI app
         id: use
         if: success()
@@ -80,6 +80,18 @@ jobs:
       - name: The way an AI app uses it
         if: always() && steps.use.outcome == 'failure'
         run: exit 1
+
+  browser:
+    name: Browser start (macOS)
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: brew install uv node ffmpeg
+      - run: ./install.sh
+      - run: ./.venv/bin/python tools/browser_start.py
 
   # Bare systems: only what the guide installs is there.
   bare:
@@ -105,6 +117,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up
-        run: ./install.sh
+        run: |
+          printf '#!/bin/sh\nexec "$@"\n' > /usr/local/bin/sudo; chmod +x /usr/local/bin/sudo  # already root here
+          .github/setup.sh
       - name: Use it like an AI app
         run: ./.venv/bin/python tools/tryout.py

@@ -159,6 +159,46 @@ def browser() -> None:
         shutil.rmtree(new, ignore_errors=True)
 
 
+APT = "libportaudio2 libgles2 libegl1 libnss3 libatk1.0-0* libatk-bridge2.0-0* libcups2* libasound2* libdbus-1-3 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 libpango-1.0-0 libcairo2"
+DNF = "portaudio libglvnd-gles libglvnd-egl nss atk at-spi2-atk cups-libs alsa-lib dbus-libs libXcomposite libXdamage libXfixes libXrandr mesa-libgbm libxkbcommon pango cairo"
+
+
+def linux() -> None:
+    """Looks whether this Linux has what the studio needs from it, and says which commands bring the rest. Nothing is changed here."""
+    import ctypes
+    exe = next(browser_at().glob("*/chrome-headless-shell"), None)
+    text = lambda *c: (lambda r: r.stdout + r.stderr)(subprocess.run([str(x) for x in c], capture_output=True, text=True, errors="replace", timeout=60))  # noqa: E731
+    miss = {x.split()[0] for x in text("ldd", exe).splitlines() if "not found" in x} if exe and shutil.which("ldd") else set()
+    for so in ("libGLESv2.so.2", "libEGL.so.1", "libportaudio.so.2"):  # faces and the microphone
+        try:
+            ctypes.CDLL(so)
+        except OSError:
+            miss.add(so)
+    todo = []
+    if miss:
+        new = "t64" if shutil.which("apt-cache") and "Package:" in text("apt-cache", "show", "libasound2t64") else ""
+        how = f"  sudo apt install -y {APT.replace('*', new)}" if shutil.which("apt") else f"  sudo dnf install -y {DNF}" if shutil.which("dnf") else "  (install the packages of your system that have these files)"
+        todo.append(f"Some libraries of the system are missing: {', '.join(sorted(miss))}\n{how}")
+    elif exe:
+        root = ["--no-sandbox"] if os.geteuid() == 0 else []
+        try:
+            said = text(exe, *root, "--disable-gpu", "--dump-dom", "about:blank")
+        except subprocess.TimeoutExpired:
+            said = ""
+        if "No usable sandbox" in said:  # Ubuntu 23.10 and newer: only programs with a profile may build a sandbox
+            f = ROOT / "data" / "setup" / "apparmor"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(f'abi <abi/4.0>,\ninclude <tunables/global>\n\nprofile fulato-studio "{BROWSER}/*/*/chrome-headless-shell" flags=(unconfined) {{\n  userns,\n  include if exists <local/fulato-studio>\n}}\n')
+            todo.append("This Linux does not let the browser that draws your films lock itself in. A small profile allows it, for this one program:\n"
+                        f"  sudo install -m 644 '{f}' /etc/apparmor.d/fulato-studio\n  sudo apparmor_parser -r /etc/apparmor.d/fulato-studio")
+    if "libx264" not in text("ffmpeg", "-hide_banner", "-encoders"):
+        how = ("  sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm\n  sudo dnf install -y ffmpeg --allowerasing"
+               if shutil.which("dnf") else "  (install the full FFmpeg of your system)")
+        todo.append(f"This FFmpeg can't write H.264 films (libx264 is missing).\n{how}")
+    if todo:
+        raise SystemExit("\n" + "\n\n".join(todo) + "\n\nThen run ./install.sh again.")
+
+
 def programs(plan: bool) -> None:
     for cmd, name, winget, brew, apt in PROGRAMS:
         if find(cmd):
@@ -235,6 +275,8 @@ def main() -> None:
     if not browser_ready():
         print("\nBrowser for drawing films")
         browser()
+    if sys.platform.startswith("linux"):
+        linux()
     if left:
         print("\nFace models" if len(left) <= 3 else "\nFace models and voices")
         for f in left:

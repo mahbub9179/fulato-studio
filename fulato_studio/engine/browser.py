@@ -117,7 +117,10 @@ class Browser:
                 pass
             time.sleep(0.03)
         self._err.flush()
-        raise BrowserError("The browser did not start. " + (self.dir / "stderr.log").read_text(encoding="utf-8", errors="ignore").strip()[-300:])
+        said = (self.dir / "stderr.log").read_text(encoding="utf-8", errors="ignore").strip()
+        if "No usable sandbox" in said or "shared libraries" in said:
+            raise BrowserError("The browser that draws the films can't start on this Linux yet. Run ./install.sh in the studio's folder: it says which command is missing.")
+        raise BrowserError("The browser did not start. " + said[-300:])
 
     def _read(self) -> None:
         try:
