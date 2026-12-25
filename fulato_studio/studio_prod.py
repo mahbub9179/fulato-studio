@@ -24,7 +24,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 Problem, _num = studio.Problem, studio._num
 # what the project field `prod` may hold; the texts are only shown, never run
 KEYS = ("stage", "lock", "ver", "snaps", "notes", "miles", "round", "rounds", "secs", "client", "scope", "credits", "roll", "script", "bp", "target",
-        "eye", "aitag", "lang", "roles", "backup", "screener", "ai", "check", "ab", "pal", "rights", "tele", "spk", "tpl", "thumb")
+        "eye", "aitag", "lang", "roles", "backup", "screener", "ai", "check", "ab", "pal", "rights", "tele", "spk", "tpl", "thumb", "board")
 LOCKS = studio.DATA / "locks.json"
 _open: set[tuple[str, str]] = set()  # (account, project) pairs whose password was typed since Fulato Studio started
 _tries: dict[str, list[float]] = {}

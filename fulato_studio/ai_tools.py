@@ -132,6 +132,14 @@ TOOLS = [
     _tool("dub_captions", "Speak it in another language", "A new voice in another language, at the times of the captions. The first call gives the sentences to translate; the second call takes your translations as lines.",
           {"project": _P, "language": {"type": "string", "enum": ai_more.dub_languages()}, "lines": {"type": "array", "items": _S}, "man": {"type": "boolean"}, "original_volume": {"type": "number", "description": "How loud the first voice stays, 0 to 1 (0)"}}, ("project", "language")),
     _tool("find_beats", "Find the beat", "The tempo and beat times of a music file, for cutting on the beat. Times are in the file.", {"media": _S}, ("media",), True),
+    _tool("plan_film", "Plan a film as a storyboard", "Plans a film scene by scene and builds its first timeline. You are the writer: send your own scenes (3 to 9 seconds each, a strong first line, one thought per scene). With only a topic or a script you get a simple first board back to improve. The person sees and edits the board in the editor (Production > Storyboard). build: true speaks the words, finds the pictures, adds headlines, captions, camera moves and music, and lays it all out; then look at it and refine it with edit_project.",
+          {"project": {"type": "string", "description": "Project id. Without it, build makes a new project"}, "topic": _S, "script": {"type": "string", "description": "Spoken text; # headings start a scene"}, "seconds": {"type": "number", "description": "Wished length"},
+           "scenes": {"type": "array", "maxItems": 60, "description": "Your board, in order", "items": {"type": "object", "additionalProperties": False, "properties": {
+               "secs": _N, "find": {"type": "string", "description": "What the picture shows, 1 to 3 plain words for the search"}, "head": {"type": "string", "description": "Headline on the picture, 2 to 6 words"}, "say": {"type": "string", "description": "Spoken words"},
+               "move": {"type": "string", "enum": ["auto", "none", "zoom-in", "zoom-out", "pan-left", "pan-right"]}, "media": {"type": "string", "description": "Media id or file name, when you already know the picture"}, "note": {"type": "string", "description": "A note for the person; it is not in the film"}}}},
+           "mood": {"type": "string", "description": "Music mood from options kind=music"}, "voice": {"type": "string", "description": "From options kind=voices, or none"}, "captions": {"type": "boolean"}, "music": {"type": "boolean"},
+           "pictures": {"type": "string", "enum": ["mine", "free"], "description": "mine (default): only the person's files. free: also free libraries on the internet"},
+           "build": {"type": "boolean", "description": "Make the timeline"}, "replace": {"type": "boolean", "description": "Needed when the project already has a timeline"}, "name": _S, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Shape of a new project (9:16)"}}),
     _tool("make_thumbnail", "Make a thumbnail", "Makes a finished thumbnail of a film and adds it to Media: it finds the sharpest, best lit moment with open eyes and an expression, gives the face light, can put the person in front of a calm background, and sets a few big designed words where they never cover the face. You see every picture. Keep the words short (2 to 5).",
           {"project": _P, "title": {"type": "string", "maxLength": 90, "description": "The words on it; without it there are none"}, "big_word": {"type": "string", "description": "The word that matters most"},
            "design": {"type": "string", "description": "A name from options kind=text_designs, such as power, slab, solid, sticker"}, "accent": {"type": "string", "description": "#rrggbb"},
@@ -519,6 +527,55 @@ def _reframe(app, who, a: dict) -> dict:
     return {"clips": len(focus), "following_a_person": got["moving"], "size": f"{size[0]}x{size[1]}", "next": "Look at the result with view_project."}
 
 
+def _plan(app, who: dict, a: dict) -> dict:
+    from . import cloud_voices, storyboard
+    pr = _project(a) if a.get("project") else None
+    had = storyboard.clean(((pr or {}).get("prod") or {}).get("board"))
+    if a.get("scenes"):
+        b = {**had, "scenes": [{**x, **({"media": ai_edit.media_id(x["media"])} if x.get("media") else {})} for x in a["scenes"] if isinstance(x, dict)]}
+    elif a.get("script") or a.get("topic"):
+        b = storyboard.plan(a.get("topic") or "", a.get("script") or "", a.get("seconds") or 0)
+    elif had["scenes"]:
+        b = had
+    else:
+        raise Problem("Give scenes, a script or a topic.")
+    b.update({k: a[k] for k in ("topic", "captions", "music", "pictures") if a.get(k) is not None})
+    if a.get("mood"):
+        b["mood"] = ai_edit.pick(a["mood"], storyboard.MOODS, "music mood")
+    if v := a.get("voice"):
+        if who_ := cloud_voices.split(str(v))[0]:
+            if not next(x["ai"] for x in cloud_voices.state(UID)["l"] if x["id"] == who_):
+                raise Problem("The person does not let AI apps use this voice service. Use a voice of the studio.")
+        b["voice"] = str(v) if who_ or v == "none" else ai_edit.pick(v, {k: x for k, x in _voices_of_studio().items() if k != "clone"}, "voice")
+    b = storyboard.clean(b)
+    out = {"board": b, "seconds": round(sum(x["secs"] for x in b["scenes"]), 1)}
+    if not a.get("build"):
+        if pr:
+            _change(app, who, pr["id"], "Wrote the storyboard", lambda q: q.setdefault("prod", {}).update(board=b))
+        return {**out, "next": "Improve the scenes and call plan_film again with them. With build: true it becomes a timeline." if not a.get("scenes") else "build: true makes the timeline."}
+    if cloud_voices.split(b["voice"])[0] and not next(x["ai"] for x in cloud_voices.state(UID)["l"] if x["id"] == cloud_voices.split(b["voice"])[0]):
+        raise Problem("This board uses a voice service that the person does not let AI apps use. Give another voice.")
+    if pr and any(pr.get(k) for k in ("clips", "texts", "audio", "overlays")) and not a.get("replace"):
+        raise Problem("This project already has a timeline. With replace: true the storyboard takes its place (the person can undo it); or leave project out to get a new one.")
+    w, h = (pr["w"], pr["h"]) if pr else studio.SIZES[ai_edit.pick(a.get("aspect") or "9:16", studio.SIZES, "shape")]
+    r = storyboard.build(b, w, h, (pr or {}).get("fps") or 30, UID, ADMIN)
+    if not pr:
+        pr = studio.create(UID, str(a.get("name") or b["topic"])[:60], a.get("aspect") or "9:16")
+        app.hub.emit("studio_new", project=pr["id"], by=who["app"])
+
+    def go(q):
+        q.update({k: r[k] for k in ("clips", "texts", "audio", "overlays", "adjust", "tracks")}, marks=[])
+        q.setdefault("prod", {}).update(board=b)
+        return [x["id"] for x in q["clips"]]
+    pr, _ = _change(app, who, pr["id"], "Built the storyboard", go)
+    return {"link": _link(pr["id"]), "timeline": ai_edit.view(pr), **({"notes": r["notes"]} if r["notes"] else {}), **({"credits": r["credits"], "say": "Name these makers in the description."} if r["credits"] else {}), "next": "Look at it with view_project, then refine it with edit_project."}
+
+
+def _voices_of_studio() -> dict:
+    from .studio_tools import VOICES
+    return VOICES
+
+
 def _thumbnail(a: dict) -> list:
     from . import thumbs
     pr = _project(a)
@@ -795,7 +852,7 @@ def _export(app, a: dict, who: dict | None = None) -> dict:
 
 EXPORTS: set[str] = set()  # the films an AI app is exporting now
 BUSY = {"edit_media": "is working on a file", "find_local_media": "is searching your libraries", "find_free_media": "is searching free media", "get_free_media": "is downloading free media", "follow": "is following something", "cut_cameras": "is cutting the cameras", "dub_captions": "is speaking another language", "view_media": "is looking at a file", "transcript": "is listening", "view_project": "is checking the film", "remove_silence": "is finding the pauses", "add_captions": "is writing captions",
-        "keep_subject_in_frame": "is finding the subject", "find_beats": "is finding the beat", "make_thumbnail": "is making a thumbnail", "make_voice": "is making a voice", "make_music": "is composing music", "make_sound": "is making a sound",
+        "keep_subject_in_frame": "is finding the subject", "find_beats": "is finding the beat", "plan_film": "is working on the storyboard", "make_thumbnail": "is making a thumbnail", "make_voice": "is making a voice", "make_music": "is composing music", "make_sound": "is making a sound",
         "read_notes": "is reading your notes", "check_film": "is checking the film", "export_video": "is exporting", "import_media": "is adding files", "make_scene": "is making a scene", "edit_scene": "is changing a scene", "view_scene": "is looking at a scene",
         "place_scene": "is rendering a scene", "make_versions": "is rendering versions", "capture_website": "is looking at a website", "measure_media": "is measuring a video", "match_color": "is matching the colors", "find_blocks": "is choosing a block"}
 
@@ -864,7 +921,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         return [_text(quick[name]()), *_heard(who, name, a)]
     slow = {
         "import_media": lambda: _import(a, who), "view_media": lambda: _view_media(a), "transcript": lambda: _transcript(a), "remove_silence": lambda: _silence(app, who, a),
-        "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "make_thumbnail": lambda: _thumbnail(a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
+        "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "plan_film": lambda: _plan(app, who, a), "make_thumbnail": lambda: _thumbnail(a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
         "find_free_media": lambda: free_media.search(UID, a), "find_local_media": lambda: libraries.find(UID, str(a.get("search") or ""), ai_edit.pick(a["kind"], libraries.ASKED, "kind") if a.get("kind") else "", str(a.get("library") or ""), int(a.get("count") or 20), int(a.get("page") or 1)), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a, who),
         "read_notes": lambda: review.read(_project(a), who["app"], a.get("wait") or 0), "check_film": lambda: _check(a),
         "match_color": lambda: _match(app, who, a), "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),
