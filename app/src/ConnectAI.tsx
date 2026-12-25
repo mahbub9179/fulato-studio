@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { api, post, toast, useStore } from './api'
 import { mouseOn, setMouseOn } from './studio/AiMouse'
 import { onLive } from './studio/together'
-import { UpdateText, useUpdate } from './studio/Updates'
+import { UpdateText, UserNumbers, useUpdate, useUsers } from './studio/Updates'
 
 type Client = { id: string; name: string; here: boolean; connected: boolean; how: 'cli' | 'json'; text: string; file: string }
 type State = {
@@ -73,10 +73,11 @@ export default function ConnectAI() {
 }
 
 function Updates() {
-  const u = useUpdate(false)
-  return <section><h2>Updates</h2><UpdateText u={u} />{!u.now && <div className="sc-acts"><button className="btn" disabled={!u.r} onClick={u.look}><RefreshCw size={14} />Look now</button>
-    {u.r?.ready && <button className="btn btn-primary" onClick={() => void u.put('install')}>Install now</button>}{u.r?.back && <button className="btn" onClick={() => void u.put('back')}>Back to {u.r.back}</button>}</div>}</section>
+  const u = useUpdate(false), [people, setPeople] = useState(false)
+  return <section><h2>Updates</h2><UpdateText u={u} />{!u.now && <div className="sc-acts"><button className="btn" disabled={!u.r} onClick={u.look}><RefreshCw size={14} />Look now</button><button className="btn" aria-expanded={people} onClick={() => setPeople(!people)}>How many people use it</button>
+    {u.r?.ready && <button className="btn btn-primary" onClick={() => void u.put('install')}>Install now</button>}{u.r?.back && <button className="btn" onClick={() => void u.put('back')}>Back to {u.r.back}</button>}</div>}{people && <People />}</section>
 }
+const People = () => <div className="ca-people"><UserNumbers u={useUsers()} /></div>
 
 /** What the person always wants: every AI app gets it with every project. */
 function Rules({ s, act, busy }: { s: State; act: (what: string, body: object) => Promise<State | null>; busy: string }) {

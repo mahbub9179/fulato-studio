@@ -5,6 +5,8 @@ export const APP_VERSION: string = version
 export type UpdateState = { version: string; auto: boolean; ready: string; new: string; notes: string; step: string; pct: number; error: string; back: string; skipped: { version: string; why: string } | null; done: { version: string; from: string; at: number; notes: string } | null }
 export const updateState = () => api<UpdateState>('/api/update')
 export const updateDo = (what: 'look' | 'install' | 'back' | 'auto', on?: boolean) => (post as (p: string, b: unknown) => Promise<any>)('/api/update', { do: what, on }) as Promise<UpdateState>
+export type Users = { looks: number; downloads: number; stars: number; days: { from: string; days: number; studios: number }[] }
+export const updateUsers = () => api<Users>('/api/update/users')
 /** The studio stops, changes its files and starts again: wait until it answers as another version (or as the same one, when it went back by itself). */
 export async function waitForStart(from: string): Promise<string> {
   const end = Date.now() + 20 * 60e3; let gone = false

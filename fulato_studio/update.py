@@ -67,6 +67,15 @@ def _write(f: Path, x) -> None:
     os.replace(tmp, f)
 
 
+def today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def due() -> bool:
+    """Once a day, also when the studio is started often. After a failure it tries again an hour later."""
+    return _read(HOME / "looked.json").get("day") != today() and time.time() - state["looked"] > 3600
+
+
 # ── looking and loading ──
 def look() -> dict | None:
     """The newest release when it is newer than this one. Nothing about this computer is sent."""
@@ -77,6 +86,7 @@ def look() -> dict | None:
     except urllib.error.HTTPError as e:
         if e.code == 404:  # there is no release yet
             state.update(new=None, error="")
+            _write(HOME / "looked.json", {"day": today()})
             return None
         raise Bad(f"The update page answered {e.code}.") from None
     except (OSError, ValueError):
@@ -86,6 +96,7 @@ def look() -> dict | None:
         raise Bad("The update page has no release that can be read.")
     new = {"version": ".".join(map(str, number(x["version"]))), "file": name, "sha256": sha, "size": int(x.get("size") or 0), "commit": str(x.get("commit", ""))[:40], "notes": str(x.get("notes", ""))[:4000]}
     state.update(new=new if number(new["version"]) > number(VERSION) else None, error="")
+    _write(HOME / "looked.json", {"day": today()})
     return state["new"]
 
 
@@ -364,13 +375,16 @@ def seek(cfg: dict, by_hand: bool = False) -> dict:
 
 
 def watch(cfg: dict, busy, restart) -> None:
-    """Runs beside the server: looks once after the start and once a day, and installs when nobody works here."""
+    """Runs beside the server: looks once a day, and installs when nobody works here."""
+    from . import users
+
     def go():
         time.sleep(20)
         while True:
             if cfg.get("updates", True):
-                if time.time() - state["looked"] > 86400:
+                if due():
                     seek(cfg)
+                users.daily()
                 if status(cfg)["ready"] and time.time() - last_use[0] > QUIET and not commands() and not busy():
                     log.info("update: nobody works here, installing")
                     return restart()

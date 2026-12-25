@@ -21,7 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import VERSION, accounts, config, devices, safety, tls, tools, update
+from . import VERSION, accounts, config, devices, safety, tls, tools, update, users
 from . import workspace as wsp
 from .config import DATA, ROOT
 
@@ -215,6 +215,14 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     @app.get("/api/update")
     async def update_state():
         return update.status(studio_app.cfg)
+
+    @app.get("/api/update/users")
+    async def update_users(request: Request):
+        need_admin(request)
+        try:
+            return await asyncio.to_thread(users.count)
+        except update.Bad as e:
+            return JSONResponse({"error": str(e)}, status_code=503)
 
     @app.post("/api/update")
     async def update_do(body: dict, request: Request):

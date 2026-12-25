@@ -194,7 +194,7 @@ export function buildMenus(E: any): Menu[] {
     } },
     { l: 'Help', items: () => [
       K('palette', 'Command Palette...'), { l: 'Shortcut Trainer', on: E.trainer, run: () => E.setTrainer(!E.trainer) }, '-', { l: 'Reference Manual', id: 'toolbox', key: '', run: () => E.ask('manual') }, { l: 'Search Every Command...', run: () => E.ask('manual', 'search') }, { l: 'Tutorials & Documentation', run: () => E.docs() }, { l: 'Technical Support', run: () => E.docs('issues') }, '-',
-      { l: 'Create Diagnostics Log on Desktop', run: () => E.diagnostics() }, { l: 'Check for Updates...', run: () => E.ask('update') }, '-',
+      { l: 'Create Diagnostics Log on Desktop', run: () => E.diagnostics() }, { l: 'Check for Updates...', run: () => E.ask('update') }, { l: 'How Many People Use It...', run: () => E.ask('users') }, '-',
       { l: 'Deactivate License', off: true, why: 'Free Edition: there is no license to deactivate.' },
     ] },
   ]

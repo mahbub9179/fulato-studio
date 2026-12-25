@@ -28,9 +28,14 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 | A scene uses a library from the web | That library | The address in the scene |
 | Your AI captures a website | That page | The page you named |
 | You set up a message for when an export is done | The message you wrote is sent | Discord, Slack or Telegram, whichever you chose |
-| The studio starts, once a day while it runs, and when you press **Check for Updates** | The number and checksum of the newest release, and the release itself when it is newer. Nothing about you or your projects is sent; GitHub sees your internet address, as with every download. You can switch it off in the same window | GitHub |
+| Once a day while the studio runs, and when you press **Check for Updates** | The number and checksum of the newest release, and the release itself when it is newer. Nothing about you or your projects is sent; GitHub sees your internet address, as with every download. You can switch it off in the same window | GitHub |
+| You open **Help > How Many People Use It**, and once a day after that | The public counters of this project | GitHub |
 
 After setup, and once the speech model and the voices you use are there, you can edit, caption and export without the internet.
+
+## How we know how many people use it
+
+GitHub counts how often a file of a release was loaded, and shows that number to everybody. Every studio looks for a new version once a day, so the count of that small file says about how many studios were used. It is only a number: nothing is sent for it, and it has no names, addresses or computers in it. Switch updates off, and your studio is not in it. You see the same numbers as we do under **Help > How Many People Use It**.
 
 ## Other devices
 

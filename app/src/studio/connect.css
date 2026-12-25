@@ -111,3 +111,4 @@ body:has(.ai-lock) .ai-bar{display:none}.ai-lock-card:focus{outline:none}
 @media (max-width:480px){.nle:not([data-creator]) .nle-head .btn-primary{font-size:0;gap:0;padding:0 11px!important}}
 @media (max-width:480px){.nle:not([data-creator]) .nle-head .nh-name{max-width:44px;overflow:hidden}.nle:not([data-creator]) .nle-head .nh-name input{width:44px!important}}
 .up-notes{max-height:220px;overflow:auto;white-space:pre-wrap;font:12.5px/1.55 inherit;font-family:inherit;padding:10px 12px;margin:6px 0 10px;border:1px solid var(--nle-line,#2a2e3a);border-radius:8px}.up-small{opacity:.7;font-size:12px}
+.fm-users{margin:0 0 10px}.fm-users>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--nle-line,#2a2e3a);font-size:13px}.fm-users dt{color:var(--nle-t2)}.fm-users dd{margin:0;color:var(--nle-t1);font-variant-numeric:tabular-nums;white-space:nowrap}.ca-people{max-width:460px;margin-top:12px}

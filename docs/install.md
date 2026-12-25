@@ -160,7 +160,7 @@ The AI packages are for background removal, smooth slow motion, voice and music 
 
 ## Update
 
-From version 1.1.0 on, the studio updates itself. When it starts, and once a day while it runs, it looks for a finished release. It loads it, compares its SHA-256 checksum with the one that was published, and installs it when no editor is open, no AI app is working and nothing is exported, or the next time you start it.
+From version 1.1.0 on, the studio updates itself. Once a day it looks for a finished release. It loads it, compares its SHA-256 checksum with the one that was published, and installs it when no editor is open, no AI app is working and nothing is exported, or the next time you start it.
 
 - **Look now, install now, switch it off:** on the page **Connect AI** under **Updates**, or in the editor's menu in Pro Mode.
 - **Go back:** the version before is kept. The same window has **Back to**. A version that does not start goes back by itself, and is not tried again until you ask for it.

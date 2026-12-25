@@ -28,7 +28,7 @@ class PageTest(unittest.TestCase):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             cls.port = s.getsockname()[1]
-        cls.env = {**os.environ, "FULATO_STUDIO_DATA": str(cls.dir / "data"), "FULATO_STUDIO_OUT": str(cls.dir / "out"), "FULATO_STUDIO_HOME": str(cls.dir / "home"), "PYTHONUTF8": "1"}
+        cls.env = {**os.environ, "FULATO_STUDIO_DATA": str(cls.dir / "data"), "FULATO_STUDIO_OUT": str(cls.dir / "out"), "FULATO_STUDIO_HOME": str(cls.dir / "home"), "PYTHONUTF8": "1", "FULATO_UPDATE_FROM": "http://127.0.0.1:1"}
         cls.p = subprocess.Popen([sys.executable, "-m", "fulato_studio", "--port", str(cls.port)], cwd=ROOT, env=cls.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **QUIET)
         cls.addClassCleanup(cls.stop)
         for _ in range(150):

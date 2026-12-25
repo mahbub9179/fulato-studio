@@ -5,7 +5,7 @@ import { Check as Tick, Copy, Plus, Search, Trash2 } from 'lucide-react'
 import { api, post, toast } from '../../api'
 import { MARK_COLORS, rowFlags, setRowFlags, tc, total, TRANS, uid } from '../../Editor'
 import { APP_VERSION } from '../../updater'
-import { UpdateText, useUpdate } from '../Updates'
+import { UpdateText, UserNumbers, useUpdate, useUsers } from '../Updates'
 import type { Project } from '../host'
 import { all, find, lenOf, stepName } from './ops'
 import { flat, type Menu } from './MenuBar'
@@ -31,6 +31,10 @@ function Update({ close }: P) {
   const u = useUpdate(true)
   return <Win title="Check for Updates" close={close} size="is-s" foot={u.now ? undefined : <>{u.r?.back && <Btn l={`${tr('Back to')} ${u.r.back}`} on={() => void u.put('back')} />}<Btn l="Check again" off={!u.r} on={u.look} />{u.r?.ready ? <Btn l="Install now" main on={() => void u.put('install')} /> : <Btn l="Close" main on={close} />}</>}>
     <UpdateText u={u} /></Win>
+}
+function People({ close }: P) {
+  const u = useUsers()
+  return <Win title="How Many People Use It" close={close} size="is-s" foot={<><Btn l="Count again" off={!u.r && !u.bad} on={u.look} /><Btn l="Close" main on={close} /></>}><UserNumbers u={u} /></Win>
 }
 /** New project, new timeline, save as: all three make a project. */
 function New({ E, arg, close }: P) {
@@ -177,7 +181,7 @@ function Console({ E, arg, close }: P) {
 export const transitionNames = () => TRANS.filter(([k]) => k !== 'none')
 export { uid }
 
-const MAP: Record<string, (x: P) => React.ReactNode> = { pset: ProjectSettings, prefs: Preferences, about: About, update: Update, new: New, speed: Speed, clipDur: Duration, reframe: Reframe, goTime: GoTime, marker: Marker, attrs: Attributes, norm: Norm, fades: Fades, subs: Subs, bounce: Bounce, burn: Burn, tracks: Tracks, buses: Buses, layout: Layout, manual: Manual, pm: Manager, console: Console, quick: QuickExport }
+const MAP: Record<string, (x: P) => React.ReactNode> = { pset: ProjectSettings, prefs: Preferences, about: About, update: Update, users: People, new: New, speed: Speed, clipDur: Duration, reframe: Reframe, goTime: GoTime, marker: Marker, attrs: Attributes, norm: Norm, fades: Fades, subs: Subs, bounce: Bounce, burn: Burn, tracks: Tracks, buses: Buses, layout: Layout, manual: Manual, pm: Manager, console: Console, quick: QuickExport }
 export default function Dialogs({ d, E, close }: { d: Ask; E: any; close: () => void }) {
   if (d.k === 'revert') return <Sure title="Revert to Last Saved" text="Every change since you opened this project is taken back. Undo brings the changes again." yes="Revert" on={E.revert} close={close} />
   if (d.k === 'inplace') { const c = E.pickClip(); return <Sure title="Render in Place" text="The clip is rendered with its effects into a new video and put in the same place. Decompose in Place brings the original back." yes="Render" on={() => c && E.compound(c, 1)} close={close} /> }

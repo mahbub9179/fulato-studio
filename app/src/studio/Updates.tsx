@@ -1,7 +1,7 @@
 /** New versions: what is there, install it now, go back, or switch it off. In the window of the menu and on the page Connect AI. */
 import { useEffect, useState } from 'react'
 import { toast } from '../api'
-import { updateDo, updateState, waitForStart, type UpdateState } from '../updater'
+import { updateDo, updateState, updateUsers, waitForStart, type UpdateState, type Users } from '../updater'
 import { tr } from './menu/i18n'
 
 export function useUpdate(lookNow: boolean) {
@@ -32,4 +32,23 @@ export function UpdateText({ u }: { u: ReturnType<typeof useUpdate> }) {
     {r?.notes && !now && <pre className="up-notes">{r.notes}</pre>}
     {r && !now && <label className="cr-check"><input type="checkbox" checked={r.auto} onChange={(e) => u.auto(e.target.checked)} />{tr('Install new versions by themselves')}</label>}
     <p className="fm-p up-small">{tr('Projects, settings and media stay as they are. The version before is kept, so you can go back.')}</p></>
+}
+/** About how many studios are used, from the public counters of GitHub. Nobody is followed. */
+export function useUsers() {
+  const [r, setR] = useState<Users | null>(null), [bad, setBad] = useState('')
+  const look = () => { setR(null); setBad(''); updateUsers().then(setR).catch((e) => setBad(String(e?.message || e))) }
+  useEffect(look, [])
+  return { r, bad, look }
+}
+export function UserNumbers({ u: { r, bad } }: { u: ReturnType<typeof useUsers> }) {
+  const day = (s: string, add = 0) => new Date(Date.parse(s) + add * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), num = (n: number) => n.toLocaleString('en-US')
+  return <>{!r ? <p className="fm-p" role="status">{bad || tr('Asking GitHub…')}</p> : <>
+      <dl className="fm-users">
+        {[...r.days].reverse().slice(0, 7).map((d) => <div key={d.from}><dt>{day(d.from)}{d.days > 1 && ` – ${day(d.from, d.days - 1)}`}</dt><dd>{num(d.studios)} {tr(d.days > 1 ? 'studios a day' : d.studios === 1 ? 'studio' : 'studios')}</dd></div>)}
+        <div><dt>{tr('Looks for a new version so far')}</dt><dd>{num(r.looks)}</dd></div>
+        <div><dt>{tr('Zip files loaded so far')}</dt><dd>{num(r.downloads)}</dd></div>
+        <div><dt>{tr('Stars on GitHub')}</dt><dd>{num(r.stars)}</dd></div>
+      </dl>
+      {!r.days.length && <p className="fm-p">{tr('Counting starts today. From tomorrow on, the number of studios used in a day is here too.')}</p>}
+      <p className="fm-p up-small">{tr('A studio looks for a new version once a day, and GitHub counts that. Studios without internet or with updates switched off are missing, and versions up to 1.2.0 are counted at every start. No names, no addresses, nobody is followed.')}</p></>}</>
 }

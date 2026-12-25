@@ -31,7 +31,7 @@ class Engine(unittest.TestCase):
         cls.home = cls.dir / "home"
         (cls.home / ".cursor").mkdir(parents=True)
         cls.port = free_port()
-        cls.env = {**os.environ, "FULATO_STUDIO_HOME": str(cls.home / ".fulato-studio"), "USERPROFILE": str(cls.home), "HOME": str(cls.home), "APPDATA": str(cls.home / "AppData"), "PYTHONUTF8": "1"}
+        cls.env = {**os.environ, "FULATO_STUDIO_HOME": str(cls.home / ".fulato-studio"), "USERPROFILE": str(cls.home), "HOME": str(cls.home), "APPDATA": str(cls.home / "AppData"), "PYTHONUTF8": "1", "FULATO_UPDATE_FROM": "http://127.0.0.1:1"}
         cls.p = subprocess.Popen([sys.executable, "-m", "fulato_studio", "--port", str(cls.port)], cwd=cls.dir / "app", env=cls.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                  creationflags=0x08000000 if os.name == "nt" else 0)
         cls.addClassCleanup(cls.stop)
