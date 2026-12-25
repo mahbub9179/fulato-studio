@@ -1,24 +1,25 @@
 /** Add-on packs: what is installed, and putting one of its things into the film. */
 import { useEffect, useState } from 'react'
 import { starts, uid, type Txt } from '../../Editor'
-import { toast } from '../../api'
+import { api, toast } from '../../api'
 import type { GNode, Graph } from '../../gfx/graph'
 import { addNode, getG, pasteInto, setG, type Target } from '../edit'
 import { freshIds } from '../../gfx/graph'
+import { withLook } from '../looks'
 import type { Project } from '../host'
 import { cutNear, transition } from '../menu/ops'
 import { tr } from '../menu/i18n'
 import { ask, kit, lane, node, under } from './data'
 
-export type Item = { id: string; type: 'shader' | 'transition' | 'graph' | 'lut' | 'text' | 'sound'; name: string; src?: string; p?: Record<string, number>; dur?: number; base?: string; graph?: Graph; style?: Record<string, any> }
-export type Pack = { id: string; name: string; by: string; ver: string; about: string; on: boolean; at: number; vers: { f: string; ver: string; at: number }[]; use?: string; items: Item[] }
+export type Item = { id: string; type: 'shader' | 'transition' | 'graph' | 'lut' | 'text' | 'sound' | 'look' | 'scene'; name: string; src?: string; p?: Record<string, number>; dur?: number; base?: string; graph?: Graph; style?: Record<string, any>; look?: any; gfx?: Graph }
+export type Pack = { id: string; name: string; by: string; ver: string; about: string; on: boolean; at: number; url?: string; vers: { f: string; ver: string; at: number }[]; use?: string; items: Item[] }
 let L: Pack[] | null = null; const subs = new Set<() => void>()
 export const setPacks = (r: { l: Pack[] } | null) => { if (r?.l) { L = r.l; subs.forEach((f) => f()) } }
 /** The installed packs; null while they are being read. An older engine or a phone without a PC has none. */
 export function usePacks(): Pack[] | null {
   const [, go] = useState(0); useEffect(() => { const f = () => go((n) => n + 1); subs.add(f); if (!L) void kit<{ l: Pack[] }>('packs').then(setPacks).catch(() => setPacks({ l: [] })); return () => { subs.delete(f) } }, []); return L
 }
-export const KIND_OF: Record<Item['type'], [string, string]> = { shader: ['Effect', 'Add to Clip'], graph: ['Effect', 'Add to Clip'], transition: ['Transition', 'Put on the Cut'], lut: ['LUT', 'Add to Clip'], text: ['Title', 'Add to Timeline'], sound: ['Sound', 'Add to Timeline'] }
+export const KIND_OF: Record<Item['type'], [string, string]> = { shader: ['Effect', 'Add to Clip'], graph: ['Effect', 'Add to Clip'], transition: ['Transition', 'Put on the Cut'], lut: ['LUT', 'Add to Clip'], text: ['Title', 'Add to Timeline'], sound: ['Sound', 'Add to Timeline'], look: ['Look', 'Use on Clip'], scene: ['Scene', 'Add to Timeline'] }
 
 /** What an effect works on: the chosen clip, overlay or layer, otherwise the clip under the playhead. */
 export function aim(E: any): Target | null {
@@ -48,7 +49,16 @@ export async function putItem(E: any, k: Pack, x: Item): Promise<boolean> {
     let row = 0; while (q.audio.some((y: any) => (y.row || 0) === row && y.start < a + m.duration && y.start + y.out - y.in > a)) row++
     const s = { id: uid(), media: m.id, start: a, in: 0, out: m.duration, volume: 1, ...(row ? { row } : {}) } as any; E.commit({ ...q, audio: [...q.audio, s] }); E.setSel({ kind: 'audio', id: s.id }); return true
   }
+  if (x.type === 'scene') {  // made into a film once, then a clip whose words and colors stay fields
+    const r = await ask<{ scene: string }>('packuse', { id: k.id, item: x.id }); if (!r) return false
+    try { await E.saveNow(); await api(`/api/scenes/${r.scene}/place`, { method: 'POST', body: JSON.stringify({ project: E.pid, start: +(E.tRef.current as number).toFixed(3) }) }); return true } catch (e) { toast(tr((e as Error).message), false); return false }
+  }
   const t = aim(E); if (!t) { toast(tr('Add a clip to the timeline first.'), false); return false }
+  if (x.type === 'look') {
+    const put = <T extends { id: string }>(l: T[]) => l.map((y) => (y.id === t.id ? { ...y, ...withLook(y as any, { ...x, look: x.look || {} } as any) } : y))
+    if (t.s === 'adj') { toast(tr('Choose a clip first.'), false); return false }
+    E.commit(t.s === 'ovl' ? { ...p, overlays: put(p.overlays) } : { ...p, clips: put(p.clips) }); return true
+  }
   if (x.type === 'lut') {
     const r = await ask<{ cube: string; name: string }>('packuse', { id: k.id, item: x.id }); if (!r) return false
     let id = ''; try { id = (await (await import('../Gallery')).addLutFile(new File([r.cube], `${r.name}.cube`))).id } catch (e) { toast(tr((e as Error).message), false); return false }

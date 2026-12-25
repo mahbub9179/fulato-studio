@@ -1,6 +1,7 @@
 @echo off
 title Fulato Studio setup
 cd /d "%~dp0"
+if exist "tools\uv\uv.exe" set "PATH=%~dp0tools\uv;%PATH%"
 where uv >nul 2>nul && goto run
 if exist "%USERPROFILE%\.local\bin\uv.exe" set "PATH=%USERPROFILE%\.local\bin;%PATH%" & goto run
 echo Fulato Studio needs uv, a small free program that brings the right Python.

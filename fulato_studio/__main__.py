@@ -1,4 +1,4 @@
-"""Starts Fulato Studio: python -m fulato_studio [--open | --app] [--port 8770]. With a command (list, preview, lint, render, batch, review, update) it does that instead: cli.py"""
+"""Starts Fulato Studio: python -m fulato_studio [--open | --app] [--port 8770]. With a command (list, preview, lint, render, batch, review, pack, update) it does that instead: cli.py"""
 from __future__ import annotations
 
 import argparse

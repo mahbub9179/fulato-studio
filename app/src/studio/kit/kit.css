@@ -157,3 +157,5 @@ html body .fm-win .kt-code-b textarea { width: 100%; height: 100%; min-height: 0
 /* Thumbnail Studio: made for you, and the text designs */
 .kt-make { display: flex; gap: 8px; margin-bottom: 6px; } .kt-make > :first-child { flex: 1; min-width: 0; }
 .kt-more { margin: 8px 0; border: 1px solid var(--nle-line); border-radius: 8px; padding: 0 10px; } .kt-more[open] { padding-bottom: 10px; } .kt-more > summary { display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; font-size: 12px; color: var(--nle-t2); } .kt-more > summary > b { margin-left: auto; font-weight: 600; color: var(--nle-t1); } .kt-more .nle-ngrid { max-height: 230px; overflow-y: auto; scrollbar-width: thin; }
+
+.kt-get { display: flex; gap: 8px; margin-bottom: 12px; } .kt-get .field { flex: 1; min-width: 0; }

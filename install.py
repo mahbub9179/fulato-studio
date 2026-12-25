@@ -3,6 +3,7 @@
   Install.bat  or  ./install.sh     set everything up
   ... --plan                        only say what would be done and how much it downloads
   ... --ai                          also the large AI packages (about 3 GB)
+  ... --yes                         install missing programs without asking
 
 Nothing is installed outside this folder, except the programs it asks you about first (Node.js, FFmpeg).
 """
@@ -60,6 +61,15 @@ def find(name: str) -> str | None:
             os.environ["PATH"] = str(Path(hit).parent) + os.pathsep + os.environ["PATH"]
             return hit
     return None
+
+
+def ask(what: str, yes: bool) -> bool:
+    if yes:
+        return True
+    try:  # an update runs the setup without anybody there
+        return bool(sys.stdin and sys.stdin.isatty()) and input(f"  {what} [Y/n] ").strip().lower() in ("", "y", "yes")
+    except EOFError:
+        return False
 
 
 def run(*cmd, cwd: Path = ROOT) -> None:
@@ -207,7 +217,7 @@ def mac() -> str:
     return "This FFmpeg can't read the colors of HDR footage, which iPhones film by default. The complete one can:\n  brew install ffmpeg-full"
 
 
-def programs(plan: bool) -> None:
+def programs(plan: bool, yes: bool = False) -> None:
     for cmd, name, winget, brew, apt in PROGRAMS:
         if find(cmd):
             print(f"  {name}: found")
@@ -216,8 +226,12 @@ def programs(plan: bool) -> None:
         if plan:
             print(f"  {name}: missing. It would be installed with: {how}")
             continue
-        if WIN and shutil.which("winget") and input(f"  {name} is missing. Install it now with winget? [Y/n] ").strip().lower() in ("", "y", "yes"):
+        if WIN and shutil.which("winget") and ask(f"{name} is missing. Install it now with winget?", yes):
             subprocess.run(["winget", "install", "--id", winget, "-e", "--accept-source-agreements", "--accept-package-agreements"])
+        elif sys.platform == "darwin" and shutil.which("brew") and ask(f"{name} is missing. Install it now with Homebrew?", yes):
+            subprocess.run(["brew", "install", brew])
+        elif sys.platform == "darwin" and not shutil.which("brew"):
+            raise SystemExit(f"\n{name} is needed. Install Homebrew from https://brew.sh first, then\n  {how}\nand run the setup again.")
         if not find(cmd):
             raise SystemExit(f"\n{name} is needed. Install it with\n  {how}\nand run the setup again.")
     if find("node"):
@@ -232,7 +246,10 @@ def main() -> None:
     ap.add_argument("--ai", action="store_true", help="also the large AI packages (about 3 GB)")
     ap.add_argument("--gpu", action="store_true", help="speech to text on an NVIDIA card, without the large AI packages (about 1.3 GB)")
     ap.add_argument("--voices", action="store_true", help="also the speaking voices (354 MB), which load by themselves the first time you use them")
+    ap.add_argument("--yes", action="store_true", help="install missing programs without asking")
     a = ap.parse_args()
+    if (own := ROOT / "tools" / "uv").is_dir():  # an installer brings its own uv
+        os.environ["PATH"] = str(own) + os.pathsep + os.environ["PATH"]
     nvidia = bool(shutil.which("nvidia-smi")) and sys.platform != "darwin"
     a.gpu = a.gpu and nvidia and not a.ai  # the large packages bring the same libraries
     app = ROOT / "app"
@@ -243,7 +260,7 @@ def main() -> None:
     tool = stamp("scenes", SCENES / "package-lock.json")
     left = [f for f in FILES + (VOICES if a.ai or a.voices else []) if not whole(f[0], f[2])]
     print("Fulato Studio setup\n\nPrograms")
-    programs(a.plan)
+    programs(a.plan, a.yes)
     if a.plan:
         for name, ok, what in (("Python packages", done(pip), "about 400 MB"), ("Editor page", done(page) and (app / "dist" / "index.html").is_file(), "about 60 MB"),
                                ("Browser for drawing films", browser_ready(), "about 120 MB"), ("Scene builder", done(tool), "about 12 MB"), ("Face models and voices" if a.ai or a.voices else "Face models", not left, f"{sum(f[2] for f in left) / 1e6:.0f} MB"),
@@ -295,6 +312,8 @@ def main() -> None:
     if more:
         print("\nAlmost ready: not everything works before the lines under \"Still to do on this computer\" have been run.")
         return
+    import fulato_studio
+    mark((ROOT / "data" / "setup" / "ready", fulato_studio.VERSION))
     print(f"\nReady. Start it with {'Start.bat' if WIN else './start.sh'}, then open Connect AI in the editor to add Claude Code, Codex, Cursor and others.")
 
 

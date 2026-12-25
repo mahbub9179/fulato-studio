@@ -242,6 +242,15 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             threading.Timer(0.5, control.restart, (update.install if what == "install" else update.go_back,)).start()
         return update.status(studio_app.cfg)
 
+    @app.post("/api/quit")
+    async def quit_(body: dict, request: Request):
+        """Ends the program. Asks first when something is still being made."""
+        need_admin(request)
+        if (why := control.busy(True)) and not body.get("anyway"):
+            return JSONResponse({"error": why}, status_code=409)
+        threading.Timer(0.3, control.quit).start()
+        return {"ok": True}
+
     @app.get("/api/ping")
     def ping():
         return {"ok": True, "name": "Fulato Studio", "version": VERSION}
@@ -598,6 +607,10 @@ class Control:
             s.config.ssl.minimum_version = ssl.TLSVersion.TLSv1_2
             self.other = s
             threading.Thread(target=s.run, daemon=True, name="server-devices").start()
+
+    def quit(self) -> None:
+        if self.main:
+            self.main.should_exit = True  # __main__.serve() waits for this and cleans up
 
     def busy(self, by_hand: bool = False) -> str:
         """What is going on here, so that nothing is replaced under it. Empty: nobody works with the studio."""

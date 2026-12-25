@@ -13,6 +13,7 @@ import { copied, isMine } from '../kit/mark'
 import { useFloats } from '../kit/store'
 import type { Ask } from './Dialogs'
 import { later } from '../../later'
+import { quitStudio } from '../../updater'
 import { DRAW, cacheInfo, clearFrames } from './frames'
 import { startMidi, startPads } from './midi'
 import { tr, useLang } from './i18n'
@@ -263,7 +264,7 @@ export default function MenuHost({ c }: { c: any }) {
     play: c.playToggle, back: () => c.shuttleGo(-1), stop: () => { c.setPlaying(false); c.stopAt(null) }, fwd: () => c.shuttleGo(1), frameL: () => c.seek(now() - 1 / fps), frameR: () => c.seek(now() + 1 / fps), secL: () => c.seek(now() - 1), secR: () => c.seek(now() + 1), home: () => c.seek(0), end: () => c.seek(total(p)), cutP: () => c.more.cut(-1), cutN: () => c.more.cut(1), loop: () => c.setLoop(!c.loop),
     around: () => c.playSpan(Math.max(0, now() - roll()), Math.min(total(p), now() + roll()), now()), playIO: () => { const s = ioOf(p) || [0, total(p)]; c.playSpan(s[0], s[1]) },
     newBin: () => { go('media', { do: 'bin' }) }, newTl: () => setAsk({ k: 'new', arg: { kind: 'timeline' } }), save: () => { c.saveNow().then(() => { opened.current = cur(); bump((x) => x + 1); toast('Project saved') }).catch(err) }, saveAs: () => setAsk({ k: 'new', arg: { kind: 'as' } }), pm: () => setAsk({ k: 'pm' }), pset: () => setAsk({ k: 'pset' }), prefs: () => setAsk({ k: 'prefs' }), keys: () => c.setKeysOpen(true),
-    quit: () => { c.saveNow().catch(() => {}).finally(() => { c.onClose(); c.onHome?.() }) }, import: () => { void pickFile('video/*,image/*,audio/*,.mkv,.mxf,.dng,.cr2,.cr3,.nef,.arw', true).then(bringFiles) }, quick: () => (p.clips.length ? setAsk({ k: 'quick' }) : none('Add a clip to the timeline first.')),
+    quit: () => { c.saveNow().then(() => quitStudio()).catch(err) }, import: () => { void pickFile('video/*,image/*,audio/*,.mkv,.mxf,.dng,.cr2,.cr3,.nef,.arw', true).then(bringFiles) }, quick: () => (p.clips.length ? setAsk({ k: 'quick' }) : none('Add a clip to the timeline first.')),
     undo: () => (c.past.current.length ? c.undo() : none('Nothing to undo.')), redo: () => (c.future.current.length ? c.redo() : none('Nothing to redo.')),
     copy: () => { const n = copy(p, chosen(), c.media); if (!n) return none(); toast(n > 1 ? `${n} items copied` : 'Copied') }, cut: () => { const l = chosen(), n = copy(p, l, c.media); if (!n) return none(); c.hold(without(p, l)); c.setSel(null) },
     paste: () => { if (kept()) return pasteOwn(); void import('../kit/clip').then(async (k) => { const g = await k.fromMenu(); if (!g || !(await k.pasteIn(E, g))) none('Copy something first.') }) }, pasteIns: () => { const r = paste(p, now(), '', true); if (!r) return none('Copy something first.'); c.setMedia((x: any) => ({ ...kept()!.media, ...x })); put(r[0], r[1]) },

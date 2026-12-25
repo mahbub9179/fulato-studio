@@ -1,6 +1,8 @@
 name: Release files
 
 # Started by hand. Builds the zip of a tag, release.json and the checksum, and puts them on the draft release of that tag.
+# Then it makes the installers for Windows, macOS and Linux from that zip, installs each one on a fresh computer, starts the studio, quits it and removes it again.
+# Only when that works do they go on the draft too.
 # The tests run before, on the computer that makes the tag: python tools/release.py --make
 on:
   workflow_dispatch:
@@ -10,11 +12,16 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  UV: 0.13.6  # goes into the installers
 
 jobs:
   files:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 20
     env:
       TAG: ${{ inputs.tag }}
@@ -55,3 +62,158 @@ jobs:
         run: |
           [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]
           gh release upload "$TAG" out/*.zip out/*.zip.sha256 out/release.json --clobber
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: out/*.zip
+          retention-days: 3
+
+  windows:
+    needs: files
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: in
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Programs
+        run: |
+          choco install -y --no-progress innosetup ffmpeg
+          python -m pip install -q pillow
+          $env:UV_UNMANAGED_INSTALL = "$PWD\uv"
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/$env:UV/install.ps1 | iex"
+      - name: Make the installer
+        run: |
+          $v = "${{ inputs.tag }}".TrimStart("v")
+          Expand-Archive "in\fulato-studio-$v.zip" files
+          New-Item -ItemType Directory files\tools\uv | Out-Null
+          Copy-Item uv\uv.exe files\tools\uv\
+          python packaging\windows\icon.py studio.ico
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$v" "/DFiles=$PWD\files" "/DIcon=$PWD\studio.ico" "/DOut=$PWD\out" packaging\windows\fulato-studio.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Install, start, quit, remove
+        run: |
+          $app = "$env:LOCALAPPDATA\Programs\Fulato Studio"
+          $p = Start-Process (Get-ChildItem out\*-Setup.exe).FullName "/VERYSILENT /SUPPRESSMSGBOXES /TASKS=desktop /LOG=$PWD\install.log" -Wait -PassThru
+          if ($p.ExitCode) { Get-Content install.log -Tail 60; exit 1 }
+          $links = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Fulato Studio.lnk", "$([Environment]::GetFolderPath('Desktop'))\Fulato Studio.lnk"
+          $links | ForEach-Object { if (-not (Test-Path $_)) { throw "No shortcut: $_" } }
+          Start-Process $links[0]
+          $said = ""
+          foreach ($i in 1..60) { Start-Sleep 2; try { $said = (Invoke-RestMethod http://127.0.0.1:8770/api/ping -TimeoutSec 3).version; break } catch {} }
+          if ($said -ne "${{ inputs.tag }}".TrimStart("v")) { throw "The studio did not start: '$said'" }
+          Invoke-RestMethod http://127.0.0.1:8770/api/quit -Method Post -ContentType application/json -Body "{}"
+          Start-Sleep 5
+          Set-Content "$app\data\mine.txt" mine
+          Start-Process "$app\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES" -Wait
+          foreach ($i in 1..30) { if (Test-Path "$app\.venv") { Start-Sleep 1 } }
+          if (-not (Test-Path "$app\data\mine.txt")) { throw "The projects are gone." }
+          $links + "$app\.venv", "$app\fulato_studio" | ForEach-Object { if (Test-Path $_) { throw "Still there: $_" } }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/*.exe
+          retention-days: 3
+
+  unix:
+    needs: files
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos, os: macos-15 }
+          - { name: linux, os: ubuntu-24.04 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: 1
+      FULATO_NO_TERMINAL: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: in
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Programs
+        run: |
+          curl -LsSf "https://astral.sh/uv/$UV/install.sh" | env UV_UNMANAGED_INSTALL="$PWD/uv" sh
+          if [ "$RUNNER_OS" = macOS ]; then brew install ffmpeg-full
+          else
+            sudo apt-get update -q; sudo apt-get install -y -q ffmpeg libportaudio2 desktop-file-utils
+            sudo curl -fLsS https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o /usr/local/bin/appimagetool
+            sudo chmod +x /usr/local/bin/appimagetool
+          fi
+      - name: Make the installer
+        run: |
+          v="${{ inputs.tag }}"; v="${v#v}"
+          mkdir files; unzip -q "in/fulato-studio-$v.zip" -d files; mkdir -p files/tools/uv; cp uv/uv files/tools/uv/
+          if [ "$RUNNER_OS" = macOS ]; then sh packaging/macos/build.sh files "$v" out
+          else desktop-file-validate packaging/linux/fulato-studio.desktop; sh packaging/linux/build.sh files "$v" out; fi
+          ls -la out
+      - name: Install, start, quit, remove
+        run: |
+          v="${{ inputs.tag }}"; v="${v#v}"
+          if [ "$RUNNER_OS" = macOS ]; then
+            hdiutil attach -quiet -mountpoint /tmp/image out/*.dmg; cp -R "/tmp/image/Fulato Studio.app" /Applications/; hdiutil detach -quiet /tmp/image
+            codesign --verify --deep "/Applications/Fulato Studio.app"
+            open=("/Applications/Fulato Studio.app/Contents/MacOS/launch"); place="$HOME/Library/Application Support/Fulato Studio/studio"
+          else open=(out/*.AppImage); chmod +x "${open[0]}"; place="$HOME/.local/share/fulato-studio"; fi
+          for i in 1 2 3; do  # what the setup says is run, as a person would
+            "${open[0]}" 2>&1 </dev/null | tee setup.log || true
+            grep -E '^  sudo ' setup.log > first.sh || break
+            bash -ex first.sh
+          done
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8770/api/ping && break; sleep 2; done
+          curl -fs http://127.0.0.1:8770/api/ping | grep -q "\"$v\"" || { cat "$place/data/start.log"; exit 1; }
+          if [ "$RUNNER_OS" = Linux ]; then test -f "$HOME/.local/share/applications/fulato-studio.desktop"; "$HOME/.local/bin/fulato" list; fi
+          curl -fs -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8770/api/quit; sleep 5
+          echo mine > "$place/data/mine.txt"
+          FULATO_PAYLOAD= sh packaging/unix/studio.sh --remove
+          test "$(ls -A "$place")" = data; test -f "$place/data/mine.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: out/*
+          retention-days: 3
+
+  installers:
+    name: Put the installers on the draft
+    needs: [windows, unix]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: "{windows,macos,linux}"
+          merge-multiple: true
+          path: out
+      - run: |
+          cd out; sha256sum Fulato-Studio-* | tee installers.sha256
+          [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]
+          gh release upload "$TAG" Fulato-Studio-* installers.sha256 --clobber

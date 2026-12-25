@@ -6,6 +6,7 @@ import json
 import re
 import secrets
 import shutil
+import tempfile
 import time
 import zipfile
 from pathlib import Path
@@ -13,20 +14,37 @@ from pathlib import Path
 from . import studio, studio_kit
 
 
-def _pack_read(data: bytes) -> tuple[dict, dict]:
-    """A pack is a .zip with pack.json and the files it names. Nothing in it is ever run: shaders draw on the graphics card, the rest is data."""
+STYLE = ("size", "color", "bg", "font", "anim", "out", "loop", "lo", "stroke", "tfx", "arc", "al", "hl", "hbg", "said", "cap", "wm", "rd", "dz", "acc", "lt", "li", "le")
+
+
+def _style(v) -> dict:
+    """The looks of a text, without its words and its place."""
+    from .studio_text import text_css
+    v = v if isinstance(v, dict) else {}
+    out = {k: v[k] for k in STYLE if isinstance(v.get(k), (str, int, float, bool)) and len(str(v[k])) < 200}
+    return {**out, **({"css": c} if (c := text_css(v.get("css"))) else {})}
+
+
+def _pack_read(data: bytes, name: str = "", sub: str = "") -> tuple[dict, dict]:
+    """A pack is a .zip with things for the studio; pack.json names them, or they are found by their names (pack_open.py). Installing one runs nothing.
+    Shaders draw on the graphics card, a scene is a page that only sees itself, the rest is data."""
+    from . import looks, pack_open
+    data = pack_open.as_zip(data, name)
     if len(data) > 200 << 20:
         raise studio_kit.Problem("The pack is larger than 200 MB.")
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
         names = [i for i in z.infolist() if not i.is_dir()]
-        if len(names) > 500 or sum(i.file_size for i in names) > 400 << 20:
+        if len(names) > 5000 or sum(i.file_size for i in names) > 400 << 20:
             raise studio_kit.Problem("The pack holds too much.")
-        root = next((i.filename for i in names if i.filename.split("/")[-1] == "pack.json"), None)
-        if not root:
-            raise studio_kit.Problem("There is no pack.json in this file.")
-        base = root[: -len("pack.json")]
-        m = json.loads(z.read(root))
+        root = min((i.filename for i in names if i.filename.split("/")[-1] == "pack.json" and (not sub or f"/{sub}/" in i.filename)), key=lambda n: n.count("/"), default=None)
+        if root:
+            base = root[: -len("pack.json")]
+            m = json.loads(z.read(root))
+        else:
+            base, m = pack_open.found(z, pack_open.bare(name), sub)
+            if not m["items"]:
+                raise studio_kit.Problem("There is nothing in it that Fulato Studio can use: no looks, LUTs, text designs, effects or scenes.")
     except (zipfile.BadZipFile, ValueError, KeyError):
         raise studio_kit.Problem("This is not a pack that can be read.")
     if not isinstance(m, dict) or not str(m.get("name") or "").strip():
@@ -43,7 +61,7 @@ def _pack_read(data: bytes) -> tuple[dict, dict]:
         except (KeyError, UnicodeDecodeError):
             raise studio_kit.Problem(f"The pack has no readable file named {n[:80]}.")
     for x in (m.get("items") if isinstance(m.get("items"), list) else [])[:200]:
-        if not isinstance(x, dict) or x.get("type") not in ("shader", "transition", "graph", "lut", "text", "sound"):
+        if not isinstance(x, dict) or x.get("type") not in ("shader", "transition", "graph", "lut", "text", "sound", "look", "scene"):
             continue
         o = {"id": secrets.token_hex(4), "type": x["type"], "name": studio_kit._safe(x.get("name"), 60) or x["type"].title()}
         if x["type"] in ("shader", "transition"):
@@ -58,7 +76,23 @@ def _pack_read(data: bytes) -> tuple[dict, dict]:
                 raise studio_kit.Problem(f"The effect {o['name']} cannot be used here.")
             o["graph"] = g
         elif x["type"] == "text":
-            o["style"] = {k: v for k, v in (x.get("style") or {}).items() if k in ("size", "color", "bg", "font", "anim", "out", "loop", "stroke", "tfx", "arc", "al", "hl", "hbg", "cap", "wm", "rd") and isinstance(v, (str, int, float, bool)) and len(str(v)) < 200} if isinstance(x.get("style"), dict) else {}
+            st = x.get("style")
+            if x.get("file"):
+                try:
+                    st = json.loads(text(x["file"]))
+                    st = st.get("style", st) if isinstance(st, dict) else {}
+                except ValueError:
+                    raise studio_kit.Problem(f"The text design {o['name']} cannot be read.")
+            o["style"] = _style(st)
+            if not o["style"]:
+                raise studio_kit.Problem(f"There is no style in the text design {o['name']}.")
+        elif x["type"] == "look":
+            got = looks.read(text(x["file"]).encode() if x.get("file") else json.dumps({"fulato_look": 1, "look": x.get("look"), "gfx": x.get("gfx")}).encode())
+            o.update({k: got[k] for k in ("look", "gfx") if k in got})
+            o["name"] = studio_kit._safe(x.get("name"), 60) or studio_kit._safe(got["name"], 60) or "Look"
+        elif x["type"] == "scene":
+            files[o["id"] + ".scene"] = pack_open.scene_zip(z, base, str(x.get("folder") or ""))
+            o |= {"ext": ".scene", "over": bool(x.get("see_through")), "secs": studio_kit._num(x.get("seconds"), 0.2, 3600, 5), "shape": x["aspect"] if x.get("aspect") in studio.SIZES else "16:9"}
         else:
             n = str(x.get("file") or "")
             ext = Path(n).suffix.lower()
@@ -86,21 +120,28 @@ def packs(uid: str) -> dict:
     return {"l": sorted(l, key=lambda p: -p.get("at", 0))}
 
 
-def pack_add(uid: str, data: bytes) -> dict:
-    p, files = _pack_read(data)
+def pack_add(uid: str, data: bytes, name: str = "", sub: str = "", url: str = "") -> dict:
+    p, files = _pack_read(data, name, sub)
     old = next((x for x in packs(uid)["l"] if x["name"] == p["name"]), None)
     d = studio_kit.PACKS / (old["id"] if old else secrets.token_hex(5))
     (d / "v").mkdir(parents=True, exist_ok=True)
     f = secrets.token_hex(4)
     (d / "v" / f"{f}.zip").write_bytes(data)
-    vers = [{"f": f, "ver": p["ver"], "at": round(time.time(), 1)}]
+    vers = [{"f": f, "ver": p["ver"], "at": round(time.time(), 3), **({"name": name[:120]} if name else {}), **({"sub": sub} if sub else {})}]
     for v in (old or {}).get("vers", []):  # the last five versions stay, one file for each number
         if v["ver"] != p["ver"] and len(vers) < 5:
             vers.append(v)
         else:
             (d / "v" / f"{v['f']}.zip").unlink(missing_ok=True)
-    _pack_put(d, p, files, {"owner": uid, "at": vers[0]["at"], "on": True, "vers": vers, "use": f})
+    _pack_put(d, p, files, {"owner": uid, "at": vers[0]["at"], "on": True, "vers": vers, "use": f, **({"url": url} if url else {})})
     return packs(uid)
+
+
+def pack_url(uid: str, url: str) -> dict:
+    """A pack from an address: a .zip, a repository on GitHub or a folder in it, or one file."""
+    from . import pack_open
+    data, name, sub = pack_open.get(url)
+    return pack_add(uid, data, name, sub, url.strip()[:500])
 
 
 def _pack_put(d: Path, p: dict, files: dict[str, bytes], more: dict) -> None:
@@ -115,11 +156,12 @@ def _pack_put(d: Path, p: dict, files: dict[str, bytes], more: dict) -> None:
 def pack_set(uid: str, i: str, on, ver: str) -> dict:
     """Switches a pack on or off, or goes to another version that was kept."""
     d, p = _pack(uid, i)
-    more = {k: p[k] for k in ("owner", "at", "vers", "use") if k in p}
+    more = {k: p[k] for k in ("owner", "at", "vers", "use", "url") if k in p}
     if ver and ver != p.get("use"):
-        if ver not in [v["f"] for v in p.get("vers", [])] or not (d / "v" / f"{ver}.zip").is_file():
+        old = next((v for v in p.get("vers", []) if v["f"] == ver), None)
+        if not old or not (d / "v" / f"{ver}.zip").is_file():
             raise studio_kit.Problem("Not found.")
-        q, files = _pack_read((d / "v" / f"{ver}.zip").read_bytes())
+        q, files = _pack_read((d / "v" / f"{ver}.zip").read_bytes(), old.get("name", ""), old.get("sub", ""))
         _pack_put(d, q, files, {**more, "use": ver, "on": p.get("on", True)})
     else:
         studio._write(d / "pack.json", {**p, "on": bool(on)})
@@ -140,7 +182,7 @@ def pack_remove(uid: str, i: str) -> dict:
 
 
 def pack_use(uid: str, i: str, item: str) -> dict:
-    """A sound or a LUT of a pack, put where the editor finds it."""
+    """A sound, a LUT or a scene of a pack, put where the editor finds it."""
     d, p = _pack(uid, i)
     x = next((q for q in p["items"] if q["id"] == item), None)
     if not x or not x.get("ext"):
@@ -152,6 +194,17 @@ def pack_use(uid: str, i: str, item: str) -> dict:
         if not out.exists():
             shutil.copy2(f, out)
         return {"media": studio_kit._add(out, uid)}
+    if x["type"] == "scene":
+        from . import scenes
+        with tempfile.TemporaryDirectory() as t:
+            home = Path(t).resolve() / "scene"
+            with zipfile.ZipFile(f) as z:
+                for n in z.namelist():  # the names were looked at when the pack was put in
+                    to = scenes._place(home, n)
+                    to.parent.mkdir(parents=True, exist_ok=True)
+                    to.write_bytes(z.read(n))
+            r = scenes.write({"folder": str(home), "name": x["name"], "seconds": x.get("secs"), "aspect": x.get("shape"), "see_through": x.get("over")}, p["name"], look=False)
+        return {"scene": r["scene"]}
     return {"cube": f.read_text(encoding="utf-8", errors="ignore"), "name": x["name"]}
 
 
@@ -167,8 +220,26 @@ def pack_make(uid: str, v: dict) -> dict:
                 items.append({"type": t, "name": str(x.get("name") or "")[:60], "file": f"shaders/{n}.glsl", "p": x.get("p") or {}, **({"dur": x.get("dur") or 0.6, "base": x.get("base") or "none"} if t == "transition" else {})})
             elif t in ("graph", "text"):
                 items.append({"type": t, "name": str(x.get("name") or "")[:60], ("graph" if t == "graph" else "style"): x.get("graph" if t == "graph" else "style")})
+            elif t == "look":
+                one = {"fulato_look": 1, "name": str(x.get("name") or "")[:60], "look": x.get("look") or {}, **({"gfx": x["gfx"]} if x.get("gfx") else {})}
+                z.writestr(f"looks/{n}.fulato-look.json", json.dumps(one, indent=1))
+                items.append({"type": t, "name": one["name"], "file": f"looks/{n}.fulato-look.json"})
+            elif t == "lut":
+                from . import studio_ai
+                f = studio_ai.lut_file(str(x.get("id"))) if any(q["id"] == x.get("id") and not q.get("ours") for q in studio_ai.luts(uid, False)) else None
+                if f:
+                    z.write(f, f"luts/{n}.cube")
+                    items.append({"type": t, "name": str(x.get("name") or "")[:60], "file": f"luts/{n}.cube"})
+            elif t == "scene":
+                from . import pack_open, scenes
+                home, s = scenes._folder(str(x.get("id"))), scenes.get(str(x.get("id")))
+                for q in sorted(home.rglob("*")):
+                    rel = q.relative_to(home).as_posix()
+                    if q.is_file() and rel not in scenes.OURS and q.suffix.lower() in pack_open.SCENE and scenes.FILE.fullmatch(rel) and not pack_open.SKIP.search(rel):
+                        z.write(q, f"scenes/{n}/{rel}")
+                items.append({"type": t, "name": s["name"], "folder": f"scenes/{n}", "see_through": bool(s.get("see_through"))})
         z.writestr("pack.json", json.dumps({**m, "items": items}, indent=1))
     p, _ = _pack_read(buf.getvalue())
-    out = studio_kit.studio_render_unique(studio_kit._export_dir(uid, True), f"{p['name']} pack", ".zip")
+    out = studio_kit.studio_render_unique(studio_kit._export_dir(uid, True), re.sub(r"[. ]+$", "", p["name"]) or "Pack", ".fulato-pack.zip")
     out.write_bytes(buf.getvalue())
     return {"out": str(out), "n": len(p["items"])}

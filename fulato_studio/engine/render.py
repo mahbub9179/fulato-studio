@@ -774,6 +774,8 @@ def open_videos(job: Job, videos: list) -> tuple[list, dict]:
         job.feeds[key] = {**v, "file": src, "info": i, "w": w, "h": h, "feed": None, "n": -1}
         keys.append(key)
         feed[v["id"]] = {"key": key, "w": w, "h": h, "clear": i["clear"], "shownW": i["w"], "shownH": i["h"]}
+    for k in keys:
+        job.feeds[k]["page"] = keys
     return keys, feed
 
 
@@ -802,6 +804,12 @@ addEventListener('load',async()=>{try{const g=await window.__fulato.ready();wind
 
 def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
     """The page's files and the frames of its videos, for our own browser only: nobody else knows the address."""
+    try:  # what a scene may load is written in its page; said here as well, so that no part of the page can come before it
+        m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"\r\n]+)">', (job.folder / "index.html").read_text(encoding="utf-8"))
+        rule = m[1] if m and m[1].isascii() else ""
+    except (OSError, ValueError):
+        rule = ""
+
     class H(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         log_message = lambda *_: None  # noqa: E731
@@ -811,6 +819,8 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            if rule and kind == MIME[".html"]:
+                self.send_header("Content-Security-Policy", rule)
             self.end_headers()
             self.wfile.write(body)
 
@@ -879,13 +889,24 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
     return s
 
 
+AHEAD = 40  # a video is read on over this many pictures; further away it is opened again
+
+
 def frame(job: Job, f: dict, n: int):
     """Frame n of the film as it is in this video. Frames are asked for in order; after a jump the file is opened again at the right place."""
+    with job.lock:  # what this page showed before and shows no more: a long film would otherwise keep a program running for every clip of it
+        f["last"] = n
+        gone = [g for k in f["page"] if (g := job.feeds.get(k)) and g["feed"] and abs(g["last"] - n) > AHEAD]
+        shut = [g["feed"] for g in gone]
+        for g in gone:
+            g["feed"] = None
+    for x in shut:
+        x.close()
     fd, i = f["feed"], f["info"]
     at = max(0.0, f["from"] + max(0.0, float(job.a + n / job.fps) - f["start"]) * f["rate"])
     end = max(0.0, i["dur"] - i["step"])  # the last picture starts here
     lap, at = (int(at // i["dur"]), min(at % i["dur"], end)) if f.get("loop") and i["dur"] > i["step"] else (0, min(at, end) if i["dur"] else at)
-    if fd is None or f.get("lap") != lap or n < f["first"] + fd.n or n > f["first"] + fd.n + 40:
+    if fd is None or f.get("lap") != lap or n < f["first"] + fd.n or n > f["first"] + fd.n + AHEAD:
         if fd:
             fd.close()
         f["lap"], clear = lap, i["clear"]

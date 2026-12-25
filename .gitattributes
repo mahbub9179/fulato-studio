@@ -1,5 +1,8 @@
 * text=auto
 *.bat text eol=crlf
+*.cmd text eol=crlf
+packaging/linux/AppRun text eol=lf
+packaging/macos/launch text eol=lf
 *.sh text eol=lf
 *.png binary
 *.webp binary

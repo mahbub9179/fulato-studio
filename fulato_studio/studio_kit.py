@@ -173,7 +173,7 @@ def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=No
         "vfr": lambda: vfr(ids, uid, admin), "cfr": lambda: cfr(ids, n("fps", 0, 120), uid, admin), "drift": lambda: drift(s("a"), s("b"), uid, admin), "undrift": lambda: undrift(s("media"), n("ppm", -20000, 20000), uid, admin),
         "loop": lambda: loop(s("media"), n("a"), n("b"), n("over", 0.05, 10, 1), uid, admin), "small": lambda: small(body, uid, admin), "check": lambda: check(s("project"), bool(body.get("deep")), uid, admin),
         "places": lambda: places(ids, uid, admin, local), "show": lambda: show(s("path"), admin, local), "broken": lambda: broken(uid, admin), "mend": lambda: mend(s("id"), uid, admin), "fuzzy": lambda: fuzzy(s("folder"), uid, admin), "relink": lambda: relink(body.get("pairs") if isinstance(body.get("pairs"), dict) else {}, uid, admin),
-        "bench": lambda: bench(uid), "benchlast": lambda: conf(uid).get("bench") or {}, "packs": lambda: packs(uid), "packadd": lambda: pack_add(uid, raw()), "packgone": lambda: pack_remove(uid, s("id")), "packset": lambda: pack_set(uid, s("id"), body.get("on", True), s("ver")), "ofx": lambda: {"l": ofx() if admin else []}, "packuse": lambda: pack_use(uid, s("id"), s("item")), "packmake": lambda: pack_make(uid, body),
+        "bench": lambda: bench(uid), "benchlast": lambda: conf(uid).get("bench") or {}, "packs": lambda: packs(uid), "packadd": lambda: pack_add(uid, raw(), s("name")), "packurl": lambda: pack_url(uid, s("url")), "packgone": lambda: pack_remove(uid, s("id")), "packset": lambda: pack_set(uid, s("id"), body.get("on", True), s("ver")), "ofx": lambda: {"l": ofx() if admin else []}, "packuse": lambda: pack_use(uid, s("id"), s("item")), "packmake": lambda: pack_make(uid, body),
         "after": lambda: {"after": _after_public(uid), "power": {"what": _power["what"], "secs": max(0, round(_power["at"] - time.time()))} if _power.get("what") else None},
         "afterset": lambda: after_set(uid, admin, body), "hooktest": lambda: hook_test(uid, admin, s("url")), "powerstop": lambda: _power.clear() or {"ok": True},
         "watch": lambda: watch_state(uid), "watchset": lambda: watch_set(uid, admin, body.get("l")), "watchnew": lambda: watch_new(uid), "mouse": lambda: mouse(uid, bool(body.get("on")), admin, local),
@@ -200,7 +200,7 @@ from .studio_kit_fix import (  # noqa: E402, F401
     undrift, vfr,
 )
 from .studio_kit_packs import (  # noqa: E402, F401
-    pack_add, pack_make, pack_remove, pack_set, pack_use, packs,
+    pack_add, pack_make, pack_remove, pack_set, pack_url, pack_use, packs,
 )
 from .studio_kit_auto import (  # noqa: E402, F401
     ADAPT, CLOUD, _after_public, _power, after, after_clean, after_set, hook_test, mouse, watch_new, watch_run, watch_set, watch_state,

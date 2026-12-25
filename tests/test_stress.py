@@ -34,7 +34,7 @@ def sound_of(f: Path) -> float:
 
 
 class Watcher(threading.Thread):
-    """The memory of the export and of everything it started, twice a second."""
+    """The memory of the export and of everything it started, once a second: what each program has for itself, so that what they share is not counted again for every one of them."""
 
     def __init__(self, pid: int):
         super().__init__(daemon=True)
@@ -48,18 +48,27 @@ class Watcher(threading.Thread):
                 return
             n = 0
             for x in all_:
+                self.seen[x.pid] = x
                 try:
-                    n += x.memory_info().rss
-                    self.seen[x.pid] = x
-                except psutil.NoSuchProcess:
+                    n += x.memory_full_info().uss
+                except (psutil.NoSuchProcess, psutil.AccessDenied):  # it is just ending
                     pass
             self.use.append((time.time(), n))
             self.most = max(self.most, len(all_))
-            time.sleep(0.5)
+            time.sleep(1)
 
     def left(self) -> list:
-        gone, alive = psutil.wait_procs([x for x in self.seen.values() if x.pid != self.p.pid], timeout=10)
-        return [x for x in alive if x.is_running() and x.status() != psutil.STATUS_ZOMBIE]
+        def lives(x) -> bool:
+            try:
+                return x.is_running() and x.status() != psutil.STATUS_ZOMBIE
+            except psutil.NoSuchProcess:
+                return False
+            except psutil.AccessDenied:  # Windows says this about a program that is just ending
+                return psutil.pid_exists(x.pid)
+        end = time.time() + 10
+        while (alive := [x for x in list(self.seen.values()) if x.pid != self.p.pid and lives(x)]) and time.time() < end:
+            time.sleep(0.2)
+        return alive
 
 
 @unittest.skipUnless(has_browser(), "no browser here")
@@ -84,7 +93,7 @@ class Long(unittest.TestCase):
         logo, music, voice = (studio.add_media(f, "admin")["id"] for f in (logo, music, voice))
         secs, kinds = MINUTES * 60, ("fade", "none", "wipe", "none")
         body = {"name": "Long", "aspect": "16:9", "adjust": [{"id": "ad", "start": 60, "dur": 300, "contrast": 1.1}], "marks": [],
-                "clips": [{"id": f"c{i}", "media": ids[i % 3], "in": i % 7, "out": i % 7 + 10.5, "speed": 1, "volume": 0.5, "trans": {"kind": kinds[i % 4], "dur": 0.5}, "look": {"contrast": 1 + (i % 5) / 20},
+                "clips": [{"id": f"c{i}", "media": ids[i % 3], "in": i % 7, "out": i % 7 + 10.5, "speed": 1, "volume": 0.5, "trans": {"kind": kinds[i % 4], "dur": 0.5}, "look": {"adjust": {"contrast": (i % 5) / 10}},
                            "motion": ("none", "zoomin")[i % 2], "bgblur": i % 9 == 0} for i in range(120)],
                 "texts": [{"id": f"t{i}", "text": f"Caption number {i} of the long film", "start": i * 3.0, "dur": 2.8, "x": 0.5, "y": 0.85, "size": 40} for i in range(secs // 3)],
                 "overlays": [{"id": f"o{i}", "media": logo if i % 2 else ids[i % 3], "start": i * 40.0, "dur": 12, "in": 0, "x": 0.8, "y": 0.2, "w": 0.25, "volume": 0} for i in range(30)],

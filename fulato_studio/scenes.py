@@ -291,8 +291,8 @@ def _react(work: Path) -> None:
 
 def _bring(src: Path, work: Path) -> None:
     """A scene from a folder of this computer, copied."""
-    if not src.is_absolute() or not (src / "index.html").is_file():
-        raise Problem("folder is the whole path of a folder with an index.html in it.")
+    if not src.is_absolute() or not (src / "index.html").is_file() and not (src / REACT).is_file():
+        raise Problem("folder is the whole path of a folder with an index.html or a scene.tsx in it.")
     skip = shutil.ignore_patterns("node_modules", ".*", "renders", "scene.json", "frames")
     if sum(f.stat().st_size for f in src.rglob("*") if f.is_file() and "node_modules" not in f.parts) > 2_000_000_000:
         raise Problem("That folder is larger than 2 GB. Leave out what the video does not use.")

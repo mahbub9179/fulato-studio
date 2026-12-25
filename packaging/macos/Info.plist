@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Fulato Studio</string>
+  <key>CFBundleDisplayName</key><string>Fulato Studio</string>
+  <key>CFBundleIdentifier</key><string>com.fulato.studio</string>
+  <key>CFBundleExecutable</key><string>launch</string>
+  <key>CFBundleIconFile</key><string>icon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.0.0</string>
+  <key>CFBundleVersion</key><string>0.0.0</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
+  <key>LSArchitecturePriority</key><array><string>arm64</string></array>
+  <key>LSUIElement</key><true/>
+</dict>
+</plist>

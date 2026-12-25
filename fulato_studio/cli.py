@@ -7,6 +7,7 @@
     fulato render  PROJECT|SCENE|FOLDER -o film.mp4 -q delivery
     fulato batch   PROJECT|SCENE|FOLDER --data rows.csv --out-dir films
     fulato review  PROJECT -o draft.html       one file with the draft, for notes and an OK from somebody else
+    fulato pack install FILE|ADDRESS           looks, LUTs, text designs, effects and scenes from other people (pack list, pack remove NAME)
     fulato update                              look for a new version and install it (--check only looks, --back goes back)
 
 The commands only read projects: nothing here changes one, so it can run beside the open studio."""
@@ -31,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
-NAMES = ("start", "list", "preview", "lint", "render", "batch", "review", "update")
+NAMES = ("start", "list", "preview", "lint", "render", "batch", "review", "update", "pack")
 SOUNDS = {".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".m4a": "audio"}
 FILMS = {".mp4": "mp4", ".mov": "mov", ".webm": "webm"}
 
@@ -591,6 +592,39 @@ def live(folder: Path, a) -> int:
     return 0
 
 
+def pack(a) -> int:
+    from . import ai_tools, studio_kit
+    called = {"lut": "LUT", "text": "text design", "graph": "effect", "shader": "effect"}
+
+    def words(p) -> str:
+        l = [called.get(x["type"], x["type"]) for x in p["items"]]
+        return ", ".join(f"{l.count(k)} {k}{'s' if l.count(k) > 1 else ''}" for k in dict.fromkeys(l))
+    uid = ai_tools.UID
+    l = studio_kit.packs(uid)["l"]
+    if a.part == "list":
+        print(json.dumps([{**{k: p.get(k, "") for k in ("id", "name", "ver", "by", "about", "url")}, "items": [{"type": x["type"], "name": x["name"]} for x in p["items"]]} for p in l], ensure_ascii=False, indent=1) if a.json
+              else "\n".join(f"{p['id']:<12}{p['name']} {p['ver']}: {words(p)}" for p in l) or "No packs yet.")
+        return 0
+    if a.part == "remove":
+        p = next((p for p in l if a.what.lower() in (p["id"], p["name"].lower())), None)
+        if not p:
+            raise Stop(f"There is no pack named {a.what}. See: fulato pack list")
+        studio_kit.pack_remove(uid, p["id"])
+        print(f"Removed {p['name']}.")
+        return 0
+    f = Path(a.what).expanduser()
+    if f.is_file():
+        if f.stat().st_size > 200 << 20:
+            raise Stop("The pack is larger than 200 MB.")
+        p = studio_kit.pack_add(uid, f.read_bytes(), f.name)["l"][0]
+    elif "://" in a.what or a.what.lower().startswith(("github.com/", "www.github.com/")):
+        p = studio_kit.pack_url(uid, a.what)["l"][0]
+    else:
+        raise Stop(f"There is no file {a.what}, and it is not an address.")
+    print(f"Installed {p['name']} {p['ver']}: {words(p)}. It is in the studio under Creator > Add-on Packs.")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="fulato", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="do", metavar="command")
@@ -637,6 +671,11 @@ def main(argv: list[str]) -> int:
     g = q.add_mutually_exclusive_group()
     g.add_argument("--check", action="store_true", help="only look, install nothing")
     g.add_argument("--back", action="store_true", help="go back to the version before")
+    q = sub.add_parser("pack", help="looks, LUTs, text designs, effects and scenes from other people")
+    k = q.add_subparsers(dest="part", metavar="install | list | remove", required=True)
+    k.add_parser("install", help="from a file, or from an address").add_argument("what", help="a .zip, a look, a LUT or a text design, or https://github.com/name/repository")
+    k.add_parser("list", help="what is installed").add_argument("--json", action="store_true")
+    k.add_parser("remove", help="take one away; what is already in a film stays").add_argument("what", help="its name or id")
     a = p.parse_args(argv)
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -644,7 +683,7 @@ def main(argv: list[str]) -> int:
     from .accounts import Problem
     from .studio import Problem as Other
     try:
-        return {"list": listing, "preview": preview, "lint": lint, "render": render, "batch": batch, "review": send, "update": renew}[a.do](a)
+        return {"list": listing, "preview": preview, "lint": lint, "render": render, "batch": batch, "review": send, "update": renew, "pack": pack}[a.do](a)
     except (Stop, Problem, Other) as e:
         say(e)
         return 2

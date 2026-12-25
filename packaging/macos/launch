@@ -1,0 +1,3 @@
+#!/bin/sh
+here="$(cd "$(dirname "$0")/../Resources" && pwd)"
+FULATO_PAYLOAD="$here/studio" exec sh "$here/studio/packaging/unix/studio.sh"

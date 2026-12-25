@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fulato Studio
+GenericName=Video Editor
+Comment=Edit videos yourself or together with your AI app
+Exec=AppRun
+Icon=fulato-studio
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=video;editor;film;captions;color;
+StartupNotify=true

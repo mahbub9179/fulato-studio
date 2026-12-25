@@ -26,7 +26,7 @@ from . import VERSION
 ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / "data" / "update"
 SITE = "https://github.com/mahbub9179/fulato-studio"
-KEEP_OUT = {"data", "models", "logs", ".venv", ".git", "plan", "node_modules"}  # an update never writes here
+KEEP_OUT = {"data", "models", "logs", ".venv", ".git", "plan", "node_modules", "uv"}  # an update never writes here
 MOST = 400 << 20
 QUIET = 180  # seconds without a page, an AI app or a job
 log = logging.getLogger("fulato_studio.update")

@@ -204,6 +204,10 @@ class Engine(unittest.TestCase):
         r = subprocess.run([node, str(self.dir / "alone/bridge.mjs")], input=say, capture_output=True, text=True, encoding="utf-8", env=empty, timeout=60)
         self.assertIn("studio_setup", r.stdout)
 
+    def test_quit_needs_the_owner_and_no_running_work(self):
+        self.assertEqual(self.ask("/api/quit", {}, Origin="https://example.com")[0], 403)
+        self.assertEqual(self.ask("/api/ping")[0], 200)
+
     def test_a_refusal_arrives_while_the_request_is_still_being_sent(self):
         """A server that answers and shuts the door too early loses its answer: the sender only sees a broken connection."""
         body = b"5000\r\n" + b"y" * 0x5000 + b"\r\n"

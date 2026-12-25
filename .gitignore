@@ -3,6 +3,7 @@ data/
 logs/
 models/
 tools/browser/
+tools/uv/
 .venv/
 __pycache__/
 *.pyc
