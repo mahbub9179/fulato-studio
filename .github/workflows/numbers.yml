@@ -1,0 +1,34 @@
+name: Numbers for the badges
+
+# Once a day: how often the files of the releases were loaded, from GitHub's public counters (tools/numbers_badges.py).
+# The result is kept in the branch "numbers", which has nothing else in it.
+on:
+  schedule:
+    - cron: "10 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: numbers
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Count and keep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git fetch --depth 1 origin numbers; then git worktree add -B numbers ../numbers FETCH_HEAD; else git worktree add --orphan -b numbers ../numbers; fi
+          python tools/numbers_badges.py ../numbers
+          cd ../numbers
+          git add numbers.json used.json downloads.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Numbers of $(date -u +%F)"
+          git push origin numbers

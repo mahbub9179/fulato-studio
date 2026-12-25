@@ -1,6 +1,7 @@
 """How many people use the studio: one look a day, and only numbers that GitHub shows to everybody."""
 import json
 import shutil
+import sys
 import tempfile
 import time
 import unittest
@@ -68,6 +69,18 @@ class Users(unittest.TestCase):
             with mock.patch.object(users, "_get", side_effect=e), self.assertRaises(update.Bad) as c:
                 users.count()
             self.assertIn(said, str(c.exception))
+
+
+class Badges(unittest.TestCase):
+    def test_a_week_on_average(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+        self.addCleanup(sys.path.pop, 0)
+        import numbers_badges as n
+        self.assertIsNone(n.a_day([]))
+        self.assertEqual(n.a_day([{"days": 1, "studios": 900}, {"days": 3, "studios": 10}, {"days": 4, "studios": 20}]), 16)
+        b = n.badges({"days": [{"days": 1, "studios": 1}], "downloads": 12_345})
+        self.assertEqual((b["used"]["message"], b["downloads"]["message"]), ("1 studio", "12k"))
+        self.assertEqual(n.badges({"days": [], "downloads": 3})["used"]["message"], "counting")
 
 
 class OnceADay(unittest.TestCase):

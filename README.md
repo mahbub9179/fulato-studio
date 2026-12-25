@@ -12,6 +12,11 @@ Ask Claude Code, Codex, Cursor, Antigravity or Gemini for a video. Watch it bein
 [![MCP: 45 tools](https://img.shields.io/badge/MCP-45%20tools-6366f1.svg)](docs/tools.md)
 ![No account](https://img.shields.io/badge/account-not%20needed-ec4899.svg)
 
+[![Studios used per day](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahbub9179%2Ffulato-studio%2Fnumbers%2Fused.json)](docs/privacy.md#how-we-know-how-many-people-use-it)
+[![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmahbub9179%2Ffulato-studio%2Fnumbers%2Fdownloads.json)](https://github.com/mahbub9179/fulato-studio/releases)
+[![Newest version](https://img.shields.io/github/v/release/mahbub9179/fulato-studio?label=version&color=8b5cf6)](https://github.com/mahbub9179/fulato-studio/releases/latest)
+[![Stars](https://img.shields.io/github/stars/mahbub9179/fulato-studio?label=stars&color=eab308)](https://github.com/mahbub9179/fulato-studio/stargazers)
+
 [**Quick start**](#quick-start) · [Connect your AI](#connect-your-ai) · [Why](#why-fulato-studio) · [Compare](#compare) · [Catalog](#catalog) · [Docs](#documentation) · [Website](https://fulato.com/studio)
 
 <a href="https://github.com/mahbub9179/fulato-studio/raw/main/assets/intro.mp4"><img src="assets/intro.webp" width="860" alt="Fulato Studio in 50 seconds: a pile of clips and one request, the edit appearing on the timeline, text designs, the color page, the mixer, effect nodes, motion graphics and the finished film"></a>
