@@ -30,6 +30,7 @@ import { Working } from './Working'
 import { EDITION } from './edition'
 import { LANGS } from './studio/langs'
 import { glow, handsOff, idleFor, join, onLive, sameCut } from './studio/together'
+import { rescued, useRescue } from './studio/rescue'
 import { scenesReady, useSceneLinks } from './studio/scenes'
 import { creatorTab, CREATOR_TABS, isPro, keepPro, ProSwitch } from './studio/Creator'
 import type { Graph } from './gfx/graph'
@@ -193,7 +194,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   setRate(p?.fps || 30, !!p && dropOf(p))
 
   useEffect(() => {
-    api(`/api/video/studio/projects/${pid}`).then((r) => { const got = packRows({ ...r.project, overlays: r.project.overlays || [] }); sync.current = { base: got, at: r.project.ai_at || 0 }; if (!tryN) { tRef.current = headOf(pid, total(got)); setT(tRef.current) } setP(got); setMedia(r.media); setCount((x) => ({ ...x, loads: x.loads + 1 })); const n = [...usedIn(r.project)].filter((k) => r.media[k]?.lost).length; if (n) toast(`${n === 1 ? 'A file' : `${n} files`} of this project ${n === 1 ? 'is' : 'are'} missing. The Media page can find ${n === 1 ? 'it' : 'them'} again.`, false) }).catch(async (e) => {
+    api(`/api/video/studio/projects/${pid}`).then((r) => { const got = packRows({ ...r.project, overlays: r.project.overlays || [] }); sync.current = { base: got, at: r.project.ai_at || 0 }; if (!tryN) { tRef.current = headOf(pid, total(got)); setT(tRef.current) } setP(got); setMedia(r.media); setCount((x) => ({ ...x, loads: x.loads + 1 })); const n = [...usedIn(r.project)].filter((k) => r.media[k]?.lost).length; if (n) toast(`${n === 1 ? 'A file' : `${n} files`} of this project ${n === 1 ? 'is' : 'are'} missing. The Media page can find ${n === 1 ? 'it' : 'them'} again.`, false)
+      if (!tryN) void rescued(pid, got, packRows).then((x) => { if (x && pRef.current?.id === pid) { commit(x, undefined, true, true); toast('Your unsaved work is back. Undo goes to the saved project.') } }) }).catch(async (e) => {
       // a project with a password asks for it here
       if (/locked with a password/.test(String(e?.message))) { const { openLocked } = await import('./studio/prod/Key'); if (await openLocked(pid)) return setTry((x) => x + 1); return onClose() }
       err(e); onClose()
@@ -224,7 +226,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   /** Saves a version. When an AI app changed the project meanwhile, its change is taken in first, so neither side is lost. */
   const store = async (x: Project): Promise<any> => {
     for (let n = 0; ; n++) {
-      try { const r = await post(`/api/video/studio/projects/${pid}`, { ...whole(x), seen: sync.current.at }); sync.current = { ...sync.current, base: x }; return r }
+      try { const r = await post(`/api/video/studio/projects/${pid}`, { ...whole(x), seen: sync.current.at }); sync.current = { ...sync.current, base: x }; savedNow(); return r }
       catch (e: any) { if (n > 4 || !/changed by an AI app/i.test(String(e?.message))) throw e; x = await takeAi() }
     }
   }
@@ -266,6 +268,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       } catch (e) { err(e); setSaved('unsaved') }
     }, 700)
   }, [pid])
+  const savedNow = useRescue(pid, saved, () => (pRef.current ? whole(pRef.current) as Project : null), () => { if (pRef.current) persist(pRef.current) })
   /** Every finished change goes through here: undo history + autosave. */
   const commit = useCallback((next: Project, before?: Project, force = false, placed = false) => {
     const prev = before || pRef.current

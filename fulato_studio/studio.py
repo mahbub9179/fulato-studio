@@ -154,7 +154,10 @@ def _read(p: Path, default=None):
 def _write(p: Path, data) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(f".{threading.get_ident()}.tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    with tmp.open("w", encoding="utf-8") as f:
+        f.write(json.dumps(data, ensure_ascii=False, indent=1))
+        f.flush()
+        os.fsync(f.fileno())  # really on the disk before it takes the old one's place: a power cut leaves one of the two, never half a file
     for i in range(40):  # Windows refuses the swap while someone is reading the file; wait a moment
         try:
             os.replace(tmp, p)
@@ -862,7 +865,8 @@ def delete(pid: str, uid: str, admin: bool) -> None:
     shutil.rmtree(RENDERS / pid, ignore_errors=True)
     shutil.rmtree(DATA / "chunks" / pid, ignore_errors=True)
     shutil.rmtree(HISTORY / pid, ignore_errors=True)
-    from . import studio_prod
+    from . import rescue, studio_prod
+    rescue.forget(pid)
     studio_prod.forget(pid)
 
 

@@ -1,3 +1,4 @@
+import { ask } from './ConfirmDialog'
 import { HomeButton, BackTo } from './HomeButton'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -99,10 +100,8 @@ export default function Studio({ onClose }: { onClose: () => void }) {
   useEffect(() => {  // live updates from the engine
     if (live) setJobs((js) => [live, ...js.filter((j) => j.id !== live.id)].sort((a, b) => b.created - a.created))
   }, [live])
-  const removeJob = (j: VideoJob) => {
-    if (!confirm(`Delete the edit "${j.name}"${(j.version || 1) > 1 ? ` v${j.version}` : ''}?
-
-The edited video goes to the Recycle Bin. Your original video is not touched.`)) return
+  const removeJob = async (j: VideoJob) => {
+    if (!await ask({ title: `Delete the edit "${j.name}"${(j.version || 1) > 1 ? ` v${j.version}` : ''}?`, text: 'The edited video goes to the Recycle Bin. Your original video is not touched.', yes: 'Delete', danger: true })) return
     api(`/api/video/${j.id}`, { method: 'DELETE' }).then(() => { setJobs((js) => js.filter((x) => x.id !== j.id)); setOpen((o) => (o === j.id ? '' : o)); toast('Edit deleted') }).catch(err)
   }
   const [trashed, setTrashed] = useState<Proj[]>([])
@@ -111,7 +110,7 @@ The edited video goes to the Recycle Bin. Your original video is not touched.`))
   /** Delete = to the trash, kept 30 days; Delete forever only from the trash. */
   const removeProject = (pr: Proj) => post(`/api/video/studio/projects/${pr.id}/trash`, {}).then(() => { loadProjects(); loadTrash(); toast(`"${pr.name}" is in the trash for 30 days`) }).catch(err)
   const restoreProject = (pr: Proj) => post(`/api/video/studio/projects/${pr.id}/untrash`, {}).then(() => { loadProjects(); loadTrash(); toast(`"${pr.name}" is back`) }).catch(err)
-  const deleteForever = (pr: Proj) => confirm(`Delete "${pr.name}" for good? This cannot be undone. Your video files are not deleted.`)
+  const deleteForever = async (pr: Proj) => await ask({ title: `Delete "${pr.name}" for good?`, text: 'This cannot be undone. Your video files are not deleted.', yes: 'Delete', danger: true })
     && api(`/api/video/studio/projects/${pr.id}`, { method: 'DELETE' }).then(loadTrash).catch(err)
   const saveMeta = (pr: Proj, body: { name?: string; folder?: string }) => post(`/api/video/studio/projects/${pr.id}/meta`, body).then(() => { setMeta(null); loadProjects() }).catch(err)
   const folders = [...new Set(projects.map((p) => p.folder || '').filter(Boolean))].sort((a, b) => a.localeCompare(b))

@@ -60,7 +60,7 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
             return fail(Problem(wsp.safe_error(e)))
 
     # ── Video Studio editor (edit by hand, and export) ──────────
-    from . import studio
+    from . import rescue, studio
 
     def _who(request: Request):
         u = request.state.user
@@ -151,6 +151,14 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
     @app.post("/api/video/studio/projects/{pid}/queue")
     def studio_queue(pid: str, body: dict, request: Request):
         return _sp(lambda: {"export": studio.export_jobs(pid, *_who(request), body.get("jobs"))})
+
+    @app.get("/api/video/studio/projects/{pid}/autosave")
+    def studio_rescue(pid: str, request: Request):
+        return _sp(lambda: rescue.found(pid, *_who(request)))
+
+    @app.post("/api/video/studio/projects/{pid}/autosave")
+    def studio_rescue_keep(pid: str, body: dict, request: Request):
+        return _sp(lambda: (rescue.done if "done" in body else rescue.keep)(pid, *_who(request), body))
 
     @app.get("/api/video/studio/projects/{pid}/history")
     def studio_history(pid: str, request: Request):
