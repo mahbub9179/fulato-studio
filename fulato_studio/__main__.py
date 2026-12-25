@@ -52,7 +52,7 @@ def serve(show: str = "") -> None:
     if (code := update.at_start(bool(cfg.get("updates", True)))) is not None:
         sys.exit(code)
     config.setup_logging()
-    from . import connect, secure, studio, video
+    from . import connect, sandbox, secure, studio, video
     from .core import App
     from .server import Control, Hub
     config.DATA.mkdir(parents=True, exist_ok=True)
@@ -66,6 +66,7 @@ def serve(show: str = "") -> None:
     wish: list = []  # what an update wants done when the server has stopped
     control.restart = lambda what=update.install: (wish.append(what), setattr(control.main, "should_exit", True))
     update.watch(cfg, control.busy, control.restart)
+    sandbox.end_cleanly(lambda: (control.stop(), studio.stop_previews()))
     connect.remember(port)
     print(f"Fulato Studio is ready: {url}   (Ctrl+C stops it)", flush=True)
     if show:

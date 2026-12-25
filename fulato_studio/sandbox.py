@@ -10,6 +10,7 @@ The code gets a clean environment, so no keys or names from this program's envir
 """
 from __future__ import annotations
 
+import atexit
 import contextvars
 import ctypes
 import logging
@@ -17,10 +18,12 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
 import threading
 import time
+import weakref
 from ctypes import wintypes as w
 from pathlib import Path
 
@@ -107,9 +110,43 @@ _tying = threading.Lock()
 _own = None  # kept open for as long as Fulato Studio runs
 
 
+_ours: "weakref.WeakSet[subprocess.Popen]" = weakref.WeakSet()  # Mac and Linux
+
+
 def end_with_us(p) -> bool:
-    """The program (and what it starts from now on) ends when Fulato Studio ends, also when Fulato Studio is ended by force."""
+    """The program (and what it starts from now on) ends when Fulato Studio ends, on Windows also when Fulato Studio is ended by force."""
+    if os.name != "nt":
+        _ours.add(p)
+        return True
     return _tie(int(p._handle))
+
+
+@atexit.register
+def _end_ours() -> None:
+    for p in list(_ours):
+        if p.poll() is None:
+            try:
+                os.killpg(p.pid, signal.SIGTERM) if os.getpgid(p.pid) == p.pid else p.terminate()
+            except OSError:
+                pass
+
+
+def end_cleanly(first=None) -> None:
+    """Mac and Linux: a closed terminal window, a shutdown or `kill` ends this program the way Ctrl+C does, with everything it started."""
+    if os.name == "nt":
+        return
+
+    def bye(sig, _frame):
+        signal.signal(sig, signal.SIG_DFL)  # the second time it is over at once
+        try:
+            if first:
+                first()
+            atexit._run_exitfuncs()
+        finally:
+            os._exit(128 + sig)
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        if signal.getsignal(s) != signal.SIG_IGN:  # nohup
+            signal.signal(s, bye)
 
 
 def _tie(handle: int) -> bool:
@@ -129,6 +166,9 @@ def _tie(handle: int) -> bool:
 
 def all_end_with_me() -> bool:
     """For a program of its own, such as a render: everything it starts from now on ends with it, from the first moment."""
+    if os.name != "nt":
+        end_cleanly()
+        return True
     return _tie(-1)  # -1 is Windows' name for "this process"
 
 

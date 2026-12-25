@@ -91,8 +91,8 @@ class Words(unittest.TestCase):
 
             def again(*a, **k):
                 f.write_text(json.dumps({"words": [{"w": "new", "s": 0, "e": 1}]}), encoding="utf-8")
-                return Box(returncode=0, stderr="")
-            with mock.patch.object(studio_ai.subprocess, "run", again):
+                return Box(returncode=0, communicate=lambda timeout: ("", ""), poll=lambda: 0)
+            with mock.patch.object(studio_ai.subprocess, "Popen", again), mock.patch("fulato_studio.sandbox.end_with_us"):
                 self.assertEqual([x["w"] for x in studio_ai.words_of("aa", "bn")], ["new"])
 
     def test_silence_needs_no_model(self):

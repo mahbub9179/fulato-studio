@@ -125,9 +125,15 @@ def migrate() -> None:
 
 
 def lock_down(path) -> None:
-    """Best effort: only the current Windows user (and SYSTEM/Administrators) may read this folder or file.
+    """Best effort: only the current user (on Windows also SYSTEM/Administrators) may read this folder or file.
     Used on data/, so files written later (atomic replace) inherit the same rule."""
-    if sys.platform != "win32" or not os.path.exists(path):
+    if not os.path.exists(path):
+        return
+    if sys.platform != "win32":
+        try:
+            os.chmod(path, 0o700 if os.path.isdir(path) else 0o600)
+        except OSError:  # a disk without rights of its own, such as exFAT
+            pass
         return
     import subprocess
     user = os.environ.get("USERNAME", "")

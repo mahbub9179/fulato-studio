@@ -1,0 +1,110 @@
+name: macOS, Linux and Windows
+
+# Sets the studio up on fresh computers exactly as docs/install.md says, uses it like an AI app does (tools/tryout.py) and runs the tests.
+# Started by hand, or by a push to the branch "systems".
+on:
+  workflow_dispatch:
+  push:
+    branches: [systems]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systems-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS 15, os: macos-15 }
+          - { name: macOS 26, os: macos-26 }
+          - { name: Ubuntu 24.04, os: ubuntu-24.04 }
+          - { name: Windows, os: windows-2025 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Programs (macOS)
+        if: runner.os == 'macOS'
+        run: brew install git uv node ffmpeg
+      - name: Programs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q git curl ffmpeg libportaudio2
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Programs (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install -y --no-progress ffmpeg
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$USERPROFILE\\.local\\bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        if: runner.os != 'macOS'
+        with:
+          node-version: 22
+      - name: This computer
+        run: uname -a; node -v; ffmpeg -version | head -1; uv --version; df -h . | tail -1
+      - name: Set up
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then uv run --no-project --python 3.11 install.py; else ./install.sh --plan; ./install.sh; fi
+      - name: Use it like an AI app
+        id: use
+        if: success()
+        continue-on-error: true
+        run: ./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python tools/tryout.py --speech
+      - name: Tests
+        run: |
+          python=./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python
+          failed=""
+          for f in tests/test_*.py; do
+            n=$(basename "$f" .py); t=$SECONDS
+            if "$python" -m unittest "tests.$n" > "$n.log" 2>&1; then echo "ok     $n  $((SECONDS - t)) s  $(tail -1 "$n.log")"
+            else failed="$failed $n"; echo "WRONG  $n  $((SECONDS - t)) s"; tail -c 6000 "$n.log"
+              echo "::error title=${{ matrix.name }} $n::$(grep -E '^(ERROR|FAIL|[A-Za-z.]*(Error|Problem|Exception)):' "$n.log" | head -12 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0, 1, 260)}')"; fi
+          done
+          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+        env:
+          PYTHONUTF8: 1
+      - name: The way an AI app uses it
+        if: always() && steps.use.outcome == 'failure'
+        run: exit 1
+
+  # Bare systems: only what the guide installs is there.
+  bare:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "debian:13", "fedora:43"]
+    name: Bare ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 30
+    steps:
+      - name: Programs as in the guide
+        run: |
+          if command -v dnf; then dnf install -y -q git curl ffmpeg-free portaudio nodejs npm which xz tar
+          else apt-get update -q; apt-get install -y -q git curl ca-certificates ffmpeg libportaudio2 xz-utils; fi
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up
+        run: ./install.sh
+      - name: Use it like an AI app
+        run: ./.venv/bin/python tools/tryout.py

@@ -71,11 +71,18 @@ def words_of(mid: str, lang: str = "auto", engine: str = "auto") -> list[dict]:
         return json.loads(kept)["words"]
     WORDS.mkdir(parents=True, exist_ok=True)
     py = ROOT / ".venv" / "Scripts" / "python.exe"
-    r = subprocess.run([str(py if py.exists() else sys.executable), "-m", "fulato_studio.studio_ai", "transcribe",
-                        str(studio.media_path(mid)), lang, str(out)], cwd=ROOT, env={**os.environ, "FULATO_STT": engine}, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=3600)
-    if r.returncode or not out.exists():
-        raise Problem("Could not make captions: " + (r.stderr.strip().splitlines() or ["speech model failed"])[-1][:200])
+    p = subprocess.Popen([str(py if py.exists() else sys.executable), "-m", "fulato_studio.studio_ai", "transcribe",
+                          str(studio.media_path(mid)), lang, str(out)], cwd=ROOT, env={**os.environ, "FULATO_STT": engine}, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                         encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+    from . import sandbox
+    sandbox.end_with_us(p)
+    try:
+        err = p.communicate(timeout=3600)[1]
+    except subprocess.TimeoutExpired:
+        p.kill()
+        raise Problem("Could not make captions: it took longer than an hour.")
+    if p.returncode or not out.exists():
+        raise Problem("Could not make captions: " + (err.strip().splitlines() or ["speech model failed"])[-1][:200])
     return json.loads(out.read_text(encoding="utf-8"))["words"]
 
 
