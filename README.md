@@ -9,7 +9,7 @@ Ask Claude Code, Codex, Cursor, Antigravity or Gemini for a video. Watch it bein
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-f2a93b.svg)](LICENSE)
 ![Runs on your computer](https://img.shields.io/badge/runs-on%20your%20computer-14b8a6.svg)
-[![MCP: 43 tools](https://img.shields.io/badge/MCP-43%20tools-6366f1.svg)](docs/tools.md)
+[![MCP: 45 tools](https://img.shields.io/badge/MCP-45%20tools-6366f1.svg)](docs/tools.md)
 ![No account](https://img.shields.io/badge/account-not%20needed-ec4899.svg)
 
 [**Quick start**](#quick-start) · [Connect your AI](#connect-your-ai) · [Why](#why-fulato-studio) · [Compare](#compare) · [Catalog](#catalog) · [Docs](#documentation) · [Website](https://fulato.com/studio)
@@ -37,7 +37,7 @@ They all work on the same project. Let the AI make the first cut, grade it yours
 
 ## How it works
 
-![You ask your AI app in plain words. It edits in Fulato Studio with 43 tools and gets real frames, words and the timeline back. You watch, change, undo and export in the same studio.](assets/how-it-works.svg)
+![You ask your AI app in plain words. It edits in Fulato Studio with 45 tools and gets real frames, words and the timeline back. You watch, change, undo and export in the same studio.](assets/how-it-works.svg)
 
 1. **You ask.** "Make a 30 second vertical video from the clips in this folder. Cut the pauses, add captions and quiet music."
 2. **Your AI edits.** It works on the timeline with the same clips, titles and effects you would use, and looks at the result before it says it is done.
@@ -251,7 +251,7 @@ fulato batch "Name tag" --data people.csv --out-dir films
 | --- | --- | --- |
 | **Editor** | The pages you see, in React | [`app/`](app) |
 | **Engine** | Projects, media, analysis and export, in Python | [`fulato_studio/`](fulato_studio) |
-| **AI tools** | The 43 tools and their rules | [`ai_tools.py`](fulato_studio/ai_tools.py) |
+| **AI tools** | The 45 tools and their rules | [`ai_tools.py`](fulato_studio/ai_tools.py) |
 | **Bridge** | Connects any MCP app and starts the studio when needed | [`connect/`](connect) |
 | **Skill and plugins** | Teach the AI to edit well, for five AI apps | [`skills/`](skills/fulato-studio) |
 | **Render engine** | Our own: it draws every frame exactly, in several browser tabs at once, and [FFmpeg](https://ffmpeg.org) writes the file | [`fulato_studio/engine/`](fulato_studio/engine) |
@@ -264,7 +264,7 @@ fulato batch "Name tag" --data people.csv --out-dir films
 | --- | --- |
 | [Install](docs/install.md) | Windows, macOS and Linux, updating, removing, common problems |
 | [Connect your AI](docs/connect.md) | Every app, keys, pausing, your own rules, good requests |
-| [The 43 tools](docs/tools.md) | What the AI can call, one line each |
+| [The 45 tools](docs/tools.md) | What the AI can call, one line each |
 | [Catalog](docs/catalog.md) | Names of the designs, nodes, sounds and more |
 | [Video from code](docs/scenes.md) | Scenes in HTML and in React |
 | [Command line](docs/command.md) | Look at, check and render films without the editor, or many from a table |

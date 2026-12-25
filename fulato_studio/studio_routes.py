@@ -775,6 +775,21 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
         return await asyncio.to_thread(_sp, lambda: {"adjust": studio_fix.match(str(b.get("media", "")), f("in"), f("out"), str(b.get("ref", "")),
                                                                                  f("ref_in"), f("ref_out"), b.get("ref_adjust") if isinstance(b.get("ref_adjust"), dict) else {}, uid, admin)})
 
+    @app.post("/api/video/studio/match_look")
+    async def studio_match_look(request: Request):
+        """The grade that makes clips look like a reference: something in Media or a file of My Libraries."""
+        from . import looks
+        uid, admin = _who(request)
+        b = await request.json()
+
+        def go():
+            clips = [c for c in b.get("clips") or [] if isinstance(c, dict) and c.get("id") and studio.may_use(str(c.get("media")), uid, admin)][:500]
+            if not clips:
+                raise Problem("Pick a video or picture clip first.")
+            got, said = looks.match({"clips": clips}, [c["id"] for c in clips], looks.source(uid, admin, str(b.get("ref") or "")), float(b.get("strength") if b.get("strength") is not None else 1))
+            return {"looks": got, "said": said}
+        return await asyncio.to_thread(_sp, go)
+
     @app.post("/api/video/studio/translate-lines")
     async def studio_translate_lines(request: Request):
         from . import studio_ai

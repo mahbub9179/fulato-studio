@@ -16,6 +16,11 @@ What each release brings. The studio installs only releases, never single change
 
 - **Every export is checked before it is called finished:** pictures that are black for more than 0.3 seconds, pictures that stand still while the clip moves, captions that are cut off, and sound over -0.5 dBTP. Each place is listed with its time, and a click goes there. Fades, black clips, stills and a source that stands still itself are not reported.
 
+### Color
+
+- **Your own looks.** The Color page has a new tab, Looks: save the grade of a clip with its color nodes, use it on any clip of any project, rename it, and share it as a `.fulato-look.json` file. Presets that you saved in the inspector before are moved there.
+- **Match a reference.** Choose a picture or video, and one clip or every clip gets its brightness, contrast, warmth in shadows and highlights, and color strength. The result is an ordinary grade that you can change. For AI apps: `match_color` and `save_look`. In a test with 28 pairs of similar shots and a known grade, the difference to the right colors fell from 17 to 6 of 255; between very different shots only from 17 to 15, so look at the result and lower the strength if needed.
+
 ### Speed
 
 - **A scene that looks the same is not drawn again.** The studio knows a scene by everything in it: code, files, values, size, length and pictures a second. Change a word and change it back, or use the same scene twice, and the film is there at once: 0.1 s instead of 8.5 s for a scene of 10 seconds in Full HD.

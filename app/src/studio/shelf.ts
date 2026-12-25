@@ -1,7 +1,7 @@
-/** Small files that belong to a person, not to one project: 3D models and stills with their grade. On a PC the engine keeps them, on a phone the phone does. */
+/** Small files that belong to a person, not to one project: 3D models, stills with their grade, and color looks. On a PC the engine keeps them, on a phone the phone does. */
 import { api, isStandaloneConn, mediaUrl, post, useStore } from '../api'
 export type ShelfItem = { id: string; name: string; ext: string; at: number; album?: string; [k: string]: any }
-export type Kept = 'model' | 'still'
+export type Kept = 'model' | 'still' | 'look'
 export const shelf = async (kind: Kept): Promise<ShelfItem[]> => (await api(`/api/video/studio/shelf/${kind}`)).items || []
 export async function toShelf(kind: Kept, body: Blob, name: string): Promise<ShelfItem> {
   const conn = useStore.getState().conn as any

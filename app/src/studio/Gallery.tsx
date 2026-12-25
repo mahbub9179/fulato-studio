@@ -45,7 +45,7 @@ export function Stills({ w }: { w: Work }) {
     <div className="st-grid2">{shown.map((x) => <button key={x.id} aria-pressed={cur === x.id} onClick={() => setCur(x.id)} onDoubleClick={() => cache.get(x.id) && use(cache.get(x.id)!, 'all')} title={`${x.name}. Double-click to use its grade.`}>{cache.get(x.id) ? <img src={cache.get(x.id)!.img} alt="" /> : <i />}<span>{x.name}</span></button>)}</div>
     {l && !shown.length && <div className="st-none"><Images size={20} /><b>No stills yet</b><span>Grab one to compare shots or to use its grade on another clip.</span></div>}</>
 }
-const saveFile = (b: Blob, name: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
+export const saveFile = (b: Blob, name: string) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
 export async function addLutFile(f: File): Promise<{ id: string; name: string }> {
   const c = useStore.getState().conn as any; if (isStandaloneConn(c)) return (await (await import('../phoneStudioApi')).addLut(f)).lut
   const r = await fetch(`${c.base}/api/video/studio/luts`, { method: 'POST', body: f, headers: { 'X-Token': c.token, 'X-Session': localStorage.getItem('session') || '', 'X-Filename': encodeURIComponent(f.name) } }), j = await r.json(); if (!r.ok) throw new Error(j.error || 'That LUT could not be added.'); return j.lut

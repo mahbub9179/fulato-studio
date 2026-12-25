@@ -1,4 +1,4 @@
-"""Small files that belong to a person rather than to one project: 3D models and stills (a picture with its grade)."""
+"""Small files that belong to a person rather than to one project: 3D models, stills (a picture with its grade) and color looks."""
 import json
 import re
 import secrets
@@ -10,7 +10,7 @@ from . import studio
 from .studio import Problem
 
 ROOT = studio.DATA / "shelf"
-KINDS = {"model": ({"glb", "fbx", "obj", "stl", "ply", "usdz", "usda", "usdc", "usd"}, 80), "still": ({"json"}, 3)}
+KINDS = {"model": ({"glb", "fbx", "obj", "stl", "ply", "usdz", "usda", "usdc", "usd"}, 80), "still": ({"json"}, 3), "look": ({"json"}, 1)}
 _ID = re.compile(r"[0-9a-f]{12}")
 _lock = threading.Lock()
 
@@ -66,6 +66,11 @@ def add(kind: str, name: str, data: bytes, uid: str) -> dict:
                 raise ValueError
         except ValueError:
             raise Problem("This still could not be read.")
+    if kind == "look":
+        from . import looks
+        one = looks.read(data)
+        name = looks.free(one["name"] or re.sub(r"\.fulato-look$", "", Path(name).stem), [x["name"] for x in items(kind, uid)])
+        data, name = json.dumps({**one, "name": name}, ensure_ascii=False).encode(), name + ".json"
     with _lock:
         idx = _index(kind)
         if sum(1 for v in idx.values() if v.get("owner") == uid) >= 500:
@@ -73,7 +78,7 @@ def add(kind: str, name: str, data: bytes, uid: str) -> dict:
         (ROOT / kind).mkdir(parents=True, exist_ok=True)
         i = secrets.token_hex(6)
         (ROOT / kind / f"{i}.{ext}").write_bytes(data)
-        idx[i] = {"owner": uid, "name": Path(name).stem.strip()[:60] or kind.title(), "ext": ext, "at": round(time.time(), 2)}
+        idx[i] = {"owner": uid, "name": name[:-len(ext) - 1].strip()[:60] or kind.title(), "ext": ext, "at": round(time.time(), 2)}
         _save(kind, idx)
     return _show(i, idx[i])
 
@@ -86,6 +91,9 @@ def change(kind: str, i: str, uid: str, body: dict) -> dict:
             raise Problem("Not found.")
         if str(body.get("name") or "").strip():
             idx[i]["name"] = str(body["name"]).strip()[:60]
+            if kind == "look":
+                from . import looks
+                idx[i]["name"] = looks.free(idx[i]["name"], [v["name"] for k, v in idx.items() if k != i and v.get("owner") == uid])
         if "album" in body:
             idx[i]["album"] = str(body.get("album") or "").strip()[:40]
         _save(kind, idx)

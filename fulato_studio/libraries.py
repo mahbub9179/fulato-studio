@@ -297,6 +297,24 @@ def _file(uid: str, i: str) -> Path | None:
     return p if root in p.parents and p.is_file() else None
 
 
+def inside(uid: str, path: str) -> Path | None:
+    """The file of a whole path when it lies in a library of this person, also after following every link. A path that points elsewhere is not even looked at."""
+    p = os.path.normpath(str(path or "").strip().strip('"'))
+    if not os.path.isabs(p) or Path(p).suffix.lower() not in KINDS:
+        return None
+    for one in mine(uid):
+        top = os.path.normpath(one["dir"])
+        if not os.path.normcase(p).startswith(os.path.join(os.path.normcase(top), "")):
+            continue
+        rel, root = Path(os.path.relpath(p, top)), Path(top).resolve()
+        if any(x.startswith((".", "$")) for x in rel.parts):
+            continue
+        f = (root / rel).resolve()
+        if root in f.parents and f.is_file():
+            return f
+    return None
+
+
 def take(uid: str, i: str) -> str:
     """The media id of a file of a library. The file is used where it is: nothing is copied."""
     p = _file(uid, i)

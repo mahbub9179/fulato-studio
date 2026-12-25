@@ -314,7 +314,8 @@ def _look(old: dict, o: dict) -> dict:
     elif "filter_amount" in o and look.get("filter"):
         look["famt"] = num(o, "filter_amount")
     if "grade" in o:
-        look["preset"] = pick(o["grade"] or "neutral", studio.PRESETS, "color grade")
+        from . import looks
+        look["preset"] = pick(o["grade"] or "neutral", (*studio.PRESETS, *looks.names()) if o["grade"] else studio.PRESETS, "color grade")
         look["intensity"] = num(o, "grade_amount", 1)
     for group, names in (("adjust", studio.ADJUST), ("details", studio.DETAILS), ("blur", studio.EFFECTS)):
         if isinstance(o.get(group), dict):
@@ -351,6 +352,9 @@ COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 def values(kind: str, x: dict, o: dict) -> dict:
     """The asked values, checked by name, put on item x."""
     o = {(ALIAS.get(k, k) if not (kind == "adjust" and k == "width") and not (k == "animation_out" and kind in ("clips", "audio")) else k): v for k, v in o.items()}
+    if kind in ("clips", "overlays") and o.get("grade"):
+        from . import looks
+        o = looks.grade(x, o)
     for k, v in o.items():
         if k in ("op", "id", "ids", "media", "at", "index", "ripple", "captions", "style"):
             continue

@@ -18,7 +18,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ai_edit, ai_more, connect, free_media, libraries, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
+from . import ai_edit, ai_more, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
 from .accounts import Problem
 
 UID, ADMIN = "owner", True
@@ -164,6 +164,12 @@ TOOLS = [
           {"url": _S}, ("url",)),
     _tool("measure_media", "Measure a video", "Exact facts about a video or sound file: cuts, moments when something changes, brightness and color, faces, sound (hits, loudness, silence), or how alike two videos move. Use it to rebuild or match a video the person shows you.",
           {"media": _S, "what": {"type": "string", "enum": list(scenes.MEASURE)}, "start": _N, "end": _N, "against": {"type": "string", "description": "Another video to compare with, for movement and look"}}, ("media", "what"), True),
+    _tool("match_color", "Match the colors of a reference", "Makes clips look like a reference picture or video: brightness, contrast, warmth of shadows and highlights, and how strong the colors are are measured in both, and the clips get an ordinary color grade that brings them there. It takes the place of the color grade they had; vignette, grain and blur stay. Look at the film afterwards with view_project: a reference with a very different subject may need a lower strength.",
+          {"project": _P, "reference_path": {"type": "string", "description": "A media id, an id from find_local_media, or the path of a file in a folder of My Libraries"},
+           "target_ids": {"type": "array", "items": _S, "description": "Clips and overlays to change. Without it: every clip"}, "strength": {"type": "number", "description": "0 to 1. 1 is all the way (default)"},
+           "part": {"type": "array", "items": _N, "description": "[start, end] in seconds: only this part of a reference video"}}, ("project", "reference_path")),
+    _tool("save_look", "Save a color look", "Keeps the color grade of a clip with a name, for all projects of the person. Use it later as grade in edit_project; options grades lists the saved ones as my_looks. Save one when the person asks for it.",
+          {"project": _P, "id": {"type": "string", "description": "The clip or overlay with the grade"}, "name": _S}, ("project", "id", "name")),
     _tool("undo", "Undo your last change", "Takes back the last change an AI app made to this project.", {"project": _P}, ("project",)),
     _tool("show_to_user", "Show it to the person", "Opens the project in the editor on this computer and gives its link. With finished=true it opens the exported video.",
           {"project": _P, "finished": {"type": "boolean"}, "message": {"type": "string", "description": "A short note shown in the editor"}}, ("project",)),
@@ -347,10 +353,13 @@ def _options(a: dict) -> dict:
         return {"text and overlay in": list(studio.ANIMS), "text out (animation_out)": list(studio.OUTS), "repeating (loop)": list(studio.LOOPS), "word moves (captions, word_move)": list(studio.WORD_MOVES),
                 "clip animation": {k: list(v) for k, v in studio.MOTION.items() if k in ("in", "out", "loop")}, "camera moves (motion)": list(studio.MOTIONS)}
     else:
-        got = {"transitions": studio.TRANS, "effects": studio.EFX, "filters": studio.FILTERS, "grades": studio.PRESETS, "text_effects": studio.TEXTFX, "caption_styles": ai_edit.CAPTIONS, "fonts": studio.FONTS}.get(kind)
+        got = {"transitions": studio.TRANS, "effects": studio.EFX, "filters": studio.FILTERS, "grades": [*studio.PRESETS, *looks.names()], "text_effects": studio.TEXTFX, "caption_styles": ai_edit.CAPTIONS, "fonts": studio.FONTS}.get(kind)
         if got is None:
             raise Problem("Unknown kind.")
-        names = [k for k in got if not q or q in k]
+        names = [k for k in got if not q or q in k.lower()]
+        if kind == "grades":  # those of the person apart, so that nobody takes them for ours
+            own = looks.names()
+            return {"grades": [k for k in names if k in studio.PRESETS], **({"my_looks": [k for k in names if k in own]} if own else {})}
         return {kind: names or difflib.get_close_matches(q, list(got), 10, 0.3)}
     if q:
         got = {k: v for k, v in got.items() if q in k.lower() or q in str(v).lower()} or got
@@ -735,7 +744,7 @@ EXPORTS: set[str] = set()  # the films an AI app is exporting now
 BUSY = {"edit_media": "is working on a file", "find_local_media": "is searching your libraries", "find_free_media": "is searching free media", "get_free_media": "is downloading free media", "follow": "is following something", "cut_cameras": "is cutting the cameras", "dub_captions": "is speaking another language", "view_media": "is looking at a file", "transcript": "is listening", "view_project": "is checking the film", "remove_silence": "is finding the pauses", "add_captions": "is writing captions",
         "keep_subject_in_frame": "is finding the subject", "find_beats": "is finding the beat", "make_voice": "is making a voice", "make_music": "is composing music", "make_sound": "is making a sound",
         "read_notes": "is reading your notes", "check_film": "is checking the film", "export_video": "is exporting", "import_media": "is adding files", "make_scene": "is making a scene", "edit_scene": "is changing a scene", "view_scene": "is looking at a scene",
-        "place_scene": "is rendering a scene", "make_versions": "is rendering versions", "capture_website": "is looking at a website", "measure_media": "is measuring a video", "find_blocks": "is choosing a block"}
+        "place_scene": "is rendering a scene", "make_versions": "is rendering versions", "capture_website": "is looking at a website", "measure_media": "is measuring a video", "match_color": "is matching the colors", "find_blocks": "is choosing a block"}
 
 
 def call(app, who: dict, name: str, a: dict) -> list:
@@ -787,6 +796,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         "edit_project": lambda: _edit(app, who, a),
         "undo": lambda: undo(app, who, _project(a)["id"]),
         "show_to_user": lambda: _show(app, who, a),
+        "save_look": lambda: _save_look(a),
         "scene_guide": lambda: scenes.guide(str(a.get("topic") or "")),
         "list_scenes": lambda: {"scenes": [{"scene": m["id"], **{k: m.get(k) for k in ("name", "w", "h", "seconds", "see_through", "media")}} for m in scenes.every()][:100]},
         "read_scene": lambda: scenes.read(str(a["scene"]), str(a.get("path") or "")),
@@ -804,7 +814,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
         "find_free_media": lambda: free_media.search(UID, a), "find_local_media": lambda: libraries.find(UID, str(a.get("search") or ""), ai_edit.pick(a["kind"], libraries.ASKED, "kind") if a.get("kind") else "", str(a.get("library") or ""), int(a.get("count") or 20), int(a.get("page") or 1)), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a, who),
         "read_notes": lambda: review.read(_project(a), who["app"], a.get("wait") or 0), "check_film": lambda: _check(a),
-        "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),
+        "match_color": lambda: _match(app, who, a), "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),
         "dub_captions": lambda: _deep(app, who, a, f"Dubbed into {a['language']}", ai_more.dub(getattr(app, "assistant", None), _project(a), a)),
         "find_blocks": lambda: scenes.find(a.get("search"), int(a.get("count") or 12)), "make_scene": lambda: scenes.write(a, who["app"]), "edit_scene": lambda: scenes.write(a, who["app"], str(a["scene"])),
         "view_scene": lambda: _view_scene(a), "place_scene": lambda: _place_scene(app, who, a), "make_versions": lambda: _versions(a), "capture_website": lambda: _site(a), "measure_media": lambda: scenes.measure(ai_edit.media_id(a["media"]), {**a, **({"against": ai_edit.media_id(a["against"])} if a.get("against") else {})}),
@@ -876,6 +886,36 @@ def _edit(app, who, a: dict) -> dict:
     pr, _ = _change(app, who, _project(a)["id"], a["summary"], go)
     lost = ai_more.unused(pr, steps)
     return {"ok": True, "ids_by_step": log, **({"texts_kept_apart": fixed} if fixed else {}), **({"outside_the_range": far, "why_changed": "These values do not exist on the slider, so the nearest end was used. Tell the person, or set a value inside the range."} if (far := ai_edit.outside(steps)) else {}), **({"not_used": lost, "why": "These settings are not known there or were outside their limits: options kind=settings."} if lost else {}), "timeline": ai_edit.view(pr)}
+
+
+def _match(app, who, a: dict) -> dict:
+    pr, ref = _project(a), str(a["reference_path"])
+    if ref not in studio.media():
+        _here(who, "open files of My Libraries")
+    ids = [str(x) for x in a.get("target_ids") or []] or [c["id"] for c in pr["clips"]]
+    if not ids:
+        raise Problem("There is no clip in this film yet.")
+    part = a.get("part")
+    if part is not None and not (isinstance(part, list) and len(part) == 2 and all(isinstance(x, (int, float)) for x in part)):
+        raise Problem("part is [start, end] in seconds.")
+    done, said = looks.match(pr, ids, looks.source(UID, ADMIN, ref), ai_edit.num(a, "strength", 1), part)
+
+    def go(p):
+        for x in [*p["clips"], *p["overlays"]]:
+            if x["id"] in done:
+                x["look"] = done[x["id"]]
+        return ids
+    nodes = [x["id"] for x in [*pr["clips"], *pr["overlays"]] if x["id"] in done and (x.get("gfx") or {}).get("n")]
+    return _deep(app, who, a, "Matched the colors", (go, {"matched": said, "how_to_read": "0 to 100. difference: before and after; 1 is just about seen", **({"note": f"{', '.join(nodes)}: effects and color nodes on it still work on top of this grade."} if nodes else {})}))
+
+
+def _save_look(a: dict) -> dict:
+    pr = _project(a)
+    x = next((x for x in [*pr["clips"], *pr["overlays"]] if x["id"] == str(a["id"])), None)
+    if not x:
+        raise Problem("There is no clip or overlay with this id.")
+    one = looks.save(UID, str(a["name"]), x.get("look"), x.get("gfx"))
+    return {"saved": one["name"], "use": f"edit_project, set, grade: “{one['name']}”"}
 
 
 def _deep(app, who, a: dict, label: str, got: tuple) -> dict:

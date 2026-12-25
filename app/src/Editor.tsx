@@ -32,6 +32,7 @@ import { LANGS } from './studio/langs'
 import { glow, handsOff, idleFor, join, onLive, sameCut } from './studio/together'
 import { LiveScene, SceneFields, sceneOf, scenesReady, useSceneLinks, useSceneOf } from './studio/scenes'
 import { ColorPanel, type CTab } from './ColorPanel'
+import { withLook } from './studio/looks'
 import { creatorTab, CREATOR_TABS, isPro, keepPro, ProSwitch, QuickLook, QuickSound } from './studio/Creator'
 import { COLOR_PRESETS, FILTERS, Grader, LOOKS, lookId, PRESET_CSS, gradeOf, gradeThumb, isGraded, withFilter, type Grade } from './grade'
 import { VEC_TARGETS, renderScope, vecPoint, type ScopeKind } from './scopes'
@@ -5170,7 +5171,7 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
       <ColorPanel look={c.look} live={(l) => upd('clips', c.id, { look: l })} done={done} now={(l) => upd('clips', c.id, { look: l }, true)}
         thumb={thumb(c.media)} tab={ctab} setTab={(x) => { CTABS.set(c.id, x); setCtab(x) }}
         others={p.clips.filter((x) => x.id !== c.id).map((x, i) => [x.id, `${i + 1}. ${media[x.media]?.name || 'Clip'}`] as [string, string])}
-        thumbOf={(id) => thumb(p.clips.find((x) => x.id === id)?.media || c.media)}
+        thumbOf={(id) => thumb(p.clips.find((x) => x.id === id)?.media || c.media)} nodes={c.gfx} onUse={(l) => upd('clips', c.id, withLook(c, l), true)}
         onAll={(g) => commit({ ...p, clips: p.clips.map((x) => ({ ...x, look: { ...g, effects: x.look?.effects } })) })} />
     </> : cur === 'speed' ? <>{head}
       <SpeedBody c={c} video={cm?.kind === 'video' || !!c.ramp} busy={!!busy} set={(v, now) => upd('clips', c.id, { speed: v }, now)} done={done} onRamp={(n) => onRamp(c, n)} />
@@ -5210,7 +5211,7 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
     const top = cm?.kind === 'video' ? cm.duration - o.in : 36000
     body = cur === 'color' ? <>
       <ColorPanel look={o.look} live={(l) => upd('overlays', o.id, { look: l })} done={done} now={(l) => upd('overlays', o.id, { look: l }, true)}
-        thumb={thumb(o.media)} tab={ctab} setTab={(x) => { CTABS.set(o.id, x); setCtab(x) }} others={[]} thumbOf={() => thumb(o.media)} />
+        thumb={thumb(o.media)} tab={ctab} setTab={(x) => { CTABS.set(o.id, x); setCtab(x) }} others={[]} thumbOf={() => thumb(o.media)} nodes={o.gfx} onUse={(l) => upd('overlays', o.id, withLook(o, l), true)} />
     </> : cur === 'audio' ? <><H>Audio</H>
       {o.key ? <div className="text-[11px] text-[var(--nle-t3)]">Sound is off while the background is removed.</div>
         : slider('Volume', o.volume, `${Math.round(o.volume * 100)}%`, 0, 2, 0.05, (v) => upd('overlays', o.id, { volume: v }), 1)}

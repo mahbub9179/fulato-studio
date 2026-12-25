@@ -1,4 +1,4 @@
-# The 43 tools
+# The 45 tools
 
 What an AI app can do in Fulato Studio. You never need to type these names. Ask in your own words, and the AI chooses.
 
@@ -21,6 +21,8 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `view_media` | Frames of a file, to see what is in it |
 | `transcript` | What is said, with times |
 | `measure_media` | Cuts, movement, brightness, color, faces and sound of a video, or how alike two videos move |
+| `match_color` | Gives clips the brightness, contrast, warmth and color strength of a reference picture or video. The reference is a file of Media or lies in a folder of My Libraries |
+| `save_look` | Keeps the color grade of a clip with a name. `edit_project` then takes that name as `grade`, in every project |
 | `find_beats` | Tempo and beats of a music file |
 
 ### Edit
