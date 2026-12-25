@@ -66,13 +66,15 @@ import {
   type Look, type Trans, type Clip, type TF, type KP, type KF, type Ovl, type Txt, type Aud, duckAt, type Voice, type Lut, goTo, type Media,
   type Project, type Mark, MARK_COLORS, chapters, type Sel, type Adj, ADJ0, adjCss, ADJ_PRESETS, TF0, tfOf, BLEND_MODES, EASES, type Cuttable, trimAt,
   headBy, startBy, cutAt, type Mk, MASK_KINDS, STAR_PTS, HEART_D, tfCss, posAt, shiftItem, clipGeo, autoAdjust, toWav, ASPECTS, PRESETS, FILM_LOOKS, FX,
-  MOTIONS, TRANS, TRANSX, txCss, OVERLAP, TRANS_FX, lookCss, SPEEDS, FPS, setRate, uid, err, clipLen, fmt, tc, type ToolKind, TOOLS, type Lane,
-  type Flags, type RowLane, MAX_ROWS, rowOf, rowFlags, setRowFlags, rowCount, packRows, placeNew, byRow, FLAGS0, type Mode, Pages, type LTab, type ITab,
-  type VSub, MODES, PAGE_IC, PAGE_H, MEDIA_DND, thumb, type MState, MOTION, IN_KEYS, OUT_KEYS, LOOP_KEYS, COMBO, MoCats, inCat, easeOf, type Efx,
-  type EfxLoop, type EfxDef, EFX_ALL, EFX, easeIO, io4,
+  MOTIONS, TRANS, TRANSX, txCss, TRANS_FX, lookCss, SPEEDS, FPS, setRate, uid, err, clipLen, fmt, tc, type ToolKind, TOOLS, type Lane, type Flags,
+  type RowLane, MAX_ROWS, rowOf, rowFlags, setRowFlags, rowCount, packRows, placeNew, byRow, FLAGS0, type Mode, Pages, type LTab, type ITab, type VSub,
+  MODES, PAGE_IC, PAGE_H, MEDIA_DND, thumb, type MState, MOTION, IN_KEYS, OUT_KEYS, LOOP_KEYS, COMBO, MoCats, inCat, easeOf, type Efx, type EfxLoop,
+  type EfxDef, EFX_ALL, EFX, easeIO, io4,
 } from './edit/model'
 import { phoneOnly, TOUCH, say, here, sendFile, aspectOf, file, isBig, PROXY, pic, hasVoice, soundUrl, keyedUrl, live } from './edit/files'
+import { overlapOf, starts, total, followClips } from './edit/times'
 import './studio/deliver/deliver.css'
+export { seenEnd, starts, total } from './edit/times'
 export { sendFile, pic, aspectOf, soundUrl } from './edit/files'
 export { goTo, trimAt, headBy, startBy, cutAt, PRESETS, rowFlags, setRowFlags, FLAGS0, toWav, clipLen, kfCut, clipGeo, fmt, tc, uid, tfOf, OVERLAP, TF0, MARK_COLORS, TRANS } from './edit/model'
 export type { Look, Trans, Clip, TF, KP, KF, Ovl, Txt, Aud, Voice, Lut, Media, Exp, Project, Mark, Sel, Adj, Lane, Flags, Mode, LTab } from './edit/model'
@@ -347,59 +349,6 @@ function VuMeter({ on, flat }: { on: boolean; flat?: boolean }) {
         <span ref={lu} className="font-semibold text-[12px]">–</span><br /><span className="text-[var(--nle-t3)]">LUFS</span></div>
     </div>
   )
-}
-
-const overlapOf = (clips: Clip[], i: number) => (i > 0 && clips[i].trans && OVERLAP.includes(clips[i].trans!.kind) ? clips[i].trans!.dur : 0)
-function starts(p: Project) {
-  let t = 0
-  return p.clips.map((c, i) => { t -= overlapOf(p.clips, i); const s = t; t += clipLen(c); return s })
-}
-const mainEnd = (p: Project) => { const st = starts(p); return p.clips.length ? st[st.length - 1] + clipLen(p.clips[p.clips.length - 1]) : 0 }
-/** Where the last picture, text or overlay ends. What comes after it is black, with sound only. */
-export const seenEnd = (p: Project) => Math.max(mainEnd(p), ...p.texts.map((t) => t.start + t.dur), ...(p.overlays || []).map((o) => o.start + o.dur), 0)
-function total(p: Project) {
-  return Math.max(mainEnd(p), ...p.texts.map((t) => t.start + t.dur), ...p.audio.map((a) => a.start + a.out - a.in),
-    ...(p.overlays || []).map((o) => o.start + o.dur), 0)
-}
-/** Where a moment of the old timeline lands after the clips changed (trim, speed, split, reorder, delete),
- *  so captions and titles stay on the words and pictures they belong to. */
-function retime(t: number, a: Project, b: Project) {
-  const as = starts(a), bs = starts(b), aEnd = mainEnd(a), bEnd = mainEnd(b)
-  if (t >= aEnd) return t + bEnd - aEnd
-  const i = a.clips.findIndex((c, k) => t >= as[k] && t < as[k] + clipLen(c))
-  if (i < 0) return t
-  const c = a.clips[i], s = c.in + (t - as[i]) * c.speed
-  const inside = (n: Clip) => n.media === c.media && s >= n.in && s < n.out
-  let j = b.clips.findIndex((n) => n.id === c.id && inside(n))
-  if (j < 0) j = b.clips.findIndex(inside)
-  if (j >= 0) { const n = b.clips[j]; return bs[j] + (s - n.in) / n.speed }
-  j = b.clips.findIndex((n) => n.id === c.id && n.media !== c.media); if (j >= 0) return bs[j] + (t - as[i]) * clipLen(b.clips[j]) / Math.max(0.01, clipLen(c))  // the same clip with a new file, such as after an AI tool
-  if (Math.abs(aEnd - bEnd) < 0.002) return t  // a slip, a roll or another angle: nothing moved
-  j = b.clips.findIndex((n) => n.id === c.id && s < n.in); if (j >= 0) return bs[j]  // only its beginning is gone: go to where it begins now
-  for (let k = i + 1; k < a.clips.length; k++) { const q = b.clips.findIndex((n) => n.id === a.clips[k].id); if (q >= 0) return bs[q] }
-  return bEnd
-}
-function followClips(before: Project, next: Project): Project {
-  if (before.clips === next.clips) return next
-  return {
-    ...next, texts: next.texts.flatMap((x) => {
-      const s = retime(x.start, before, next), e = retime(x.start + x.dur, before, next)
-      if (e - s < 0.05 && x.dur > 0.2) return []  // its part of the video was deleted
-      return [{ ...x, start: Math.max(0, +s.toFixed(3)), dur: Math.max(0.2, +(e - s).toFixed(3)) }]
-    }),
-    overlays: (next.overlays || []).map((o) => {
-      const s = retime(o.start, before, next)
-      return { ...o, start: Math.max(0, +s.toFixed(3)) }
-    }),
-    audio: followLinks(before, next),
-  }
-}
-/** Sounds linked with a clip move with it. */
-function followLinks(a: Project, b: Project): Aud[] {
-  const as = starts(a), bs = starts(b), d = new Map<string, number>()
-  b.clips.forEach((c, k) => { if (!c.lk) return; const i = a.clips.findIndex((y) => y.id === c.id); if (i >= 0 && !d.has(c.lk)) d.set(c.lk, bs[k] - as[i]) })
-  if (![...d.values()].some((v) => Math.abs(v) > 0.001)) return b.audio
-  return b.audio.map((x) => { const v = x.lk ? d.get(x.lk) : 0, was = a.audio.find((y) => y.id === x.id); return v && was && was.start === x.start ? { ...x, start: Math.max(0, +(x.start + v).toFixed(3)) } : x })
 }
 // ── text effect styles: fulato_studio/textfx.json (export: studio._tfx_css) ──
 type TfxDef = { name: string; cat: string; css: Record<string, string> }
@@ -5248,4 +5197,4 @@ function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, marks = 
   return view
 }
 export { LANGS }
-export { starts, total, stagePixels, startMeter, VuMeter }
+export { stagePixels, startMeter, VuMeter }
