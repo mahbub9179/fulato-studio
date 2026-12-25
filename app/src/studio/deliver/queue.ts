@@ -5,7 +5,7 @@ import { tr } from '../menu/i18n'
 import type { Job } from './jobs'
 
 import type { Health } from './Health'
-export type RJob = { id: string; s: Job; raw: Job; st: 'ready' | 'waiting' | 'running' | 'done' | 'failed' | 'cancelled'; pct?: number; step?: string; health?: Health; frame?: number; frames?: number; fps?: number; rate?: number; t0?: number; t1?: number; out?: string; files?: string[]; err?: string; note?: string; size?: number; loud?: { i?: number; tp?: number }; use?: Use }
+export type RJob = { id: string; s: Job; raw: Job; st: 'ready' | 'waiting' | 'running' | 'done' | 'failed' | 'cancelled'; pct?: number; step?: string; health?: Health; frame?: number; frames?: number; fps?: number; rate?: number; t0?: number; t1?: number; out?: string; files?: string[]; err?: string; note?: string; by?: string; size?: number; loud?: { i?: number; tp?: number }; use?: Use }
 /** The render queue as the engine keeps it. `skew` is the difference between the two clocks; `old` = this engine has no queue yet. */
 type Q = { pid: string; l: RJob[]; busy: boolean; skew: number; old: boolean; got: boolean }
 const none: Q = { pid: '', l: [], busy: false, skew: 0, old: false, got: false }

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 import re
 import secrets
 import shutil
@@ -16,6 +17,7 @@ import time
 from pathlib import Path
 
 from . import health, studio, studio_deliver, studio_load, studio_mix, studio_set
+from .engine import keep as engine_keep
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 D = json.loads((Path(__file__).parent / "deliver.json").read_text(encoding="utf-8"))
@@ -133,21 +135,6 @@ def squeezed(s: dict, secs: float, w: int, h: int, fps: float, sounds: int, mb: 
     return {**s, "kbps": max(40, int(v)), "rc": "2p", "akbps": ak or s["akbps"], "ac": s["ac"] if s["ac"] in ("aac", "opus", "mp3") else "aac"}, W, H
 
 
-def _key(folder: Path, args: list) -> str:
-    """A name for exactly this picture: parts drawn before are used again only when nothing at all has changed."""
-    import hashlib
-    q = hashlib.sha1(json.dumps(args).encode())
-    for f in sorted(x for x in folder.rglob("*") if x.is_file() and x.suffix != ".log" and "out" not in x.relative_to(folder).parts[:1]):
-        z = f.stat().st_size
-        q.update(f"{f.relative_to(folder)} {z}".encode())
-        with f.open("rb") as r:
-            q.update(r.read() if z < 4 << 20 else r.read(1 << 16))
-            if z >= 4 << 20:
-                r.seek(-(1 << 16), 2)
-                q.update(r.read())
-    return q.hexdigest()[:20]
-
-
 def resolved(s: dict, pr: dict) -> dict:
     """"Same as Project" filled in from Project Settings when the job starts."""
     o = studio_set.of(pr)
@@ -256,7 +243,7 @@ def edit(pid: str, uid: str, admin: bool, jid: str, x: dict) -> list:
             if j["id"] == jid:
                 if j["st"] == "running":
                     raise studio.Problem("This job is rendering now.")
-                for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note", "health"):
+                for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note", "health", "by"):
                     j.pop(k, None)
                 j.update(s=s, raw=x, st="waiting" if j["st"] == "waiting" else "ready")
                 return
@@ -292,7 +279,7 @@ def start(pid: str, uid: str, admin: bool, ids=None) -> list:
         def f(q):
             for j in q:
                 if (j["id"] in ids if ids else j["st"] in ("ready", "failed", "cancelled")) and j["st"] not in ("running", "waiting"):
-                    for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note", "health"):
+                    for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note", "health", "by"):
                         j.pop(k, None)
                     j["st"] = "waiting"
                     n.append(j["id"])
@@ -535,7 +522,11 @@ def _vcodec(s: dict, enc: str) -> tuple[list, str]:
     elif enc == "amf":
         a += [*br, *(["-rc", "cbr"] if s["rc"] == "cbr" else [])] or ["-rc", "cqp", "-qp_i", str(20 + best), "-qp_p", str(22 + best)]
     else:
-        a += br or ["-q:v", "65"]
+        if br or platform.machine() == "arm64":
+            a += br or ["-q:v", str(65 - best * 2)]
+        else:  # Macs with an Intel chip know no quality, only a rate
+            w, h, n = s["w"] or 1920, s["h"] or 1080, s["fps"] or 30
+            a += ["-b:v", f"{round(w * h * n * (0.12 if c == 'h264' else 0.08) * 2 ** (-best / 6) / 1000)}k"]
     if s["prof"] or (ten and c == "h265"):
         a += ["-profile:v", s["prof"] or "main10"]
     if c == "h265" and s["fmt"] in ("mp4", "mov"):
@@ -668,7 +659,7 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
         _job(pid, j["id"], pct=round(pct, 1), step=step, frame=n, fps=fps, frames=round(secs * fps), rate=round(rate, 1), use=studio_load.now())
         studio._update(pid, pct=round(pct, 1), step=step)
 
-    made, note = [], ""
+    made, note, used = [], "", ""
     can = studio_set.allowed(uid, encoders())
     tmp = folder / "out"
     tmp.mkdir(exist_ok=True)
@@ -684,9 +675,11 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
         kind = "png" if seq else "mov" if s["alpha"] or ten else "mp4"
         master = tmp / ("frames" if seq else "master." + kind)
         big = max(1.0, min(w, h) / min(view["w"], view["h"]))  # a larger film is drawn larger, a smaller one is made smaller at the end
-        args = ["--fps", str(fps), "--quality", "draft" if s["q"] == "draft" else "delivery" if kind == "mp4" else "looks", "--no-sound", *([] if can.get("h264", []) != ["cpu"] else ["--no-gpu"]), *studio_set.workers(uid), *(["--scale", str(round(big, 6))] if big > 1 else []),
+        args = ["--fps", str(fps), "--quality", "draft" if s["q"] == "draft" else "delivery" if kind == "mp4" else "looks", "--no-sound", *([] if can.get("h264", []) != ["cpu"] else ["--no-gpu"]), *(["--encoders", ",".join(can["h264"])] if can.get("h264") else []), *studio_set.workers(uid), *(["--scale", str(round(big, 6))] if big > 1 else []),
                 *(["--format", kind] if kind != "mp4" else []), *(["--profile", "4444" if s["alpha"] else "hq"] if kind == "mov" else []), *(["--alpha"] if s["alpha"] else [])]
         log = folder / "render.log"
+
+        done: dict = {}  # what the engine says at the end
 
         def draw(dst, x0, x1, lo, hi, cut):
             for again in (False, True):
@@ -699,6 +692,8 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
                     last = 0.0
                     for line in p.stdout:
                         f.write(line)
+                        if line.startswith("@done"):
+                            done.update(json.loads(line.split(" ", 1)[1]))
                         if line.startswith("@progress") and time.time() - last > 0.5:
                             last = time.time()
                             try:
@@ -718,11 +713,14 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
                 raise RuntimeError(("The PC was too busy to draw the picture. Press Retry. " if _BRIEF.search(said) else "") + (" ".join(said.splitlines()[-3:])[-280:] or "The picture could not be rendered."))
         whole = not (a > 0.001 or b < total - 0.001)
         if not s["chunk"] or seq or secs < s["chunk"] * 1.5:
+            args += ["--keep", str(PARTS / pid)]
             draw(master, a, b, 0, 1, not whole)
+            if had := done.get("kept"):
+                note = f"{had / fps:.0f} of {secs:.0f} seconds were kept from the export that was stopped."
         else:  # part after part; the ones a stopped export left behind are taken as they are
             n = max(2, int(secs / s["chunk"] + 0.5))
             at = [a + i * s["chunk"] for i in range(n)] + [b]
-            keep = PARTS / pid / _key(folder, [*args, round(a, 3), round(b, 3), s["chunk"]])
+            keep = PARTS / pid / engine_keep.key(folder, [*args, round(a, 3), round(b, 3), s["chunk"]])
             keep.mkdir(parents=True, exist_ok=True)
             os.utime(keep)
             had = 0
@@ -867,6 +865,7 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
                         if z > s["mb"] * 1e6:
                             raise studio.Problem(f"This film does not fit into {s['mb']:g} MB. Choose a larger size or a shorter part.")
                         note = " ".join(x for x in (note, f"{w2} x {h2} at {s['kbps']} Kb/s, to stay under {s['mb']:g} MB.") if x)
+                    used = e or ""
                     if s["enc"] not in ("auto", e) and e and not s["mb"]:
                         note = f"{D['encoderNames'][s['enc']]} cannot make this file here; {D['encoderNames'][e]} was used."
                     bad = ""
@@ -886,17 +885,15 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
     if s["cov"] and s["on"] and not out.is_dir() and pr.get("cover") is not None:
         made += _still(out, min(max(0, pr["cover"] - a), max(0, secs - 0.1)), min(w, h))
     shutil.rmtree(tmp, ignore_errors=True)
+    engine_keep.prune(PARTS)
     if s["on"] and s["chunk"] and not seq:
         shutil.rmtree(keep, ignore_errors=True) if secs >= s["chunk"] * 1.5 else None
-        for old in PARTS.glob("*/*"):  # what nobody went on with for a week
-            if old.is_dir() and time.time() - old.stat().st_mtime > 7 * 86400:
-                shutil.rmtree(old, ignore_errors=True)
     size = sum(x.stat().st_size for x in out.rglob("*") if x.is_file()) if out.is_dir() else out.stat().st_size
     good = {}
     if look:
         studio._update(pid, pct=99, step="Checking the film")
         good = {"health": health.report(view, out, [a, b], bool(s.get("alpha")), texts())}
-    return {"out": str(out), "files": made, "loud": loud, "size": size, **({"note": note} if note else {}), **good}
+    return {"out": str(out), "files": made, "loud": loud, "size": size, **({"note": note} if note else {}), **({"by": D["encoderNames"][used]} if used else {}), **good}
 
 
 def _still(out: Path, at: float, short: int) -> list:

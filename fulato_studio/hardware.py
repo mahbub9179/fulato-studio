@@ -44,6 +44,12 @@ def gpus() -> list[dict]:
     return out
 
 
+def encoders() -> dict:
+    """The quickest video encoder that really works on this computer, for H.264 and for H.265: NVIDIA, Apple, AMD, Intel, or the processor."""
+    from . import studio_fast
+    return {c: studio_fast.NAMES[studio_fast.KIND[studio_fast.encoder(k)]] for c, k in (("h264", "h264"), ("h265", "hevc"))}
+
+
 def cpu_name() -> str:
     if platform.system() == "Windows":
         n = _run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"])
@@ -62,7 +68,7 @@ def info() -> dict:
     return {"os": f"{platform.system()} {rel}", "cpu": cpu_name(),
             "cores": psutil.cpu_count(logical=False) or 0, "threads": psutil.cpu_count() or 0,
             "ram_gb": round(vm.total / GB, 1), "ram_free_gb": round(vm.available / GB, 1),
-            "disk_free_gb": round(disk.free / GB, 1), "gpus": g,
+            "disk_free_gb": round(disk.free / GB, 1), "gpus": g, "encoders": encoders() if shutil.which("ffmpeg") else {},
             "acceleration": "CUDA" if any(x["cuda"] for x in g) else "CPU"}
 
 

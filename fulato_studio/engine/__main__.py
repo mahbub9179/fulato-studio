@@ -2,6 +2,7 @@
 Runs as a program of its own, so that an export can be stopped, or fail, without taking the studio with it."""
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import threading
@@ -27,11 +28,14 @@ def main() -> int:
     p.add_argument("--no-sound", action="store_true")
     p.add_argument("--tabs", type=int, default=0)
     p.add_argument("--no-gpu", action="store_true")
+    p.add_argument("--encoders", default="", help="only these kinds of encoder, such as nvenc,qsv,cpu; without it every one that works")
+    p.add_argument("--keep", type=Path, help="a folder for the finished parts of a long film: a render that was stopped goes on where it was")
     a = p.parse_args()
     from .. import sandbox, studio_mix
     sandbox.all_end_with_me()
     from .loud import finish
-    from .render import Job
+    from . import keep
+    from .render import EncoderStopped, Job
 
     def tell(code: str, pct: float) -> None:
         print("@progress " + json.dumps({"code": code, "pct": round(pct, 1)}), flush=True)
@@ -41,8 +45,12 @@ def main() -> int:
     seq = a.format == "png"
     pic = a.out if seq else a.out.with_name(a.out.stem + ".picture" + a.out.suffix)
     snd = a.out / "audio.wav" if seq else a.out.with_name(a.out.stem + ".sound" + {"mov": ".wav", "webm": ".webm"}.get(a.format, ".m4a"))
+    mark = keep.key(a.folder) if a.keep else ""
+
+    def new(soft: bool) -> Job:
+        return Job(a.folder, pic, a.fps, a.start, a.end, a.scale, a.format, a.alpha, a.quality, a.profile, a.tabs, not a.no_gpu, tell, a.codec, a.rate, a.keep, mark, soft, [x for x in a.encoders.split(",") if x])
     try:
-        job = Job(a.folder, pic, a.fps, a.start, a.end, a.scale, a.format, a.alpha, a.quality, a.profile, a.tabs, not a.no_gpu, tell, a.codec, a.rate)
+        job = new(False)
     except (RuntimeError, OSError, ValueError) as e:
         print(e, flush=True)
         return 1
@@ -64,7 +72,14 @@ def main() -> int:
         th = threading.Thread(target=mix, daemon=True)
         th.start()
     try:
-        did = job.run()
+        try:
+            did = job.run()
+        except EncoderStopped as e:
+            if job.using.startswith("lib"):
+                raise
+            print(f"{job.using} stopped, so the processor makes this film. {e}", flush=True)
+            job = new(True)
+            did = job.run()
         if th:
             tell("process_audio", 97)
             th.join()
@@ -79,6 +94,8 @@ def main() -> int:
                     raise RuntimeError("Picture and sound could not be put together. " + r.stderr.strip()[-200:])
             else:
                 pic.replace(a.out)
+        if home := getattr(job, "home", None):  # the film is finished: its parts are not needed any more
+            shutil.rmtree(home, ignore_errors=True)
         print("@done " + json.dumps(did), flush=True)
         for e in dict.fromkeys(getattr(job, "errors_of", [])):
             print("page: " + e, flush=True)

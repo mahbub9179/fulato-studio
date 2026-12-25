@@ -37,6 +37,7 @@ export function ExportCard({ c }: { c: ExportCardValues }) {
                   {ex.batch && ex.batch.of > 1 ? <div className="text-[11px] text-slate-400 space-y-0.5 mt-0.5">{[...ex.batch.files, ex.output || ''].map((f) => (
                     <div key={f} className="truncate" title={f}>{f.split(/[\\/]/).pop()}</div>))}</div>
                     : <div className="text-[11px] text-slate-400 truncate" title={ex.output}>{(ex.output || '').split(/[\\/]/).pop()}{ex.cover ? " + cover picture" : ""}</div>}
+                  {ex.enc && <div className="text-[11px] text-slate-500 mt-1">{`Video encoder: ${ex.enc}.`}{ex.kept ? ` ${ex.kept} seconds were kept from the export that was stopped.` : ''}</div>}
                   {busiest(ex.peak) && <div className="text-[11px] text-slate-500 mt-1">{busiest(ex.peak)}</div>}
                   {ex.health && <HealthBox x={ex.health} go={(t) => { setPlaying(false); seek(t) }} />}
                 </div>

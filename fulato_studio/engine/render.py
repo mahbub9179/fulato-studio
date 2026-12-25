@@ -205,10 +205,17 @@ class Layer:
             q[...] = t
 
 
+SAFE = 30  # seconds: a long film is written in parts of this length, so that an export that was stopped goes on where it was
+
+
+class EncoderStopped(RuntimeError):
+    """The graphics card gave up. The processor can still make the film."""
+
+
 class Job:
-    def __init__(self, folder: Path, out: Path, fps: float = 30, a: float = 0, b: float | None = None, scale: float = 1, fmt: str = "mp4", alpha: bool = False, quality: str = "looks", profile: str = "", tabs: int = 0, gpu: bool = True, tell=None, codec: str = "h264", bits: str = ""):
+    def __init__(self, folder: Path, out: Path, fps: float = 30, a: float = 0, b: float | None = None, scale: float = 1, fmt: str = "mp4", alpha: bool = False, quality: str = "looks", profile: str = "", tabs: int = 0, gpu: bool = True, tell=None, codec: str = "h264", bits: str = "", keep: Path | None = None, mark: str = "", soft: bool = False, only: tuple = ()):
         self.folder, self.out, self.fps, self.scale, self.fmt, self.alpha, self.quality, self.profile, self.gpu = Path(folder).resolve(), Path(out), rate(fps), scale, fmt, alpha, quality, profile, gpu
-        self.codec, self.bits = codec, bits
+        self.codec, self.bits, self.keep, self.mark, self.soft, self.only, self.kept, self.using = codec, bits, keep, mark, soft, tuple(only), 0, ""
         self.tell, self.halt, self.procs, self.lock, self.said, self.errors = tell or (lambda *_: None), threading.Event(), set(), threading.Lock(), {}, []
         page = (self.folder / "index.html").read_text(encoding="utf-8")
         f = self.folder / "film.json"
@@ -437,8 +444,10 @@ class Job:
         if self.film and any(c["drawn"] for c in self.film["clips"]):
             self.server = serve(self)
             self.bake()
+        safe, first = self.parts_kept()
+        self.kept = first
         parts = []  # [kind, recipe, first, last]
-        for n in range(self.count):
+        for n in range(first, self.count):
             r = self.recipe(n)
             k = r[0]
             if parts and parts[-1][1] == r and (k == "base" or n - parts[-1][2] < self.chunk):
@@ -459,7 +468,7 @@ class Job:
         frames: dict = {}
         layers: dict = {}
         room = threading.Condition()
-        self.at = 0
+        self.at = first
         ahead = max(24, min(240, int(1.2e9 / self.pix.size)))  # frames that may wait in memory
 
         def putter(where):
@@ -542,10 +551,10 @@ class Job:
                 t.start()
             if pics:
                 pics.mkdir(parents=True, exist_ok=True)
-            else:
-                enc = self.encoder()
-            said = 0.0
-            for n in range(self.count):
+            said, closing = 0.0, None
+            for n in range(first, self.count):
+                if not pics and not enc:
+                    enc = self.encoder(safe[n] if safe else self.out)
                 top = self.recipe(n)[0] == "base" and self.tops(n)
                 with room:
                     while (n not in frames or (top and n not in layers)) and not self.halt.is_set():
@@ -564,22 +573,31 @@ class Job:
                             f = f.copy()
                         lay.over(self.pix.planes(f))
                     enc.stdin.write(f)
+                if safe and n + 1 in safe:  # this part is complete: it is closed beside the work, and only then gets its name
+                    if closing:
+                        closing.join()
+                    closing = threading.Thread(target=self.close_part, args=(enc, safe[self.first_of(safe, n)], fail), daemon=True)
+                    closing.start()
+                    enc = None
                 if time.time() - said > 0.4:
                     said = time.time()
                     self.tell("capture", 95 * (n + 1) / self.count)
             if self.halt.is_set():
                 raise self.errors[0] if self.errors else Stopped()
-            if enc:
+            if enc or safe:
                 self.tell("encode", 96)
-                enc.stdin.close()
-                if enc.wait(600):
-                    raise RuntimeError("The video could not be encoded. " + self._why())
-                with self.lock:
-                    self.procs.discard(enc)
+            if closing:
+                closing.join()
+            if enc:
+                self.close(enc)
+            if self.errors:
+                raise self.errors[0]
+            if safe:
+                self.join(list(safe.values()))
         except Stopped:
             raise self.errors[0] if self.errors else Stopped() from None
         except OSError as e:
-            raise self.errors[0] if self.errors else RuntimeError(f"The encoder stopped. {self._why() or e}") from None
+            raise self.errors[0] if self.errors else EncoderStopped(f"The encoder stopped. {self._why() or e}") from None
         finally:
             self.halt.set()
             with room:
@@ -591,7 +609,7 @@ class Job:
             if self.server:
                 self.server.shutdown()
                 self.server.server_close()
-        return {"frames": self.count, "seconds": round(time.time() - t0, 2), "base": sum(b - a for k, _, a, b in parts if k == "base"), "page": sum(b - a for k, _, a, b in parts if k == "page"), "top": sum(b - a for _, _, a, b in over), "tables": sum(1 for c in (self.film or {}).get("clips", []) if c.get("table")), "drawn": self.took["drawn"]}
+        return {"frames": self.count, "kept": self.kept, "encoder": self.using, "seconds": round(time.time() - t0, 2), "base": sum(b - a for k, _, a, b in parts if k == "base"), "page": sum(b - a for k, _, a, b in parts if k == "page"), "top": sum(b - a for _, _, a, b in over), "tables": sum(1 for c in (self.film or {}).get("clips", []) if c.get("table")), "drawn": self.took["drawn"]}
 
     def _why(self) -> str:
         try:
@@ -599,8 +617,58 @@ class Job:
         except (AttributeError, OSError):
             return ""
 
-    def encoder(self) -> subprocess.Popen:
-        from .. import studio_fast
+    # ── a long film in parts ──
+    def card(self) -> str:
+        """The encoder for the finished file: a key of studio_fast.H264, or the only one there is for this kind of file."""
+        if self.fmt in ("mov", "webm", "png"):
+            return {"mov": "prores_ks", "webm": "libvpx-vp9"}.get(self.fmt, "")
+        return studio_fast.encoder(self.codec, self.W, self.H, self.only) if self.gpu and not self.soft else "libx264"
+
+    def parts_kept(self) -> tuple[dict, int]:
+        """{first frame: file} of the parts, and the first frame that is not there yet. Nothing for a short film."""
+        from . import keep
+        size = round(float(SAFE * self.fps))
+        if not self.keep or self.fmt == "png" or self.count < size * 2.5 or not keep.room(self.keep):
+            return {}, 0
+        self.home = keep.home(self.keep, [self.mark, str(self.fps), self.a, self.b, self.W, self.H, self.fmt, self.alpha, self.quality, self.profile, self.codec, self.bits, self.card()])
+        starts = list(range(0, self.count, size))
+        if self.count - starts[-1] < size // 2:
+            starts.pop()
+        safe = {n: self.home / f"{i:05}{self.out.suffix}" for i, n in enumerate(starts)}
+        return safe, next((n for n, f in safe.items() if not f.is_file()), self.count)
+
+    def first_of(self, safe: dict, n: int) -> int:
+        return max(x for x in safe if x <= n)
+
+    def close(self, enc: subprocess.Popen) -> None:
+        enc.stdin.close()
+        if enc.wait(600):
+            raise EncoderStopped("The video could not be encoded. " + self._why())
+        with self.lock:
+            self.procs.discard(enc)
+
+    def close_part(self, enc: subprocess.Popen, f: Path, fail) -> None:
+        try:
+            self.close(enc)
+            f.with_name("new-" + f.name).replace(f)
+        except BaseException as e:
+            fail(e)
+
+    def join(self, files: list) -> None:
+        last = files[-1]
+        if not last.is_file():
+            last.with_name("new-" + last.name).replace(last)
+        lst = self.home / "all.txt"
+        lst.write_text("".join(f"file '{f.name}'\n" for f in files), encoding="utf-8")
+        p = self.start(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-map", "0:v:0", "-c", "copy", *(["-tag:v", "hvc1"] if self.codec == "hevc" and self.fmt == "mp4" else []),
+                        *(["-movflags", "+faststart"] if self.fmt != "webm" else []), str(self.out)], stderr=subprocess.PIPE)
+        said = p.communicate()[1]
+        if p.returncode:
+            raise RuntimeError("The parts of the film could not be put together. " + said.decode("utf-8", "ignore").strip()[-200:])
+        with self.lock:
+            self.procs.discard(p)
+
+    def encoder(self, out: Path) -> subprocess.Popen:
         self.log = self.folder / "encoder.log"
         head = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", self.pix.name, "-s", f"{self.W}x{self.H}", "-framerate", str(self.fps)]
         if not self.pix.packed:
@@ -617,17 +685,18 @@ class Job:
             if self.pix.packed:
                 c = ["-vf", "scale=out_color_matrix=bt709:out_range=tv", *c]
         else:
-            name = studio_fast.encoder() if self.gpu else "libx264"
+            name = self.card()
             pre, tail, q = studio_fast.H264[name]
             head[1:1] = pre
             how = q({"draft": 28, "looks": 19, "delivery": 16}[self.quality] + (3 if self.codec == "hevc" else 0), self.quality == "draft")
             if self.bits:
                 how = [*(how[:2] if name in ("h264_nvenc", "libx264") else []), "-b:v", self.bits, "-maxrate", self.bits, "-bufsize", self.bits]
             if self.codec == "hevc":
-                name = name.replace("libx264", "libx265").replace("h264_", "hevc_")
+                name = studio_fast.real(name, "hevc")
                 tags += ["-tag:v", "hvc1"]
             c = [*(["-vf", tail.lstrip(",")] if tail else []), "-c:v", name, *how, "-g", str(max(1, round(self.fps * 2))), *([] if tail else ["-pix_fmt", "yuv420p"]), *tags, "-movflags", "+faststart"]
-        return self.start([*head, *c, str(self.out)], stdin=subprocess.PIPE, stderr=self.log.open("w", encoding="utf-8"))
+        self.using = c[c.index("-c:v") + 1]
+        return self.start([*head, *c, str(out if out == self.out else out.with_name("new-" + out.name))], stdin=subprocess.PIPE, stderr=self.log.open("w", encoding="utf-8"))
 
 
 class Tab:

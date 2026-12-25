@@ -207,7 +207,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         log = (folder / "render.log").open("w", encoding="utf-8", errors="ignore")
         proc = subprocess.Popen(studio.engine_cmd("render", folder, "-o", target, "--fps", o["fps"], "--quality", "draft" if o["fmt"] in ("audio", "gif") else q, "--scale", _scale(o, view["w"], view["h"]),
                                            *(["--loud", pr["master"]["lufs"]] if (pr.get("master") or {}).get("lufs") is not None else []), *(["--alpha"] if x.get("alpha") else []), *(["--format", "webm"] if o["fmt"] == "webm" else []), *(["--codec", "hevc"] if o["fmt"] == "hevc" else []), *(["--rate", o["rate"]] if o["rate"] else []), *more,
-                                           *(["--start", rng[0], "--end", rng[1]] if rng else [])),
+                                           *(["--start", rng[0], "--end", rng[1]] if rng else []), "--keep", studio.DATA / "chunks" / pid, "--encoders", _cards(uid)),
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                 errors="ignore", env=studio.engine_env(), creationflags=studio.NO_WINDOW)
         studio._renders[pid] = proc
@@ -305,6 +305,16 @@ def export_jobs(pid: str, uid: str, admin: bool, jobs) -> dict:
             raise
 
 
+ENC = {"nvenc": "NVIDIA NVENC", "amf": "AMD AMF", "qsv": "Intel QuickSync", "videotoolbox": "Apple VideoToolbox", "vaapi": "VAAPI"}
+
+
+def _cards(uid: str) -> str:
+    """The kinds of encoder that Preferences allows."""
+    from . import studio_render, studio_set
+    k = list(studio_render.D["encoderNames"])[1:]
+    return ",".join(studio_set.allowed(uid, {"h264": k})["h264"])
+
+
 def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None = None, o: dict | None = None, w: int = 0, h: int = 0, view: dict | None = None, folder: Path | None = None, rng: list | None = None) -> None:
     from . import health
     last, step, loud = 0.0, "Starting", {}
@@ -314,6 +324,12 @@ def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None 
              "start_browsers": "Starting", "capture": "Drawing frames", "encode": "Encoding", "assemble": "Finishing"}
     for line in proc.stdout:
         log.write(line)
+        if line.startswith("@done"):  # which encoder made it, and how much was there from an export that was stopped
+            try:
+                j = json.loads(line.split(" ", 1)[1])
+                _update(pid, enc=ENC.get(j.get("encoder", "").split("_")[-1], "Processor"), **({"kept": round(j["kept"] / o["fps"])} if j.get("kept") and o else {}))
+            except (ValueError, KeyError):
+                pass
         if line.startswith("@sound"):
             try:
                 loud = json.loads(line.split(" ", 1)[1])

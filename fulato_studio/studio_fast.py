@@ -4,6 +4,7 @@ Every way is tried in turn, from the graphics card down to the processor alone, 
 from __future__ import annotations
 
 import os
+import platform
 import subprocess
 import sys
 import threading
@@ -15,33 +16,45 @@ _found: dict = {}
 VAAPI = "/dev/dri/renderD128"
 # name: (arguments before the input, end of the filter chain, how a quality 0 (best) to 51 is given)
 H264 = {"h264_nvenc": ([], "", lambda q, fast: ["-preset", "p1" if fast else "p5", "-rc", "vbr", "-cq", str(q), "-b:v", "0"]),
-        "h264_videotoolbox": ([], "", lambda q, fast: ["-q:v", str(max(20, 100 - q * 2)), "-allow_sw", "0"]),
+        "h264_videotoolbox": ([], "", lambda q, fast: ["-q:v", str(max(20, 100 - q * 2)), "-allow_sw", "0"] if platform.machine() == "arm64" else ["-b:v", f"{round(18000 * 2 ** ((19 - q) / 6))}k", "-allow_sw", "0"]),  # Macs with an Intel chip know no quality, only a rate
+        "h264_amf": ([], ",format=nv12", lambda q, fast: ["-quality", "speed" if fast else "balanced", "-rc", "cqp", "-qp_i", str(q), "-qp_p", str(min(51, q + 2))]),
+        "h264_qsv": ([], ",format=nv12", lambda q, fast: ["-preset", "veryfast" if fast else "medium", "-global_quality", str(max(1, q))]),
         "h264_vaapi": (["-vaapi_device", VAAPI], ",format=nv12,hwupload", lambda q, fast: ["-qp", str(q)]),
         "libx264": ([], "", lambda q, fast: ["-preset", "veryfast" if fast else "medium", "-crf", str(q)])}
+KIND = {"h264_nvenc": "nvenc", "h264_videotoolbox": "vt", "h264_amf": "amf", "h264_qsv": "qsv", "h264_vaapi": "vaapi", "libx264": "cpu"}  # as in deliver.json
+NAMES = {"nvenc": "NVIDIA NVENC", "amf": "AMD AMF", "qsv": "Intel QuickSync", "vt": "Apple VideoToolbox", "vaapi": "VAAPI", "cpu": "Processor"}
 
 
 def run(args: list, timeout: float = 4 * 3600) -> bool:
     return subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", *map(str, args)], capture_output=True, creationflags=NO_WINDOW, timeout=timeout).returncode == 0
 
 
-def works(name: str) -> bool:
-    """A real test encode of a few pictures: a name in FFmpeg's list says nothing about this computer."""
+def real(name: str, codec: str = "h264") -> str:
+    """The FFmpeg name of the same encoder for H.265."""
+    return name if codec == "h264" else name.replace("libx264", "libx265").replace("h264_", "hevc_")
+
+
+def works(name: str, codec: str = "h264", w: int = 640, h: int = 360) -> bool:
+    """A real test encode of a few pictures: a name in FFmpeg's list says nothing about this computer, and a card that makes HD may refuse
+    a very small or a very large picture."""
     if name == "libx264":
         return True
     pre, tail, q = H264[name]
     try:
-        return run([*pre, "-f", "lavfi", "-i", "color=c=gray:s=640x360:r=30:d=0.2", "-vf", "format=yuv420p" + tail, "-c:v", name, *q(24, True), "-f", "null", "-"], 30)
+        return run([*pre, "-f", "lavfi", "-i", f"color=c=gray:s={w}x{h}:r=30:d=0.2", "-vf", "format=yuv420p" + tail, "-c:v", real(name, codec), *q(24, True), "-f", "null", "-"], 30)
     except (OSError, subprocess.TimeoutExpired):
         return False
 
 
-def encoder() -> str:
-    """The quickest H.264 encoder that works here, found once."""
+def encoder(codec: str = "h264", w: int = 640, h: int = 360, only: tuple = ()) -> str:
+    """The quickest encoder that really works here for pictures of this size, found once: a key of H264. The processor is always the last one.
+    `only`: the kinds the person allows (KIND)."""
+    key = (codec, w, h, tuple(only))
     with _lock:
-        if "h264" not in _found:
-            order = [k for k in H264 if (k != "h264_videotoolbox" or sys.platform == "darwin") and (k != "h264_vaapi" or os.path.exists(VAAPI))]
-            _found["h264"] = next(k for k in order if works(k))
-        return _found["h264"]
+        if key not in _found:
+            here = {"h264_videotoolbox": sys.platform == "darwin", "h264_amf": sys.platform != "darwin", "h264_qsv": sys.platform != "darwin", "h264_vaapi": os.path.exists(VAAPI) and (not only or set(only) - {"cpu"})}
+            _found[key] = next(k for k in H264 if k == "libx264" or here.get(k, True) and (not only or k == "h264_vaapi" or KIND[k] in only) and works(k, codec, w, h))
+        return _found[key]
 
 
 def cuda() -> bool:
