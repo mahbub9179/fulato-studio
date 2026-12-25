@@ -1,0 +1,36 @@
+name: Many short films
+
+# For a short time only: finds out why a page sometimes gives no picture on Linux.
+on:
+  push:
+    branches: [systems]
+
+permissions:
+  contents: read
+
+jobs:
+  films:
+    strategy:
+      fail-fast: false
+      matrix:
+        way: ["1 1", "2 1", "2 3", "4 3"]
+    name: Workers and share ${{ matrix.way }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q git curl ffmpeg libportaudio2
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: ./install.sh --plan; .github/setup.sh
+      - run: ./.venv/bin/python tools/stress.py ${{ matrix.way }} 200 > out.txt 2>&1 || true
+      - run: |
+          cat out.txt
+          echo "::notice title=${{ matrix.way }}::$(tail -25 out.txt | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
