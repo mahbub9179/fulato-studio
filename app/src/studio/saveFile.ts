@@ -1,0 +1,2 @@
+/** Gives a text or a file to the browser to be saved. */
+export const save = (text: string | Blob, name: string) => { const u = URL.createObjectURL(typeof text === 'string' ? new Blob([text], { type: 'text/plain;charset=utf-8' }) : text), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000) }

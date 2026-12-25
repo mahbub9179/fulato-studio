@@ -3,7 +3,8 @@ import { AudioLines, Check, CircleAlert, Clapperboard, Download, FileUp, Film, F
 import { api, isStandaloneConn, post, toast, useStore } from '../api'
 import { clipLen, starts, uid } from '../Editor'
 import { Seg, Section } from '../ui'
-import { applyCut, diff, readCut, save, toEdl, toFcpxml, toOtio, type Diff } from './interchange'
+import { applyCut, diff, readCut, toEdl, toFcpxml, toOtio, type Diff } from './interchange'
+import { save } from './saveFile'
 import { Parts } from './Pages'
 import type { Host } from './host'
 

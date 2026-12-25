@@ -3,15 +3,16 @@ import './menu.css'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { api, desktop, isNative, post, toast } from '../../api'
-import { TF0, aspectOf, clipLen, cutAt, newFit, rowFlags, sendFile, setRowFlags, starts, tc, total, uid } from '../../Editor'
+import { TF0, TRANS, aspectOf, clipLen, cutAt, newFit, rowFlags, sendFile, setRowFlags, starts, tc, total, uid } from '../../Editor'
 import type { Clip, Media, Mode, Project, Sel } from '../host'
-import { applyCut, readCut, save, saveCut } from '../interchange'
+import { save } from '../saveFile'
 import { newBin, getLib, setLib, loadLib } from '../lib'
 import { getView, setView } from '../view'
 import { emit, on, useBus } from './bus'
 import { copied, isMine } from '../kit/mark'
 import { useFloats } from '../kit/store'
-import Dialogs, { transitionNames, type Ask } from './Dialogs'
+import type { Ask } from './Dialogs'
+import { later } from '../../later'
 import { DRAW, cacheInfo, clearFrames } from './frames'
 import { startMidi, startPads } from './midi'
 import { tr, useLang } from './i18n'
@@ -30,6 +31,7 @@ import { own, start as recStart, stop as recStop, useMacro, type Macro } from '.
 import { float, unfloat, useKept } from '../kit/store'
 import { touchZoom } from '../kit/touch'
 import Trainer, { ColorVision } from '../kit/Trainer'
+const Dialogs = later<{ d: Ask; E: any; close: () => void }>(() => import('./Dialogs')), transitionNames = () => TRANS.filter(([k]) => k !== 'none')
 const kitPal = () => import('../kit/Palette'), MacroBar = lazy(async () => ({ default: (await kitPal()).MacroBar })), PhonePush = lazy(async () => ({ default: (await import('../kit/Phone')).PhonePush }))
 const Floats = lazy(() => import('../kit/Floats')), EvenNote = lazy(async () => ({ default: (await import('../kit/Fix')).EvenNote })), AutoEar = lazy(async () => ({ default: (await import('../kit/Auto')).AutoEar }))
 
@@ -99,7 +101,7 @@ export default function MenuHost({ c }: { c: any }) {
     for (const [i, f] of files.entries()) { c.setBusy(files.length > 1 ? `Importing ${i + 1} of ${files.length}: ${f.name}` : `Importing ${f.name}`); try { const { id, ...m } = (await sendFile(f, f.name)).media; c.setMedia((x: any) => ({ ...x, [id]: m })) } catch (e) { err(e) } }
     c.setBusy(''); if (files.length) toast(files.length > 1 ? `${files.length} files are in the Media Pool` : `"${files[0].name}" is in the Media Pool`)
   }
-  const importCut = async (accept: string) => { const [f] = await pickFile(accept); if (!f) return; try { const r = readCut(await f.text(), f.name, fps, c.media, c.p); if (!r.found.size) return toast(`None of the ${r.evs.length} clips were found. Add their files to the media first: ${r.missing.slice(0, 3).join(', ')}`, false); c.commit(applyCut(cur(), r, c.media)); toast(r.missing.length ? `Timeline opened. Not found: ${r.missing.slice(0, 4).join(', ')}` : `Timeline opened: ${r.evs.length} clips. Undo brings the old one back.`) } catch (e) { err(e) } }
+  const importCut = async (accept: string) => { const [f] = await pickFile(accept); if (!f) return; try { const { applyCut, readCut } = await import('../interchange'), r = readCut(await f.text(), f.name, fps, c.media, c.p); if (!r.found.size) return toast(`None of the ${r.evs.length} clips were found. Add their files to the media first: ${r.missing.slice(0, 3).join(', ')}`, false); c.commit(applyCut(cur(), r, c.media)); toast(r.missing.length ? `Timeline opened. Not found: ${r.missing.slice(0, 4).join(', ')}` : `Timeline opened: ${r.evs.length} clips. Undo brings the old one back.`) } catch (e) { err(e) } }
   const importSubs = async () => { const [f] = await pickFile('.srt,.vtt,.scc'); if (!f) return; const raw = await f.text(), l = /^\ufeff?Scenarist_SCC/i.test(raw) || /\.scc$/i.test(f.name) ? readScc(raw) : readSubs(raw); if (!l.length) return toast('No subtitles were found in this file.', false); const q = cur(); c.commit({ ...q, texts: [...q.texts.filter((x) => !x.cap), ...l.map((x) => ({ id: uid(), ...x, ...subStyle(st) }) as any)] }); toast(`${l.length} subtitles added`) }
   const importProject = async () => {
     const [f] = await pickFile('.fulato,.json'); if (!f) return
@@ -111,7 +113,7 @@ export default function MenuHost({ c }: { c: any }) {
   }
   const exportCut = (k: string) => {
     const n = fileName(p.name)
-    if (k === 'edl' || k === 'fcpxml' || k === 'otio') void saveCut(k === 'fcpxml' ? 'xml' : k, p, c.media)
+    if (k === 'edl' || k === 'fcpxml' || k === 'otio') void import('../interchange').then((x) => x.saveCut(k === 'fcpxml' ? 'xml' : k, p, c.media))
     else if (k === 'project') { const q = c.whole(cur()); save(JSON.stringify({ fulato: 1, project: { ...q, export: {}, rq: undefined, owner: undefined } }), n + '.fulato') }
     else { const f = (t: number) => { const z = Math.round(t * 1000), q = (v: number, d = 2) => String(v).padStart(d, '0'); return `${q(Math.floor(z / 3600000))}:${q(Math.floor(z / 60000) % 60)}:${q(Math.floor(z / 1000) % 60)},${q(z % 1000, 3)}` }; save(p.texts.filter((x) => x.cap).sort((a, b) => a.start - b.start).map((x, i) => `${i + 1}\n${f(x.start)} --> ${f(x.start + x.dur)}\n${x.text}\n`).join('\n'), n + '.srt') }
     toast('Saved in your Downloads folder')

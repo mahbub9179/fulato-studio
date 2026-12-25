@@ -1,7 +1,7 @@
 import { type Mode, type Project, type Media, type Sel, type Flags, tc, FPS } from './model'
 import type { Vw } from '../studio/menu/menus'
 import type { Peek } from './library'
-import type { AiState } from './SmartTools'
+import type { AiState } from './capstyles'
 import {
   Columns2, Grid3x3, Scan as ScanIcon, Blend, Activity, SkipBack, StepBack, Pause, Play, StepForward, SkipForward, Undo2, Redo2, Repeat, Camera, Loader2,
   Maximize,

@@ -23,4 +23,10 @@ function App() {
     {toast && <div className={`ca-toast ${toast.ok ? '' : 'is-bad'}`} role="status">{toast.text}</div>}
   </>
 }
+// After an update an open page still asks for the old parts: load the new page, once.
+window.addEventListener('vite:preloadError', (e) => {
+  const last = Number(sessionStorage.getItem('fulato.fresh') || 0)
+  if (Date.now() - last < 60000) return
+  e.preventDefault(); sessionStorage.setItem('fulato.fresh', String(Date.now())); location.reload()
+})
 createRoot(document.getElementById('root')!).render(<MotionConfig reducedMotion="user"><App /></MotionConfig>)

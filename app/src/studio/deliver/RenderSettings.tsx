@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { askName } from '../menu/ask'
-import { Warn } from '../prod/Check'
+import { Warn } from '../prod/look'
 import { AudioLines, ChevronDown, Download, Film, Globe, Music2, Paperclip, Play, RotateCcw, Save, SlidersHorizontal, Smartphone, X } from 'lucide-react'
 import { MARK_COLORS } from '../../Editor'
 import { api, toast } from '../../api'

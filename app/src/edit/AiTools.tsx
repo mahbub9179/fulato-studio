@@ -13,6 +13,7 @@ import { starts } from './times'
 import { type Peek, useFav, CatPanel } from './library'
 import { mb } from './packs'
 import { SmartTools } from './SmartTools'
+import { PC_AI, Switch, takeWant } from './aiopen'
 import { isCut } from './effects'
 import { MediaBin } from './MediaBin'
 
@@ -203,18 +204,13 @@ const AI_TOOLS: [string, string, string, React.ReactNode, string][] = [
   ['mblur', 'Motion blur', 'Smooth blur on movement', <Wind size={20} key="k" />, 'video'],
   ['retouch', 'Face & body', 'Smooth skin, slim face or body', <ScanFace size={20} key="l" />, 'video'],
 ]
-/** AI tools whose models are too big for a phone. */
-export const PC_AI = ['remove', 'expand', 'video', 'upscale', 'separate']
 /** Said on a phone in place of a tool that only a PC can run. */
 const NeedsPc = ({ what }: { what: string }) => <div className="rounded-lg border border-[var(--nle-line)] bg-[var(--nle-card)] p-3 text-[12px] text-[var(--nle-t2)] leading-snug">{what} needs Fulato Studio on a PC: it uses an AI model or files that are too big for a phone. Connect your PC in Settings to use it.</div>
-/** A tool asked for from elsewhere (the clip's Enhance tab): the AI Tools panel opens it. */
-let aiWant = ''
-export const openAiTool = (k: string) => { aiWant = k; window.dispatchEvent(new CustomEvent('nle-ai-open', { detail: k })) }
 /** AI tools as a tile grid by category; a tile opens that tool. */
 export function AiPane(props: LeftProps) {
   const [cat, setCat] = useState('all')
-  const [open, setOpen] = useState(() => { const k = aiWant; aiWant = ''; return k })
-  useEffect(() => { const f = (e: Event) => { aiWant = ''; setCat('all'); setOpen((e as CustomEvent).detail) }; window.addEventListener('nle-ai-open', f); return () => window.removeEventListener('nle-ai-open', f) }, [])
+  const [open, setOpen] = useState(takeWant)
+  useEffect(() => { const f = (e: Event) => { takeWant(); setCat('all'); setOpen((e as CustomEvent).detail) }; window.addEventListener('nle-ai-open', f); return () => window.removeEventListener('nle-ai-open', f) }, [])
   const [fav, star] = useFav('ai')
   const phone = phoneOnly(), TOOLS = AI_TOOLS.filter(([k]) => !phone || !PC_AI.includes(k))
   const shown = TOOLS.filter(([k, , , , c]) => cat === 'all' || (cat === 'fav' ? fav.includes(k) : c === cat))
@@ -350,14 +346,6 @@ export function AutoBg({ c, media, busy, onCut }: { c?: Clip; media: Record<stri
       {on && c?.orig && !phoneOnly() && <Switch on={/\smain cutout\./i.test(m!.name)} disabled={!ready || !!busy} set={(v) => onCut(c, true, v)} label="Only the main person"
         note="Leaves out other people and things, such as a building behind. It goes by the face." />}
       {!ready && st && <ModelCard />}
-    </div>
-  )
-}
-export function Switch({ on, set, label, note, disabled }: { on: boolean; set: (v: boolean) => void; label: string; note?: string; disabled?: boolean }) {
-  return (
-    <div className={`flex items-start gap-3 ${disabled ? 'opacity-50' : ''}`}>
-      <div className="flex-1 min-w-0"><div className="text-[12.5px] text-[var(--nle-t1)]">{label}</div>{note && <div className="text-[11px] text-[var(--nle-t3)] leading-snug mt-0.5">{note}</div>}</div>
-      <button role="switch" aria-checked={on} aria-label={label} disabled={disabled} className="nle-switch shrink-0" onClick={() => set(!on)}><span /></button>
     </div>
   )
 }

@@ -6,13 +6,18 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { api, getSession, isStandaloneConn, mediaUrl, post, toast, useStore, videoUrl, type VideoJob } from './api'
-import Editor, { TemplateArt, type StudioTemplate } from './Editor'
+import { later } from './later'
+import type { StudioTemplate } from './edit/library'
 import { Scan, Wave, Working } from './Working'
 import { loadPrefs, pref } from './studio/menu/prefs'
 import { EDITION } from './edition'
 import { AiBar, onLive } from './studio/together'
 
 type Proj = { id: string; name: string; duration: number; updated: number; created?: number; thumb?: string; clips?: number; w?: number; h?: number; folder?: string; trashed?: number; locked?: boolean }
+// The editor is loaded in a quiet moment after the start page, or at once when a project is opened.
+const editor = () => import('./Editor')
+const Editor = later<React.ComponentProps<typeof import('./Editor').default>>(editor, 'default', <div className="ca-wait" role="status">Opening the project…</div>)
+const TemplateArt = later<{ t: StudioTemplate; h: number }>(() => import('./edit/library'), 'TemplateArt')
 const err = (e: any) => toast(String(e?.message || e), false)
 const secs = (n?: number) => (n ? `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}` : '0:00')
 const STEP = (s: string) => (s.startsWith('[1/3]') ? 1 : s.startsWith('[2/3]') ? 2 : s.startsWith('[3/3]') ? 3 : 0)
@@ -130,6 +135,7 @@ The edited video goes to the Recycle Bin. Your original video is not touched.`))
   const projs = projects.filter((p) => !s || p.name.toLowerCase().includes(s) || (p.folder || '').toLowerCase().includes(s))
   const edits = jobs.filter((j) => !s || (j.name || '').toLowerCase().includes(s) || (j.request || '').toLowerCase().includes(s))
   const nav: [View, string, React.ReactNode][] = [['home', 'Start', <LayoutGrid size={17} key="h" />], ['projects', 'All projects', <Folder size={17} key="p" />], ['ai', 'AI edits', <Wand2 size={17} key="a" />], ['trash', 'Trash', <Trash2 size={17} key="t" />], ['storage', 'Storage', <HardDrive size={17} key="s" />], ...EDITION.pages.map((x) => [x.key, x.label, x.icon] as [View, string, React.ReactNode])]
+  useEffect(() => { const id = setTimeout(() => void editor().catch(() => {}), 1200); return () => clearTimeout(id) }, [])
   const Extra = EDITION.pages.find((x) => x.key === view)?.Page
 
   return (

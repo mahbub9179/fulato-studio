@@ -1,7 +1,7 @@
 import { Code2, ListChecks, Loader2, RefreshCw } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api, post, toast } from '../api'
-import { Field, type Value } from '../Scenes'
+import { Field, type Value } from '../Field'
 import { onLive } from './together'
 
 type Info = { scene: string; name: string; seconds: number; see: boolean; newest: boolean; stale: boolean }

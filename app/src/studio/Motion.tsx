@@ -1,7 +1,7 @@
 import { ArrowLeft, Loader2, Plus, Search, Shapes, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, mediaUrl, post, toast } from '../api'
-import { Field, type Value } from '../Scenes'
+import { Field, type Value } from '../Field'
 
 type Block = { name: string; title: string; about: string; seconds: number; groups: string[]; over: boolean; video: string }
 type Made = { scene: string; seconds: number; size: string; blocks: Record<string, Value[]> }

@@ -10,7 +10,7 @@ import { FontPick } from '../studio/FontPick'
 import { DesignArt, DESIGNS, DESIGN_CATS } from '../textkit/Designed'
 import { onLive } from '../studio/together'
 import { SceneFields, useSceneOf } from '../studio/scenes'
-import { ColorPanel, type CTab } from '../ColorPanel'
+import type { ColorPanel as CP, CTab } from '../ColorPanel'
 import { withLook } from '../studio/looks'
 import { Section, Seg, Slider } from '../ui'
 import { bez, kfAt, type KPt } from '../gfx/graph'
@@ -29,7 +29,10 @@ import { TFX, TFX_CATS, tfxStyle, OwnStyle, motionStyle, useTileClock, WORD_MOVE
 import { TrPic, TRANS_CATS, TRANS_CAT } from './library'
 import { TrackBox } from './Timeline'
 import { isStab } from './effects'
-import { PC_AI, openAiTool, AutoBg, Switch } from './AiTools'
+import { PC_AI, openAiTool, Switch } from './aiopen'
+import { later } from '../later'
+
+const ColorPanel = later<React.ComponentProps<typeof CP>>(() => import('../ColorPanel'), 'ColorPanel'), AutoBg = later<React.ComponentProps<typeof import('./AiTools').AutoBg>>(() => import('./AiTools'), 'AutoBg')
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="grid gap-1.5"><span className="text-[12px] text-[var(--nle-t2)]">{label}</span>{children}</label>

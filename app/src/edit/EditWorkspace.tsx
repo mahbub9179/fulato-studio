@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { TOUCH } from './files'
 import { Timeline, MarkerList } from './Timeline'
-import { beatMarks } from './SmartTools'
+import { beatMarks } from './capstyles'
 import { holdTime } from '../studio/kit/lock'
 import { holdPlace, ToolBox, BoxItem } from './tools'
 import { VuMeter } from './sound'

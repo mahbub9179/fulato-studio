@@ -6,7 +6,7 @@ import { pref } from '../menu/prefs'
 import { Btn, Check, Win } from '../menu/Win'
 import { bytes, codecName, D, fit, fpsOf, frames, fresh, guess, hasCaps, jobsOf, partOf, sizeName, sizeOf, withPreset } from './jobs'
 import { doQueue, queueNow } from './queue'
-import { Warn } from '../prod/Check'
+import { Warn } from '../prod/look'
 import { Mark } from './RenderSettings'
 
 /** Quick Export: one choice, the facts of the file, and go. */

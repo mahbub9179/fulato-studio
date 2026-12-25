@@ -3,6 +3,7 @@ import { post } from '../api'
 import { clipLen, newFit, starts, total, uid } from '../Editor'
 import type { Clip, Media, Project } from './host'
 import { codeSec, drops, tcf } from './tc'
+import { save } from './saveFile'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!)
 const secOf = (c: string, f: number) => { const m = c.match(/(\d+)[:;](\d+)[:;](\d+)[:;.](\d+)/); return m ? codeSec(+m[1], +m[2], +m[3], +m[4], f, c.includes(';')) : 0 }
@@ -110,4 +111,3 @@ export function diff(a: Project, b: Project, media: Record<string, Media>): Diff
   for (const [id, x] of A) if (!B.has(id)) out.push({ k: 'gone', name: x._n, at: x._t, note: '' })
   return out.sort((x, y) => x.at - y.at)
 }
-export const save = (text: string | Blob, name: string) => { const u = URL.createObjectURL(typeof text === 'string' ? new Blob([text], { type: 'text/plain;charset=utf-8' }) : text), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000) }

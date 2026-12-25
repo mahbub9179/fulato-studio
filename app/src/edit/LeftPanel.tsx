@@ -5,10 +5,13 @@ import { creatorTab, CREATOR_TABS, QuickLook, QuickSound } from '../studio/Creat
 import type { LTab } from './model'
 import { LIB_TABS, TextPane } from './library'
 import { StickersPane } from './packs'
-import { SmartTools } from './SmartTools'
+import type { SmartTools as ST } from './SmartTools'
+import { later } from '../later'
 import { Templates, FxPane, EffectsPane, TransitionsPane } from './effects'
 import { MediaBin } from './MediaBin'
-import { type LeftProps, AiPane } from './AiTools'
+import type { LeftProps } from './AiTools'
+
+const SmartTools = later<React.ComponentProps<typeof ST>>(() => import('./SmartTools'), 'SmartTools'), AiPane = later<LeftProps>(() => import('./AiTools'), 'AiPane')
 
 export const RAIL: [LTab, string, React.ReactNode][] = [
   ['media', 'Media', <Film size={19} key="m" />], ['audio', 'Audio', <Music size={19} key="a" />], ['text', 'Text', <Type size={19} key="t" />],

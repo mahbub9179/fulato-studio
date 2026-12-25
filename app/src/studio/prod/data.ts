@@ -1,4 +1,5 @@
 /** What a project knows about its making: story beats, templates, cut stages, notes, roles of the sound tracks. Plain data and plain functions. */
+import { save } from '../saveFile'
 import { useEffect, useRef, useState } from 'react'
 import { api, post, toast } from '../../api'
 import { clipLen, starts, total, uid } from '../../Editor'
@@ -134,7 +135,7 @@ export const csv = (rows: (string | number)[][]) => '\ufeff' + rows.map((r) => r
 export const PROD = '/api/video/studio/prod/'
 export const oops = (e: any) => { const m = String(e?.message || e); toast(/^not found$|404/i.test(m) ? 'This needs the newest Fulato Studio engine. Close Fulato Studio and open it again.' : m, false) }
 export async function pdf(title: string, text: string, name: string) {
-  const r = await post(PROD + 'pdf', { title, text }), b = Uint8Array.from(atob(r.pdf), (c) => c.charCodeAt(0)), { save } = await import('../interchange'); save(new Blob([b], { type: 'application/pdf' }), name)
+  const r = await post(PROD + 'pdf', { title, text }), b = Uint8Array.from(atob(r.pdf), (c) => c.charCodeAt(0)); save(new Blob([b], { type: 'application/pdf' }), name)
 }
 /** A long job on the PC: its progress, its result, and stopping it. */
 export function useJob(done: (r: any, kind: string) => void, base = PROD) {

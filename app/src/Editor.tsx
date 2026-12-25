@@ -5,7 +5,8 @@ import { TopBar } from './edit/TopBar'
 import { ViewerPanel } from './edit/ViewerPanel'
 import { EditWorkspace } from './edit/EditWorkspace'
 import { createPortal } from 'react-dom'
-import SourceView, { type PlaceHow } from './SourceView'
+import type { PlaceHow } from './SourceView'
+import { later } from './later'
 import { usedIn } from './studio/lib'
 import { PageBar, Strip as PageStrip, type StripCtx } from './studio/Strip'
 import { holdTime, isGap, noGaps } from './studio/kit/lock'
@@ -61,7 +62,7 @@ import { actx, toSpeaker, startMeter, Scopes, VuMeter } from './edit/sound'
 import type { Peek } from './edit/library'
 import { Stage } from './edit/stage'
 import { FREE_KEY, sameTrack, freeLen, freeAll, MarkerList, Timeline } from './edit/Timeline'
-import { type AiState, capStyle, snapToBeats, beatMarks } from './edit/SmartTools'
+import { type AiState, capStyle, snapToBeats, beatMarks } from './edit/capstyles'
 import { isCut, isStab, isUp, needClip } from './edit/effects'
 import { MediaBin } from './edit/MediaBin'
 import type { AiOp } from './edit/AiTools'
@@ -71,7 +72,7 @@ import { type ExpOpts, HistoryMenu, ExportMenu } from './edit/ExportMenu'
 import { useMq, MobSheet, newFit, type BoxItem, holdPlace, ToolBox, splitAll } from './edit/tools'
 import './studio/deliver/deliver.css'
 export { newFit, holdPlace } from './edit/tools'
-export { CAP_STYLES, capStyle, DUB_LANGS } from './edit/SmartTools'
+export { CAP_STYLES, capStyle, DUB_LANGS } from './edit/capstyles'
 export { clipOpts, ovlDrawn, ovlOpts, ExportStage, forExport } from './edit/stage'
 export { TemplateArt } from './edit/library'
 export type { StudioTemplate } from './edit/library'
@@ -85,6 +86,7 @@ export type { Look, Trans, Clip, TF, KP, KF, Ovl, Txt, Aud, Voice, Lut, Media, E
 /** What the menus hide on each page (L left, R right, B bottom, T timeline, K its toolbar, V meters), and the page bar. */
 type Hides = Partial<Record<Mode, Partial<Record<'L' | 'R' | 'B' | 'T' | 'K' | 'V' | 'MX' | 'DV', boolean>>>> & { bar?: { on: boolean } }
 const stored = <T,>(k: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? { ...d, ...v } : d } catch { return d } }
+const SourceView = later<React.ComponentProps<typeof import('./SourceView').default>>(() => import('./SourceView'))
 export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media' }: { pid: string; onClose: () => void; onHome?: () => void; onOpen?: (id: string) => void; startTab?: LTab }) {
   const [p, setP] = useState<Project | null>(null)
   const [media, setMedia] = useState<Record<string, Media>>({})

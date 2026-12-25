@@ -14,7 +14,7 @@ import { say, live } from './files'
 import { EFX_CATS, FxArt } from './motion'
 import { type Peek, type LibItem, Library, Pic, PixPic, GradePic, TrPic, FILTER_CATS, FILTER_CAT, TRANS_CATS, TRANS_CAT } from './library'
 import { vignette } from './stage'
-import { type CapStyle, CAP_STYLES, capStyle } from './SmartTools'
+import { type CapStyle, CAP_STYLES, capStyle } from './capstyles'
 
 type Tpl = { name: string; note: string; look: Look; motion: 'none' | 'zoom' | 'pan' | 'slow'; trans: Trans; cap: CapStyle; mine?: boolean }
 const TEMPLATES: Tpl[] = [
