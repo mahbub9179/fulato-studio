@@ -324,7 +324,7 @@ The studio puts no limits on your videos. Free media you download has its own li
 This is a young project. It is made and tested on Windows 11 with an NVIDIA card.
 
 - **Works and is tested:** editing by hand and by AI, captions, text designs, scenes from code, color, sound, export, the `fulato` command and notes from a reviewer in your own network.
-- **Not tried enough yet:** a fresh install of the optional large AI packages (`--ai`: background removal, smooth slow motion, voice and music separation, AI remove, upscaling; the tools themselves are tested with packages that were already here), updates from a real release (tried with a pretend one), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, macOS and Linux.
+- **Not tried enough yet:** a fresh install of the optional large AI packages (`--ai`: background removal, smooth slow motion, voice and music separation, AI remove, upscaling; the tools themselves are tested with packages that were already here), a whole update from one release to the next (finding, checking and copying 1.1.0 from GitHub was tried, its setup only with a pretend release), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, macOS and Linux.
 
 ## Community
 
