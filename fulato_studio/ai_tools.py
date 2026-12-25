@@ -18,7 +18,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ai_edit, ai_more, connect, free_media, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
+from . import ai_edit, ai_more, connect, free_media, libraries, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
 from .accounts import Problem
 
 UID, ADMIN = "owner", True
@@ -46,6 +46,7 @@ Good to know:
 - Position x and y go from 0 to 1 (0.5 is the middle). Vertical video: keep text between y 0.12 and 0.8, away from the edges.
 - Text size is in pixels of the project (1080 wide): titles 80 to 130, captions 60 to 84.
 - Names of effects, filters, transitions and animations come from the options tool. Use few of them, and the same transition throughout.
+- The person's own memes, sounds, music, B-roll and brand files: find_local_media, before the internet.
 - Free music, sounds, pictures and videos: find_free_media, then get_free_media. Tell the person whom to name in the description.
 - While you work, the person's page is locked, so finish what you start: show_to_user or read_notes opens it for them.
 - Real footage is cut, captioned, colored and mixed with edit_project. Everything drawn (motion graphics, explainers, launch films, charts, maps, 3D, kinetic text) is a scene written as code: read scene_guide first. One film can hold both.
@@ -132,6 +133,9 @@ TOOLS = [
     _tool("make_sound", "Make a sound effect", "Makes one sound effect (whoosh, click, impact and hundreds more), free to use, and adds it to Media.", {"name": {"type": "string", "description": "From options kind=sounds"}}, ("name",)),
     _tool("find_free_media", "Search free music, sounds, pictures and videos", "Searches open libraries (Openverse, Wikimedia Commons; Pexels and Pixabay when the person added their free key) for files that may be used and changed in any film. Search in English, with plain words: funny ukulele, crowd laughing, city at night. name_the_maker: true means the film's description has to name the maker; the studio keeps those lines.",
           {"kind": {"type": "string", "enum": list(free_media.KINDS)}, "search": _S, "library": {"type": "string", "enum": list(studio_kit.STOCK)}, "page": {"type": "integer", "minimum": 1}, "count": {"type": "integer", "minimum": 1, "maximum": 40}}, ("kind", "search"), True),
+    _tool("find_local_media", "Search My Libraries", "Searches the folders that the person set up once for all projects (My Libraries: memes, sounds, music, B-roll, brand files). An id it gives works at once wherever a tool takes media, for example add_clip or add_audio: nothing has to be imported. Look here before you search the internet. Without search it gives the newest files and the names of the libraries.",
+          {"search": {"type": "string", "description": "Words of the file name, folder, tags or title. All of them have to fit"}, "kind": {"type": "string", "enum": list(libraries.ASKED)}, "library": {"type": "string", "description": "Name of one library"},
+           "page": {"type": "integer", "minimum": 1}, "count": {"type": "integer", "minimum": 1, "maximum": 60}}, (), True),
     _tool("get_free_media", "Download free media", "Downloads files that find_free_media found and adds them to Media, ready for the timeline.", {"ids": {"type": "array", "items": _S, "minItems": 1, "maxItems": 10}}, ("ids",)),
     _tool("view_project", "Look at the film", "Real frames of the edited film at the given times, with all titles, captions, effects and overlays. Use it to check your work.",
           {"project": _P, "times": {"type": "array", "items": _N, "maxItems": 12, "description": "Seconds on the timeline"}, "count": {"type": "integer", "minimum": 1, "maximum": 12}}, ("project",), True),
@@ -727,7 +731,7 @@ def _export(app, a: dict, who: dict | None = None) -> dict:
 
 
 EXPORTS: set[str] = set()  # the films an AI app is exporting now
-BUSY = {"edit_media": "is working on a file", "find_free_media": "is searching free media", "get_free_media": "is downloading free media", "follow": "is following something", "cut_cameras": "is cutting the cameras", "dub_captions": "is speaking another language", "view_media": "is looking at a file", "transcript": "is listening", "view_project": "is checking the film", "remove_silence": "is finding the pauses", "add_captions": "is writing captions",
+BUSY = {"edit_media": "is working on a file", "find_local_media": "is searching your libraries", "find_free_media": "is searching free media", "get_free_media": "is downloading free media", "follow": "is following something", "cut_cameras": "is cutting the cameras", "dub_captions": "is speaking another language", "view_media": "is looking at a file", "transcript": "is listening", "view_project": "is checking the film", "remove_silence": "is finding the pauses", "add_captions": "is writing captions",
         "keep_subject_in_frame": "is finding the subject", "find_beats": "is finding the beat", "make_voice": "is making a voice", "make_music": "is composing music", "make_sound": "is making a sound",
         "read_notes": "is reading your notes", "check_film": "is checking the film", "export_video": "is exporting", "import_media": "is adding files", "make_scene": "is making a scene", "edit_scene": "is changing a scene", "view_scene": "is looking at a scene",
         "place_scene": "is rendering a scene", "make_versions": "is rendering versions", "capture_website": "is looking at a website", "measure_media": "is measuring a video", "find_blocks": "is choosing a block"}
@@ -790,12 +794,14 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         _here(who, "open folders here")
     if name == "capture_website":
         _here(who, "open websites here")
+    if name == "find_local_media":
+        _here(who, "look into the person's folders")
     if name in quick:
         return [_text(quick[name]()), *_heard(who, name, a)]
     slow = {
         "import_media": lambda: _import(a, who), "view_media": lambda: _view_media(a), "transcript": lambda: _transcript(a), "remove_silence": lambda: _silence(app, who, a),
         "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
-        "find_free_media": lambda: free_media.search(UID, a), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a, who),
+        "find_free_media": lambda: free_media.search(UID, a), "find_local_media": lambda: libraries.find(UID, str(a.get("search") or ""), ai_edit.pick(a["kind"], libraries.ASKED, "kind") if a.get("kind") else "", str(a.get("library") or ""), int(a.get("count") or 20), int(a.get("page") or 1)), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a, who),
         "read_notes": lambda: review.read(_project(a), who["app"], a.get("wait") or 0), "check_film": lambda: _check(a),
         "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),
         "dub_captions": lambda: _deep(app, who, a, f"Dubbed into {a['language']}", ai_more.dub(getattr(app, "assistant", None), _project(a), a)),

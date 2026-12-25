@@ -1973,7 +1973,7 @@ def adapter_run(uid: str, admin: bool, k: str, v: dict) -> dict:
 
 # ── the one door ─────────────────────────────────────────────────────────────
 def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=None) -> dict:
-    from . import studio_live
+    from . import libraries, studio_live
     s = lambda k: str(body.get(k) or "")  # noqa: E731
     n = lambda k, a=0, b=36000, d=0: _num(body.get(k), a, b, d)  # noqa: E731
     ids = [str(x) for x in body.get("ids") or []] if isinstance(body.get("ids"), list) else []
@@ -1985,6 +1985,9 @@ def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=No
         "focus": lambda: focus(s("media"), n("a"), n("b"), int(n("w", 16, 8192, 1080)), int(n("h", 16, 8192, 1920)), uid, admin), "beep": lambda: beep(n("hz", 200, 4000, 1000), uid),
         "mouth": lambda: mouth(s("media"), n("a"), n("b"), uid, admin), "beats": lambda: _own(s("media"), uid, admin) and hits(s("media")),
         "private": lambda: private(s("media"), n("a"), n("b"), body.get("want") or [], uid, admin), "breaths": lambda: breaths(s("media"), uid, admin), "cut": lambda: cut_person(raw()), "sharp": lambda: sharp(s("media"), int(n("n", 1, 24, 8)), uid, admin),
+        "libs": lambda: libraries.state(uid), "libadd": lambda: libraries.add(uid, admin, local, s("dir"), s("name"), body.get("tags")), "libset": lambda: libraries.change(uid, admin, local, s("id"), body.get("name"), body.get("tags")),
+        "libgone": lambda: libraries.remove(uid, admin, local, s("id")), "libfind": lambda: libraries.find(uid, s("q"), s("kind"), s("lib"), int(n("count", 1, 100, 60)), int(n("page", 1, 1000, 1))),
+        "libtake": lambda: {"media": studio_prod._pub((lambda k: {"id": k, **studio.media()[k]})(libraries.take(uid, s("id"))))}, "libtag": lambda: libraries.tag(uid, admin, local, s("id"), body.get("tags")),
         "stock": lambda: stock(uid, s("who"), s("kind"), s("q"), int(n("page", 1, 50, 1))), "stockstate": lambda: stock_state(uid), "stockkey": lambda: stock_key(uid, s("who"), s("key")), "stockadd": lambda: stock_add(uid, s("id")),
         "fonts": lambda: fonts(uid), "fontadd": lambda: font_add(uid, s("name"), raw()), "fontgone": lambda: font_remove(uid, s("id")), "fontnet": lambda: font_google(uid, s("family")),
         "vfr": lambda: vfr(ids, uid, admin), "cfr": lambda: cfr(ids, n("fps", 0, 120), uid, admin), "drift": lambda: drift(s("a"), s("b"), uid, admin), "undrift": lambda: undrift(s("media"), n("ppm", -20000, 20000), uid, admin),

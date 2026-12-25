@@ -148,3 +148,8 @@ html body .fm-win .kt-code-b textarea { width: 100%; height: 100%; min-height: 0
 
 /* on a phone the words of a foot get a line of their own */
 @media (max-width: 767px) { .fm-win > footer { flex-wrap: wrap; } .fm-win > footer > .pr-sum { flex: 1 0 100%; } }
+/* My Libraries */
+.kt-lib { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12.5px; } .kt-lib > b { font-weight: 600; } .kt-lib > small { flex: 1; min-width: 0; color: var(--nle-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kt-lib > input { flex: 1; min-width: 0; } .kt-lib svg { display: inline; } .kt-lib.is-new { display: grid; }
+.kt-q { position: relative; flex: 1; min-width: 0; } .kt-q > svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--nle-t3); pointer-events: none; } html body .kt-find .kt-q input { width: 100%; padding: 0 10px 0 31px; }
+.kt-list.is-lib > div { min-height: 44px; } .kt-list.is-lib .kt-pic { flex: none; width: 56px; height: 34px; border-radius: 5px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .05); color: var(--nle-t3); } .kt-list.is-lib .kt-pic img { width: 100%; height: 100%; object-fit: cover; }
+.kt-list.is-lib > div > b { display: grid; font-weight: 500; } .kt-list.is-lib > div > b > i { font-style: normal; font-weight: 400; font-size: 11.5px; color: var(--nle-t3); overflow: hidden; text-overflow: ellipsis; } .kt-list.is-lib > div > input[type=text] { flex: 1; max-width: none; height: 30px; }

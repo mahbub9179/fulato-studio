@@ -527,6 +527,15 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
         uid, admin = _who(request)
         return await asyncio.to_thread(_sp, lambda: studio_kit.do(what, body, uid, admin, bool(getattr(request.state, "local", False)), asst))
 
+    @app.get("/api/video/studio/kit/lib/{fid}")
+    async def studio_kit_lib(fid: str, request: Request):
+        """A small picture of a file of My Libraries."""
+        from . import libraries
+        b = await asyncio.to_thread(libraries.picture, _who(request)[0], fid)
+        if not b:
+            raise HTTPException(404, "Not found.")
+        return Response(b, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
     @app.get("/api/video/studio/kit/font/{fid}")
     def studio_kit_font(fid: str, request: Request):
         from . import studio_kit

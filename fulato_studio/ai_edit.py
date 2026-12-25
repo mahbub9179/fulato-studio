@@ -137,6 +137,9 @@ def find(pr: dict, iid) -> tuple[str, int]:
 
 def media_id(v) -> str:
     """A media id, or the exact name of a file that is in Media."""
+    if str(v).startswith("local-"):  # found with find_local_media: used where it is
+        from . import libraries
+        return libraries.take("owner", str(v))
     m = studio.media()
     if v in m:
         return v

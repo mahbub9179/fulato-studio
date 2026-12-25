@@ -1,4 +1,4 @@
-# The 42 tools
+# The 43 tools
 
 What an AI app can do in Fulato Studio. You never need to type these names. Ask in your own words, and the AI chooses.
 
@@ -49,6 +49,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 
 | Tool | What it does |
 | --- | --- |
+| `find_local_media` | Searches My Libraries: the folders with memes, sounds, music, B-roll and brand files that you set up once for all projects |
 | `find_free_media` | Searches open libraries for music, sounds, pictures and videos that may be used in any film |
 | `get_free_media` | Downloads what was found, and keeps the license and the maker's name |
 

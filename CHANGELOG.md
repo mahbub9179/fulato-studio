@@ -8,6 +8,16 @@ What each release brings. The studio installs only releases, never single change
 
 - The viewer shows its picture right after opening and on every page. It stayed black when the picture engine loaded slowly, when the window was in the background, and after the graphics card was lost. Without WebGL 2 the picture is painted plain, and the viewer says that the export has the effects.
 - While a film is still loading, the studio shows the picture at the playhead. The playhead of every project stays where it was.
+- **My Libraries:** choose the folders with your memes, sounds, music, B-roll and brand files once, and they are there in every project. Search by name, folder or tag and drag onto the timeline; the files stay where they are.
+
+### For AI apps
+
+- `find_local_media` searches My Libraries. What it finds can be used at once, without importing it. Only folders that the person at the computer added are read.
+
+### Free media
+
+- Downloads from Wikimedia Commons work again. They were refused with "429 Too Many Requests", because the studio did not say who it is.
+- When a library is busy, the studio waits as long as the library asks, tries again, and then looks in the other libraries. An AI app gets similar files from elsewhere when a download fails.
 
 ## 1.1.0
 
