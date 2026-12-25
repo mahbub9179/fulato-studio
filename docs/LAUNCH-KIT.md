@@ -37,7 +37,7 @@ Texts for telling people about Fulato Studio 1.4.0. Change them to your own word
 >
 > How it works: the server is Python, the editor is React. Films are drawn frame by frame in several headless Chrome tabs with a fixed clock, so a frame is the same in the preview, in a part of the film and in the export. FFmpeg decodes and encodes. Scenes can be written in HTML or React and lie on the timeline beside real footage. The AI has 47 tools. It sees real frames and transcripts and has to check its work, for example for text over faces, before it exports.
 >
-> Numbers from my computer (i5-12600K, RTX 3090 Ti): a stress film of 20 minutes with 120 clips, 400 captions and 70 sounds takes under 4 GB of memory from start to end.
+> Numbers from my computer (i5-12600K, RTX 3090 Ti): a stress film of 20 minutes with 120 clips, 400 captions and 70 sounds is exported in full HD in 19 minutes and takes 5.3 GB of memory at most, no more at the end than at the start.
 >
 > What is weak: it is young, and I made it on Windows. macOS and Linux are tried on rented machines, but few people have worked there for long. The installers are not signed. The phone layout is basic. Color and sound in Resolve are ahead.
 >
