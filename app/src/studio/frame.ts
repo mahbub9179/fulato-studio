@@ -78,8 +78,8 @@ export function levels(c: HTMLCanvasElement, at: number[]): number[][] {
   for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { n++; h[0][d[i]]++; h[1][d[i + 1]]++; h[2][d[i + 2]]++ }
   return h.map((x) => at.map((s) => { let a = 0; for (let v = 0; v < 256; v++) { a += x[v]; if (a >= s * n) return v / 255 } return 1 }))
 }
-/** Curves that give one picture the levels of another. */
+/** Curves that give one picture the levels of another. In a large even area (a wall, a sky) many shares have the same level: they get the middle of what they should become, not the darkest of it. */
 export function curvesTo(from: number[][], to: number[][]): Record<'r' | 'g' | 'b', [number, number][]> {
-  const one = (a: number[], b: number[]) => { const l: [number, number][] = [[0, Math.max(0, Math.min(0.25, b[0] - a[0]))]]; a.forEach((x, i) => { const p = l[l.length - 1]; if (x > p[0] + 0.03 && x < 0.97) l.push([+x.toFixed(4), +Math.max(p[1] + 0.004, Math.min(1, b[i])).toFixed(4)]) }); const e = l[l.length - 1]; l.push([1, +Math.max(e[1], Math.min(1, 1 + (b[b.length - 1] - a[a.length - 1]) * 0.5)).toFixed(4)]); return l }
+  const one = (a: number[], b: number[]) => { const l: [number, number][] = [[0, Math.max(0, Math.min(0.25, b[0] - a[0]))]]; for (let i = 0, j = 0; i < a.length; i = j) { while (j < a.length && a[j] <= a[i] + 0.03) j++; const mid = (v: number[]) => v.slice(i, j).reduce((s, x) => s + x, 0) / (j - i), x = mid(a), p = l[l.length - 1]; if (x > p[0] + 0.03 && x < 0.97) l.push([+x.toFixed(4), +Math.max(p[1] + 0.004, Math.min(1, mid(b))).toFixed(4)]) } const e = l[l.length - 1]; l.push([1, +Math.max(e[1], Math.min(1, 1 + (b[b.length - 1] - a[a.length - 1]) * 0.5)).toFixed(4)]); return l }
   return { r: one(from[0], to[0]), g: one(from[1], to[1]), b: one(from[2], to[2]) }
 }

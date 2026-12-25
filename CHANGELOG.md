@@ -28,7 +28,7 @@ What each release brings. The studio installs only releases, never single change
 - **Update from anywhere:** Help > Updates, or `fulato update` in a terminal.
 - **The editor opens faster:** the page loads a third of what it loaded before; the rest comes when it is needed.
 - **Exact frames:** a clip that starts between two frames of its file, and a film that is drawn in parts, show the very same frame everywhere: in the export, in a part of it and in a single picture.
-- **Repaired:** the stair-like corners around big outlined letters, a stopped full HD export that began again from zero, LUTs that were missing on the small pictures of the Color, Cut and Production pages, three star effects, seven transitions that left black corners, the feather and strength of the gradient mask, and the dust effect. Menu entries that could never be used are gone.
+- **Repaired:** the stair-like corners around big outlined letters, a stopped full HD export that began again from zero, LUTs that were missing on the small pictures of the Color, Cut and Production pages, a Shot Match that came out too dark when a shot has a large even area, three star effects, seven transitions that left black corners, the feather and strength of the gradient mask, and the dust effect. Menu entries that could never be used are gone.
 
 ## 1.2.1
 
