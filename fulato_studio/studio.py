@@ -2912,7 +2912,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
             _renders[pid] = _NoProc()
             pr["export"] = info
             _write(_pp(pid), pr)
-            threading.Thread(target=_sound_export, args=(pid, folder, out, x, rng or [0, max(duration(pr), 0.5)], (pr.get("master") or {}).get("lufs")), daemon=True).start()
+            threading.Thread(target=_sound_export, args=(pid, folder, out, x, rng or [0, max(duration(pr), 0.5)], (pr.get("master") or {}).get("lufs"), pr), daemon=True).start()
             _emit(pr, project=pid, export=info)
             return info
         log = (folder / "render.log").open("w", encoding="utf-8", errors="ignore")
@@ -2924,7 +2924,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         _renders[pid] = proc
         pr["export"] = info
         _write(_pp(pid), pr)
-    threading.Thread(target=_watch, args=(pid, proc, log, target, out if post else None, o, view["w"], view["h"]), daemon=True).start()
+    threading.Thread(target=_watch, args=(pid, proc, log, target, out if post else None, o, view["w"], view["h"], view, folder, rng), daemon=True).start()
     _emit(pr, project=pid, export=pr["export"])
     return pr["export"]
 
@@ -2934,7 +2934,8 @@ class _NoProc:
     pid = 0
 
 
-def _sound_export(pid: str, folder: Path, out: Path, x: dict, rng: list, lufs) -> None:
+def _sound_export(pid: str, folder: Path, out: Path, x: dict, rng: list, lufs, pr: dict) -> None:
+    from . import health
     try:
         plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
         if not plan["items"]:
@@ -2954,7 +2955,8 @@ def _sound_export(pid: str, folder: Path, out: Path, x: dict, rng: list, lufs) -
         stopped = pid in _stopped
         if stopped:
             out.unlink(missing_ok=True)
-        _update(pid, status="cancelled" if stopped else "done", pct=100, step="Stopped" if stopped else "Done", loud=loud, finished=time.time(), cover="")
+        good = {} if stopped or not health.wanted(pr) else {"health": health.report(pr, out, rng)}
+        _update(pid, status="cancelled" if stopped else "done", pct=100, step="Stopped" if stopped else "Done", loud=loud, finished=time.time(), cover="", **good)
     except Exception as e:
         out.unlink(missing_ok=True)
         _update(pid, status="error", step="Stopped", error=str(e)[:300] or "The export failed.")
@@ -2989,8 +2991,11 @@ def export_jobs(pid: str, uid: str, admin: bool, jobs) -> dict:
             raise
 
 
-def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None = None, o: dict | None = None, w: int = 0, h: int = 0) -> None:
+def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None = None, o: dict | None = None, w: int = 0, h: int = 0, view: dict | None = None, folder: Path | None = None, rng: list | None = None) -> None:
+    from . import health
     last, step, loud = 0.0, "Starting", {}
+    look = bool(view) and health.wanted(view)
+    texts = health.beside(view, folder, rng) if look else None
     names = {"compile": "Preparing", "extract_video": "Reading clips", "process_audio": "Mixing sound",
              "start_browsers": "Starting", "capture": "Drawing frames", "encode": "Encoding", "assemble": "Finishing"}
     for line in proc.stdout:
@@ -3049,7 +3054,11 @@ def _watch(pid: str, proc: subprocess.Popen, log, out: Path, final: Path | None 
                 cover = str(jpg) if jpg.exists() else ""
         except Exception:
             cover = ""
-        _update(pid, status="done", pct=100, step="Done", finished=time.time(), cover=cover)
+        good = {}
+        if look:
+            _update(pid, pct=99, step="Checking the film")
+            good = {"health": health.report(view, out, rng, bool(x.get("alpha")), texts())}
+        _update(pid, status="done", pct=100, step="Done", finished=time.time(), cover=cover, **good)
     else:
         tail = [x for x in (RENDERS / pid / "render.log").read_text(encoding="utf-8", errors="ignore").splitlines() if x.strip() and not x.startswith("@")][-4:]
         stopped = code == -9 or pid in _stopped

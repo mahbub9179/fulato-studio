@@ -68,7 +68,7 @@ export function CheckWin({ E, arg, close }: P) {
       <div className="pr-sum"><b data-k={n.bad ? 'bad' : 'ok'}>{n.bad}<small>{tr('Errors')}</small></b><b data-k={n.warn ? 'warn' : 'ok'}>{n.warn}<small>{tr('To look at')}</small></b><b>{n.info}<small>{tr('Notes')}</small></b><p>{stale ? tr('The film was changed after the last check.') : deep ? tr('Picture, sound, files and titles were checked.') : tr('The cut and the files are checked all the time. Black pictures, clicks, distortion and spelling need a scan.')}</p></div>
       {all.length ? <Faults l={all} code={(t) => tcOf(p, t)} go={go} fix={(f) => E.commit(f.fix!(E.pRef.current))} skip={(f) => put({ skip: [...skip, f.key].slice(-400) })} /> : <Empty>{deep ? tr('Nothing was found. The film is ready for the export.') : tr('Nothing wrong in the cut.')}</Empty>}
       {skip.size > 0 && <p className="fm-p">{tr('Put aside')}: {skip.size}. <button type="button" className="fm-link" onClick={() => put({ skip: [] })}>{tr('Show them again')}</button></p>}
-      <Tick v={ck.before !== false} set={(v) => put({ before: v })} l="Show errors of the film beside the export button" /></>)}
+      <Tick v={ck.before !== false} set={(v) => put({ before: v })} l="Show errors beside the export button, and check every exported file" /></>)}
     {tab === 'file' && (!done.length ? <Empty>{tr('Export the film first: finished files of this project are listed here.')}</Empty> : <>
       <Row l="File"><Sel label="File" v={cur?.id || ''} set={(v) => { setPickd(v); setFile(null) }} l={[...done].reverse().map((j) => [j.id, String(j.out).split(/[\\/]/).pop() || j.s.name] as [string, string])} /></Row>
       {want && <p className="fm-p">{tr('Target')}: {want.i} LUFS, {want.tp} dBTP.</p>}

@@ -8,6 +8,7 @@ import { pref } from '../menu/prefs'
 import { bytes, codecName, coverOf, fpsOf, frames, hms, sizeOf } from './jobs'
 import { Load } from '../Load'
 import { doQueue, nameOf, type RJob, useQueue } from './queue'
+import { HealthBox } from './Health'
 
 const WORD: Record<RJob['st'], string> = { ready: 'Ready', waiting: 'Waiting in Queue', running: 'Rendering...', done: 'Completed', failed: 'Failed', cancelled: 'Stopped' }
 /** What is known of a running job, worked out from its start time and the part that is done. */
@@ -29,6 +30,7 @@ function Card({ h, j, n, edit, editing, drag }: { h: Host; j: RJob; n: number; e
         {!on && j.st !== 'done' && <small>{codecName(s)}{s.on ? `, ${w} x ${k}, ${fpsOf(h.p, s)} fps` : ''}{s.part ? <><br /><span className="tc">{frames(s.part[0], fpsOf(h.p, s))} – {frames(s.part[1], fpsOf(h.p, s))}</span></> : ''}</small>}
         {j.st === 'done' && <small>{j.t0 && j.t1 ? `${tr('Rendered in')} ${hms(j.t1 - j.t0)}` : ''}{j.size ? `, ${bytes(j.size)}` : ''}{s.aon && (j.loud?.i ?? -99) > -70 && <><br /><span className="tc" title={tr('Loudness and true peak')}>{j.loud!.i!.toFixed(1)} LUFS, {(j.loud!.tp ?? 0).toFixed(1)} dBTP</span></>}</small>}
         {j.st === 'done' && <button type="button" className="dv-link" onClick={() => go('reveal', { id: j.id })}><FolderOpen size={13} />{tr('Open Location')}</button>}
+        {j.st === 'done' && j.health && <HealthBox x={j.health} go={(t) => h.seek(t)} />}
         {up && <button type="button" className="dv-link" onClick={send}><ExternalLink size={13} />{tr('Upload to')} {site!.name}</button>}
         {(j.st === 'failed' || j.st === 'cancelled') && <button type="button" className="dv-link" onClick={() => go('start')}><RotateCcw size={12} />{tr('Retry')}</button>}</div></div>
     {on && <><div className="dv-prog" role="progressbar" aria-valuenow={Math.round(j.pct || 0)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${(j.pct || 0) / 100})` }} /></div>

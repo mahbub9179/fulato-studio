@@ -15,7 +15,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import studio, studio_deliver, studio_load, studio_mix, studio_set
+from . import health, studio, studio_deliver, studio_load, studio_mix, studio_set
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 D = json.loads((Path(__file__).parent / "deliver.json").read_text(encoding="utf-8"))
@@ -256,7 +256,7 @@ def edit(pid: str, uid: str, admin: bool, jid: str, x: dict) -> list:
             if j["id"] == jid:
                 if j["st"] == "running":
                     raise studio.Problem("This job is rendering now.")
-                for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note"):
+                for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note", "health"):
                     j.pop(k, None)
                 j.update(s=s, raw=x, st="waiting" if j["st"] == "waiting" else "ready")
                 return
@@ -292,7 +292,7 @@ def start(pid: str, uid: str, admin: bool, ids=None) -> list:
         def f(q):
             for j in q:
                 if (j["id"] in ids if ids else j["st"] in ("ready", "failed", "cancelled")) and j["st"] not in ("running", "waiting"):
-                    for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note"):
+                    for k in ("out", "err", "t0", "t1", "pct", "step", "files", "loud", "note", "health"):
                         j.pop(k, None)
                     j["st"] = "waiting"
                     n.append(j["id"])
@@ -642,6 +642,8 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
     if s["txl"]:  # textless: no titles, no captions
         view = {**view, "texts": []}
     studio.composition(view, folder, min(view["w"], view["h"]))
+    look = health.wanted(pr)
+    texts = health.beside(view, folder, [a, b]) if look and s["on"] else lambda: []
     d = folder_of(s, admin)
     d.mkdir(parents=True, exist_ok=True)
     base = s["name"] or _name(pr["name"]) or "video"
@@ -825,7 +827,7 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
                     o = _unique(d, f"{out.stem} - {_name(lab)}{' ' + c if c else ''}", ext)
                     _run(pid, ["-i", str(f), *(["-af", f"pan=mono|c0=c{0 if c == 'left' else 1}"] if c else []), *_acodec(s), str(o)])
                     made.append(str(o))
-            return {"out": made[0], "files": made[1:], "loud": loud, "size": sum(Path(x).stat().st_size for x in made)}
+            return {"out": made[0], "files": made[1:], "loud": loud, "size": sum(Path(x).stat().st_size for x in made), **({"health": health.report(pr, Path(made[0]), [a, b])} if look else {})}
         full = s
         if s["mb"]:
             s, w2, h2 = squeezed(full, secs, w, h, fps, len(wavs) * (2 if s["mono"] else 1))
@@ -890,7 +892,11 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
             if old.is_dir() and time.time() - old.stat().st_mtime > 7 * 86400:
                 shutil.rmtree(old, ignore_errors=True)
     size = sum(x.stat().st_size for x in out.rglob("*") if x.is_file()) if out.is_dir() else out.stat().st_size
-    return {"out": str(out), "files": made, "loud": loud, "size": size, **({"note": note} if note else {})}
+    good = {}
+    if look:
+        studio._update(pid, pct=99, step="Checking the film")
+        good = {"health": health.report(view, out, [a, b], bool(s.get("alpha")), texts())}
+    return {"out": str(out), "files": made, "loud": loud, "size": size, **({"note": note} if note else {}), **good}
 
 
 def _still(out: Path, at: float, short: int) -> list:

@@ -97,15 +97,15 @@ def stills(folder: Path, ts: list, width: int = 0, tabs: int = 6, jpeg: bool = F
         job.server.server_close()
 
 
-def visit(folder: Path, f, width: int = 0):
-    """f(tab, job) with one open page of this scene. What it returns, and what the page complained about."""
+def visit(folder: Path, f, width: int = 0, top: bool = False):
+    """f(tab, job) with one open page of this scene. What it returns, and what the page complained about. `top`: a film without its clips."""
     job = Job(folder, Path(folder) / "still", fps=1000, fmt="png")
     if width and width < job.w:
         job = Job(folder, Path(folder) / "still", fps=1000, fmt="png", scale=width / job.w)
     job.server = serve(job)
     try:
         with warm() as b:
-            tab = Tab(job, b, False)
+            tab = Tab(job, b, top)
             try:
                 got = f(tab, job)
             finally:

@@ -82,7 +82,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | --- | --- |
 | `view_project` | Real frames of the edited film |
 | `check_film` | Looks for text over faces, words outside the picture, cuts inside a word, black pictures, captions that are too fast |
-| `export_video` | Renders the film and checks the file |
+| `export_video` | Renders the film and checks the file: black or frozen pictures, captions that are cut off and sound that is too loud, each with its time |
 | `wait_for` | Waits for a longer job |
 
 The tools can't delete or overwrite your original files. See [Safety](../README.md#safety) and [Privacy](privacy.md).

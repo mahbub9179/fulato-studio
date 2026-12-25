@@ -10,6 +10,10 @@ What each release brings. The studio installs only releases, never single change
 - While a film is still loading, the studio shows the picture at the playhead. The playhead of every project stays where it was.
 - **My Libraries:** choose the folders with your memes, sounds, music, B-roll and brand files once, and they are there in every project. Search by name, folder or tag and drag onto the timeline; the files stay where they are.
 
+### Export
+
+- **Every export is checked before it is called finished:** pictures that are black for more than 0.3 seconds, pictures that stand still while the clip moves, captions that are cut off, and sound over -0.5 dBTP. Each place is listed with its time, and a click goes there. Fades, black clips, stills and a source that stands still itself are not reported.
+
 ### For AI apps
 
 - `find_local_media` searches My Libraries. What it finds can be used at once, without importing it. Only folders that the person at the computer added are read.

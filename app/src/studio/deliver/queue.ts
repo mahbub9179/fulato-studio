@@ -4,7 +4,8 @@ import { api, post, toast } from '../../api'
 import { tr } from '../menu/i18n'
 import type { Job } from './jobs'
 
-export type RJob = { id: string; s: Job; raw: Job; st: 'ready' | 'waiting' | 'running' | 'done' | 'failed' | 'cancelled'; pct?: number; step?: string; frame?: number; frames?: number; fps?: number; rate?: number; t0?: number; t1?: number; out?: string; files?: string[]; err?: string; note?: string; size?: number; loud?: { i?: number; tp?: number }; use?: Use }
+import type { Health } from './Health'
+export type RJob = { id: string; s: Job; raw: Job; st: 'ready' | 'waiting' | 'running' | 'done' | 'failed' | 'cancelled'; pct?: number; step?: string; health?: Health; frame?: number; frames?: number; fps?: number; rate?: number; t0?: number; t1?: number; out?: string; files?: string[]; err?: string; note?: string; size?: number; loud?: { i?: number; tp?: number }; use?: Use }
 /** The render queue as the engine keeps it. `skew` is the difference between the two clocks; `old` = this engine has no queue yet. */
 type Q = { pid: string; l: RJob[]; busy: boolean; skew: number; old: boolean; got: boolean }
 const none: Q = { pid: '', l: [], busy: false, skew: 0, old: false, got: false }
@@ -14,7 +15,7 @@ export const nameOf = (j: RJob) => (j.out ? j.out.split(/[\\/]/).pop()! : j.s.na
 function take(pid: string, r: any) {
   if (pid !== q.pid) return
   const was = new Map(q.l.map((x) => [x.id, x.st])), l = r.queue as RJob[]
-  if (q.got) for (const j of l) if (was.get(j.id) === 'running' && j.st !== 'running') toast(j.st === 'done' ? `${nameOf(j)}: ${tr('Export completed')}` : j.st === 'failed' ? `${j.s.name}: ${j.err || tr('Export failed')}` : `${j.s.name}: ${tr('Export stopped')}`, j.st !== 'failed')
+  if (q.got) for (const j of l) if (was.get(j.id) === 'running' && j.st !== 'running') toast(j.st === 'done' ? `${nameOf(j)}: ${tr('Export completed')}${j.health?.problems?.length ? `. ${j.health.problems.length + (j.health.more || 0)} ${tr(j.health.problems.length === 1 ? 'place to look at' : 'places to look at')}` : ''}` : j.st === 'failed' ? `${j.s.name}: ${j.err || tr('Export failed')}` : `${j.s.name}: ${tr('Export stopped')}`, j.st !== 'failed')
   put({ ...q, l, busy: !!r.busy, skew: r.now ? r.now - Date.now() / 1000 : q.skew, got: true, old: false })
 }
 async function look() {

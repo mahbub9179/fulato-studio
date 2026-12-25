@@ -172,7 +172,7 @@ TOOLS = [
           {"project": _P, "note": _S, "did": {"type": "string", "description": "What you changed, or why not, in one short sentence"}, "done": {"type": "boolean", "description": "false leaves it open, for a question back"}}, ("project", "note", "did")),
     _tool("check_film", "Check the film", "Looks for mistakes before an export: something over a face, text that runs out of the picture or lies under a phone app's buttons, cuts inside a spoken word, black pictures, captions too fast to read, soft enlarged clips, color work that turned a shot dark or red. Shows the frames where it found something.",
           {"project": _P, "times": {"type": "array", "items": _N, "description": "Moments to look at. Without it: every title, picture and clip, up to 14"}}, ("project",), True),
-    _tool("export_video", "Export", "Renders the finished video file into the Videos folder, or into output_dir, and checks it: length, loudness, black or frozen pictures. An older file is never replaced. Answers when done, or with a job to wait for.",
+    _tool("export_video", "Export", "Renders the finished video file into the Videos folder, or into output_dir, and checks it: length, loudness, and every place where the picture is black or frozen, a caption is cut off or the sound is too loud, with its time. Fix those places and export again. An older file is never replaced. Answers when done, or with a job to wait for.",
           {"project": _P, "approved_by_person": {"type": "string", "description": "Only when the person wants to approve first and did so in the chat: their own words"}, "quality": {"type": "string", "enum": ["draft", "looks", "delivery"], "description": "draft is fast, delivery is the best"}, "resolution": {"type": "string", "enum": ["project", "720", "1440", "2160"]},
            "format": {"type": "string", "enum": ["mp4", "hevc", "av1", "webm", "gif", "prores", "dnxhr", "png", "tiff", "exr", "audio", "wav", "mp3", "flac"], "description": "png, tiff and exr are picture sequences"},
            "fps": {"type": "integer", "enum": list(studio.EXPORT_FPS)}, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Another shape for this export only"}, "start": _N, "end": {"type": "number", "description": "Only this part of the film"},
@@ -725,7 +725,7 @@ def _export(app, a: dict, who: dict | None = None) -> dict:
     if ex.get("status") != "done":
         raise Problem("The export stopped: " + str(ex.get("error") or ex.get("status")))
     f = Path(ex["output"])
-    checked = {} if f.is_dir() else {"checked": review.finished(f, None if part else studio.duration(pr))}
+    checked = {"checked": review.finished(f, pr, part, bool(a.get("see_through")), ex.get("health"))}
     names = free_media.credits_of(studio.get(pid, UID, ADMIN))
     return {**checked, **({"credits_for_the_description": names} if names else {}), "file": str(f), "megabytes": round((sum(x.stat().st_size for x in f.rglob("*")) if f.is_dir() else f.stat().st_size) / 1e6, 1), "watch": _link(pid, True), "next": "show_to_user with finished=true opens it."}
 

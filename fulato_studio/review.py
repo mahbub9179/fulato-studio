@@ -401,38 +401,31 @@ def film(pr: dict, shots, times: list | None = None) -> tuple[dict, list]:
     return out, pics[:6]
 
 
-def finished(f: Path, seconds: float | None = None) -> dict:
-    """The facts of a finished file: length, loudness, black and frozen stretches."""
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate:format=duration", "-of", "json", str(f)], capture_output=True, text=True, creationflags=studio.NO_WINDOW, timeout=60)
+def finished(f: Path, pr: dict, part: list | None = None, alpha: bool = False, known: dict | None = None) -> dict:
+    """The facts of a finished file for an AI app: length, size, loudness, and every place that somebody should look at, with its time.
+    `known` is what the check of the export already found."""
+    from . import health
+    if f.is_dir():
+        return {"problems": (known or {}).get("problems") or "none found"}
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height:format=duration", "-of", "json", str(f)], capture_output=True, text=True, creationflags=studio.NO_WINDOW, timeout=60)
     d = json.loads(r.stdout or "{}")
     v, a = (next((s for s in d.get("streams") or [] if s.get("codec_type") == k), None) for k in ("video", "audio"))
     dur = float((d.get("format") or {}).get("duration") or 0)
-    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), *(["-map", "0:v:0", "-vf", "scale=320:-2,blackdetect=d=0.4:pix_th=0.06,freezedetect=n=-60dB:d=2.5"] if v else []), *(["-map", "0:a:0", "-af", "ebur128=peak=true"] if a else []), "-f", "null", "-"]
-    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=studio.NO_WINDOW, timeout=1800)
-    log, num = p.stderr, lambda pat: [float(x) for x in re.findall(pat, p.stderr)]  # noqa: E731
-    out, bad = {"seconds": round(dur, 2)}, []
+    h = known or health.report(pr, f, part, alpha)
+    out, bad = {"seconds": round(dur, 2)}, [{k: x[k] for k in ("at", "t", "what", "fix", "ids")} for x in h["problems"]]
     if v:
         out |= {"size": f"{v.get('width')}x{v.get('height')}", "codec": v.get("codec_name")}
-        black = [t for t in num(r"black_start:([\d.]+)") if t < dur - 1.5]
-        still = num(r"freeze_start: ([\d.]+)")
-        if black:
-            bad.append("The picture is black at " + ", ".join(clock(t) for t in black[:6]) + ".")
-        if still:
-            out["picture_stands_still_at"] = [clock(t) for t in still[:8]]
-    if a:
-        loud, peak = num(r"I:\s+(-?[\d.]+) LUFS"), num(r"Peak:\s+(-?[\d.]+) dBFS")
-        if loud:
-            out["loudness"] = f"{loud[-1]:g} LUFS"
-            if loud[-1] < -24:
-                bad.append(f"The sound is very quiet ({loud[-1]:g} LUFS). Social videos are about -14: edit_project, project {{loudness: -14}}.")
-        if peak:
-            out["peak"] = f"{peak[-1]:g} dB"
-            if peak[-1] > -0.2:
-                bad.append("The loudest moments are at the limit and may crackle.")
-    elif v:
+    if a and h.get("lufs") is not None:
+        out["loudness"] = f"{h['lufs']:g} LUFS"
+        if h["lufs"] < -24:
+            bad.append({"what": f"The sound is very quiet ({h['lufs']:g} LUFS). Social videos are about -14.", "fix": "edit_project, project {loudness: -14}, and export again."})
+    if a and h.get("peak") is not None:
+        out["peak"] = f"{h['peak']:g} dB"
+    if v and not a:
         out["sound"] = "none"
-    if p.returncode or "Error" in log and "Error while decoding" in log:
-        bad.append("The file could not be read to its end.")
-    if seconds and abs(dur - seconds) > 0.6:
-        bad.append(f"The file is {dur:.1f} s long, the project {seconds:.1f} s.")
-    return {**out, **({"problems": bad} if bad else {"problems": "none found"})}
+    if h.get("not_checked"):
+        out["not_checked"] = h["not_checked"]
+    want = part[1] - part[0] if part else studio.duration(pr)
+    if abs(dur - want) > 0.6:
+        bad.append({"what": f"The file is {dur:.1f} s long, the project {want:.1f} s."})
+    return {**out, "problems": bad or "none found"}

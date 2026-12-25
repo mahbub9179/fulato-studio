@@ -58,6 +58,7 @@ import KeysWin from './studio/menu/KeysWin'
 import { keyLabel, loadKeys, saveKeys, type KeyMap } from './studio/menu/keys'
 import { emit } from './studio/menu/bus'
 import { STOCK_DND } from './studio/kit/store'
+import { HealthBox, type Health } from './studio/deliver/Health'
 import { tr, useLang } from './studio/menu/i18n'
 import { askName } from './studio/menu/ask'
 import { PAGE_NAMES, VW0, type Vw } from './studio/menu/menus'
@@ -151,7 +152,7 @@ export function goTo(el: HTMLMediaElement, want: number, run = false) {
   if (Math.abs(el.currentTime - to) > (run ? 0.3 : 0.004)) { try { el.currentTime = to } catch { /* not loaded yet */ } }
 }
 export type Media = { name: string; kind: 'video' | 'audio' | 'image'; duration: number; w: number; h: number; has_audio: boolean; proxy?: '' | 'none' | 'making' | 'ready'; cv?: 0 | unknown[]; /** the file is no longer where it was */ lost?: boolean }
-export type Exp = { status?: string; pct?: number; step?: string; output?: string; error?: string; cover?: string; use?: Use; peak?: Use; batch?: { i: number; of: number; files: string[]; aspect?: string } }
+export type Exp = { status?: string; pct?: number; step?: string; output?: string; error?: string; cover?: string; use?: Use; peak?: Use; health?: Health; batch?: { i: number; of: number; files: string[]; aspect?: string } }
 export type Project = { id: string; name: string; w: number; h: number; bg: string; clips: Clip[]; texts: Txt[]; audio: Aud[]; overlays: Ovl[]; adjust?: Adj[]; export: Exp; tracks?: Flags; cover?: number | null; marks?: Mark[]; master?: { lufs?: number }; fps?: number
   /** nodes shared by several clips, clip groups, and the graph that works on the whole timeline */
   gshare?: Record<string, Partial<GNode>>; groups?: Group[]; gtl?: Graph | null
@@ -2169,6 +2170,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
                       <div key={f} className="truncate" title={f}>{f.split(/[\\/]/).pop()}</div>))}</div>
                       : <div className="text-[11px] text-slate-400 truncate" title={ex.output}>{(ex.output || '').split(/[\\/]/).pop()}{ex.cover ? " + cover picture" : ""}</div>}
                     {busiest(ex.peak) && <div className="text-[11px] text-slate-500 mt-1">{busiest(ex.peak)}</div>}
+                    {ex.health && <HealthBox x={ex.health} go={(t) => { setPlaying(false); seek(t) }} />}
                   </div>
                   <button className="p-1 text-slate-500 hover:text-white" onClick={() => setExCard(false)}><X size={15} /></button>
                 </div>
