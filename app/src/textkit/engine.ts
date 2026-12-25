@@ -155,9 +155,11 @@ export function mount(host: HTMLElement, sp: Spec): (t: number) => void {
     const fill = ink(look.fill), grad = fill.includes('gradient(')
     // rounded outlines and solid depth out of many shadows: a stroke would leave spikes and inner lines in joined scripts
     const sh: string[] = []; let far = 0
-    const ring = (w: number, c: string, x = 0, y = 0) => { const m = Math.max(10, Math.round(w * 180)); for (let i = 0; i < m; i++) { const q = (i * 2 * Math.PI) / m; sh.push(`${(x + w * Math.cos(q)).toFixed(4)}em ${(y + w * Math.sin(q)).toFixed(4)}em 0 ${c}`) } }
-    for (const [w, c] of look.edge || []) { far += w; ring(far, ink(c)); if (w > 0.05) ring(far - w / 2, ink(c)) }
-    if (look.depth) { const [x, y, c] = look.depth, m = Math.ceil(Math.hypot(x, y) / 0.018); for (let i = 1; i <= m; i++) { const q = i / m; if (far) { if (i % 2 === 0 || i === m) ring(far, ink(c), x * q, y * q) } else sh.push(`${(x * q).toFixed(4)}em ${(y * q).toFixed(4)}em 0 ${ink(c)}`) } }
+    const px = sp.size * (d.size || 1) * Math.max(1, look.scale || 1)
+    // the outer line of a color takes a step every two pixels, or the corners of big letters look like stairs
+    const ring = (w: number, c: string, x = 0, y = 0, fine = false) => { const m = Math.max(10, Math.round(w * 180), fine ? Math.min(150, Math.ceil((w * px * Math.PI * 2) / 2)) : 0); for (let i = 0; i < m; i++) { const q = (i * 2 * Math.PI) / m; sh.push(`${(x + w * Math.cos(q)).toFixed(4)}em ${(y + w * Math.sin(q)).toFixed(4)}em 0 ${c}`) } }
+    for (const [w, c] of look.edge || []) { far += w; ring(far, ink(c), 0, 0, true); if (w > 0.05) ring(far - w / 2, ink(c)) }
+    if (look.depth) { const [x, y, c] = look.depth, m = Math.ceil(Math.hypot(x, y) / 0.018); for (let i = 1; i <= m; i++) { const q = i / m; if (far) { if (i % 2 === 0 || i === m) ring(far, ink(c), x * q, y * q, i === m) } else sh.push(`${(x * q).toFixed(4)}em ${(y * q).toFixed(4)}em 0 ${ink(c)}`) } }
     if (look.glow) { const g = ink(look.glow); sh.push(`0 0 .08em ${g}`, `0 0 .28em ${g}`, `0 0 .7em ${g}`) }
     back.style.color = ink((look.edge || [])[0]?.[1] || look.depth?.[2] || (grad ? '#0000' : look.fill)); if (!sh.length) back.style.visibility = 'hidden'
     back.style.textShadow = sh.join(','); if (look.shadow) back.style.filter = `drop-shadow(${ink(look.shadow)})`
