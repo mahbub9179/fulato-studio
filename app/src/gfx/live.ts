@@ -30,13 +30,15 @@ function mediaEl(key: string, mid: string, kind: Kind, url: string): Held['el'] 
 }
 setInterval(() => { const now = performance.now(); held.forEach((h, k) => { if (now - h.used > 15000) { if (h.el instanceof HTMLVideoElement) { h.el.pause(); h.el.removeAttribute('src'); h.el.load() } held.delete(k) } }) }, 8000)
 
-const cubes = new Map<string, { n: number; px: Uint8Array } | null>()
+const cubes = new Map<string, { n: number; px: Uint8Array } | null>(), coming = new Set<Promise<unknown>>()
+/** Waits for the LUTs that were asked for a moment ago; false when there were none. */
+export const cubesHere = async () => { if (!coming.size) return false; await Promise.race([Promise.all(coming), new Promise((r) => setTimeout(r, 3000))]); return true }
 /** A LUT's table by id: from the phone's own store, or fetched once from the PC. */
 export function cubeOf(id: string) {
   const t = LUT_TABLES.get(id) as any; if (t) return t
   if (!cubes.has(id)) {
     cubes.set(id, null)
-    if (!isStandaloneConn(useStore.getState().conn as any)) { fetch(mediaUrl(`/api/video/studio/luts/${id}/cube`)).then((r) => (r.ok ? r.text() : Promise.reject())).then((x) => { cubes.set(id, readCube(x)); touch() }).catch(() => { setTimeout(() => cubes.delete(id), 5000) }) }
+    if (!isStandaloneConn(useStore.getState().conn as any)) { const w: Promise<unknown> = fetch(mediaUrl(`/api/video/studio/luts/${id}/cube`)).then((r) => (r.ok ? r.text() : Promise.reject())).then((x) => { cubes.set(id, readCube(x)); touch() }).catch(() => { setTimeout(() => cubes.delete(id), 5000) }).finally(() => coming.delete(w)); coming.add(w) }
   }
   return cubes.get(id) || undefined
 }
@@ -104,7 +106,7 @@ export function drawLive(cv: HTMLCanvasElement, src: Src, o: LiveOpts): boolean 
 /** Waits (a second at most) until the other videos a picture uses show the asked frame; true when there were any to wait for. */
 export async function settled(o: LiveOpts): Promise<boolean> {
   const l = usedMedia(o.steps, o.share).map((u) => mediaEl(u.id, u.m, o.kind(u.m), o.url(u.m))), end = performance.now() + 1200, busy = () => l.some((e) => (e instanceof HTMLVideoElement ? e.seeking || e.readyState < 2 : !e.complete))
-  if (!l.length) return false
+  const lut = await cubesHere(); if (!l.length) return lut
   do await new Promise((r) => setTimeout(r, 30)); while (busy() && performance.now() < end)
   return true
 }

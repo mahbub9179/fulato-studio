@@ -7,6 +7,7 @@ models leave the GPU memory when it ends).
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
@@ -17,7 +18,7 @@ import time
 from pathlib import Path
 
 from .config import ROOT
-from . import studio
+from . import luts_made, studio
 from .studio import Problem, NO_WINDOW
 
 WORDS = studio.DATA / "words"
@@ -540,7 +541,44 @@ def _lut_index() -> dict:
 
 
 def luts(uid: str, admin: bool) -> list[dict]:
-    return [{"id": k, "name": v["name"], "size": v["size"]} for k, v in _lut_index().items() if admin or v["owner"] == uid]
+    """Those of this account first, then the ones that come with the studio."""
+    return [{"id": k, "name": v["name"], "size": v["size"]} for k, v in _lut_index().items() if admin or v["owner"] == uid] + luts_made.every()
+
+
+def lut_file(lid: str) -> Path | None:
+    """The .cube file of a LUT. One of ours is worked out the first time it is used."""
+    if lid in luts_made.IDS:
+        return luts_made.file(lid, LUTS)
+    f = LUTS / f"{lid}.cube"
+    return f if lid in _lut_index() and f.is_file() else None
+
+
+@functools.lru_cache(maxsize=400)
+def _small(lid: str, _when: float) -> str:
+    import base64
+
+    import numpy as np
+    n = 9
+    if lid in luts_made.IDS:
+        t = luts_made.table(lid, n)
+    else:
+        rows = [x.split() for x in (LUTS / f"{lid}.cube").read_text(encoding="utf-8").splitlines() if x[:1].isdigit() or x[:1] in ("-", ".")]
+        a = np.array([[float(q) for q in r] for r in rows if len(r) == 3])
+        m = round(len(a) ** (1 / 3))
+        i = np.round(np.linspace(0, m - 1, n)).astype(int)
+        t = a.reshape(m, m, m, 3)[np.ix_(i, i, i)]
+    return base64.b64encode((np.clip(t, 0, 1) * 255 + 0.5).astype("uint8").tobytes()).decode()
+
+
+def small_luts(uid: str, admin: bool) -> dict:
+    """{id: a table of 9 x 9 x 9 colors} of every LUT, for the small pictures in the list."""
+    out = {}
+    for x in luts(uid, admin):
+        try:
+            out[x["id"]] = _small(x["id"], 0 if x.get("ours") else (LUTS / f"{x['id']}.cube").stat().st_mtime)
+        except (OSError, ValueError):
+            continue
+    return out
 
 
 def add_lut(name: str, data: bytes, uid: str) -> dict:
@@ -587,7 +625,7 @@ def delete_lut(lid: str, uid: str, admin: bool) -> None:
 def lut_opts(v) -> dict:
     v = v if isinstance(v, dict) else {}
     lid = str(v.get("id", ""))
-    if lid not in _lut_index():
+    if lid not in luts_made.IDS and lid not in _lut_index():
         return {}
     try:
         amt = float(v.get("amt", 1))
@@ -638,6 +676,8 @@ def voice(mid: str, denoise: bool, v: dict, lut: dict | None = None) -> Path:
         CLEAN.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.stem + ".part" + out.suffix)
         err = ""
+        if lut and not lut_file(lut["id"]):
+            raise Problem("LUT not found.")
         for extra in cmds:
             r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), *extra, str(tmp)], cwd=LUTS if lut else None,
                                capture_output=True, text=True, creationflags=NO_WINDOW, timeout=3600)

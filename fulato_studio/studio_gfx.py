@@ -352,8 +352,8 @@ class Page:
 
     def _lut(self, lid: str) -> None:
         from . import studio_ai
-        f = studio_ai.LUTS / f"{lid}.cube"
-        if _ID.fullmatch(lid) and lid in studio_ai._lut_index() and f.is_file():
+        f = studio_ai.lut_file(lid) if _ID.fullmatch(lid) else None
+        if f:
             self.luts[lid] = f.read_text(encoding="utf-8", errors="ignore")
 
     def css(self) -> str:

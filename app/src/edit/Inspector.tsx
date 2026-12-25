@@ -1,4 +1,5 @@
 /** The inspector: everything that can be set for the chosen clip, text, overlay or sound. */
+import { LutChoices, type Lut as LutFile } from '../studio/lutpics'
 import {
   Crosshair, Gauge, Copy, Music, Plus, Scissors, Search, Trash2, Type, Layers, X, FlipHorizontal2, FlipVertical2, Maximize, Diamond, RotateCw, SlidersHorizontal,
   Film, Image as ImageIcon, ChevronRight, RefreshCw,
@@ -180,7 +181,7 @@ function SpeedBody({ c, video, busy, set, done, onRamp }: { c: Clip; video: bool
 }
 /** LUT import and choice for one clip. The look is baked into a copy on this PC, so the preview matches the export. */
 function LutBox({ lut, keyed, set }: { lut?: Lut; keyed: boolean; set: (l: Lut | undefined) => void }) {
-  const [list, setList] = useState<{ id: string; name: string; size: number }[]>([])
+  const [list, setList] = useState<LutFile[]>([])
   const [busy, setBusy] = useState(false)
   const conn = useStore((s) => s.conn)
   const load = () => api('/api/video/studio/luts').then((r: any) => setList(r.luts || [])).catch(() => {})
@@ -206,14 +207,14 @@ function LutBox({ lut, keyed, set }: { lut?: Lut; keyed: boolean; set: (l: Lut |
     {keyed ? <div className="text-[11.5px] text-[var(--nle-t3)]">Turn off Chroma key to use a LUT on this clip.</div> : <>
       <div className="flex gap-1.5">
         <select className="field !h-8 flex-1 min-w-0" aria-label="LUT" value={lut?.id || ''} onChange={(e) => set(e.target.value ? { id: e.target.value, amt: lut?.amt ?? 1 } : undefined)}>
-          <option value="">None</option>{list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          <option value="">None</option><LutChoices l={list} /></select>
         <label className={`hud-btn !h-8 cursor-pointer ${busy ? 'opacity-50 pointer-events-none' : ''}`} title="Import a .cube LUT file"><Plus size={13} />Import
           <input type="file" accept=".cube" className="hidden" onChange={(e) => { add(e.target.files?.[0]); e.target.value = '' }} /></label>
       </div>
       {lut && <div className="grid grid-cols-4 gap-1">{[0.25, 0.5, 0.75, 1].map((a) => (
         <button key={a} className="nle-chip !h-8" aria-pressed={lut.amt === a} onClick={() => set({ ...lut, amt: a })}>{a * 100}%</button>))}</div>}
-      {cur && <button className="text-[11px] text-[var(--nle-t3)] hover:text-rose-300 self-start" onClick={() => del(cur.id)}>Remove “{cur.name}” from my LUTs</button>}
-      <div className="text-[11px] text-[var(--nle-t3)] leading-snug">{lut ? phoneOnly() ? 'Your file is not changed. Color settings below still apply on top.' : `Baked into a copy on ${here()} (your file is not changed); a long clip takes a moment. Color settings below still apply on top.` : 'Use a 3D .cube color table from any camera or grading app.'}</div>
+      {cur && !cur.ours && <button className="text-[11px] text-[var(--nle-t3)] hover:text-rose-300 self-start" onClick={() => del(cur.id)}>Remove “{cur.name}” from my LUTs</button>}
+      <div className="text-[11px] text-[var(--nle-t3)] leading-snug">{lut ? phoneOnly() ? 'Your file is not changed. Color settings below still apply on top.' : `Baked into a copy on ${here()} (your file is not changed); a long clip takes a moment. Color settings below still apply on top.` : 'Choose one of the ready LUTs, or import a 3D .cube file from any camera or grading app.'}</div>
     </>}
   </Section>
 }

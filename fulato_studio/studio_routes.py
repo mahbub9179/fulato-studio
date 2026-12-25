@@ -663,7 +663,13 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
         own = next((x["id"] for x in studio_ai.luts(uid, admin) if x["id"] == lid), None)  # the name from our list, not from the request
         if not own:
             return fail(Problem("LUT not found."), 404)
-        return FileResponse(studio_ai.LUTS / f"{own}.cube", media_type="text/plain")
+        f = await asyncio.to_thread(studio_ai.lut_file, own)
+        return FileResponse(f, media_type="text/plain") if f else fail(Problem("LUT not found."), 404)
+
+    @app.get("/api/video/studio/luts/small")
+    async def studio_luts_small(request: Request):
+        from . import studio_ai
+        return await asyncio.to_thread(_sp, lambda: {"luts": studio_ai.small_luts(*_who(request))})
 
     @app.delete("/api/video/studio/luts/{lid}")
     async def studio_lut_del(lid: str, request: Request):

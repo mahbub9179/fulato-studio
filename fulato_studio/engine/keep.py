@@ -15,7 +15,8 @@ WEEK = 7 * 86400
 def key(folder: Path, args: list = ()) -> str:
     """A name for exactly this film as it lies in its folder, before anything is made from it."""
     q = hashlib.sha1(json.dumps(list(args)).encode())
-    for f in sorted(x for x in folder.rglob("*") if x.is_file() and x.suffix != ".log" and "out" not in x.relative_to(folder).parts[:1]):
+    # not what an export itself puts there: a stopped one leaves its notes behind
+    for f in sorted(x for x in folder.rglob("*") if x.is_file() and x.suffix != ".log" and not x.name.startswith("mix-run-") and "out" not in x.relative_to(folder).parts[:1]):
         z = f.stat().st_size
         q.update(f"{f.relative_to(folder)} {z}".encode())
         with f.open("rb") as r:

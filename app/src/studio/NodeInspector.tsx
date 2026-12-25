@@ -1,3 +1,4 @@
+import { LutChoices, type Lut } from './lutpics'
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, Brush, Crosshair, Eraser, FunctionSquare, Move, Plus, SprayCan, Stamp, Trash2, Undo2, Droplets } from 'lucide-react'
 import { Section, Seg, Slider } from '../ui'
@@ -102,9 +103,9 @@ function Paint({ w }: { w: Work }) {
     {st.length > 0 && <Slider label="Draw itself" value={st[st.length - 1].wr || 0} def={0} min={0} max={10} step={0.1} mul={1} fmt={(x) => `${x.toFixed(1)} s`} onChange={(wr) => w.live({ p: { ...n.p, st: st.map((q, i) => (i === st.length - 1 ? { ...q, wr: wr || undefined, a: q.a ?? 0 } : q)) } })} onCommit={w.ed.done} hint="How long the last stroke takes to appear" />}</div>
 }
 function LutPick({ w }: { w: Work }) {
-  const [list, setListL] = useState<{ id: string; name: string }[]>([]); const n = w.node!
+  const [list, setListL] = useState<Lut[]>([]); const n = w.node!
   useEffect(() => { api('/api/video/studio/luts').then((r: any) => setListL(r.luts || [])).catch(() => {}) }, [])
-  return <label className="st-row"><span>LUT</span><select className="field flex-1 min-w-0" value={n.p.id || ''} onChange={(e) => w.now({ p: { ...n.p, id: e.target.value } })}><option value="">Choose…</option>{list.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+  return <label className="st-row"><span>LUT</span><select className="field flex-1 min-w-0" value={n.p.id || ''} onChange={(e) => w.now({ p: { ...n.p, id: e.target.value } })}><option value="">Choose…</option><LutChoices l={list} /></select></label>
 }
 /** The chosen node: its name, every setting, where it works and how it mixes. */
 export function NodeInspector({ w, openColor }: { w: Work; openColor?: () => void }) {

@@ -15,7 +15,9 @@ export async function shoot(id: string, o: LiveOpts, w: number, aspect: number, 
   const el = picEl(id), L = await loadLive()
   if (!el || (el instanceof HTMLVideoElement ? el.readyState < 2 : !el.naturalWidth)) return null
   const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(w / aspect))
-  return L.drawLive(c, el, { ...o, playing: false, split: 0, view: more.view, ...(more.raw ? { look: undefined, steps: [], lut: undefined, key: '' } : {}) }) ? c : null
+  const q = { ...o, playing: false, split: 0, view: more.view, ...(more.raw ? { look: undefined, steps: [], lut: undefined, key: '' } : {}) }; let ok = L.drawLive(c, el, q)
+  if (await L.cubesHere()) ok = L.drawLive(c, el, q)
+  return ok ? c : null
 }
 /** The color (0..1) around a point of a canvas, averaged over a few pixels. */
 export function colorAt(c: HTMLCanvasElement, x: number, y: number, r = 2): [number, number, number] {
