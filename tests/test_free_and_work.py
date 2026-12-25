@@ -6,6 +6,7 @@ import threading
 import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from pathlib import Path
 from unittest import mock
 
@@ -87,9 +88,13 @@ class Wiki(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    server_bind = TCPServer.server_bind  # without looking up a name, see engine/render.py
+
+
 class Polite(unittest.TestCase):
     def setUp(self):
-        s = ThreadingHTTPServer(("127.0.0.1", 0), Wiki)
+        s = Server(("127.0.0.1", 0), Wiki)
         threading.Thread(target=s.serve_forever, daemon=True).start()
         self.addCleanup(s.server_close)
         self.addCleanup(s.shutdown)

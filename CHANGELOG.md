@@ -42,6 +42,17 @@ What each release brings. The studio installs only releases, never single change
 - Downloads from Wikimedia Commons work again. They were refused with "429 Too Many Requests", because the studio did not say who it is.
 - When a library is busy, the studio waits as long as the library asks, tries again, and then looks in the other libraries. An AI app gets similar files from elsewhere when a download fails.
 
+### macOS and Linux
+
+- **Set up and tried on real macOS and Linux computers,** from the first command to a finished film. At its end, setup looks for what is still missing (libraries of the system, the browser's permission to start, H.264) and shows the lines to run. It changes nothing by itself.
+- **HDR footage on macOS keeps its colors.** Install `ffmpeg-full` from Homebrew: the studio uses it when it is there, and setup says when it is missing. The smaller `ffmpeg` can't read the colors that iPhones film in by default.
+- A film on macOS no longer waits half a minute before it is drawn. The studio looked up the name of its own address, which took about 35 seconds on some Macs.
+- Titles on Linux use the studio's own fonts where the fonts of Windows are missing.
+
+### Updates
+
+- An update could go on running parts of the version before, because Python had kept them. They are now removed first.
+
 ### For people who change the code
 
 - The file of the editor page is split: `Editor.tsx` had 5,757 lines and has about 1,180. The viewer, the timeline, the inspector, the library, the tools and the parts of a project are files of their own in `app/src/edit`. The other seven pages were already separate. Nothing looks or works differently; a new test walks through every page.
