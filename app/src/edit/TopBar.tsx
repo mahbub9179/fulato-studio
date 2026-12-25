@@ -50,7 +50,7 @@ export function TopBar({ c }: { c: TopBarValues }) {
         <HistoryMenu pid={pid} onRestore={(q) => { commit(q, p); toast(`Went back to that version. ${say('Ctrl+Z', 'Undo')} brings your edit back.`) }} />
       </div>
       {EDITION.Review && !insideOn && <EDITION.Review pid={pid} t={t} ids={multi.length ? multi : sel ? [sel.id] : []} seek={(v) => { setPlaying(false); seek(v) }} save={saveNow} pro={pro} />}
-      {mob && pro && <HistoryMenu pid={pid} onRestore={(q) => { commit(q, p); toast(`Went back to that version. ${say('Ctrl+Z', 'Undo')} brings your edit back.`) }} />}
+      {mob && pro && <span className="md:hidden"><HistoryMenu pid={pid} onRestore={(q) => { commit(q, p); toast(`Went back to that version. ${say('Ctrl+Z', 'Undo')} brings your edit back.`) }} /></span>}
       {exporting
         ? <button className="hud-btn" onClick={() => post(`/api/video/studio/projects/${pid}/cancel`, {}).catch(err)}><XCircle size={15} />Stop export</button>
         : insideOn ? <div className="flex items-center gap-1.5">
