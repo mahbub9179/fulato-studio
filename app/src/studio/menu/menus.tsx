@@ -1,4 +1,5 @@
 /** The menus of the Video Studio, as data. `E` is the open editor (Editor.tsx): every line runs one of its functions or changes its state. */
+import { emit } from './bus'
 import { setMono, useMono } from '../../sound/live'
 import { BEATS, oops, prodOf, swapCuts } from '../prod/data'
 import { toast } from '../../api'
@@ -157,7 +158,7 @@ export function buildMenus(E: any): Menu[] {
     { l: 'Creator', items: () => {
       const W = (k: string, l: string, arg?: any, more: Partial<Exclude<Item, '-'>> = {}): Item => ({ l, run: () => E.ask(k, arg), ...more }), shown = showOf(p, E.sel), pcOnly = E.phone ? { off: true, why: 'This works on the PC.' } : {}
       return [
-        { l: 'Record', sub: () => [W('record', 'Screen and Camera...'), { l: 'Teleprompter', run: () => float('tele') }, W('room', 'Guest Room...', undefined, pcOnly), W('live', 'Live Input...', undefined, pcOnly)] }, { l: 'My Libraries', run: () => float('mylib'), ...pcOnly }, { l: 'Stock Library', run: () => float('stock') }, '-',
+        { l: 'Record', sub: () => [W('record', 'Screen and Camera...'), { l: 'Teleprompter', run: () => float('tele') }, W('room', 'Guest Room...', undefined, pcOnly), W('live', 'Live Input...', undefined, pcOnly)] }, { l: 'My Libraries', run: () => float('mylib'), ...pcOnly }, { l: 'Stock Library', run: () => float('stock') }, { l: 'Motion Graphics...', off: E.inside, run: () => emit('motion') }, '-',
         { l: 'Add Graphic', sub: () => [W('graphic', 'Chart from Numbers...', 'chart'), W('graphic', 'Route on a Map...', 'map'), W('graphic', 'Typed Code...', 'code'), W('graphic', 'Sound Bars...', 'spec'), W('graphic', 'Notes and Spotlight...', 'note'), W('graphic', 'Tracked Card...', 'card'), '-', W('device', 'Device Frame...', undefined, { off: !clip, why: needClip })] }, W('graphic', 'Edit Graphic...', 'edit', { off: !shown, why: 'Choose a graphic on the timeline first.' }), '-',
         W('talk', 'Transcript and Filler Words...', undefined, colorOff), W('caps', 'Animated Captions...', undefined, colorOff), W('shorts', 'Short Clips from a Long Video...', undefined, colorOff), W('broll', 'Automatic B-Roll...', undefined, colorOff), W('dub', 'Translate the Voice...', undefined, colorOff), W('bleep', 'Bleep Words...', undefined, colorOff), '-',
         W('hide', 'Hide Faces and Private Things...', undefined, colorOff), W('eyes', 'Eye Contact...', undefined, colorOff), W('beat', 'Beat-Sync Montage...', undefined, colorOff), '-',

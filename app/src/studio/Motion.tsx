@@ -2,6 +2,7 @@ import { ArrowLeft, Loader2, Plus, Search, Shapes, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, mediaUrl, post, toast } from '../api'
 import { Field, type Value } from '../Field'
+import { useBus } from './menu/bus'
 
 type Block = { name: string; title: string; about: string; seconds: number; groups: string[]; over: boolean; video: string }
 type Made = { scene: string; seconds: number; size: string; blocks: Record<string, Value[]> }
@@ -11,6 +12,7 @@ const LOOK = 24
 export default function Motion({ pid, t }: { pid: string; t: number }) {
   const [open, setOpen] = useState(false), [list, setList] = useState<Block[] | null>(null), [groups, setGroups] = useState<string[]>([]), [group, setGroup] = useState(''), [q, setQ] = useState(''), [many, setMany] = useState(LOOK), [err, setErr] = useState('')
   const [b, setB] = useState<Block | null>(null), [made, setMade] = useState<Made | null>(null), [vals, setVals] = useState<Record<string, Record<string, any>>>({}), [over, setOver] = useState(true), [pics, setPics] = useState<{ at: number; src: string }[]>([]), [busy, setBusy] = useState('')
+  useBus({ motion: () => setOpen(true) })
   const box = useRef<HTMLDialogElement>(null), at = useRef(0), turn = useRef(0)
   useEffect(() => { const d = box.current; if (open && d && !d.open) { at.current = t; d.showModal() } }, [open])
   useEffect(() => { if (open && !list) api<{ blocks: Block[]; groups: string[] }>('/api/scenes/library').then((r) => { setList(r.blocks); setGroups(r.groups); setErr('') }).catch((e) => setErr(String(e.message || e))) }, [open])

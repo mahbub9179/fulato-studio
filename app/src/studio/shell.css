@@ -16,6 +16,8 @@
 .nle .tb-wide,.nle .tb-zoom{display:inline-flex;align-items:center;gap:2px}.nle .tb-zoom{position:sticky;right:-10px;flex:none;margin-right:-10px;padding-right:8px;background:var(--nle-panel)}
 @media (min-width:1460px) and (max-width:1699px){.nle .nle-tbar{gap:0}.nle .nle-tbar .nle-icon{width:30px}html body .nle .nle-tbar .nle-sep{margin:0 5px}.nle .nle-tbar input[type=range]{width:84px}}
 @media (min-width:900px) and (max-width:1459px){.nle .tb-wide{display:none}.nle .nle-tbar{gap:0;padding:0 6px}.nle .tb-zoom{right:-6px;margin-right:-6px;padding-right:4px}.nle .nle-tbar .nle-icon{width:29px}html body .nle .nle-tbar .nle-sep{margin:0 4px}.nle .nle-tbar input[type=range]{width:72px}}
+/* on a phone the tools need the whole row: the zoom scrolls with them (two fingers zoom too) */
+@media (max-width:767px){.nle .tb-zoom{position:static;margin-right:0;padding-right:0;background:none}}
 .nle .mx-dock .mx-ch .mx-out.is-none{display:none}
 
 /* an AI app at work (together.tsx) */
