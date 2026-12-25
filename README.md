@@ -77,7 +77,7 @@ cd fulato-studio
 A Mac with Apple silicon and macOS 15 or newer, with [Homebrew](https://brew.sh).
 
 ```bash
-brew install git uv node ffmpeg
+brew install git uv node ffmpeg-full
 git clone https://github.com/mahbub9179/fulato-studio
 cd fulato-studio
 ./install.sh

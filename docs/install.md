@@ -58,8 +58,10 @@ You need a Mac with Apple silicon (M1 or newer) and macOS 15 or newer. Some pack
 1. Install [Homebrew](https://brew.sh), then the programs:
 
    ```bash
-   brew install git uv node ffmpeg
+   brew install git uv node ffmpeg-full
    ```
+
+   `ffmpeg-full` is the complete FFmpeg. The smaller `ffmpeg` works too, but it can't show the colors of HDR footage, which iPhones film by default.
 
 2. Get the studio and set it up:
 
