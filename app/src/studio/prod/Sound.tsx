@@ -77,7 +77,7 @@ export function SoundWin({ E, arg, close }: P) {
       <Row l="Music"><Sel label="Music" v={mu} set={setMu} l={mus.map((a) => [a.id, media[a.media]?.name || ''] as [string, string])} /></Row>
       <Row l="Beats in a bar"><Pick label="Beats in a bar" v={meter} set={(v) => { setMeter(+v); setGot(null) }} l={[[3, '3'], [4, '4'], [6, '6']]} /></Row><Row l="Bars in a phrase"><Pick label="Bars in a phrase" v={bars} set={(v) => { setBars(+v); setGot(null) }} l={[[4, '4'], [8, '8'], [16, '16']]} /></Row>
       <Row l="Mark"><div className="fm-checks"><Check v={what.includes('phrase')} set={() => flip('phrase')} l="Phrases" /><Check v={what.includes('bar')} set={() => flip('bar')} l="Bars" /><Check v={what.includes('beat')} set={() => flip('beat')} l="Every beat" /></div></Row>
-      {got && it && got.id === it.media && <><Row l="First bar starts" note="If the count feels wrong, move it by one beat."><Btn l="−1" on={() => setOff(off - 1)} /><b className="text-[12.5px] tabular-nums px-1">{first ? tcOf(p, first.t) : '–'}</b><Btn l="+1" on={() => setOff(off + 1)} /><Btn l="Listen" off={!first} on={() => E.playSpan(first!.t, first!.t + 6)} /></Row>
+      {got && it && got.id === it.media && <><Row l="First bar starts" note="If the count feels wrong, move it by one beat."><Btn l="−1" on={() => setOff(off - 1)} /><b className="text-[12px] tabular-nums px-1">{first ? tcOf(p, first.t) : '–'}</b><Btn l="+1" on={() => setOff(off + 1)} /><Btn l="Listen" off={!first} on={() => E.playSpan(first!.t, first!.t + 6)} /></Row>
         <p className="fm-p">{Math.round(got.bpm)} BPM, {marks.length} {tr('markers')}</p></>}</>)}
   </Win>
 }

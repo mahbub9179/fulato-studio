@@ -138,7 +138,7 @@ function CurvePane({ g, live, done, now }: { g: Grade; live: (g: Grade) => void;
   return <div className="space-y-2">
     <Seg<CurveCh> label="Curve channel" value={ch} set={setCh} items={[['master', 'RGB'], ['red', <span key="r" className="text-[#ff7b7b]">Red</span>], ['green', <span key="g" className="text-[#5be38f]">Green</span>], ['blue', <span key="b" className="text-[#7cb6ff]">Blue</span>]]} />
     <CurveEditor points={g.curves?.[ch]} color={col[ch]} onChange={(p) => set(p)} onCommit={done} />
-    <div className="flex items-center justify-between text-[11.5px] text-[var(--fx-t2)]">
+    <div className="flex items-center justify-between text-[12px] text-[var(--fx-t2)]">
       <span>Click to add a point. Drag a point out to remove it.</span>
       <button className="fx-ico" title="Reset this curve" onClick={() => set([[0, 0], [1, 1]], true)} disabled={!g.curves?.[ch]}><RotateCcw size={13} /></button>
     </div>
@@ -188,7 +188,7 @@ function Grading({ g, live, done, now }: { g: Grade; live: (g: Grade) => void; d
     const v = w(z)
     return <div className="space-y-1.5">
       <Wheel label={z} hue={v.hue} amount={v.amount} size={size} onChange={(h, am) => set(z, { hue: h, amount: am })} onCommit={done} />
-      <div className="flex items-center gap-2 justify-center text-[11.5px] text-[var(--fx-t2)]">
+      <div className="flex items-center gap-2 justify-center text-[12px] text-[var(--fx-t2)]">
         <span className="w-3 h-3 rounded-sm ring-1 ring-[color:rgba(255,255,255,0.25)]" style={{ background: v.amount ? hueColor(v.hue, v.amount * 100, 50) : '#777' }} />
         {ZONES.find(([k]) => k === z)![1]}
       </div>

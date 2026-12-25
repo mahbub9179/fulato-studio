@@ -64,7 +64,23 @@ They all work on the same project. Let the AI make the first cut, grade it yours
 
 ## Quick start
 
-Everything is installed inside the folder you clone, except Node.js, FFmpeg and uv, which you may already have. Setup downloads about 0.6 GB. Speech recognition, speaking voices and the large AI models load only when you use them. The [install guide](docs/install.md) has every detail, updates, removal and fixes.
+**With an installer.** Take the one for your computer from the [newest release](https://github.com/mahbub9179/fulato-studio/releases/latest):
+
+| | File | What it does |
+| --- | --- | --- |
+| **Windows 10, 11** | `Fulato-Studio-…-Setup.exe` | Start Menu, desktop shortcut, uninstaller. No administrator needed |
+| **macOS 15 or newer, Apple silicon** | `Fulato-Studio-…-arm64.dmg` | Drag it to Applications. Needs [Homebrew](https://brew.sh) for FFmpeg and Node.js |
+| **Linux, 64-bit Intel or AMD** | `Fulato-Studio-…-x86_64.AppImage` | Make it executable and open it, or use the line below |
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mahbub9179/fulato-studio/main/packaging/unix/get.sh | sh
+```
+
+The installers are not signed with a paid certificate, so Windows and macOS ask once whether you trust them. The [install guide](docs/install.md#installers) shows what to press.
+
+The first start downloads about 0.6 GB. Speech recognition, speaking voices and the large AI models load only when you use them. The guide has every detail, updates, removal and fixes.
+
+**With Git.** Everything is installed inside the folder you clone, except Node.js, FFmpeg and uv, which you may already have.
 
 ### Windows
 
@@ -140,8 +156,9 @@ More in the [connection guide](docs/connect.md).
 - **A real editor, not only commands.** What the AI makes is clips, titles, keyframes and color on a timeline. You can take over at any point, and nothing is baked into a file until you export.
 - **Bring the AI you already use.** No built-in chat to pay for and no key to paste. Any app that speaks MCP can edit.
 - **The AI checks its work.** It sees real frames, reads transcripts, and looks for text over faces, words outside the picture and black or frozen frames before it exports. Every finished file is checked once more, and each problem is listed with its time.
-- **The parts that AI video tools often leave out.** A color page with wheels, curves and scopes, a mixer, 121 effect nodes, a photo page and professional export formats, next to motion graphics and scenes from code. Save a look once and use it in every project, or match your clips to a reference picture.
+- **The parts that AI video tools often leave out.** A color page with wheels, curves and scopes, a mixer, 121 effect nodes, a photo page and professional export formats, next to motion graphics and scenes from code. Save a look once and use it in every project, take one of the 50 LUTs, or match your clips to a reference picture.
 - **Beautiful words in any language.** 131 moving text designs, for titles and for captions, in every script your fonts cover.
+- **It thinks ahead with you.** Turn a topic or a script into a storyboard and build the timeline from it, cut to the beat of the music, keep the person in the frame in every shape, and get a finished thumbnail.
 - **Nothing is locked in.** The cut goes to other editors as FCPXML, EDL or OpenTimelineIO, with one click on the Deliver page.
 - **Yours.** MIT license. It works on your computer, your originals are never changed, and the studio sends no usage statistics ([one note about a library in it](docs/privacy.md)).
 
@@ -188,6 +205,7 @@ Everything here is ready to use, by you in the editor or by your AI by name.
 | **Transitions** | 222 | Slides, wipes, shapes, camera moves, light, glitch |
 | **Clip effects** | 532 in 16 groups | Weather, lens, retro, party, film, body |
 | **Effect nodes** | 121 in 12 groups | Glow, relight, chroma keyer, particles, 3D scene, your own shader |
+| **LUTs** | 50 in 6 groups | Cinema, film, vintage, clean, places, black and white |
 | **Filters** | 302 | Portrait, film, night, food, landscape, black and white |
 | **Animations** | 112 | Ways in, ways out, loops and full moves |
 | **Music** | 448 tracks in 14 moods | Vlog, funny, lo-fi, epic, love, kids |
@@ -201,6 +219,8 @@ Music and sound effects are composed on your computer, so there is nobody to cre
 Say "I don't like this caption style" and the AI writes a new one in CSS. The caption stays normal text, so you can still retype it.
 
 ![The library of motion graphics, with moving previews](assets/motion.webp)
+
+More looks, LUTs, text designs and scenes come as packs: a file, or a repository on GitHub. Press **Import Pack** under Creator > Add-on Packs, or type `fulato pack install`. The [guide to packs](docs/packs.md) also shows how to make one.
 
 See [every name in the catalog](docs/catalog.md).
 
@@ -224,7 +244,7 @@ The editor opens in **Creator Mode**: the picture, the timeline, and four tabs f
 | ![Audio page: mixer, meters and sound library](assets/audio.webp) | ![Deliver page: presets, formats and the render queue](assets/deliver.webp) |
 | Mixer, meters, voice clean-up | Presets, batch export, professional formats |
 
-Exports: MP4, MOV, MKV, WebM, MXF, GIF and picture sequences, with H.264, HEVC, AV1, VP9, ProRes, DNxHR, PNG, TIFF, EXR and DPX. While it renders you see how hard your graphics card and processor work. If you know Premiere Pro, Final Cut or Avid, choose their keyboard shortcuts in the settings.
+Exports: MP4, MOV, MKV, WebM, MXF, GIF and picture sequences, with H.264, HEVC, AV1, VP9, ProRes, DNxHR, PNG, TIFF, EXR and DPX. NVIDIA, Intel, AMD and Apple hardware encodes when it is there, and the processor when it is not. An export that was interrupted goes on where it stopped. While it renders you see how hard your graphics card and processor work. If you know Premiere Pro, Final Cut or Avid, choose their keyboard shortcuts in the settings.
 
 ## Video from code
 
@@ -249,6 +269,7 @@ The `fulato` command does the same without the editor, for one film or for a who
 fulato preview my-scene
 fulato lint my-scene
 fulato batch "Name tag" --data people.csv --out-dir films
+fulato pack install github.com/someone/their-looks
 ```
 
 ## The Fulato Studio stack
@@ -273,6 +294,7 @@ fulato batch "Name tag" --data people.csv --out-dir films
 | [The 47 tools](docs/tools.md) | What the AI can call, one line each |
 | [Catalog](docs/catalog.md) | Names of the designs, nodes, sounds and more |
 | [Video from code](docs/scenes.md) | Scenes in HTML and in React |
+| [Packs](docs/packs.md) | Looks, LUTs, text designs and scenes from others, and how to make your own |
 | [Command line](docs/command.md) | Look at, check and render films without the editor, or many from a table |
 | [Notes and approval](docs/review.md) | Write notes on the film, or let somebody else look at a draft |
 | [Comparison](docs/compare.md) | Fulato Studio beside other editors and MCP servers |
@@ -310,13 +332,13 @@ Yes. It is a complete editor.
 <details>
 <summary><b>Do I need an NVIDIA card?</b></summary>
 
-No. With one, the card encodes the video. Without one, the processor does it.
+No. The studio uses the encoder it finds: NVIDIA, Intel Quick Sync, AMD or Apple VideoToolbox. Without one, the processor does it. The export says which one was used.
 </details>
 
 <details>
 <summary><b>Which languages work?</b></summary>
 
-Text can be written in any language your fonts cover. Letters for Latin, Greek and Cyrillic languages are included; every other script uses the fonts of your computer, or a font you add. Captions listen to the languages Whisper knows. Voices speak English, Spanish, French, Hindi, Italian and Portuguese on your computer.
+Text can be written in any language your fonts cover. Letters for Latin, Greek and Cyrillic languages are included; every other script uses the fonts of your computer, or a font you add. Captions listen to the languages Whisper knows. Voices speak English, Spanish, French, Hindi, Italian and Portuguese on your computer. With a key of your own, voices of ElevenLabs or OpenAI can be used too.
 </details>
 
 <details>
@@ -330,7 +352,7 @@ The studio puts no limits on your videos. Free media you download has its own li
 This is a young project. It is made and tested on Windows 11 with an NVIDIA card.
 
 - **Works and is tested:** editing by hand and by AI, captions, text designs, scenes from code, color, sound, export, the `fulato` command and notes from a reviewer in your own network.
-- **Not tried enough yet:** a fresh install of the optional large AI packages (`--ai`: background removal, smooth slow motion, voice and music separation, AI remove, upscaling; the tools themselves are tested with packages that were already here), an update from one release to the next on macOS and Linux (1.1.0 to 1.2.0 and back was tried on Windows), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, and long work on macOS and Linux.
+- **Not tried enough yet:** the encoders of AMD and Apple (NVIDIA, Intel and the processor are tested on real hardware), voices of ElevenLabs and OpenAI with a real account, the installers on computers that people use every day, a fresh install of the optional large AI packages (`--ai`: background removal, smooth slow motion, voice and music separation, AI remove, upscaling; the tools themselves are tested with packages that were already here), an update from one release to the next on macOS and Linux (1.1.0 to 1.2.0 and back was tried on Windows), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, and long work on macOS and Linux.
 
 ## Community
 

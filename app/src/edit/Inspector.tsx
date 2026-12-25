@@ -155,7 +155,7 @@ function SpeedBody({ c, video, busy, set, done, onRamp }: { c: Clip; video: bool
           {[2, 4, 8].map((k) => <button key={k} className="nle-chip" aria-pressed={c.ramp?.name === `smooth-${k}`} disabled={busy} onClick={() => onRamp(`smooth-${k}`)}
             title={`${k} times slower, with ${k - 1} new frame${k > 2 ? 's' : ''} made between each pair`}>{k}× slower</button>)}
         </div>
-        <div className="text-[11.5px] text-[var(--nle-t3)] leading-snug">New in-between frames are made from the motion between frames (optical flow), so the slow part plays smooth instead of stepping. Works on up to 20 seconds of the clip. Your file is not changed.</div>
+        <div className="text-[12px] text-[var(--nle-t3)] leading-snug">New in-between frames are made from the motion between frames (optical flow), so the slow part plays smooth instead of stepping. Works on up to 20 seconds of the clip. Your file is not changed.</div>
       </>}
     </Section> : <>
     {mode === 'normal' ? <Section title="Constant speed">
@@ -163,7 +163,7 @@ function SpeedBody({ c, video, busy, set, done, onRamp }: { c: Clip; video: bool
         <Slider label="Speed" value={c.speed} def={1} min={0.25} max={4} step={0.05} fmt={(v) => `${v.toFixed(2)}×`} onChange={(v) => set(v)} onCommit={done} />
         <div className="grid grid-cols-5 gap-1">{[0.5, 1, 1.5, 2, 3].map((v) => (
           <button key={v} className="nle-chip" aria-pressed={c.speed === v} onClick={() => set(v, true)}>{v}×</button>))}</div>
-        <div className="text-[11.5px] text-[var(--nle-t3)] tc">{fmt(clipLen(c))} on the timeline</div>
+        <div className="text-[12px] text-[var(--nle-t3)] tc">{fmt(clipLen(c))} on the timeline</div>
       </>}
     </Section> : <Section title="Curve">
       {!video ? <div className="text-[12px] text-[var(--nle-t2)]">Curve speed works on video clips.</div> : <>
@@ -174,7 +174,7 @@ function SpeedBody({ c, video, busy, set, done, onRamp }: { c: Clip; video: bool
             <button key={k} className="fx-card w-full" aria-pressed={c.ramp?.name === k} disabled={busy} onClick={() => onRamp(k)} title={`Apply ${l}`}>
               <div className="px-1 pt-1"><RampGraph pts={pts} /></div><span>{l}</span></button>))}
         </div>
-        <div className="text-[11.5px] text-[var(--nle-t3)] leading-snug">Makes a speed-ramped copy (your file is not changed). The line shows speed over the clip: above the middle is faster.</div>
+        <div className="text-[12px] text-[var(--nle-t3)] leading-snug">Makes a speed-ramped copy (your file is not changed). The line shows speed over the clip: above the middle is faster.</div>
       </>}
     </Section>}</>}
   </>
@@ -204,7 +204,7 @@ function LutBox({ lut, keyed, set }: { lut?: Lut; keyed: boolean; set: (l: Lut |
   }
   const cur = list.find((x) => x.id === lut?.id)
   return <Section title="LUT" open={!!lut} onReset={lut ? () => set(undefined) : undefined}>
-    {keyed ? <div className="text-[11.5px] text-[var(--nle-t3)]">Turn off Chroma key to use a LUT on this clip.</div> : <>
+    {keyed ? <div className="text-[12px] text-[var(--nle-t3)]">Turn off Chroma key to use a LUT on this clip.</div> : <>
       <div className="flex gap-1.5">
         <select className="field !h-8 flex-1 min-w-0" aria-label="LUT" value={lut?.id || ''} onChange={(e) => set(e.target.value ? { id: e.target.value, amt: lut?.amt ?? 1 } : undefined)}>
           <option value="">None</option><LutChoices l={list} /></select>
@@ -353,7 +353,7 @@ function TextBody({ x, set, done, tools, onAllCaps, track }: {
       <Slider label="Size" value={x.size} def={80} min={20} max={260} step={1} fmt={(v) => `${Math.round(v)}`} onChange={(v) => set({ size: v })} onCommit={done} />
     </Section>
     <Section title="Style" onReset={() => set({ color: '#ffffff', bg: '', stroke: true }, true)}>
-      <div className="text-[11.5px] text-[var(--nle-t3)]">Fill</div>
+      <div className="text-[12px] text-[var(--nle-t3)]">Fill</div>
       <Swatches value={x.color} set={(v, now) => set({ color: v }, now)} done={done} label="Text color" />
       <Switch on={x.stroke} set={(v) => set({ stroke: v }, true)} label="Outline" note="A dark edge so the text reads on any picture." />
       <Switch on={!!x.bg} set={(v) => set({ bg: v ? '#000000' : '' }, true)} label="Background box" />
@@ -365,10 +365,10 @@ function TextBody({ x, set, done, tools, onAllCaps, track }: {
     <Section title="Design" onReset={x.dz ? () => set({ dz: undefined, big: undefined, acc: undefined }, true) : undefined}>
       <NameGrid label="Text designs" value={x.dz || ''} set={(k) => set(k ? { dz: k } : { dz: undefined }, true)} cats={DESIGN_CATS}
         items={[{ k: '', name: 'None' }, ...Object.entries(DESIGNS).map(([k, d]) => ({ k, name: d.name, cat: d.cat, icon: <DesignArt k={k} text="Aa" /> }))]} />
-      {x.dz && <><label className="flex items-center gap-2 text-[11.5px] text-[var(--nle-t2)]">Big word
+      {x.dz && <><label className="flex items-center gap-2 text-[12px] text-[var(--nle-t2)]">Big word
         <input className="flex-1 min-w-0 h-7 px-2 rounded bg-[var(--nle-card)] border border-[var(--nle-line)] text-[12px]" aria-label="Big word" placeholder="Chosen by itself" defaultValue={x.big || ''} key={x.id + (x.big || '')}
           onBlur={(e) => { if (e.target.value !== (x.big || '')) set({ big: e.target.value.trim() || undefined }, true) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
-        <div className="text-[11.5px] text-[var(--nle-t3)]">Accent color</div>
+        <div className="text-[12px] text-[var(--nle-t3)]">Accent color</div>
         <Swatches value={x.acc || DESIGNS[x.dz]?.a || '#ffe14d'} set={(v, now) => set({ acc: v }, now)} done={done} label="Accent color" />
         <div className="text-[11px] text-[var(--nle-t3)]">A design brings its own letters, shapes and movement, in any language. The effect and animation below rest while it is on.</div></>}
     </Section>

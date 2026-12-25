@@ -143,7 +143,7 @@ export function MediaBin({ media, setMedia, onAdd, onOverlay, onText, onSource, 
               onDoubleClick={() => onAdd(mid, m)} title={`${m.name}: double-click or drag to the timeline`} className="nle-lib group cursor-grab">
               <div className="relative aspect-video rounded overflow-hidden bg-[var(--nle-card)] border border-[var(--nle-line)] group-hover:border-[var(--nle-acc-hi)] grid place-items-center">
                 {m.kind === 'audio' ? <AudioLines size={22} className="text-teal-300" /> : <HoverPic id={mid} m={m} />}
-                {m.kind !== 'image' && <span className="absolute left-1 bottom-1 px-1 rounded bg-[color:rgba(0,0,0,0.7)] text-white text-[9.5px] tc">{fmt(m.duration).replace(/\.\d$/, '')}</span>}
+                {m.kind !== 'image' && <span className="absolute left-1 bottom-1 px-1 rounded bg-[color:rgba(0,0,0,0.7)] text-white text-[11px] tc">{fmt(m.duration).replace(/\.\d$/, '')}</span>}
                 <button className="absolute bottom-1 right-1 w-6 h-6 rounded-md grid place-items-center bg-[color:rgba(0,0,0,0.7)] text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[var(--nle-acc)] hover:text-[var(--nle-ink)]"
                   title="Insert at the playhead" aria-label={`Insert ${m.name}`} onClick={(e) => { e.stopPropagation(); onAdd(mid, m) }}><Plus size={13} /></button>
                 {/* the middle stays free: people double-click there */}
@@ -154,7 +154,7 @@ export function MediaBin({ media, setMedia, onAdd, onOverlay, onText, onSource, 
               </div>
               <button className="nle-lib-star" aria-pressed={fav.includes(mid)} title={fav.includes(mid) ? 'Remove from favourites' : 'Add to favourites'} onClick={() => star(mid)}><Star size={11} fill={fav.includes(mid) ? 'currentColor' : 'none'} /></button>
               <div className="nle-lib-name flex items-center gap-1"><span className="truncate flex-1">{m.name}</span>
-                {m.kind !== 'audio' && m.w > 0 && <span className="text-[9px] text-[var(--nle-t3)] shrink-0">{Math.min(m.w, m.h) >= 2160 ? '4K' : `${Math.min(m.w, m.h) >= 1080 ? 1080 : Math.min(m.w, m.h) >= 720 ? 720 : Math.min(m.w, m.h)}p`}</span>}</div>
+                {m.kind !== 'audio' && m.w > 0 && <span className="text-[11px] text-[var(--nle-t3)] shrink-0">{Math.min(m.w, m.h) >= 2160 ? '4K' : `${Math.min(m.w, m.h) >= 1080 ? 1080 : Math.min(m.w, m.h) >= 720 ? 720 : Math.min(m.w, m.h)}p`}</span>}</div>
             </div>
           ))}
         </div>

@@ -65,11 +65,11 @@ export function Templates({ p, commit }: { p: Project; commit: (p: Project) => v
               <div className="aspect-[4/5] rounded-lg overflow-hidden ring-1 ring-[color:rgba(255,255,255,0.1)] group-hover:ring-cyan-400/60 transition relative bg-black">
                 {first && <img src={thumb(first.media)} alt="" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" style={{ filter: lookCss(tp.look) }} />}
                 {vignette(tp.look)}
-                <div className="absolute inset-x-0 bottom-1.5 text-center text-[10px] font-bold" style={{ color: capStyle(tp.cap).color, fontSize: 10, fontFamily: fontCss(capStyle(tp.cap).font!), WebkitTextStroke: capStyle(tp.cap).stroke ? '0.5px #000' : undefined }}>
+                <div className="absolute inset-x-0 bottom-1.5 text-center text-[11px] font-bold" style={{ color: capStyle(tp.cap).color, fontSize: 10, fontFamily: fontCss(capStyle(tp.cap).font!), WebkitTextStroke: capStyle(tp.cap).stroke ? '0.5px #000' : undefined }}>
                   <span style={capStyle(tp.cap).bg ? { background: '#000', padding: '1px 4px', borderRadius: 2 } : { textShadow: '0 1px 3px #000' }}>Aa caption</span></div>
               </div>
               <div className="mt-1 text-[11px] text-[var(--nle-t1)] truncate">{tp.name}</div>
-              <div className="text-[10px] text-[var(--nle-t2)] leading-tight line-clamp-2">{tp.note}</div>
+              <div className="text-[11px] text-[var(--nle-t2)] leading-tight line-clamp-2">{tp.note}</div>
             </button>
             {tp.mine && <button className="absolute top-1 right-1 p-1 rounded bg-black/70 text-[var(--nle-t1)] hover:text-rose-300 opacity-0 group-hover:opacity-100" title="Delete template" onClick={() => del(tp.name)}><Trash2 size={11} /></button>}
           </div>

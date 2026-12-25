@@ -183,10 +183,10 @@ export function Scopes({ box, t, playing }: { box: React.RefObject<HTMLElement |
   return (
     <div className="w-[248px] shrink-0 border-l border-[var(--nle-line)] flex flex-col gap-1.5 p-2 overflow-y-auto scroll-thin">
       <div className="grid grid-cols-4 gap-0.5">{SCOPES.map(([k, l]) => (
-        <button key={k} className="nle-seg !h-6 !text-[10px] !px-0" aria-pressed={kind === k} onClick={() => { localStorage.setItem('nle.scope', k); setKind(k) }}>{l}</button>))}</div>
+        <button key={k} className="nle-seg !h-6 !text-[11px] !px-0" aria-pressed={kind === k} onClick={() => { localStorage.setItem('nle.scope', k); setKind(k) }}>{l}</button>))}</div>
       <canvas key={kind} ref={cv} width={sq ? 230 : 230} height={sq ? 230 : 150} className="w-full rounded bg-black" role="img"
         aria-label={`${SCOPES.find(([k]) => k === kind)?.[1]} of the picture at the playhead`} />
-      <div className="text-[10px] text-[var(--nle-t3)] leading-snug">{msg || (kind === 'wave' ? 'Brightness across the picture, left to right. 0 is black, 100 is white; keep the picture between them.'
+      <div className="text-[11px] text-[var(--nle-t3)] leading-snug">{msg || (kind === 'wave' ? 'Brightness across the picture, left to right. 0 is black, 100 is white; keep the picture between them.'
         : kind === 'parade' ? 'Red, green and blue side by side. Even tops on something white or grey mean neutral white balance.'
         : kind === 'vector' ? 'Color direction and strength. Grey sits in the middle; skin tones fall near the orange line; the boxes are 75% color.'
         : 'How many pixels at each level, dark on the left. A pile against either edge means lost detail.')}</div>
@@ -240,7 +240,7 @@ export function VuMeter({ on, flat }: { on: boolean; flat?: boolean }) {
     <div className="w-[72px] shrink-0 border-l border-[var(--nle-line)] flex flex-col py-2 pr-2 pl-1 gap-1" title="Audio level, left and right (dB). The thin line holds the last peak; the red dot lights when the sound clips.">
       <div className="flex justify-end pr-1"><div ref={clip} className="w-3 h-1.5 rounded-sm bg-rose-500" style={{ opacity: 0.15 }} /></div>
       <div className="flex-1 flex gap-1 min-h-0">
-        <div className="relative w-7 text-[10px] tc text-[var(--nle-t2)] vu-t">{[0, -6, -12, -24, -36, -48].map((d) => (
+        <div className="relative w-7 text-[11px] tc text-[var(--nle-t2)] vu-t">{[0, -6, -12, -24, -36, -48].map((d) => (
           <span key={d} data-d={d} className="absolute right-0 -translate-y-1/2 leading-none" style={{ top: `${(-d / 48) * 100}%` }}>{d}</span>))}</div>
         {bars.map((ref, i) => (
           <div key={i} className="w-3 h-full rounded-sm bg-[color:#1a1d27] relative overflow-hidden">
@@ -248,8 +248,8 @@ export function VuMeter({ on, flat }: { on: boolean; flat?: boolean }) {
             <div ref={peaks[i]} className="absolute inset-x-0 h-[2px] bg-white" style={{ opacity: 0 }} />
           </div>))}
       </div>
-      <div className="flex gap-1 text-[10px] text-[var(--nle-t2)]"><span className="w-7 text-right">dB</span><span className="w-3 text-center">L</span><span className="w-3 text-center">R</span></div>
-      <div className="text-[10px] text-center tc leading-tight" title="Loudness now (momentary, LUFS, over the last 0.4 s). Aim near −14 for YouTube and TikTok; green is −18 to −9.">
+      <div className="flex gap-1 text-[11px] text-[var(--nle-t2)]"><span className="w-7 text-right">dB</span><span className="w-3 text-center">L</span><span className="w-3 text-center">R</span></div>
+      <div className="text-[11px] text-center tc leading-tight" title="Loudness now (momentary, LUFS, over the last 0.4 s). Aim near −14 for YouTube and TikTok; green is −18 to −9.">
         <span ref={lu} className="font-semibold text-[12px]">–</span><br /><span className="text-[var(--nle-t3)]">LUFS</span></div>
     </div>
   )

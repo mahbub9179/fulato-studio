@@ -45,7 +45,7 @@ function PackOffers({ packs: list, busy, get }: { packs: Pack[]; busy: string; g
     <div key={k.id} className="flex items-center gap-2 rounded-lg border border-[var(--nle-line)] bg-[var(--nle-card)] px-2.5 py-2">
       <div className="flex-1 min-w-0">
         <div className="text-[12px] font-medium truncate">{k.name}</div>
-        <div className="text-[10.5px] text-[var(--nle-t3)] truncate" title={k.credit}>{k.count} free{k.size ? ` · ${Math.round(k.size / 1024)} KB` : ` · made on ${here()}`} · {k.licence}</div>
+        <div className="text-[11px] text-[var(--nle-t3)] truncate" title={k.credit}>{k.count} free{k.size ? ` · ${Math.round(k.size / 1024)} KB` : ` · made on ${here()}`} · {k.licence}</div>
       </div>
       <button className="hud-btn !h-7 !px-2.5 !text-[11px] shrink-0" disabled={!!busy} onClick={() => get(k.id)} title={k.kind !== 'stickers' ? `Make these on ${here()}` : `Download from ${k.credit}`}>
         {busy === k.id ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}{busy === k.id ? (k.kind !== 'stickers' ? 'Making…' : 'Downloading…') : k.kind !== 'stickers' ? 'Make' : 'Download'}</button>
@@ -58,9 +58,9 @@ function PhoneKeep({ list, pid }: { list: Pack[]; pid?: string }) {
   if (on) return <div className="fx-progress" role="status">
     <div className="flex items-center gap-2"><Loader2 size={14} className="animate-spin shrink-0" /><span className="flex-1 truncate">Downloading {on.name}</span><span className="tc text-[11px] text-[var(--nle-t2)]">{packs.done}/{packs.all || on.count}</span></div>
     <div className="fx-progress-bar"><i style={{ width: `${100 * packs.done / Math.max(1, packs.all)}%` }} /></div></div>
-  if (!left.length) return <div className="flex items-center gap-1.5 text-[11.5px] text-[var(--nle-t2)]"><CircleCheck size={14} className="text-emerald-400 shrink-0" /><span className="flex-1">On this phone. Works without internet.</span>
+  if (!left.length) return <div className="flex items-center gap-1.5 text-[12px] text-[var(--nle-t2)]"><CircleCheck size={14} className="text-emerald-400 shrink-0" /><span className="flex-1">On this phone. Works without internet.</span>
     {pid && <button className="underline underline-offset-2" onClick={async () => { try { putPack(await (await import('../phonePacks')).remove(pid) as any); tellPacks() } catch (e) { err(e) } }}>Remove</button>}</div>
-  if (!pid && list[0]?.kind === 'music') return <div className="text-[11.5px] text-[var(--nle-t3)] leading-snug">Tap a track to listen. Open a mood to download all of it, or tap the arrow on one track.</div>
+  if (!pid && list[0]?.kind === 'music') return <div className="text-[12px] text-[var(--nle-t3)] leading-snug">Tap a track to listen. Open a mood to download all of it, or tap the arrow on one track.</div>
   return <button className="btn btn-primary w-full justify-center !h-9 text-[13px]" disabled={!!packs.busy} onClick={() => getPacks(left.map((k) => k.id))}>
     <Download size={15} />Download {n === 1 ? 'the last one' : `all ${n}`} · about {mb(left.reduce((x, k) => x + k.size * k.items.filter((i) => !i.kept).length / Math.max(1, k.count), 0))}</button>
 }
@@ -133,7 +133,7 @@ export function StickersPane({ p, commit, at, setSel, media, onOverlay, setMedia
     ...have.map((k) => [k.id, k.name] as [string, string]), ['yours', 'Your pictures']]}
     empty="Import a PNG (for example a logo) in Media to use it here."
     top={<PackOffers {...pk} />}
-    foot={have.length > 0 && <div className="text-[10.5px] text-[var(--nle-t3)] pt-2">3D stickers: {have[0].credit}.</div>}
+    foot={have.length > 0 && <div className="text-[11px] text-[var(--nle-t3)] pt-2">3D stickers: {have[0].credit}.</div>}
     items={[...have.flatMap((k) => k.items.map((it) => ({
       id: `${k.id}/${it.file}`, name: it.name, cats: [k.id], title: `Add ${it.name} on top`,
       art: <span className="nle-pic nle-pic-emoji"><img src={packFile(k.id, it.file)} alt="" className="!object-contain" loading="lazy" /></span>,

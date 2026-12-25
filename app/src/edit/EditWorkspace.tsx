@@ -111,10 +111,10 @@ export function EditWorkspace({ c }: { c: EditWorkspaceValues }) {
         <button className="nle-icon" aria-pressed={dyn} title="Dynamic trim (Shift+W): play from a cut and stop where the cut should be" onClick={toggleDyn}><FastForward size={16} /></button>
         <button className="nle-icon" aria-pressed={link} title={link ? 'Track linkage on: Split cuts every track at the playhead' : 'Track linkage off: Split cuts only the selected item'} onClick={() => setLink(!link)}>{link ? <Link2 size={16} /> : <Unlink2 size={16} />}</button>
         <button className="nle-icon" title="Zoom to fit the whole video" onClick={zoomFit}><MoveHorizontal size={16} /></button>
-        <span className="nle-sep" />
+        <span className="tb-zoom"><span className="nle-sep" />
         <button className="nle-icon" title="Zoom out" onClick={() => zoomBy(1 / 1.4)}><Minus size={15} /></button>
         <input aria-label="Timeline zoom" type="range" min={Math.log(6)} max={Math.log(300)} step={0.01} value={Math.log(zoom)} onChange={(e) => setZoom(Math.exp(+e.target.value))} className="w-28 shrink-0" />
-        <button className="nle-icon" title="Zoom in" onClick={() => zoomBy(1.4)}><Plus size={15} /></button>
+        <button className="nle-icon" title="Zoom in" onClick={() => zoomBy(1.4)}><Plus size={15} /></button></span>
         </>}
       </div>
       <div className="flex min-w-0"><div className="flex-1 min-w-0 relative"><Timeline marks={beatMarks(p, beats)} p={p} media={media} t={t} playing={playing} zoom={zoom} sel={sel} setSel={setSel} seek={(v) => { setPlaying(false); seek(v) }} setP={vw.tl === 'lock' && !posLock && tool !== 'trim' ? ((n) => setP((c) => (c && typeof n !== 'function' && n ? holdTime((posFrom.current ||= c), n, media) : (n as any)))) : posLock ? ((n) => setP((c) => (c && typeof n !== 'function' && n ? holdPlace((posFrom.current ||= c), n) : (n as any)))) : setP} commit={vw.tl === 'lock' && !posLock ? ((n, b) => { const from = b || posFrom.current || p; posFrom.current = null; if (tool === 'trim') commit(n, b); else commit(holdTime(from, n, media), b, false, true) }) : posLock ? ((n, b) => { const from = b || posFrom.current || p; posFrom.current = null; commit(holdPlace(from, n), b) }) : commit}

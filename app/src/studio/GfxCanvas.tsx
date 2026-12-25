@@ -46,5 +46,5 @@ export function GfxCanvas({ src, opts, on, style, css = '' }: { src: () => HTMLV
     return () => { live = false; cancelAnimationFrame(raf); for (const k of ['seeked', 'loadeddata', 'load']) from?.removeEventListener(k, again) }
   }, [on])
   return <><canvas ref={cv} data-gfx={plain ? 'flat' : ''} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" style={style} />
-    {plain && on && <span data-plain="" className="absolute left-2 bottom-2 z-[5] rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white pointer-events-none">{tr('Shown without node effects: this browser can\'t use the graphics card now. The export has them.')}</span>}</>
+    {plain && on && <span data-plain="" className="absolute left-2 bottom-2 z-[5] rounded bg-black/70 px-1.5 py-0.5 text-[11px] text-white pointer-events-none">{tr('Shown without node effects: this browser can\'t use the graphics card now. The export has them.')}</span>}</>
 }

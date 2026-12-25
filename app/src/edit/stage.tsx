@@ -182,8 +182,8 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
       {!own && vignette(c?.look)}
       {split > 0 && show && <div className="absolute inset-y-0 pointer-events-none" style={{ left: `${split * 100}%`, zIndex: 6 }}>
         <div className="absolute inset-y-0 -translate-x-1/2 w-px bg-white/80" />
-        <span className="absolute top-2 right-2 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-black/70 text-white whitespace-nowrap">Before</span>
-        <span className="absolute top-2 left-2 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-black/70 text-white whitespace-nowrap">After</span>
+        <span className="absolute top-2 right-2 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-black/70 text-white whitespace-nowrap">Before</span>
+        <span className="absolute top-2 left-2 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-black/70 text-white whitespace-nowrap">After</span>
       </div>}
     </div>
   )
@@ -283,7 +283,7 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
         {!!view.tool && show && (view.node ? view.node.pic === o.id : view.tool === 'pick') && <svg data-pic={o.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
         {o.key && phoneOnly() && <KeyedView color={o.key} strength={o.keyStrength} on={show} r={r} />}
       </div>
-      {o.key && !phoneOnly() && key !== `${o.key}|${o.keyStrength}` && <span className="absolute -top-5 left-0 text-[10px] text-violet-200 bg-black/70 rounded px-1 whitespace-nowrap">removing background…</span>}
+      {o.key && !phoneOnly() && key !== `${o.key}|${o.keyStrength}` && <span className="absolute -top-5 left-0 text-[11px] text-violet-200 bg-black/70 rounded px-1 whitespace-nowrap">removing background…</span>}
     </div>
   )
 }

@@ -79,7 +79,7 @@ export function MarkerList({ at, p, t, commit, seek, close, onAdd }: {
             <div className="flex items-center gap-1">
               {MARK_COLORS.map(([c, name]) => <button key={c} aria-label={name} aria-pressed={m.color === c} title={name} onClick={() => set(m.id, { color: c })}
                 className={`w-5 h-5 rounded-full border-2 ${m.color === c ? 'border-white' : 'border-transparent'}`} style={{ background: c }} />)}
-              <button className="nle-chip !h-6 !px-1.5 !text-[10.5px]" aria-pressed={!!m.dur} title={m.dur ? 'Remove the length' : 'Give the marker a length: up to the playhead, or 5 seconds'} onClick={() => set(m.id, { dur: m.dur ? undefined : +(t > m.t + 0.1 ? t - m.t : 5).toFixed(3) })}>{m.dur ? m.dur.toFixed(1) + ' s' : 'Length'}</button>
+              <button className="nle-chip !h-6 !px-1.5 !text-[11px]" aria-pressed={!!m.dur} title={m.dur ? 'Remove the length' : 'Give the marker a length: up to the playhead, or 5 seconds'} onClick={() => set(m.id, { dur: m.dur ? undefined : +(t > m.t + 0.1 ? t - m.t : 5).toFixed(3) })}>{m.dur ? m.dur.toFixed(1) + ' s' : 'Length'}</button>
               <input className="field flex-1 min-w-0 !h-6 !text-[11px] ml-1" aria-label="Marker note" maxLength={300} placeholder="Note" defaultValue={m.note || ''}
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== (m.note || '')) set(m.id, { note: v }) }} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
             </div>
@@ -323,7 +323,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
               addEventListener('pointermove', mv); addEventListener('pointerup', up)
             }}>
             {Array.from({ length: Math.ceil(Math.max(width, roomW) / zoom / step) + 1 }, (_, k) => k * step).map((s) => (
-              <span key={s} className="absolute bottom-0 h-3 border-l border-[color:rgba(255,255,255,0.2)] text-[10px] tc text-[var(--nle-t3)] pointer-events-none" style={{ left: 8 + s * zoom }}>
+              <span key={s} className="absolute bottom-0 h-3 border-l border-[color:rgba(255,255,255,0.2)] text-[11px] tc text-[var(--nle-t3)] pointer-events-none" style={{ left: 8 + s * zoom }}>
                 <span className="absolute -top-3.5 left-1 whitespace-nowrap" style={{ opacity: Math.abs(s - t) * zoom < 62 ? 0 : 1 }}>{tc(s).slice(0, 8)}</span></span>
             ))}
             {io && <span className="nle-io" aria-hidden data-in={p.io![0] !== null || undefined} data-out={p.io![1] !== null || undefined} style={{ left: 8 + io[0] * zoom, width: Math.max(2, (io[1] - io[0]) * zoom) }} />}

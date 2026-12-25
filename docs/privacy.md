@@ -24,6 +24,7 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 | You or your AI search free media | Your search words are sent, files you choose are loaded | Openverse and Wikimedia Commons; Pexels and Pixabay only with your own free key |
 | You add a font by name | That font | Google Fonts |
 | You add a sticker pack | That pack | GitHub |
+| You install an add-on pack from an address | That pack | GitHub, or the address you gave |
 | You add your own ElevenLabs or OpenAI key and choose one of its voices | The text to speak, and your key | ElevenLabs or OpenAI, whichever voice you chose. Without a key nothing is ever sent there |
 | You use an AI repair for the first time | Its model | Hugging Face, Meta |
 | A scene uses a library from the web | That library | The address in the scene |

@@ -65,10 +65,10 @@ class Watcher(threading.Thread):
                 return False
             except psutil.AccessDenied:  # Windows says this about a program that is just ending
                 return psutil.pid_exists(x.pid)
-        end = time.time() + 10
+        end = time.time() + 60  # Windows needs a moment to take a browser with much graphics memory apart
         while (alive := [x for x in list(self.seen.values()) if x.pid != self.p.pid and lives(x)]) and time.time() < end:
             time.sleep(0.2)
-        return alive
+        return [x.as_dict(["pid", "name", "num_threads", "cmdline"], ad_value="?") for x in alive if lives(x)]
 
 
 @unittest.skipUnless(has_browser(), "no browser here")

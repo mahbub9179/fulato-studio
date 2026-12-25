@@ -26,7 +26,7 @@ export function TopBar({ c }: { c: TopBarValues }) {
     sel, setPlaying, seek, saveNow, exporting, closeCompound, doExport, dur, selSpan,
   } = c
   return (
-    <>{!cinema && <header className="nle-head relative z-[700] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-2 h-12 bg-[var(--nle-panel)] border-b border-[var(--nle-line)] shrink-0">
+    <>{!cinema && <header className="nle-head relative z-[700] grid grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] items-center gap-3 px-2 h-12 bg-[var(--nle-panel)] border-b border-[var(--nle-line)] shrink-0">
       <div className="flex items-center gap-3 min-w-0">
       <div className="flex items-center gap-1 shrink-0">
         {onHome && <HomeButton title="Home (your work is saved)" onClick={() => { onClose(); onHome() }} />}
@@ -57,7 +57,7 @@ export function TopBar({ c }: { c: TopBarValues }) {
           <span className="hidden md:inline text-[12px] text-[var(--nle-acc-hi)]">Inside a compound clip</span>
           <button className="hud-btn" disabled={!!busy} onClick={() => closeCompound(false)} title="Leave without the changes">Discard</button>
           <button className="btn btn-primary !h-9 !px-4 text-sm" disabled={!!busy} onClick={() => closeCompound(true)}><Check size={15} />Done</button></div>
-        : !mob && !phoneOnly() ? <button className="btn btn-primary nh-quick !h-8 !px-3.5 text-[12.5px] shrink-0" title={tr('Quick Export')} onClick={() => (p.clips.length || p.audio.length ? emit('open', ['quick']) : toast('Add a clip to the timeline first.', false))}><Upload size={14} />{tr('Quick Export')}</button>
+        : !mob && !phoneOnly() ? <button className="btn btn-primary nh-quick !h-8 !px-3.5 text-[12px] shrink-0" title={tr('Quick Export')} onClick={() => (p.clips.length || p.audio.length ? emit('open', ['quick']) : toast('Add a clip to the timeline first.', false))}><Upload size={14} />{tr('Quick Export')}</button>
         : <ExportMenu onPick={doExport} t={t} dur={dur} span={selSpan()} cover={p.cover} setCover={(v) => commit({ ...p, cover: v })}
           lufs={p.master?.lufs} setLufs={(v) => commit({ ...p, master: v ? { lufs: v } : {} })} short={Math.min(p.w, p.h)} aspect={p.w * 16 === p.h * 9 ? '9:16' : p.w * 9 === p.h * 16 ? '16:9' : p.w === p.h ? '1:1' : p.w * 5 === p.h * 4 ? '4:5' : ''} />}
       </div>

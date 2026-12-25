@@ -28,7 +28,7 @@ export function Working({ title, step, pct = -1, steps = [], at = 0, children, c
               const done = at > i + 1, now = at === i + 1
               return (
                 <div key={s} className="flex items-center gap-2 min-w-0">
-                  <span className={`grid place-items-center w-5 h-5 rounded-full text-[10px] shrink-0 transition ${done ? 'bg-cyan-400 text-black' : now ? 'ring-2 ring-cyan-400 text-cyan-200' : 'ring-1 ring-white/15 text-slate-600'}`}
+                  <span className={`grid place-items-center w-5 h-5 rounded-full text-[11px] shrink-0 transition ${done ? 'bg-cyan-400 text-black' : now ? 'ring-2 ring-cyan-400 text-cyan-200' : 'ring-1 ring-white/15 text-slate-600'}`}
                     style={now ? { animation: 'vs-glow 1.4s ease-in-out infinite' } : undefined}>
                     {done ? <Check size={12} strokeWidth={3} /> : i + 1}
                   </span>

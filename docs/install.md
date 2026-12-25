@@ -1,6 +1,6 @@
 # Install Fulato Studio
 
-[Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Update](#update) · [Remove](#remove) · [Common problems](#common-problems)
+[Installers](#installers) · [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [Update](#update) · [Remove](#remove) · [Common problems](#common-problems)
 
 ## What you need
 
@@ -9,7 +9,7 @@
 | **System** | Windows 10 or 11, macOS 15 or newer on Apple silicon, or 64-bit Linux on an Intel or AMD processor |
 | **Disk** | About 3 GB for the studio, and room for your videos |
 | **Programs** | Git, [uv](https://docs.astral.sh/uv/), Node.js 22 or newer, FFmpeg |
-| **Graphics card** | Not needed. With an NVIDIA card, exports are encoded on the card |
+| **Graphics card** | Not needed. The encoder of an NVIDIA, Intel, AMD or Apple chip is used when it is there |
 
 uv brings the right Python by itself, so you don't need to install Python.
 
@@ -28,6 +28,46 @@ Fulato Studio is made on Windows 11 and used there every day. On macOS 15 and 26
 | Speech recognition, with your first captions | 0.5 GB |
 
 `--plan` shows this list for your computer and changes nothing. If setup stops, run it again: finished steps are skipped.
+
+## Installers
+
+They are on the page of the [newest release](https://github.com/mahbub9179/fulato-studio/releases/latest), with their SHA-256 checksums in `installers.sha256`. Each one brings the studio and uv. The first start loads the rest, as in the table above, in a window that shows how far it is. If that stops, open the studio again: it goes on from there.
+
+Before an installer is published, it is installed, started, closed and removed on a fresh rented computer of its system.
+
+**They are not signed.** A certificate costs money every year, and this project has none. So your system asks once:
+
+- **Windows:** "Windows protected your PC" appears. Press **More info**, then **Run anyway**.
+- **macOS:** the first start is refused. Open **System Settings > Privacy & Security**, scroll down, press **Open Anyway**, and open the studio again.
+
+If you would rather not do that, use Git as described below. It is the same studio.
+
+| | Where it goes | How to remove it |
+| --- | --- | --- |
+| `Fulato-Studio-…-Setup.exe` | `%LOCALAPPDATA%\Programs\Fulato Studio`, without an administrator. Shortcuts in the Start Menu and, if you want, on the desktop | Windows **Settings > Apps**. It asks whether to keep your projects |
+| `Fulato-Studio-…-arm64.dmg` | Drag it to **Applications**. The studio itself lives in `~/Library/Application Support/Fulato Studio/studio`, so that it can update itself | Run the line below, then put the app in the Trash |
+| `Fulato-Studio-…-x86_64.AppImage` | `~/.local/share/fulato-studio`, with an entry in the menu and the command `fulato` | Run the line below |
+
+```bash
+# macOS
+sh ~/Library/Application\ Support/Fulato\ Studio/studio/packaging/unix/studio.sh --remove
+# Linux
+sh ~/.local/share/fulato-studio/packaging/unix/studio.sh --remove
+```
+
+It asks before it deletes your projects. Without a yes they stay.
+
+**On a Mac** the studio needs FFmpeg and Node.js from [Homebrew](https://brew.sh). When one is missing, the setup asks whether it may install it. Without Homebrew it says so and stops.
+
+**On Linux** install FFmpeg, PortAudio and Node.js 22 first, as in [the programs](#1-the-programs). The setup says when something is missing, and never uses sudo by itself. Instead of the AppImage you can run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mahbub9179/fulato-studio/main/packaging/unix/get.sh | sh
+```
+
+It takes the newest release, compares its checksum and installs it in the same place. You can [read it first](../packaging/unix/get.sh).
+
+**To stop the studio,** choose **Fulato Studio > Quit Fulato Studio** in its menu. Closing the window alone leaves it running for connected AI apps.
 
 ## Windows
 
@@ -162,7 +202,7 @@ The AI packages are for background removal, smooth slow motion, voice and music 
 
 From version 1.1.0 on, the studio updates itself. Once a day it looks for a finished release. It loads it, compares its SHA-256 checksum with the one that was published, and installs it when no editor is open, no AI app is working and nothing is exported, or the next time you start it.
 
-- **Look now, install now, switch it off:** on the page **Connect AI** under **Updates**, or in the editor's menu in Pro Mode.
+- **Look now, install now, switch it off:** **Help > Updates** in the editor, on the page **Connect AI** under **Updates**, or `fulato update` in a terminal.
 - **Go back:** the version before is kept. The same window has **Back to**. A version that does not start goes back by itself, and is not tried again until you ask for it.
 - **Your work stays.** An update never writes into `data/`, `models/` or `logs/`.
 - **Only releases** are installed, never single changes that are pushed to the repository.
@@ -181,6 +221,8 @@ and run setup again (`.\Install.bat` or `./install.sh`). Only what changed is do
 Projects, settings and models are in `data/` inside the studio's folder. Finished films go to `Videos/Edited` in your home folder. To keep a safe copy of your work, copy `data/`.
 
 ## Remove
+
+Installed with an installer? See [Installers](#installers). With Git:
 
 1. In **Connect AI**, disconnect your AI apps.
 2. Copy your projects out of `data/` if you want to keep them.

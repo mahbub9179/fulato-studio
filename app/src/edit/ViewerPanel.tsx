@@ -56,7 +56,7 @@ export function ViewerPanel({ c }: { c: ViewerPanelValues }) {
       </div>
       {!mob && mode === 'deliver' && <div ref={slotRef.G} className="shrink-0" />}
       <div className="flex items-center gap-1 h-12 px-2 border-t border-[var(--nle-line)] shrink-0">
-        <div className="flex-1 min-w-0 flex items-center gap-0.5">{dualOn && <span className="tc text-[11.5px] text-[var(--nle-t2)] whitespace-nowrap pl-1.5">{tc(t)}</span>}{mob && <>
+        <div className="flex-1 min-w-0 flex items-center gap-0.5">{dualOn && <span className="tc text-[12px] text-[var(--nle-t2)] whitespace-nowrap pl-1.5">{tc(t)}</span>}{mob && <>
           <span className="tc text-[11px] text-[var(--nle-t2)] whitespace-nowrap">{tc(t).slice(3, 8)} <span className="text-[var(--nle-t3)]">/ {tc(dur).slice(3, 8)}</span></span></>}</div>
         <button className="nle-icon" title="Go to start (Home)" onClick={() => { setPlaying(false); seek(0) }}><SkipBack size={16} /></button>
         {!mob && <button className="nle-icon" title="Previous frame (←)" onClick={() => { setPlaying(false); seek(tRef.current - 1 / FPS) }}><StepBack size={16} /></button>}

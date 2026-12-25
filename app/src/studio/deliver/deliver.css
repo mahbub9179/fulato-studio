@@ -18,7 +18,7 @@
 .dv-f > span { text-align: right; color: var(--nle-t2); line-height: 1.25; }
 .dv-f > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
 .dv-f.is-top { align-items: start; } .dv-f.is-top > span { padding-top: 5px; }
-.dv-f small { font-size: 11.5px; color: var(--nle-t3); }
+.dv-f small { font-size: 12px; color: var(--nle-t3); }
 .nle .dv :is(input[type=text], select, textarea) { height: 26px; min-width: 0; padding: 0 8px; border: 1px solid transparent; border-radius: 5px; background: #101116; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: var(--nle-t1); font-size: 12px; outline: none; }
 .dv-f > div > :is(input[type=text], select, textarea) { flex: 1 1 130px; max-width: 280px; }
 .nle .dv textarea { height: auto; padding: 6px 8px; line-height: 1.4; resize: vertical; }
@@ -40,7 +40,7 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-f.is-top .dv-chk, .dv-f.is-top .dv-line { flex-basis: auto; }
 .dv-num { display: inline-flex; align-items: center; gap: 7px; }
 .dv-num input { text-align: center; font-variant-numeric: tabular-nums; }
-.dv-num small { font-size: 11.5px; color: var(--nle-t3); }
+.dv-num small { font-size: 12px; color: var(--nle-t3); }
 .dv-range { display: inline-flex; gap: 6px; }
 .dv-col { display: inline-flex; align-items: center; gap: 7px; } .dv-col > i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
 .dv-pick { margin: 2px 0 4px; }
@@ -49,14 +49,16 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-tabs button:first-child { border-radius: 7px 0 0 7px; } .dv-tabs button:last-child { border-radius: 0 7px 7px 0; }
 .dv-tabs button + button { border-left: 1px solid var(--nle-line); }
 .dv-tabs button:hover { color: #fff; }
-.dv-tabs button[aria-selected=true] { background: var(--fm-amb); color: var(--fm-ink); font-weight: 650; }
+.dv-tabs button[aria-selected=true] { background: rgba(242, 169, 59, .18); color: var(--fm-amb-hi); font-weight: 650; }
+/* one filled button on a page: here it is Add to Render Queue */
+html body .nle:has(.dv-main) .nh-quick { background: var(--nle-card) !important; color: var(--nle-t1) !important; }
 .dv-fold { margin: 4px -12px 0; border-top: 1px solid var(--nle-line); }
 .dv-fold > button { display: flex; align-items: center; gap: 7px; width: 100%; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 500; color: var(--nle-t1); }
 .dv-fold > button > svg { transition: transform .15s; } .dv-fold > button[aria-expanded=false] > svg { transform: rotate(-90deg); }
 .dv-fold > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 2px 12px 10px; }
 .dv-fold > div > :is(.dv-chk, .dv-line, .dv-note, .dv-chips, .dv-burn, .dl-vers) { margin-left: 114px; }
 .dv-fold > div > .dv-line > .dv-chk { margin: 0; }
-.dv-note { font-size: 11.5px; line-height: 1.45; color: var(--nle-t3); }
+.dv-note { font-size: 12px; line-height: 1.45; color: var(--nle-t3); }
 .dv-form > .dv-note { margin-left: 114px; }
 .dv-note button, .dv-site button { color: var(--fm-amb-hi); text-decoration: underline; text-underline-offset: 2px; }
 .dv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -65,11 +67,11 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-chips button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--fm-amb); color: #fff; }
 .dv-burn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .dv-burn select { flex: 1 1 84px; } .dv-burn input { flex: 1 1 100%; }
 .dv-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; min-height: 50px; padding: 0 12px; border-top: 1px solid var(--nle-line); }
-.dv-cut { display: flex; align-items: center; gap: 6px; flex: none; padding: 8px 12px; border-top: 1px solid var(--nle-line); font-size: 11.5px; color: var(--nle-t3); }
+.dv-cut { display: flex; align-items: center; gap: 6px; flex: none; padding: 8px 12px; border-top: 1px solid var(--nle-line); font-size: 12px; color: var(--nle-t3); }
 .dv-cut span { flex: 1; min-width: 0; }
 .dv-cut .dv-btn { display: inline-flex; align-items: center; gap: 5px; }
-.dv-foot small { flex: 1; min-width: 0; font-size: 11.5px; color: var(--nle-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dv-main { height: 30px; padding: 0 18px; border-radius: 15px; background: linear-gradient(180deg, var(--fm-amb-hi), var(--fm-amb)); color: var(--fm-ink); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.dv-foot small { flex: 1; min-width: 0; font-size: 12px; color: var(--nle-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-main { height: 30px; padding: 0 18px; border-radius: 15px; background: linear-gradient(180deg, var(--fm-amb-hi), var(--fm-amb)); color: var(--fm-ink); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .dv-main:hover:not(:disabled) { background: linear-gradient(180deg, #ffc974, #f7b24b); }
 .dv-main:active:not(:disabled) { transform: translateY(1px); }
 .dv-main:disabled { background: #2b2d37; color: #7d818d; cursor: not-allowed; }
@@ -86,11 +88,11 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-job header b { flex: 1; font-weight: 500; color: var(--nle-t2); }
 .dv-job header .nle-icon { width: 24px; height: 24px; }
 .dv-job-b { display: flex; gap: 10px; padding: 9px 10px; } .dv-job-b > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.dv-job-b b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--nle-t1); }
+.dv-job-b b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--nle-t1); }
 .dv-job em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 12px; color: var(--nle-t2); }
-.dv-job small { font-size: 11.5px; line-height: 1.45; color: var(--nle-t3); }
+.dv-job small { font-size: 12px; line-height: 1.45; color: var(--nle-t3); }
 .dv-job .is-ok { color: #4cc38a; } .dv-job .is-bad { color: #ff9c8f; }
-.dv-job p { padding: 0 10px 9px; font-size: 11.5px; line-height: 1.45; color: var(--nle-t3); overflow-wrap: anywhere; }
+.dv-job p { padding: 0 10px 9px; font-size: 12px; line-height: 1.45; color: var(--nle-t3); overflow-wrap: anywhere; }
 .dv-pic { flex: none; display: grid; place-items: center; width: 62px; height: 36px; border-radius: 4px; background: #101116; color: var(--nle-t3); overflow: hidden; }
 .dv-pic[data-tall] { width: 32px; height: 56px; } .dv-pic img { width: 100%; height: 100%; object-fit: cover; }
 .dv-link { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; font-size: 12px; color: var(--nle-t1); } .dv-link:hover { color: var(--fm-amb-hi); }
@@ -125,9 +127,9 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-cards button:hover > span { background: #262832; }
 .dv-cards button[aria-checked=true] > span { border-color: var(--fm-amb); background: rgba(242, 169, 59, .13); } .dv-cards button[aria-checked=true] > b { color: #fff; }
 .dv-cards button:focus-visible > span { outline: 2px solid var(--fm-amb); outline-offset: 2px; }
-.dv-cards .dv-mark.is-color { width: 32px; height: 32px; border-radius: 9px; } .dv-cards .dv-mark.is-text { font-size: 15px; }
+.dv-cards .dv-mark.is-color { width: 32px; height: 32px; border-radius: 9px; } .dv-cards .dv-mark.is-text { font-size: 14px; }
 .dv-facts { margin-top: 14px; border-radius: 9px; background: rgba(0, 0, 0, .2); box-shadow: inset 0 0 0 1px var(--fm-hair); padding: 2px 14px; }
-.dv-facts > div { display: grid; grid-template-columns: 34% 1fr; align-items: center; min-height: 34px; font-size: 12.5px; } .dv-facts > div + div { border-top: 1px solid var(--fm-hair); }
+.dv-facts > div { display: grid; grid-template-columns: 34% 1fr; align-items: center; min-height: 34px; font-size: 12px; } .dv-facts > div + div { border-top: 1px solid var(--fm-hair); }
 .dv-facts dt { color: var(--nle-t3); } .dv-facts dd { color: var(--nle-t1); font-variant-numeric: tabular-nums; }
 .dv-ticks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 14px; } .dv-ticks [data-off] { opacity: .45; }
 .fm-p.dv-site { margin: 12px 0 0; text-align: center; }

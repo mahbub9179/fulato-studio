@@ -108,21 +108,21 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
         </div>
         <button className={runBtn} disabled={busy || !heardAny} onClick={() => run('captions', { lang, words: n, style, pos })}>
           <Sparkles size={13} />{caps.length ? 'Make captions again' : 'Generate captions'}</button>
-        {!heardAny && <div className="text-[10px] text-[var(--nle-t2)]">Add a video or a voice first.</div>}
+        {!heardAny && <div className="text-[11px] text-[var(--nle-t2)]">Add a video or a voice first.</div>}
         {caps.length > 0 && <button className="text-[11px] text-[var(--nle-acc-hi)] hover:underline" onClick={() => setCcat('edit')}>{caps.length} captions made · edit the words</button>}
       </Tool>}
       {ccat === 'lyrics' && <Tool icon={<Music size={16} />} title="Song lyrics" note="Listens to the song on the audio track and writes its words line by line, in time with the singing." busy={now('captions')}>
         <div className="flex gap-1">{[['auto', 'Detect'], ['en', 'English']].map(([k, l]) => <button key={k} className={`${pill(lang === k)} flex-1`} onClick={() => setLang(k)}>{l}</button>)}</div>
         <button className={runBtn} disabled={busy || !songs.length} onClick={() => run('captions', { source: 'music', lang, words: 9, style: style === 'words' ? 'lyric' : style, pos })}>
           <Sparkles size={13} />Write the lyrics</button>
-        <div className="text-[10px] text-[var(--nle-t2)] leading-snug">{songs.length ? `From ${media[songs[0].media]?.name}${songs.length > 1 ? ` and ${songs.length - 1} more` : ''}. Replaces the captions that are there now. Clear singing works best.` : 'Add a song in Audio first.'}</div>
+        <div className="text-[11px] text-[var(--nle-t2)] leading-snug">{songs.length ? `From ${media[songs[0].media]?.name}${songs.length > 1 ? ` and ${songs.length - 1} more` : ''}. Replaces the captions that are there now. Clear singing works best.` : 'Add a song in Audio first.'}</div>
       </Tool>}
       {ccat === 'bi' && <Tool icon={<Languages size={16} />} title="Bilingual captions" note={`Adds a second, translated line under every caption. ${phoneOnly() ? 'Translated by the AI model you use in Translate.' : `Translated on ${here()}: an offline language pack from Translate, or a local AI model.`}`} busy={tbusy}>
         <select className="field !h-8 !text-xs w-full" value={tlang} onChange={(e) => setTlang(e.target.value)} aria-label="Second language">
           {LANGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <button className={runBtn} disabled={tbusy || !mains.length} onClick={translate}>{tbusy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}{trs.length ? 'Translate again' : 'Add translated line'}</button>
         {trs.length > 0 && <button className="hud-btn w-full justify-center !text-[11px] text-rose-300" onClick={() => commit({ ...p, texts: p.texts.filter((x) => !x.tr) })}>Remove the translated lines</button>}
-        <div className="text-[10px] text-[var(--nle-t2)]">{mains.length ? `${mains.length} captions${trs.length ? ` · ${trs.length} translated` : ''}. Fix any line in Edit words.` : 'Make captions or lyrics first.'}</div>
+        <div className="text-[11px] text-[var(--nle-t2)]">{mains.length ? `${mains.length} captions${trs.length ? ` · ${trs.length} translated` : ''}. Fix any line in Edit words.` : 'Make captions or lyrics first.'}</div>
       </Tool>}
       {ccat === 'dub' && <Tool icon={<Speech size={16} />} title="Voice translation" note={`Translates what is said and speaks it in the new language at the same moments. Everything happens on ${here()}.`} busy={dbusy}>
         <select className="field !h-8 !text-xs w-full" value={dlang} onChange={(e) => setDlang(e.target.value)} aria-label="New language">
@@ -130,7 +130,7 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
         {!['bn', 'fr'].includes(dlang) && <div className="flex gap-1" role="group" aria-label="Voice">{[[false, 'Woman'], [true, 'Man']].map(([k, l]) => <button key={String(k)} aria-pressed={man === k} className={`${pill(man === k)} flex-1`} onClick={() => setMan(k as boolean)}>{l}</button>)}</div>}
         <label className="flex items-center gap-2 text-[11px] text-[var(--nle-t1)]"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />Keep the original sound quietly underneath</label>
         <button className={runBtn} disabled={dbusy || !mains.length} onClick={dub}>{dbusy ? <Loader2 size={13} className="animate-spin" /> : <Speech size={13} />}{dbusy ? 'Translating and speaking…' : dubbed.length ? 'Translate the voice again' : 'Translate the voice'}</button>
-        <div className="text-[10px] text-[var(--nle-t2)] leading-snug">{mains.length ? 'It follows the captions, so correct them first in Edit words. The voice is not the speaker\'s own.' : 'Make captions first: they say what is spoken and when.'}</div>
+        <div className="text-[11px] text-[var(--nle-t2)] leading-snug">{mains.length ? 'It follows the captions, so correct them first in Edit words. The voice is not the speaker\'s own.' : 'Make captions first: they say what is spoken and when.'}</div>
       </Tool>}
       {phoneOnly() && ['auto', 'lyrics'].includes(ccat) && <div className="text-[11px] text-[var(--nle-t3)] leading-snug mt-2">Runs on this phone with a small free speech model (74 MB, downloaded once). It is good at English and other big languages, but makes more mistakes in Bengali. A PC uses a bigger model.</div>}
       {ccat === 'styles' && <>
@@ -149,7 +149,7 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
         {rx && !hits.length && <div className="text-[11px] text-[var(--nle-t3)]">Not found.</div>}
         <div className="space-y-1">{hits.map((x) => (
           <div key={x.id} className="flex items-start gap-1.5">
-            <button className="text-[10px] text-[var(--nle-acc-hi)] tabular-nums pt-1.5 w-9 shrink-0 text-left hover:underline" title="Go to this caption" onClick={() => seek(x.start + 0.01)}>{fmt(x.start)}</button>
+            <button className="text-[11px] text-[var(--nle-acc-hi)] tabular-nums pt-1.5 w-9 shrink-0 text-left hover:underline" title="Go to this caption" onClick={() => seek(x.start + 0.01)}>{fmt(x.start)}</button>
             <input key={x.text} dir="auto" className={`field bn !h-7 !text-xs flex-1 ${x.tr ? 'opacity-75' : ''}`} defaultValue={x.text} aria-label={`${x.tr ? 'Translated line' : 'Caption'} at ${fmt(x.start)}`}
               onBlur={(e) => e.target.value.trim() !== x.text && commit({ ...p, texts: p.texts.map((y) => (y.id === x.id ? { ...y, text: e.target.value.trim() || y.text } : y)) })} />
           </div>))}</div>
@@ -166,13 +166,13 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
       {(!pick || pick === 'clean') && <Tool icon={<AudioLines size={16} />} title="Clean voice" note="Removes hum, hiss and background noise and evens out the loudness.">
         <button className={runBtn} disabled={!talk.length} onClick={() => commit({ ...p, clips: p.clips.map((c) => (talk.includes(c) ? { ...c, denoise: cleaned < talk.length } : c)), audio: p.audio })}>
           <Sparkles size={13} />{cleaned && cleaned === talk.length ? 'Turn off' : 'Clean every clip'}</button>
-        <div className="text-[10px] text-[var(--nle-t2)]">{talk.length ? `${cleaned} of ${talk.length} clips cleaned. The first play after turning it on takes a few seconds.` : 'No clip with sound yet.'}</div>
+        <div className="text-[11px] text-[var(--nle-t2)]">{talk.length ? `${cleaned} of ${talk.length} clips cleaned. The first play after turning it on takes a few seconds.` : 'No clip with sound yet.'}</div>
       </Tool>}
       {(!pick || pick === 'reframe') && <Tool icon={<Crop size={16} />} title="Auto reframe" note="Changes the shape and keeps the subject in the picture." busy={now('reframe')}>
         <div className="grid grid-cols-4 gap-1">{ASPECTS.map(([k, w, h]) => (
           <button key={k} disabled={busy || !p.clips.length} className={pill(p.w === w && p.h === h)}
             onClick={() => { commit({ ...p, w, h }); setTimeout(() => run('reframe', {}), 900) }}>{k}</button>))}</div>
-        <div className="text-[10px] text-[var(--nle-t2)]">Pick a shape. Fine-tune each clip with Framing in {say('the right panel', 'Edit')}.</div>
+        <div className="text-[11px] text-[var(--nle-t2)]">Pick a shape. Fine-tune each clip with Framing in {say('the right panel', 'Edit')}.</div>
       </Tool>}
       {(!pick || pick === 'beats') && <Tool icon={<Activity size={16} />} title="Cut to the beat" note="Finds the beat of your music and moves every cut onto it. Titles and captions go along." busy={now('beats')}>
         {tracks.length ? <>
@@ -181,8 +181,8 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
           {!phoneOnly() && <><div className="flex gap-1" role="group" aria-label="Cut on">{([[1, 'Every beat'], [2, '2 beats'], [4, '4 beats'], [8, '8 beats']] as const).map(([k, l]) => <button key={k} aria-pressed={bo.every === k} className={`${pill(bo.every === k)} flex-1 !px-1`} onClick={() => setBo({ ...bo, every: k })}>{l}</button>)}</div>
           <label className="flex items-center gap-2 text-[11px] text-[var(--nle-t1)]"><input type="checkbox" checked={bo.punch > 0} onChange={(e) => setBo({ ...bo, punch: e.target.checked ? 0.05 : 0 })} />A small push in on every cut</label></>}
           <button className={runBtn} disabled={busy || p.clips.length < 2} onClick={() => run('beats', { media: mus, ...beatOpts() })}><Sparkles size={13} />Sync cuts to the beat</button>
-          {beats && beats.media === mus && <div className="text-[10px] text-[var(--nle-t2)]">{Math.round(beats.bpm)} BPM · {beats.beats.length} beats marked on the music track</div>}
-          {p.clips.length < 2 && <div className="text-[10px] text-[var(--nle-t2)]">Split the video into a few clips first.</div>}
+          {beats && beats.media === mus && <div className="text-[11px] text-[var(--nle-t2)]">{Math.round(beats.bpm)} BPM · {beats.beats.length} beats marked on the music track</div>}
+          {p.clips.length < 2 && <div className="text-[11px] text-[var(--nle-t2)]">Split the video into a few clips first.</div>}
         </> : <div className="text-[11px] text-[var(--nle-t2)]">Add music from Media with + first.</div>}
       </Tool>}
       </>

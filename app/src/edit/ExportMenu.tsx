@@ -48,18 +48,18 @@ export function HistoryMenu({ pid, onRestore }: { pid: string; onRestore: (p: Pr
   return <div className="relative">
     <button className="nle-icon" title="Version history" aria-expanded={open} onClick={() => { setOpen((o) => !o); setSure(''); if (!open) { setList(null); load() } }}><HistoryIcon size={15} /></button>
     {open && <div className="nle-hist absolute right-0 top-9 z-30 w-80 max-h-[70vh] overflow-y-auto scroll-thin rounded-xl bg-[color:#1c1f2a] ring-1 ring-[#262a38] p-1.5 shadow-2xl" onMouseLeave={() => { setOpen(false); setSure('') }}>
-      <div className="px-2.5 pt-1.5 pb-2 text-[12px] text-[var(--nle-t1)]">Version history<div className="text-[10.5px] text-slate-500">A version is kept every 2 minutes while you edit (the last 40).</div></div>
+      <div className="px-2.5 pt-1.5 pb-2 text-[12px] text-[var(--nle-t1)]">Version history<div className="text-[11px] text-slate-500">A version is kept every 2 minutes while you edit (the last 40).</div></div>
       {list === null ? <div className="px-3 py-4 text-[12px] text-slate-400 flex items-center gap-2"><Loader2 size={13} className="animate-spin" />Loading</div>
         : !list.length ? <div className="px-3 py-4 text-[12px] text-slate-400">No earlier versions yet. Keep editing; they appear here.</div>
           : list.map((v) => (
             <div key={v.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-white/5">
               <div className="min-w-0 flex-1">
-                <div className="text-[12.5px] text-white">{ago(v.at)}{v.label && <span className="ml-1.5 text-[10.5px] text-amber-300/90">{v.label}</span>}</div>
+                <div className="text-[12px] text-white">{ago(v.at)}{v.label && <span className="ml-1.5 text-[11px] text-amber-300/90">{v.label}</span>}</div>
                 <div className="text-[11px] text-slate-400 truncate">{v.clips} clip{v.clips === 1 ? '' : 's'} · {v.texts} text{v.texts === 1 ? '' : 's'}{v.audio ? ` · ${v.audio} sound` : ''} · {fmt(v.dur)}</div>
               </div>
               {sure === v.id
-                ? <button className="btn btn-primary !h-7 !px-2.5 !text-[11.5px]" onClick={() => back(v)}>Go back</button>
-                : <button className="hud-btn !h-7 !px-2.5 !text-[11.5px]" title="Open this version (your current edit is kept in the list)" onClick={() => setSure(v.id)}>Restore</button>}
+                ? <button className="btn btn-primary !h-7 !px-2.5 !text-[12px]" onClick={() => back(v)}>Go back</button>
+                : <button className="hud-btn !h-7 !px-2.5 !text-[12px]" title="Open this version (your current edit is kept in the list)" onClick={() => setSure(v.id)}>Restore</button>}
             </div>))}
     </div>}
   </div>
@@ -98,7 +98,7 @@ export function ExportMenu({ onPick, t, dur, span, cover, setCover, lufs, setLuf
             <div className="grid grid-cols-3 gap-1">{SHAPES.filter(([k]) => k !== aspect).map(([k, l]) => (
               <button key={k} className="nle-seg !h-7 !text-[11px] !px-0" aria-pressed={more.includes(k)} title={`Also make a ${l} copy: the same edit reframed, exported right after`}
                 onClick={() => setMore((m) => m.includes(k) ? m.filter((x) => x !== k) : [...m, k])}>{l}</button>))}</div>
-            {shapes && <div className="text-[10.5px] text-slate-500 mt-1">{shapes.length} videos, one after another: {shapes.join(' · ')}</div>}
+            {shapes && <div className="text-[11px] text-slate-500 mt-1">{shapes.length} videos, one after another: {shapes.join(' · ')}</div>}
           </div>
           <div className="pt-2 px-3 pb-2 border-t border-white/10">
             <div className="text-[12px] text-[var(--nle-t1)] mb-1.5">What to export</div>

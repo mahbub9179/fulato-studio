@@ -17,7 +17,7 @@ Which tool fits depends on what you make. This page says where Fulato Studio is 
 
 [Remotion](https://www.remotion.dev) makes video from React components.
 
-**Where Fulato Studio goes further:** real footage. Cutting, captions, color, sound and several cameras are part of the editor, and nothing has to be written in code. The license is MIT for companies of every size.
+**Where Fulato Studio goes further:** real footage. Cutting, captions, color, sound and several cameras are part of the editor, and nothing has to be written in code. Cuts can follow the beat of the music, and the frame follows the person when the shape changes. The license is MIT for companies of every size.
 
 **Where Remotion is ahead:** years of use, a large documentation, a player for your own React app, and rendering at scale in the cloud. Remotion is free for individuals and companies of up to three people; larger companies [need a license](https://www.remotion.dev/docs/license).
 
@@ -43,7 +43,7 @@ Which tool fits depends on what you make. This page says where Fulato Studio is 
 
 [MakeMyClip Editor](https://github.com/MakeMyClip/editor) is the closest to us: also MIT, also on your computer, also made for AI apps.
 
-**Where Fulato Studio goes further:** color grading, mixing with effects, effect nodes, motion graphics, scenes from code, and music.
+**Where Fulato Studio goes further:** color grading, mixing with effects, effect nodes, motion graphics, scenes from code, music, a storyboard that becomes a timeline, and thumbnails.
 
 **Where MakeMyClip is ahead:** it is smaller and quicker to install, and hands your cut to Final Cut Pro, Resolve or Premiere as a project.
 
@@ -54,7 +54,7 @@ Servers such as [video-audio-mcp](https://github.com/misbahsy/video-audio-mcp) g
 ## What we don't have
 
 - No cloud and no team accounts. A draft can be shown as a file, or by a link inside your own network, not on the internet.
-- No desktop or phone app yet. The editor opens in your browser.
+- No phone app yet. On a computer there are installers, and the editor opens in a window of its own; that window belongs to Chrome or Edge, or it is a tab of your browser.
 - Little time in other people's hands: this is a young project, tested on Windows 11.
 
 Something wrong or out of date? [Open an issue](https://github.com/mahbub9179/fulato-studio/issues/new/choose) with a link to the source, and we will correct it.

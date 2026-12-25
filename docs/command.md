@@ -13,9 +13,11 @@ fulato lint     WHAT         find mistakes
 fulato render   WHAT         make the film
 fulato batch    WHAT         make one film for every row of a table
 fulato review   PROJECT      one file with the draft, for notes and an OK from somebody else
+fulato pack     install FILE|ADDRESS    looks, LUTs, text designs, effects and scenes from other people
+fulato update                look for a new version and install it
 ```
 
-WHAT is the id or the name of a project or a scene, or a folder on your computer with an `index.html` or a `scene.tsx`. A folder needs no project and is never changed. The command only reads projects, so it can run while the editor is open.
+WHAT is the id or the name of a project or a scene, or a folder on your computer with an `index.html` or a `scene.tsx`. A folder needs no project and is never changed. These commands only read projects, so they can run while the editor is open.
 
 ## Preview
 
@@ -77,3 +79,18 @@ The column `file` names the film; without it `name` or the number of the row doe
 - **Other clips in a project:** `clip 1` with a file, a name in Media or an id puts that in the place of the first clip. It keeps the length of the place, or takes `clip 1 length`: seconds, or `all`. Titles and sounds after it move along.
 
 In JSON, use a list of rows: `[{"file": "anna", "name": "Anna Lee"}]`. When a column has no place, nothing is made and the command says what the film does take. `--jobs` says how many films are made at the same time (3). All options of `render` work here too, and `--format webm` picks the format.
+
+## Packs
+
+```
+fulato pack install warm-looks.fulato-pack.zip
+fulato pack install github.com/someone/their-looks
+fulato pack list
+fulato pack remove "Warm looks"
+```
+
+A pack is a file on your computer or an address: a repository on GitHub, a folder or a file in it, or a link to the file itself. What is in it stands in the editor under **Creator > Add-on Packs**. More in the [guide to packs](packs.md).
+
+## Update
+
+`fulato update` looks for a new release, says what is new and installs it. `--check` only looks, `--back` goes back to the version before.

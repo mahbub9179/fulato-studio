@@ -63,7 +63,7 @@ function AiStudio({ busy, onAi, media, only, p, sel, at, setMedia, onAdd }: { bu
         <div className="text-[12px] text-[var(--nle-t2)] leading-snug">Gives the selected clip a new shape: it stays in the middle and AI makes up the space around it, so nothing is cut off. A video keeps moving in the middle; the space around it is made from the frame at the playhead.</div>
         <ToolGate t={st.expand} k="expand" get={get}>
           <Seg label="New shape" value={shape || aspectOf(p)} set={setShape} items={[['9:16', '9:16'], ['16:9', '16:9'], ['1:1', '1:1'], ['4:5', '4:5']]} />
-          <input className="field !h-8 !text-[12.5px] w-full" maxLength={300} placeholder="What should be around it? (optional)" value={hint} onChange={(e) => setHint(e.target.value)} aria-label="What should be around it" />
+          <input className="field !h-8 !text-[12px] w-full" maxLength={300} placeholder="What should be around it? (optional)" value={hint} onChange={(e) => setHint(e.target.value)} aria-label="What should be around it" />
           <button className="hud-btn justify-center !h-8" disabled={!!busy} onClick={() => onAi('expand', { shape: shape || aspectOf(p), prompt: hint })}>Expand the selected clip</button>
           <div className="text-[11px] text-[var(--nle-t3)] leading-snug">About 30 seconds on {here()}. Works best with a still camera.</div>
         </ToolGate>
@@ -79,7 +79,7 @@ function AiStudio({ busy, onAi, media, only, p, sel, at, setMedia, onAdd }: { bu
         <div className="flex items-center gap-2 font-semibold"><Speech size={15} className="text-[var(--nle-acc-hi)]" />Text to speech</div>
         <div className="text-[12px] text-[var(--nle-t2)] leading-snug">{phoneOnly() ? "Reads your text aloud with this phone's own voices and puts it at the playhead. For more languages, add voices in the phone's text-to-speech settings." : `Reads your text aloud on ${here()} and puts it at the playhead. All languages; or copy the voice of the person in the selected clip.`}</div>
         {!st.voices.length ? <div className="text-[12px] text-[var(--nle-t2)] leading-snug">This needs the newest Fulato Studio app for Android. Update the app in Settings, then open this again.</div> : <>
-        <textarea className="field w-full !min-h-[64px] !text-[12.5px] !py-1.5" maxLength={2000} placeholder="Type what to say…" value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to speak" />
+        <textarea className="field w-full !min-h-[64px] !text-[12px] !py-1.5" maxLength={2000} placeholder="Type what to say…" value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to speak" />
         <select className="field !h-8 !text-xs w-full" value={voice} onChange={(e) => setVoice(e.target.value)} aria-label="Voice">
           {st.voices.filter((v) => !v.who).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           {[...new Set(st.voices.flatMap((v) => v.who || []))].map((w) => <optgroup key={w} label={`${w} (your account)`}>{st.voices.filter((v) => v.who === w).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</optgroup>)}
@@ -131,7 +131,7 @@ function AiVideo({ p, setMedia, onAdd }: { p: Project; setMedia: (f: (m: Record<
   const run = job?.status === 'running'
   const mins = Math.max(1, Math.round((+secs / 3) * 3))
   return <>
-    <textarea className="field w-full !min-h-[64px] !text-[12.5px] !py-1.5" maxLength={500} disabled={run} placeholder="For example: a red fox walking through a snowy forest at sunrise, slow camera move" value={text} onChange={(e) => setText(e.target.value)} aria-label="Describe the video" />
+    <textarea className="field w-full !min-h-[64px] !text-[12px] !py-1.5" maxLength={500} disabled={run} placeholder="For example: a red fox walking through a snowy forest at sunrise, slow camera move" value={text} onChange={(e) => setText(e.target.value)} aria-label="Describe the video" />
     <Seg label="Shape" value={shape} set={setShape} items={[['9:16', '9:16'], ['16:9', '16:9'], ['1:1', '1:1']]} />
     <Seg label="Length" value={secs} set={setSecs} items={[['2', '2 s'], ['3', '3 s'], ['5', '5 s']]} />
     {run ? <Progress title={job!.step ? 'Making the video' : 'Loading the model'} pct={job!.n ? (job!.step / job!.n) * 100 : 0} note={job!.step ? `Step ${job!.step} of ${job!.n}` : 'About 30 seconds'} />

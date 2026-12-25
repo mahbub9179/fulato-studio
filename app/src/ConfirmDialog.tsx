@@ -40,7 +40,7 @@ export function ConfirmHost() {
                 </div>
               )}
               <div className="grid gap-1 min-w-0">
-                <div id="confirm-title" className="text-[15px] font-semibold text-[var(--text-1)]">{p.title}</div>
+                <div id="confirm-title" className="text-[14px] font-semibold text-[var(--text-1)]">{p.title}</div>
                 {p.text && <div id="confirm-text" className="text-[13px] leading-relaxed text-[var(--text-3)]">{p.text}</div>}
               </div>
             </div>
