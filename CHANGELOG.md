@@ -6,6 +6,11 @@ What each release brings. The studio installs only releases, never single change
 
 - **The flower does the work.** While an AI edits, the flower of the studio flies to the item that is being changed, dances there and says what is done. It sways when the AI thinks. The large box in the middle is gone; a small bar at the top shows the app, the time and **Stop**.
 - **A small export.** The flower dances in a ring that fills up, with the percent next to it. Press it for the steps and the load of the computer.
+- **Cut to the beat:** one button over the timeline (or `cut_to_beats` for an AI) moves every cut, and the middle of every transition, onto the beat of the music. Titles, captions and other sounds go along. On every beat, or every 2, 4 or 8, with a small push in on each cut if you like.
+- **Another shape, and the person stays in it:** Smart Reframe looks at the faces in every clip. The frame rests while somebody sits, follows softly when they walk, and starts afresh at every cut. It is a normal keyframe track, so it can be changed by hand: **Framing** in the inspector, with **Follow the subject** and **Hold still**. An export in more than one shape is framed for each of them.
+- **Update from anywhere:** Help > Updates, or `fulato update` in a terminal.
+- **The editor opens faster:** the page loads a third of what it loaded before; the rest comes when it is needed.
+- **Repaired:** three star effects, seven transitions that left black corners, the feather and strength of the gradient mask, and the dust effect. Menu entries that could never be used are gone.
 
 ## 1.2.1
 

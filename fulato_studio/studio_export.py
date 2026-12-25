@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import studio, studio_deliver, studio_load, studio_mix
+from . import reframe, studio, studio_deliver, studio_load, studio_mix
 from .config import DATA as HOME, ROOT
 
 
@@ -143,14 +143,23 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         pr = studio.get(pid, uid, admin)
         if pid in studio._renders:
             raise studio.Problem("This video is already exporting.")
+        other = studio.SIZES[aspect] if aspect in studio.SIZES and tuple(studio.SIZES[aspect]) != (pr["w"], pr["h"]) else None
+        framed = reframe.film(pr, other, studio.media(), look_only=True) if other else None
+        if other and framed is None:  # another shape: first see where the subject is in every clip
+            studio._renders[pid] = _NoProc()
+            pr["export"] = {"status": "running", "pct": 0, "step": "Finding the subject", "output": "", "started": time.time(), **({"batch": {**batch, "aspect": aspect}} if batch else {})}
+            studio._write(studio._pp(pid), pr)
+            threading.Thread(target=_frame_first, args=(pid, other, pr, (pid, uid, admin, quality, part, opts, aspect, batch, deliver, out_dir)), daemon=True).start()
+            studio._emit(pr, project=pid, export=pr["export"])
+            return pr["export"]
         x = studio_deliver.opts(opts) if deliver else {}
         if not pr["clips"] and not pr["texts"] and not (studio_deliver.is_sound(x) and pr["audio"]):
             raise studio.Problem("Add a clip or some text first.")
         folder = studio.RENDERS / pid
         shutil.rmtree(folder, ignore_errors=True)
         view = pr  # the project as rendered: another shape when one is asked for (the saved project keeps its own)
-        if aspect in studio.SIZES and tuple(studio.SIZES[aspect]) != (pr["w"], pr["h"]):
-            view = {**pr, "w": studio.SIZES[aspect][0], "h": studio.SIZES[aspect][1]}
+        if other:
+            view = {**pr, "w": other[0], "h": other[1], "clips": framed}
         if x.get("alpha"):  # only the picture itself, on nothing
             view = {**view, "bg": "transparent"}
         studio.composition(view, folder, min(view["w"], view["h"]) * _scale(export_opts(opts), view["w"], view["h"]))
@@ -207,6 +216,31 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
     threading.Thread(target=_watch, args=(pid, proc, log, target, out if post else None, o, view["w"], view["h"], view, folder, rng), daemon=True).start()
     studio._emit(pr, project=pid, export=pr["export"])
     return pr["export"]
+
+
+def _frame_first(pid: str, size: tuple, pr: dict, again: tuple) -> None:
+    """Looks at the clips for an export in another shape, then starts that export."""
+    said = [0.0]
+
+    def step(k: float) -> None:
+        if pid in studio._stopped:
+            raise studio.Problem("Stopped")
+        if time.time() - said[0] > 1:
+            said[0] = time.time()
+            _update(pid, step=f"Finding the subject: {round(k * 100)}%")
+    try:
+        reframe.film(pr, size, studio.media(), step)
+        studio._renders.pop(pid, None)
+        if pid in studio._stopped:
+            raise studio.Problem("Stopped")
+        export(*again)
+    except Exception as e:
+        stopped = pid in studio._stopped
+        studio._stopped.discard(pid)
+        studio._renders.pop(pid, None)
+        _update(pid, status="cancelled" if stopped else "error", step="Stopped", finished=time.time(), **({} if stopped else {"error": str(e)[:300] or "The export failed."}))
+        if not stopped:
+            studio._next_in_queue(pid)
 
 
 class _NoProc:

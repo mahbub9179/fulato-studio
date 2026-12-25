@@ -12,7 +12,7 @@ import { overlapOf } from './times'
 import { tfxStyle } from './motion'
 import { CatPanel } from './library'
 
-import { type AiState, CAP_STYLES, capStyle, type CapStyle, DUB_LANGS, snapToBeats } from './capstyles'
+import { type AiState, beatOpts, CAP_STYLES, capStyle, type CapStyle, DUB_LANGS, setBeatOpts, snapToBeats, songOf } from './capstyles'
 
 /** The translated line under a caption: smaller, plain, no per-word moves (keeps the caption's colors and effect). */
 const trLine = (c: Txt, text: string, h: number): Txt => ({ ...c, id: uid(), text, tr: true, size: Math.round(c.size * 0.62), anim: 'fade', wm: 'none', hl: '', hbg: '', said: '',
@@ -79,8 +79,9 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
   const talk = p.clips.filter((c) => media[c.media]?.kind === 'video' && media[c.media]?.has_audio)
   const heardAny = talk.length > 0 || p.audio.some((a) => media[a.media]) || p.overlays.some((o) => media[o.media]?.kind === 'video' && media[o.media]?.has_audio)
   const cleaned = talk.filter((c) => c.denoise).length
+  const [bo, setB] = useState(beatOpts), setBo = (v: typeof bo) => { setB(v); setBeatOpts(v) }
   const tracks = Array.from(new Set(p.audio.map((a) => a.media)))
-  const mus = music && tracks.includes(music) ? music : tracks[0] || ''
+  const mus = music && tracks.includes(music) ? music : songOf(p)
   const now = (tool: string) => busy && ai?.tool === tool
   const pill = (on: boolean) => `h-7 px-2 rounded-md text-[11px] ${on ? 'bg-[var(--nle-acc)] text-[var(--nle-ink)]' : 'bg-[var(--nle-card)] border border-[var(--nle-line)] text-[var(--nle-t1)] hover:border-[var(--nle-acc-hi)]'}`
   const [ccat, setCcat] = useState('auto')
@@ -173,11 +174,13 @@ export function SmartTools({ p, media, ai, run, commit, beats, seek, part, pick,
             onClick={() => { commit({ ...p, w, h }); setTimeout(() => run('reframe', {}), 900) }}>{k}</button>))}</div>
         <div className="text-[10px] text-[var(--nle-t2)]">Pick a shape. Fine-tune each clip with Framing in {say('the right panel', 'Edit')}.</div>
       </Tool>}
-      {(!pick || pick === 'beats') && <Tool icon={<Activity size={16} />} title="Cut to the beat" note="Finds the beat of your music and moves every cut onto it." busy={now('beats')}>
+      {(!pick || pick === 'beats') && <Tool icon={<Activity size={16} />} title="Cut to the beat" note="Finds the beat of your music and moves every cut onto it. Titles and captions go along." busy={now('beats')}>
         {tracks.length ? <>
           {tracks.length > 1 && <select className="field !h-8 !text-xs w-full" value={mus} onChange={(e) => setMusic(e.target.value)}>
             {tracks.map((m) => <option key={m} value={m}>{media[m]?.name}</option>)}</select>}
-          <button className={runBtn} disabled={busy || p.clips.length < 2} onClick={() => run('beats', { media: mus })}><Sparkles size={13} />Sync cuts to the beat</button>
+          {!phoneOnly() && <><div className="flex gap-1" role="group" aria-label="Cut on">{([[1, 'Every beat'], [2, '2 beats'], [4, '4 beats'], [8, '8 beats']] as const).map(([k, l]) => <button key={k} aria-pressed={bo.every === k} className={`${pill(bo.every === k)} flex-1 !px-1`} onClick={() => setBo({ ...bo, every: k })}>{l}</button>)}</div>
+          <label className="flex items-center gap-2 text-[11px] text-[var(--nle-t1)]"><input type="checkbox" checked={bo.punch > 0} onChange={(e) => setBo({ ...bo, punch: e.target.checked ? 0.05 : 0 })} />A small push in on every cut</label></>}
+          <button className={runBtn} disabled={busy || p.clips.length < 2} onClick={() => run('beats', { media: mus, ...beatOpts() })}><Sparkles size={13} />Sync cuts to the beat</button>
           {beats && beats.media === mus && <div className="text-[10px] text-[var(--nle-t2)]">{Math.round(beats.bpm)} BPM · {beats.beats.length} beats marked on the music track</div>}
           {p.clips.length < 2 && <div className="text-[10px] text-[var(--nle-t2)]">Split the video into a few clips first.</div>}
         </> : <div className="text-[11px] text-[var(--nle-t2)]">Add music from Media with + first.</div>}

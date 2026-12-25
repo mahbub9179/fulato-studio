@@ -77,7 +77,7 @@ MOTIONS = ("none", "zoom-in", "zoom-out", "pan-left", "pan-right")
 FILTERS = {k: v for k, v in json.loads((Path(__file__).with_name("filters.json")).read_text(encoding="utf-8")).items()
            if not k.startswith("_")}  # Fulato filter recipes, shared with the editor preview
 BLENDS = ("normal", "multiply", "screen", "overlay", "plus-lighter", "lighten", "darken", "soft-light", "hard-light", "color-dodge", "color-burn", "difference", "exclusion", "luminosity")
-KF_PROPS = {"s": (0.1, 4), "x": (-1, 1), "y": (-1, 1), "r": (-360, 360), "op": (0, 1)}
+KF_PROPS = {"s": (0.1, 4), "x": (-1, 1), "y": (-1, 1), "r": (-360, 360), "op": (0, 1), "fx": (0, 1), "fy": (0, 1)}  # fx, fy: which part of the picture is seen
 TRANS = ("none", "fade", "black", "white", "slide-left", "slide-up", "zoom", "wipe", "slide-right", "slide-down", "wipe-right", "wipe-up", "wipe-down", "split-v", "split-h", "iris", "diagonal", "zoom-out", "spin", "blur", "drop", "pop", "whip-left", "whip-right", "box", "corner", "diamond", "flip", "turn", "zoom-blur", "glitch", "swirl", "stretch", "tilt", "bounce", *TRANSX)
 TRANS_TWEENS = {  # extra transitions: motion from / to / ease on the incoming clip (same as transStyle in app/src/edit/stage.tsx)
     "slide-right": ('{xPercent:-100}', '{xPercent:0}', "power3.inOut"),

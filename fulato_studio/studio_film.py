@@ -456,6 +456,8 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
                          f'playsinline style="object-fit:{fit};{pos}"></video>')
         if eng:
             inner.append(gfx.item(f"v{i}", steps, t0, d, w, h, fit, c.get("fx", 0.5), c.get("fy", 0.5), studio._look(c.get("look"))))
+            if fit == "cover" and (pan := {k: v for k, v in (c.get("kf") or {}).items() if k in ("fx", "fy") and v}):
+                gfx.items[-1]["pan"] = pan
         if c.get("off"):  # deactivated clip: keeps its place in time, shows and plays nothing
             inner = [x.replace('data-has-audio="true"', "muted").replace('style="', 'style="visibility:hidden;', 1) for x in inner]
         tf = studio._tf(c.get("tf"))
@@ -463,10 +465,10 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         clip_path = (f'clip-path:ellipse({round(50 - (cr["l"] + cr["r"]) * 50, 2)}% {round(50 - (cr["t"] + cr["b"]) * 50, 2)}% at '
                      f'{round(50 + (cr["l"] - cr["r"]) * 50, 2)}% {round(50 + (cr["t"] - cr["b"]) * 50, 2)}%);' if tf["mask"] == "ellipse"
                      else f'clip-path:inset({cr["t"] * 100}% {cr["r"] * 100}% {cr["b"] * 100}% {cr["l"] * 100}%);' if any(cr.values()) else "")
-        kf = c.get("kf") or {}
+        kf = {k: v for k, v in (c.get("kf") or {}).items() if k not in ("fx", "fy")}
 
         def at(k, t, d0):
-            pts = kf.get(k)
+            pts = (c.get("kf") or {}).get(k)
             if not pts:
                 return d0
             if t <= pts[0][0]:
@@ -484,6 +486,13 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         v0 = tfv(0)
         tf_css = (f'transform:translate({v0["xPercent"]}%,{v0["yPercent"]}%) rotate({v0["rotation"]}deg) scale({v0["scaleX"]},{v0["scaleY"]});'
                   f'opacity:{v0["opacity"]};{clip_path}{studio.mask_css(c.get("mk") or {}, h / w)}')
+        pan = {k: v for k, v in (c.get("kf") or {}).items() if k in ("fx", "fy") and v and fit == "cover"}  # the frame follows somebody
+        for pts, k in [(max(pan.values(), key=len), 0)] if pan else []:
+            spot = lambda t: f'{round(at("fx", t, c.get("fx", 0.5)) * 100, 3)}% {round(at("fy", t, c.get("fy", 0.5)) * 100, 3)}%'  # noqa: B023, E731
+            ts = sorted({0.0, *(q[0] for v in pan.values() for q in v if 0 < q[0] <= d), *(round(b[0] - 0.001, 4) for v in pan.values() for a, b in zip(v, v[1:]) if len(a) == 3 and 0 < b[0] - 0.001 <= d)})
+            tl.append(f'tl.set("#v{i}",{{objectPosition:"{spot(0)}"}},{t0});')
+            for a, b in zip(ts, ts[1:]):
+                tl.append(f'tl.fromTo("#v{i}",{{objectPosition:"{spot(a)}"}},{{objectPosition:"{spot(b)}",duration:{round(b - a, 4)},ease:"none"}},{round(t0 + a, 4)});')
         times = {q[0] for pts in kf.values() for q in pts if 0 < q[0] <= d}
         for pts in kf.values():  # an eased or held move: a point for every frame, so the export matches the preview
             for a, b in zip(pts, pts[1:]):

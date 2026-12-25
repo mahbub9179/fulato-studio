@@ -689,10 +689,15 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       commit({ ...cur, texts: [...cur.texts.filter((x) => !x.cap), ...caps] })
       toast(caps.length ? `${caps.length} captions added` : 'No speech found', !!caps.length)
     } else if (tool === 'reframe') {
-      commit({ ...cur, clips: cur.clips.map((c) => (r.focus[c.id] ? { ...c, ...r.focus[c.id] } : c)) })
-      toast('Reframed: the subject stays in the picture')
+      commit({ ...cur, clips: cur.clips.map((c) => (r.focus[c.id] ? { ...c, kf: c.kf && Object.fromEntries(Object.entries(c.kf).filter(([k]) => k !== 'fx' && k !== 'fy')), ...r.focus[c.id], ...(r.focus[c.id].kf === null ? { kf: undefined } : {}) } : c)) })
+      toast(r.moving ? `Reframed: the frame follows the subject in ${r.moving === 1 ? 'one clip' : `${r.moving} clips`}` : 'Reframed: the subject stays in the picture')
     } else if (tool === 'beats') {
       setBeats(r)
+      if (r.lists && args.base) {  // the PC moved the cuts, and everything that lies over them
+        const d = r.done, all = d.on_the_beat === d.cuts ? 'Every cut is on the beat' : `${d.on_the_beat} of ${d.cuts} cuts are on the beat`
+        if (d.moved || d.pushed.length) commit(join(args.base, cur, { ...args.base, ...r.lists }))
+        return void toast(`${all} (${Math.round(r.bpm)} BPM)${d.on_the_beat < d.cuts ? '. The others have no beat in reach, or their file is too short.' : ''}`, d.on_the_beat > 0)
+      }
       const [next, moved] = snapToBeats(cur, media, beatMarks(cur, r))
       if (moved) commit(next)
       toast(moved ? `${moved} cuts moved onto the beat (${Math.round(r.bpm)} BPM)` : `Beat found (${Math.round(r.bpm)} BPM). The cuts were already on it.`)
@@ -703,7 +708,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       clearTimeout(saveTimer.current)
       if (pRef.current) await store(pRef.current)
       if (tool === 'captions' && pRef.current) { const s = setOf(pRef.current); args = { engine: s.treng, ...args, lang: args.lang || s.trlang, ...(args.limits ? { chars: s.subchars, lines: s.sublines, least: s.submin, gap: s.subgap / (pRef.current.fps || FPS) } : {}) } }
-      const r = await post(`/api/video/studio/projects/${pid}/ai`, { tool, ...args }); setAi(r.ai)
+      const base = pRef.current!, r = await post(`/api/video/studio/projects/${pid}/ai`, { tool, ...args }); setAi(r.ai); args = { ...args, base }
       const poll = async () => {
         try {
           const s = (await api(`/api/video/studio/projects/${pid}/ai`)).ai
@@ -1145,7 +1150,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
         {!mob && !classic && mode !== 'photo' && <div ref={slotRef.R} hidden={hide.R} className={`st-side is-right ${mode === 'color' || mode === 'effects' ? 'is-wide' : mode === 'audio' ? 'is-mix' : ''}`} data-page={mode} />}
         {classic && (mob || !hide.R) && <MobSheet mob={mob} open={sheet === 'insp'} close={() => setSheet('')} title="Edit">
         <Inspector simple={creator} bare={mob} tab={itab} setTab={setItab} p={p} media={media} sel={sel} setP={setP} commit={commit} onSplit={() => split()} onDelete={remove} onDuplicate={duplicate}
-          t={t} vsub={vsub} setVsub={setVsub} busy={busy} onStab={stabilize} onAuto={autoColor} onCut={cutBg} onRamp={rampClip} onRenest={renest} onAngle={switchAngle} onTrack={trackItem} />
+          t={t} vsub={vsub} setVsub={setVsub} busy={busy} onStab={stabilize} onAuto={autoColor} onCut={cutBg} onRamp={rampClip} onRenest={renest} onAngle={switchAngle} onFollow={(id) => void saveNow().then(() => runAi('reframe', { ids: [id] })).catch((e) => toast(String((e as Error).message || e), false))} onTrack={trackItem} />
         </MobSheet>}
       </div>
       {own && <div className="st-bottom" hidden={hide.B} style={{ height: mob ? '52dvh' : botH }}>
@@ -1158,7 +1163,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       {/* timeline */}
       <EditWorkspace c={{
         own, mode, hide, mob, resizeTl, setTlH, creator, split, trimTo, remove, sel, addText, recOn, voice, busy, zoomFit, zoomBy, undo, past, redo, future, link, setMenu,
-        tool, kl, setTool, box, setBox, fromSource, freeze, reverse, mirror, crop, addMark, markList, setMarkList, openMarks, snap, setSnap, vw, posFrom, setVw, posLock,
+        ai, runAi, tool, kl, setTool, box, setBox, fromSource, freeze, reverse, mirror, crop, addMark, markList, setMarkList, openMarks, snap, setSnap, vw, posFrom, setVw, posLock,
         setPosLock, dyn, toggleDyn, setLink, zoom, setZoom, p, beats, media, t, playing, setSel, setPlaying, seek, setP, commit, flags, setFlags, razor, dropMedia, tlV, ids,
         pickMore, pickBox, mixOn, mixFar, slotRef, pro, keyMap, pickClip, noClip, more, copySel, paste, duplicate, setItab, setSheet, detachAudio, mapClip, copyAttrs,
         pasteAttrs, attrs, swapSel, pickMode, menu, menuItems,

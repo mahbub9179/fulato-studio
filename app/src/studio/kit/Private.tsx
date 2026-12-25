@@ -59,8 +59,7 @@ export function PrivateWin({ E, close }: P) {
 
 /** The eye rows of the engine (places in the file) as the node wants them (places in the frame, seconds of the clip). */
 export function eyesFor(p: Project, c: Clip, m: Media, trk: number[][]): number[][] {
-  const q = cover(p, c, m), X = (v: number) => +(q.ox + v * q.sw).toFixed(5), Y = (v: number) => +(q.oy + v * q.sh).toFixed(5)
-  return trk.map(([t, ...v]) => [+((t - c.in) / c.speed).toFixed(3), ...v.map((x, i) => { const k = i % 6; return k === 4 ? +(x * q.sw).toFixed(5) : k === 5 ? +(x * q.sh).toFixed(5) : k % 2 ? Y(x) : X(x) })])
+  return trk.map(([t, ...v]) => { const q = cover(p, c, m, (t - c.in) / c.speed), X = (x: number) => +(q.ox + x * q.sw).toFixed(5), Y = (x: number) => +(q.oy + x * q.sh).toFixed(5); return [+((t - c.in) / c.speed).toFixed(3), ...v.map((x, i) => { const k = i % 6; return k === 4 ? +(x * q.sw).toFixed(5) : k === 5 ? +(x * q.sh).toFixed(5) : k % 2 ? Y(x) : X(x) })] })
 }
 export function EyesWin({ E, close }: P) {
   const p = E.p as Project, media = E.media as Record<string, Media>, one = useRef(pickOf(E)).current, had = one && getG(p, { s: 'clip', id: one.id }).n.find((n) => n.k === 'eyec'), [o, set] = useKept('eyes', { amt: 0.7, whole: false, out: false }), [amt, setAmt] = useState<number>(had?.p.amt ?? o.amt), [busy, setBusy] = useState(''), [ad, setAd] = useState(false), [trk, setTrk] = useState<number[][] | null>(null), a = useRef<HTMLCanvasElement>(null), b = useRef<HTMLCanvasElement>(null)

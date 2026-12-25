@@ -325,28 +325,39 @@ def _beats(pid: str, pr: dict, body: dict) -> dict:
     if mid not in {a["media"] for a in pr["audio"]} | {c["media"] for c in pr["clips"]}:
         raise Problem("Put the music on the timeline first.")
     _step(pid, "Finding the beat…")
-    return {"media": mid, **beats_of(mid)}
+    got = {"media": mid, **beats_of(mid)}
+    if body.get("cut"):  # the cuts too: the page puts these lists into the open project, as one step to undo
+        from . import beatcut
+        q = json.loads(json.dumps(pr))
+        got["done"] = beatcut.cut(q, got["beats"], mid, int(body.get("every") or 1), float(body.get("punch") or 0))
+        got["lists"] = {k: q[k] for k in ("clips", "texts", "overlays", "adjust", "audio", "marks") if q.get(k)}
+    return got
 
 
 # ── auto reframe ─────────────────────────────────────────────────────────────
-def subject(path: Path, a: float, b: float, w: int, h: int) -> tuple[float, float, bool]:
+def _ten(path: Path, a: float, b: float, w: int, h: int):
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(max(0.2, b - a)), "-i", str(path),
+                        "-vf", f"fps={10 / max(0.2, b - a):.4f},scale={w}:{h}", "-frames:v", "10", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+                       capture_output=True, creationflags=NO_WINDOW, timeout=300)
+    k = len(r.stdout) // (w * h * 3)
+    return np.frombuffer(r.stdout[:k * w * h * 3], np.uint8).reshape(k, h, w, 3)
+
+
+def subject(path: Path, a: float, b: float, w: int, h: int, pics=None) -> tuple[float, float, bool]:
     """Where the main subject is between a and b seconds: (x, y) from 0..1 and whether it is a face.
     People first: the highest patch of skin tone is the face. Otherwise what stands out (spectral-residual
-    saliency). No face model needed."""
+    saliency). No face model needed. `pics`: small pictures of that part that were read already (n, height, width, 3)."""
     import numpy as np
     from scipy import ndimage
     W = 160
     H = max(2, round(W * h / max(w, 1) / 2) * 2)
-    n = 10
-    fps = n / max(0.2, b - a)
-    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(max(0.2, b - a)), "-i", str(path),
-                        "-vf", f"fps={fps:.4f},scale={W}:{H}", "-frames:v", str(n), "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
-                       capture_output=True, creationflags=NO_WINDOW, timeout=300)
-    raw = np.frombuffer(r.stdout, dtype=np.uint8)
-    k = len(raw) // (W * H * 3)
-    if k < 1:
+    if pics is None:
+        pics = _ten(path, a, b, W, H)
+    if not len(pics):
         return 0.5, 0.5, False
-    f = raw[: k * W * H * 3].reshape(k, H, W, 3).astype(np.float32)
+    H, W = pics.shape[1:3]
+    f = pics.astype(np.float32)
     R, G, B = f[..., 0], f[..., 1], f[..., 2]
     Y = 0.299 * R + 0.587 * G + 0.114 * B
     cr, cb = (R - Y) * 0.713 + 128, (B - Y) * 0.564 + 128
@@ -397,19 +408,18 @@ def focus_for(src_w: int, src_h: int, fw: int, fh: int, x: float, y: float, face
 
 
 def _reframe(pid: str, pr: dict, body: dict) -> dict:
+    from . import reframe
     m = studio.media()
     out = {}
-    vids = [c for c in pr["clips"] if m.get(c["media"], {}).get("kind") in ("video", "image")]
+    vids = [c for c in pr["clips"] if m.get(c["media"], {}).get("kind") in ("video", "image") and (not body.get("ids") or c["id"] in body["ids"])]
     for k, c in enumerate(vids):
         it = m[c["media"]]
         _step(pid, f"Finding the subject in clip {k + 1} of {len(vids)}…")
-        if it["kind"] == "image":
-            x, y, face = subject(Path(it["path"]), 0, 0.2, it["w"], it["h"])
-        else:
-            x, y, face = subject(Path(it["path"]), c["in"], c["out"], it["w"], it["h"])
-        fx, fy = focus_for(it["w"], it["h"], pr["w"], pr["h"], x, y, face)
-        out[c["id"]] = {"fx": fx, "fy": fy}
-    return {"focus": out}
+        got = reframe.clip(c, it, (pr["w"], pr["h"]), bool(c.get("ramp")) or body.get("follow") is False,
+                            lambda k_, n=k: _step(pid, f"Following the subject in clip {n + 1} of {len(vids)}: {round(k_ * 100)}%"))
+        kf = {k_: v for k_, v in (c.get("kf") or {}).items() if k_ not in ("fx", "fy")} | (got.get("kf") or {})
+        out[c["id"]] = {**got, "kf": kf or None}
+    return {"focus": out, "moving": sum(1 for v in out.values() if set(v["kf"] or {}) & {"fx", "fy"})}
 
 
 # ── noise removal ────────────────────────────────────────────────────────────

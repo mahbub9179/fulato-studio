@@ -1,6 +1,6 @@
 /** The inspector: everything that can be set for the chosen clip, text, overlay or sound. */
 import {
-  Gauge, Copy, Music, Plus, Scissors, Search, Trash2, Type, Layers, X, FlipHorizontal2, FlipVertical2, Maximize, Diamond, RotateCw, SlidersHorizontal,
+  Crosshair, Gauge, Copy, Music, Plus, Scissors, Search, Trash2, Type, Layers, X, FlipHorizontal2, FlipVertical2, Maximize, Diamond, RotateCw, SlidersHorizontal,
   Film, Image as ImageIcon, ChevronRight, RefreshCw,
 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -415,8 +415,10 @@ function TextBody({ x, set, done, tools, onAllCaps, track }: {
 }
 const KP_INFO: [KP, string, number, number, number, number, string][] = [  // key, label, min, max, default, display mul, unit
   ['s', 'Scale', 0, 2, 1, 100, '%'], ['x', 'Position X', -1, 1, 0, 100, ''], ['y', 'Position Y', -1, 1, 0, 100, ''],
-  ['r', 'Rotate', -180, 180, 0, 1, '°'], ['op', 'Opacity', 0, 1, 1, 100, '%'],
+  ['r', 'Rotate', -180, 180, 0, 1, '°'], ['op', 'Opacity', 0, 1, 1, 100, '%'], ['fx', 'Framing X', 0, 1, 0.5, 100, '%'], ['fy', 'Framing Y', 0, 1, 0.5, 100, '%'],
 ]
+/** The value of a clip's property without keyframes. */
+const baseOf = (c: Clip, k: KP): number => (k === 'fx' || k === 'fy' ? c[k] ?? 0.5 : (tfOf(c)[k] as number))
 const KF_PRESETS: [string, (len: number) => KF][] = [
   ['Pop in', () => ({ s: [[0, 0.6], [0.3, 1.06], [0.45, 1]], op: [[0, 0], [0.2, 1]] })],
   ['Slide in', () => ({ x: [[0, -1], [0.45, 0]] })],
@@ -427,7 +429,7 @@ const KF_PRESETS: [string, (len: number) => KF][] = [
   ['Fade out', (l) => ({ op: [[Math.max(0, l - 0.6), 1], [l, 0]] })],
 ]
 /** Graph of one keyframed property over the clip: drag points, double-click to add, Delete to remove. */
-function KfGraph({ kf, tf, len, local, set, done }: { kf: KF; tf: TF; len: number; local: number; set: (kf: KF, now?: boolean) => void; done: () => void }) {
+function KfGraph({ kf, c, len, local, set, done }: { kf: KF; c: Clip; len: number; local: number; set: (kf: KF, now?: boolean) => void; done: () => void }) {
   const [k, setK] = useState<KP>(() => (KP_INFO.find(([q]) => kf[q])?.[0]) || 's')
   const [pick, setPick] = useState(-1)
   const svg = useRef<SVGSVGElement>(null), drag = useRef(-1), last = useRef<KPt[]>([]), fin = useRef(done)
@@ -453,13 +455,13 @@ function KfGraph({ kf, tf, len, local, set, done }: { kf: KF; tf: TF; len: numbe
   const ez = pick >= 0 && pick < pts.length - 1 ? pts[pick] : null
   const ezKey = ez ? (ez.length === 3 && ez[2] === -1 ? 'hold' : ez.length >= 6 ? EASES.find(([, , b]) => b && b.length === 4 && b.every((n, j) => Math.abs(n - ez[2 + j]) < 0.005))?.[0] || 'custom' : 'line') : ''
   const setEase = (b: number[] | null, now = true) => put(pts.map((q, j) => (j === pick ? [q[0], q[1], ...(b || [])] as KPt : q)), now)
-  const cur = kfAt(pts, local, tf[k] as number)
+  const cur = kfAt(pts, local, baseOf(c, k))
   return <div className="space-y-2" onKeyDown={(e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && pick >= 0) { e.preventDefault(); e.stopPropagation(); put(pts.filter((_, j) => j !== pick), true); setPick(-1) } }}>
     <div className="flex flex-wrap gap-1">{KP_INFO.map(([q, l]) => (
       <button key={q} className="nle-chip !h-6 !px-2 !text-[11px]" aria-pressed={k === q} onClick={() => { setK(q); setPick(-1) }}>
         {l}{kf[q] ? <span className="ml-1 text-[var(--nle-acc-hi)]">◆{kf[q]!.length}</span> : null}</button>))}</div>
     <svg ref={svg} viewBox={`0 0 ${W} ${H}`} tabIndex={0} role="application" aria-label={`${label} keyframes graph`} className="nle-graph"
-      onDoubleClick={(e) => { const [t] = at(e); const v = pts.length ? kfAt(pts, t, def) : (tf[k] as number); const next = [...pts, [t, v] as KPt].sort((a, b) => a[0] - b[0]); put(next, true); setPick(next.findIndex((q) => q[0] === t)) }}
+      onDoubleClick={(e) => { const [t] = at(e); const v = pts.length ? kfAt(pts, t, def) : baseOf(c, k); const next = [...pts, [t, v] as KPt].sort((a, b) => a[0] - b[0]); put(next, true); setPick(next.findIndex((q) => q[0] === t)) }}
       onPointerMove={(e) => { if (drag.current < 0) return; const [t, v] = at(e); put(pts.map((q, j) => (j === drag.current ? [t, v, ...q.slice(2)] as KPt : q))) }}
       onPointerUp={() => { if (drag.current < 0) return; const i = drag.current; drag.current = -1; const now = last.current; const moved = now[i]; const sorted = [...now].sort((a, b) => a[0] - b[0]); put(sorted); setPick(sorted.indexOf(moved)); requestAnimationFrame(() => fin.current()) }}>
       {[0.25, 0.5, 0.75].map((g) => <line key={g} x1={P} x2={W - P} y1={P + g * (H - 2 * P)} y2={P + g * (H - 2 * P)} className="g" />)}
@@ -510,8 +512,8 @@ function BezierPad({ b, set, done }: { b: number[]; set: (b: number[], now?: boo
     <div className="text-[11px] text-[var(--nle-t3)] tc leading-relaxed">{b.map((n) => n.toFixed(2)).join(', ')}<br />Steep = fast, flat = slow.</div>
   </div>
 }
-export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate, tab, setTab, t, vsub, setVsub, busy, onStab, onAuto, onCut, onRamp, onRenest, onAngle, onTrack, bare, simple }: {
-  simple?: boolean; bare?: boolean; onRenest?: (c: Clip) => void; onAngle?: (b: number) => void; onTrack?: (kind: 'text' | 'overlay', id: string, face: boolean) => void
+export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate, tab, setTab, t, vsub, setVsub, busy, onStab, onAuto, onCut, onRamp, onRenest, onAngle, onFollow, onTrack, bare, simple }: {
+  simple?: boolean; bare?: boolean; onRenest?: (c: Clip) => void; onAngle?: (b: number) => void; onFollow?: (id: string) => void; onTrack?: (kind: 'text' | 'overlay', id: string, face: boolean) => void
   p: Project; media: Record<string, Media>; sel: Sel; setP: (p: Project) => void; commit: (p: Project, before?: Project) => void
   onSplit: () => void; onDelete: () => void; onDuplicate: () => void; tab: ITab; setTab: (t: ITab) => void
   t: number; vsub: VSub; setVsub: (v: VSub) => void; busy: string; onStab: (c: Clip, on: boolean) => void; onAuto: (c: Clip, on: boolean) => void; onCut: (c: Clip, on: boolean, main?: boolean) => void
@@ -590,11 +592,12 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
     const tf = tfOf(c), kf = c.kf || {}
     const setTf = (ch: Partial<TF>, now = false) => upd('clips', c.id, { tf: { ...tf, ...ch } }, now)
     const near = (pts?: KPt[]) => (pts || []).findIndex(([q]) => Math.abs(q - local) < 0.6 / FPS)
-    const val = (k: KP) => kfAt(kf[k], local, tf[k])
+    const val = (k: KP) => kfAt(kf[k], local, baseOf(c, k))
     // a keyframed property changes its keyframe at the playhead (or adds one); others change the clip's value
+    const plain = (k: KP, v: number): Partial<Clip> => (k === 'fx' || k === 'fy' ? { [k]: v } : { tf: { ...tf, [k]: v } })
     const setV = (k: KP, v: number, now = false) => {
       const pts = kf[k]
-      if (!pts) return setTf({ [k]: v } as Partial<TF>, now)
+      if (!pts) return k === 'fx' || k === 'fy' ? upd('clips', c.id, plain(k, v), now) : setTf({ [k]: v } as Partial<TF>, now)
       const i = near(pts)
       const next = i >= 0 ? pts.map((q, j) => (j === i ? [q[0], v, ...q.slice(2)] as KPt : q)) : [...pts, [local, v] as KPt].sort((m, n) => m[0] - n[0])
       upd('clips', c.id, { kf: { ...kf, [k]: next } }, now)
@@ -604,7 +607,7 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
       if (pts && i >= 0) {
         const rest = pts.filter((_, j) => j !== i), nk: KF = { ...kf }
         if (rest.length) nk[k] = rest; else delete nk[k]
-        return upd('clips', c.id, { kf: nk, tf: { ...tf, [k]: v } }, true)
+        return upd('clips', c.id, { kf: nk, ...plain(k, v) }, true)
       }
       upd('clips', c.id, { kf: { ...kf, [k]: [...(pts || []), [local, v] as [number, number]].sort((m, n) => m[0] - n[0]) } }, true)
     }
@@ -644,13 +647,19 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
           <button className="nle-chip !px-2" aria-pressed={tf.fv} title="Flip vertically" onClick={() => setTf({ fv: !tf.fv }, true)}><FlipHorizontal2 size={14} /></button>
           <button className="nle-chip !px-2" title="Rotate 90°" onClick={() => setV('r', ((val('r') + 270) % 360) - 180, true)}><RotateCw size={14} /></button>
           <button className="nle-chip ml-auto" title="Reset size, position, rotation and flips"
-            onClick={() => upd('clips', c.id, { tf: { ...tf, s: 1, x: 0, y: 0, r: 0, fh: false, fv: false }, kf: kf.op ? { op: kf.op } : {} }, true)}>Reset</button>
+            onClick={() => upd('clips', c.id, { tf: { ...tf, s: 1, x: 0, y: 0, r: 0, fh: false, fv: false }, kf: Object.fromEntries(Object.entries(kf).filter(([k]) => k === 'op' || k === 'fx' || k === 'fy')) }, true)}>Reset</button>
         </div>
       </div>
       <div className="grid grid-cols-[66px_1fr] items-center gap-2"><span className="text-[12px] text-[var(--nle-t2)]">Fit</span>
         <div className="flex gap-1">{(['cover', 'contain'] as const).map((f) => (
           <button key={f} onClick={() => upd('clips', c.id, { fit: f }, true)} className="nle-chip flex-1" aria-pressed={c.fit === f}>{f === 'cover' ? 'Fill frame' : 'Whole picture'}</button>))}</div>
       </div>
+      {c.fit === 'cover' && !!cm?.w && Math.abs((cm.w / cm.h) / (p.w / p.h) - 1) > 0.005 && (() => {  // a part of the picture lies outside the frame: which one
+        const k: KP = cm.w / cm.h > p.w / p.h ? 'fx' : 'fy', moving = (kf[k]?.length || 0) > 1
+        return <div data-framing="" className="space-y-2">{prop('Framing', k, 0, 1, 0.005, '%', 100, 0.5)}
+          <div className="flex gap-1.5"><button className="hud-btn flex-1 justify-center" disabled={!!busy || !onFollow} title="Finds the person or subject and keeps it in the frame, also when it moves" onClick={() => onFollow?.(c.id)}><Crosshair size={13} />Follow the subject</button>
+            {moving && <button className="hud-btn" title="The frame stays where it is now" onClick={() => { const n = { ...kf }, v = val(k); delete n[k]; upd('clips', c.id, { kf: n, ...plain(k, v) }, true) }}>Hold still</button>}</div></div>
+      })()}
       <div className="grid grid-cols-[66px_1fr] items-center gap-2"><span className="text-[12px] text-[var(--nle-t2)]">Align</span>
         <div className="grid grid-cols-6 gap-1">{([['Left', 'x', -1], ['Center', 'x', 0], ['Right', 'x', 1], ['Top', 'y', -1], ['Middle', 'y', 0], ['Bottom', 'y', 1]] as [string, KP, number][]).map(([l, k, side]) => (
           <button key={l} className="nle-chip !px-0 !h-8" title={`Align ${l.toLowerCase()}`} aria-label={`Align ${l.toLowerCase()}`}
@@ -758,7 +767,7 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
         <div className="text-[11px] text-[var(--nle-t3)]">A preset replaces this clip's keyframes. Fine-tune it in the graph below.</div>
       </Section>
       <Section title="Keyframes">
-        <KfGraph kf={kf} tf={tf} len={len} local={local} set={(k2, now) => upd('clips', c.id, { kf: k2 }, now)} done={done} />
+        <KfGraph kf={kf} c={c} len={len} local={local} set={(k2, now) => upd('clips', c.id, { kf: k2 }, now)} done={done} />
       </Section>
       <Section title="Camera movement">
         <NameGrid label="Camera movement" search={false} value={(c.motion || 'none') === 'none' ? '' : c.motion!} set={(k) => upd('clips', c.id, { motion: k || 'none' }, true)}

@@ -18,7 +18,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ai_edit, ai_more, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
+from . import ai_edit, ai_more, beatcut, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
 from .accounts import Problem
 
 UID, ADMIN = "owner", True
@@ -78,6 +78,7 @@ STEPS = """Steps, applied in order. Each is an object with "op":
 - transition {ids: [...] | "all", kind, duration}: the id is the clip that comes in
 - camera_move {start, duration (0.5), from_scale? (as it is), to_scale (1.25), x, y, hold (1), return_duration (0.4), ease}: the camera pushes in on the point x, y (0 to 1, the middle is 0.5, 0.5), stays for hold seconds and comes back. return_duration 0: it stays there. duration 0: a hard punch-in from one frame to the next. ease: expo.out (fast, then settles), power3.out, back.out (swings a little past), cubic (soft at both ends), smooth, linear. For a slow drift give a long duration, to_scale 1.08, ease linear, return_duration 0. Aim x, y at the face or the thing that is spoken about
 - zoom {at, duration, to (1.25), x, y}: the short form of it, there and back within duration
+- cut_to_beats {media? (the music on the timeline; without it the longest sound), every? (1, 2, 4 or 8 beats, 1), punch? (0 to 0.2, 0)}: moves every cut, and the middle of every transition, onto the beat of the music, inside what each file has. Titles, captions and sounds go along with their clip. punch 0.05 lets each clip start a little closer and settle, for a lively film
 - clear_captions {}   - project {name?, aspect? (9:16, 16:9, 1:1, 4:5), background?, loudness? (LUFS, -14 for social)}
 Tracks: every text, sound and overlay sits on a named track, as many as you need (up to 1000 of each kind). They are named for you (Captions, Titles, Music, Sounds, Overlays); give track: "Memes", "Scoreboard", "Voice" to sort things onto tracks of your own, so that the person can hide, mute, lock or move each kind at once.
 Clip values: speed 0.25-4, volume 0-2, fit (cover, contain, fill), fadeIn, fadeOut, motion (zoom-in, zoom-out, pan-left, pan-right), filter + filter_amount, grade + grade_amount, adjust {""" + ai_edit.ranges("adjust") + """}, details {""" + ai_edit.ranges("details", "vignette", "grain") + """}, blur {""" + ai_edit.ranges("blur") + """}, effects [{name, amount}], animation {in, out, loop}, transform {scale, x, y, rotate, opacity, flip_h, crop {l, r, t, b}}, keyframes {scale: [[t, value], ...], x, y, rotate, opacity}, denoise."""
@@ -114,7 +115,9 @@ TOOLS = [
     _tool("add_captions", "Add captions", "Listens to the film and puts captions on it, in the place of earlier captions.",
           {"project": _P, "style": {"type": "string", "enum": list(ai_edit.CAPTIONS)}, "words": {"type": "integer", "minimum": 1, "maximum": 8, "description": "Most words at once (3)"},
            "y": {"type": "number", "description": "Height, 0 top to 1 bottom (0.78)"}, "language": _S}, ("project",)),
-    _tool("keep_subject_in_frame", "Reframe", "Finds the person or subject in every clip and keeps it in the picture, for example after changing 16:9 to 9:16.", {"project": _P}, ("project",)),
+    _tool("keep_subject_in_frame", "Reframe", "Finds the person or subject in every clip and keeps it in the picture, for example to make 9:16 out of 16:9. The frame follows a person who walks, softly and without shaking, and starts afresh at every cut.",
+          {"project": _P, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Gives the film this shape first"}, "ids": {"type": "array", "items": _S, "description": "Only these clips"},
+           "follow": {"type": "boolean", "description": "false: every clip gets one fixed frame"}}, ("project",)),
     _tool("edit_media", "Work on one file", "Makes a new file from one in Media, on this computer: " + "; ".join(f"{k}: {v}" for k, v in ai_more.WORK.items()) + ".",
           {"media": _S, "do": {"type": "string", "enum": list(ai_more.WORK)}, "start": _N, "end": _N, "at": _N, "times": {"type": "integer", "enum": [2, 4, 8]}, "curve": _S, "amount": _N, "brighten": _N, "only_main": {"type": "boolean"},
            "boxes": {"type": "array", "items": {"type": "array", "items": _N}, "description": "[[left, top, width, height], ...], 0 to 1 of the picture"}, "shape": _S, "prompt": _S}, ("media", "do")),
@@ -182,7 +185,7 @@ TOOLS = [
     _tool("export_video", "Export", "Renders the finished video file into the Videos folder, or into output_dir, and checks it: length, loudness, and every place where the picture is black or frozen, a caption is cut off or the sound is too loud, with its time. Fix those places and export again. An older file is never replaced. Answers when done, or with a job to wait for.",
           {"project": _P, "approved_by_person": {"type": "string", "description": "Only when the person wants to approve first and did so in the chat: their own words"}, "quality": {"type": "string", "enum": ["draft", "looks", "delivery"], "description": "draft is fast, delivery is the best"}, "resolution": {"type": "string", "enum": ["project", "720", "1440", "2160"]},
            "format": {"type": "string", "enum": ["mp4", "hevc", "av1", "webm", "gif", "prores", "dnxhr", "png", "tiff", "exr", "audio", "wav", "mp3", "flac"], "description": "png, tiff and exr are picture sequences"},
-           "fps": {"type": "integer", "enum": list(studio.EXPORT_FPS)}, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Another shape for this export only"}, "start": _N, "end": {"type": "number", "description": "Only this part of the film"},
+           "fps": {"type": "integer", "enum": list(studio.EXPORT_FPS)}, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Another shape for this export only. The subject of every clip stays in the picture"}, "start": _N, "end": {"type": "number", "description": "Only this part of the film"},
            "see_through": {"type": "boolean", "description": "Nothing behind the picture (webm, prores, png, tiff, exr)"}, "file_name": {"type": "string", "description": "With or without an extension. If the file is there already, the new one gets -v2"},
            "output_dir": {"type": "string", "description": "Absolute path of the folder to save in, when the person named one. Without it: Videos/Edited"}}, ("project",)),
     _tool("wait_for", "Wait for a job", "Waits for a job that was still working, and gives its result.", {"job": _S}, ("job",), True),
@@ -491,14 +494,19 @@ def _captions(app, who, a: dict) -> dict:
 
 def _reframe(app, who, a: dict) -> dict:
     pr = _project(a)
-    focus = studio_ai._reframe(pr["id"], pr, {})["focus"]
+    size = studio.SIZES[ai_edit.pick(a["aspect"], studio.SIZES, "aspect")] if a.get("aspect") else (pr["w"], pr["h"])
+    got = studio_ai._reframe(pr["id"], {**pr, "w": size[0], "h": size[1]}, {"ids": a.get("ids") or [], "follow": a.get("follow")})
+    focus = got["focus"]
+    if not focus:
+        raise Problem("There is no video or picture here to reframe.")
 
     def go(q):
+        q["w"], q["h"] = size
         for c in q["clips"]:
             c.update(focus.get(c["id"]) or {})
         return list(focus)
     _change(app, who, pr["id"], "Kept the subject in the picture", go)
-    return {"clips": len(focus), "next": "Look at the result with view_project."}
+    return {"clips": len(focus), "following_a_person": got["moving"], "size": f"{size[0]}x{size[1]}", "next": "Look at the result with view_project."}
 
 
 def _voice(a: dict) -> dict:
@@ -869,6 +877,11 @@ def _edit(app, who, a: dict) -> dict:
     if not isinstance(steps, list) or not 0 < len(steps) <= 200:
         raise Problem("steps is a list of 1 to 200 steps.")
     log, fixed = [], []
+    for s in steps:  # listening takes a moment: it is done before the project is held
+        if isinstance(s, dict) and s.get("op") == "cut_to_beats":
+            now = _project(a)
+            if now.get("audio"):
+                studio_ai.beats_of(ai_edit.media_id(s["media"]) if s.get("media") else beatcut.song(now))
 
     def go(q):
         ids = []

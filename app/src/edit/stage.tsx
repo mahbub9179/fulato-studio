@@ -21,7 +21,7 @@ import { tr } from '../studio/menu/i18n'
 import type { Vw } from '../studio/menu/menus'
 import {
   type Look, type Clip, type Ovl, type Txt, duckAt, goTo, type Media, type Project, type Sel, adjCss, tfOf, tfCss, posAt, shiftItem, TRANS_FX, lookCss,
-  FPS, clipLen, type Flags, rowOf, rowFlags, FLAGS0, easeOf, easeIO, io4,
+  FPS, clipLen, seenAt, type Flags, rowOf, rowFlags, FLAGS0, easeOf, easeIO, io4,
 } from './model'
 import { phoneOnly, say, pic, soundUrl, keyedUrl, live } from './files'
 import { starts, total } from './times'
@@ -85,7 +85,7 @@ export const vignette = (l?: Look) => {
 /** How the picture engine draws a clip or an overlay on the viewer. */
 export const clipOpts = (proj: Project, media: Record<string, Media>, c: Clip, start: number, t: number, playing: boolean): LiveOpts => {
   const ph = phoneOnly()
-  return { look: c.look, steps: stepsAt(proj, c, start, clipLen(c), t, total(proj)), share: proj.gshare, t, dur: clipLen(c), fps: proj.fps || FPS, fit: c.fit === 'fill' ? 'stretch' : c.fit, fx: c.fx ?? 0.5, fy: c.fy ?? 0.5, playing,
+  return { look: c.look, steps: stepsAt(proj, c, start, clipLen(c), t, total(proj)), share: proj.gshare, t, dur: clipLen(c), fps: proj.fps || FPS, fit: c.fit === 'fill' ? 'stretch' : c.fit, ...seenAt(c, t - start), playing,
     key: ph ? tfOf(c).key : '', keyStrength: tfOf(c).keyStrength, lut: ph && c.lut?.id ? c.lut : undefined, audio: (x) => loudAt(proj, media, x), kind: (id) => media[id]?.kind || 'image', url: pic, id: c.id, keep: !!(c as any).rc }
 }
 /** Overlays with nodes or any look are drawn by the picture engine, as in the export. */
@@ -111,7 +111,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
   const pkey = c && phoneOnly() ? tfOf(c).key : '', plut = c?.lut?.id && phoneOnly() ? c.lut : undefined
   const nodes = !!c && !!proj && touched(proj, c, start, clipLen(c)), view = useView()
   const g = nodes ? null : gradeOf(c?.look) || (pkey || plut ? {} : null), gl = !!g && !glFail && !!c && (m?.kind === 'video' || m?.kind === 'image')
-  const live = useRef({ g, c, split, pkey, plut }); live.current = { g, c, split, pkey, plut }
+  const seen = c ? seenAt(c, t - start) : { fx: 0.5, fy: 0.5 }, live = useRef({ g, c, split, pkey, plut, seen }); live.current = { g, c, split, pkey, plut, seen }
   // color grade on the GPU: the same maths as the export, redrawn every frame while visible
   useEffect(() => {
     if (!gl || !show) return
@@ -125,7 +125,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
         if (canvas.height !== h) canvas.height = h
         // the graphics card was lost: on a new canvas, and when that fails too often with the browser's own filters for a while
         if (grader?.lost) { alive = false; if (glAgain.current.may()) setGlNew((n) => n + 1); else { setGlFail(true); setTimeout(() => setGlFail(false), 20000) } return }
-        try { grader = grader || new Grader(canvas); grader.draw(el, L.g, { fit: L.c.fit === 'fill' ? 'stretch' : L.c.fit, fx: L.c.fx, fy: L.c.fy, split: L.split, seed: Math.floor(performance.now() / 42) % 997, key: L.pkey, keyStrength: tfOf(L.c).keyStrength, lut: L.plut }) }
+        try { grader = grader || new Grader(canvas); grader.draw(el, L.g, { fit: L.c.fit === 'fill' ? 'stretch' : L.c.fit, ...L.seen, split: L.split, seed: Math.floor(performance.now() / 42) % 997, key: L.pkey, keyStrength: tfOf(L.c).keyStrength, lut: L.plut }) }
         catch { alive = false; setGlFail(true); return }
       }
       raf = requestAnimationFrame(loop)
@@ -155,7 +155,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
   }, [t, playing, show, muted, c?.id, c?.media, c?.in, c?.out, c?.speed, c?.volume, c?.denoise, c?.voice, c?.lut?.id, c?.lut?.amt, c?.tf?.key, c?.tf?.keyStrength, c?.sfx, blur])
   const u = c ? Math.max(0, Math.min(1, (t - start) / clipLen(c))) : 0
   const filter = lookCss(c?.look, sc, gl), own = gl || nodes
-  const op = `${(c?.fx ?? 0.5) * 100}% ${(c?.fy ?? 0.5) * 100}%`
+  const op = `${seen.fx * 100}% ${seen.fy * 100}%`
   return (
     <div data-clip-layer="" className="absolute inset-0" style={{ visibility: show ? 'visible' : 'hidden', zIndex: z, mixBlendMode: c && tfOf(c).blend !== 'normal' ? (tfOf(c).blend as any) : undefined, ...style }}>
       <ClipAnim c={c || undefined} local={t - start} sc={sc}>
@@ -213,7 +213,7 @@ function KeyedView({ color, strength, on, r }: { color: string; strength: number
 const Hole = (a: { x: string; blur?: number; className?: string; style: React.CSSProperties }) => <div data-x={a.x} data-blur={a.blur} className={a.className} style={a.style} />
 function OutClip({ c, m, start, t, sc, style, z, aspect, proj }: { proj: Project; c: Clip; m: Media; start: number; t: number; sc: number; style: React.CSSProperties; z: number; aspect: number }) {
   const u = Math.max(0, Math.min(1, (t - start) / clipLen(c))), nodes = touched(proj, c, start, clipLen(c)), g = nodes || !!(gradeOf(c.look) || tfOf(c).key)
-  const op = `${(c.fx ?? 0.5) * 100}% ${(c.fy ?? 0.5) * 100}%`, full = 'absolute inset-0 w-full h-full'
+  const seen = seenAt(c, t - start), op = `${seen.fx * 100}% ${seen.fy * 100}%`, full = 'absolute inset-0 w-full h-full'
   return (
     <div className="absolute inset-0" style={{ zIndex: z, mixBlendMode: tfOf(c).blend !== 'normal' ? (tfOf(c).blend as any) : undefined, ...style }}>
       <ClipAnim c={c} local={t - start} sc={sc}>

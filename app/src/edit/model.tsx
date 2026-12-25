@@ -40,7 +40,7 @@ export type TF = {
   s: number; x: number; y: number; r: number; fh: boolean; fv: boolean; op: number; blend: string
   crop: { l: number; t: number; r: number; b: number }; mask: 'rect' | 'ellipse'; key: string; keyStrength: number; auto: boolean
 }
-export type KP = 's' | 'x' | 'y' | 'r' | 'op'
+export type KP = 's' | 'x' | 'y' | 'r' | 'op' | 'fx' | 'fy'
 export type KF = Partial<Record<KP, KPt[]>>
 export type Ovl = {
   id: string; media: string; start: number; dur: number; in: number; x: number; y: number; w: number; opacity: number
@@ -216,24 +216,26 @@ export function posAt(it: { x: number; y: number; start: number; path?: [number,
 export function shiftItem<T extends { x: number; y: number; path?: [number, number, number][] }>(y: T, dx: number, dy: number): T {
   return { ...y, x: Math.max(0, Math.min(1, y.x + dx)), y: Math.max(0, Math.min(1, y.y + dy)), ...(y.path ? { path: y.path.map(([t, a, b]) => [t, a + dx, b + dy] as [number, number, number]) } : {}) }
 }
+/** Which part of the picture a clip shows at a moment (0 to 1 across and down): fixed, or following somebody. */
+export const seenAt = (c: Clip, local: number) => { const k = c.fit === 'cover' ? c.kf : undefined; return { fx: kfAt(k?.fx, local, c.fx ?? 0.5), fy: kfAt(k?.fy, local, c.fy ?? 0.5) } }
 /** A clip's picture on the frame: video point (share of the video) <-> frame point (share of the frame), at a moment of the clip.
  *  Follows fit, focus point, position and scale (not rotation). */
 export function clipGeo(c: Clip, m: Media, W: number, H: number) {
   const tf = tfOf(c), kf = c.kf || {}
   const k0 = (c.fit === 'contain' ? Math.min : Math.max)(W / m.w, H / m.h), kx = c.fit === 'fill' ? W / m.w : k0, ky = c.fit === 'fill' ? H / m.h : k0
-  const ox = (W - m.w * kx) * (c.fx ?? 0.5), oy = (H - m.h * ky) * (c.fy ?? 0.5)
   const at = (local: number) => {
     const s = kfAt(kf.s, local, tf.s)
-    return { sx: s * (tf.fh ? -1 : 1), sy: s * (tf.fv ? -1 : 1), tx: kfAt(kf.x, local, tf.x) * W, ty: kfAt(kf.y, local, tf.y) * H }
+    const f = seenAt(c, local)
+    return { ox: (W - m.w * kx) * f.fx, oy: (H - m.h * ky) * f.fy, sx: s * (tf.fh ? -1 : 1), sy: s * (tf.fv ? -1 : 1), tx: kfAt(kf.x, local, tf.x) * W, ty: kfAt(kf.y, local, tf.y) * H }
   }
   return {
     toFrame: (u: number, v: number, local: number): [number, number] => {
-      const g = at(local), px = ox + u * m.w * kx, py = oy + v * m.h * ky
+      const g = at(local), px = g.ox + u * m.w * kx, py = g.oy + v * m.h * ky
       return [(W / 2 + g.tx + (px - W / 2) * g.sx) / W, (H / 2 + g.ty + (py - H / 2) * g.sy) / H]
     },
     toMedia: (x: number, y: number, local: number): [number, number] => {
       const g = at(local), qx = W / 2 + (x * W - W / 2 - g.tx) / g.sx, qy = H / 2 + (y * H - H / 2 - g.ty) / g.sy
-      return [(qx - ox) / (m.w * kx), (qy - oy) / (m.h * ky)]
+      return [(qx - g.ox) / (m.w * kx), (qy - g.oy) / (m.h * ky)]
     },
   }
 }

@@ -7,11 +7,12 @@ import {
   UnfoldHorizontal, ChevronsRight, Gauge, Slice, Columns2, ArrowLeftRight, ChevronsLeftRight, Hand, ZoomIn, LayoutGrid, BetweenVerticalStart, Replace,
   Snowflake, Rewind, FlipVertical2, Crop, Flag, ListOrdered, Magnet, Rows3, AlignHorizontalJustifyStart, Lock, FastForward, Link2, Unlink2,
   SeparatorVertical, ListX, FoldHorizontal, Copy, ClipboardPaste, CopyPlus, AudioLines, Power, FlipHorizontal2, RotateCw, Scan as ScanIcon, Paintbrush,
-  PaintBucket, ArrowUpToLine, Crosshair, ChevronLeft, ChevronRight, Captions, Clapperboard,
+  PaintBucket, ArrowUpToLine, Crosshair, ChevronLeft, ChevronRight, Captions, Clapperboard, Activity,
 } from 'lucide-react'
+import { toast } from '../api'
 import { TOUCH } from './files'
 import { Timeline, MarkerList } from './Timeline'
-import { beatMarks } from './capstyles'
+import { type AiState, beatMarks, beatOpts, songOf } from './capstyles'
 import { holdTime } from '../studio/kit/lock'
 import { holdPlace, ToolBox, BoxItem } from './tools'
 import { VuMeter } from './sound'
@@ -41,7 +42,7 @@ type EditWorkspaceValues = {
   setSheet: React.Dispatch<React.SetStateAction<"" | "insp" | "left">>; detachAudio: (c: Clip) => void; mapClip: (c: Clip, f: (y: Clip) => Clip) => void;
   copyAttrs: (c: Clip) => void; pasteAttrs: (c: Clip | null, group?: string, from?: Partial<Clip>, label?: string) => void;
   attrs: React.RefObject<Partial<Clip> | null>; swapSel: (dir: 1 | -1) => void; pickMode: (m: Mode) => void; menu: { x: number; y: number } | null;
-  menuItems: () => MenuItem[];
+  menuItems: () => MenuItem[]; ai: AiState; runAi: (tool: string, args: Record<string, any>) => Promise<void>;
 }
 /** The lower half of the Edit page: the toolbar, the timeline with its meter, the box with every tool and the list of markers. */
 export function EditWorkspace({ c }: { c: EditWorkspaceValues }) {
@@ -50,7 +51,7 @@ export function EditWorkspace({ c }: { c: EditWorkspaceValues }) {
     tool, kl, setTool, box, setBox, fromSource, freeze, reverse, mirror, crop, addMark, markList, setMarkList, openMarks, snap, setSnap, vw, posFrom, setVw, posLock,
     setPosLock, dyn, toggleDyn, setLink, zoom, setZoom, p, beats, media, t, playing, setSel, setPlaying, seek, setP, commit, flags, setFlags, razor, dropMedia, tlV, ids,
     pickMore, pickBox, mixOn, mixFar, slotRef, pro, keyMap, pickClip, noClip, more, copySel, paste, duplicate, setItab, setSheet, detachAudio, mapClip, copyAttrs,
-    pasteAttrs, attrs, swapSel, pickMode, menu, menuItems,
+    pasteAttrs, attrs, swapSel, pickMode, menu, menuItems, ai, runAi,
   } = c
   return (
     <>{!own && mode !== 'photo' && <div hidden={hide.T || (mode === 'deliver' && !mob)} className="border-t border-[var(--nle-line)] shrink-0 bg-[var(--nle-panel)] relative">
@@ -102,6 +103,7 @@ export function EditWorkspace({ c }: { c: EditWorkspaceValues }) {
         <span className="nle-sep" />
         <button className="nle-icon" title="Add a marker at the playhead (M). Shift+M goes to the next one" onClick={addMark}><Flag size={16} /></button>
         <button className="nle-icon" data-marks-btn aria-pressed={!!markList} title="All markers: rename, color, notes, chapters" onClick={() => (markList ? setMarkList(null) : openMarks())}><ListOrdered size={16} /></button>
+        <button className="nle-icon" data-beat title="Cut to the beat: moves every cut onto the beat of the music" disabled={ai?.status === 'running'} onClick={() => { const m = songOf(p); if (!m) toast('Put music on the timeline first', false); else if (p.clips.length < 2) toast('Split the video into a few clips first', false); else void runAi('beats', { media: m, ...beatOpts() }) }}><Activity size={16} /></button>
         <div className="flex-1 min-w-4" />
         <button className="nle-icon" aria-pressed={snap} title="Snap to the playhead, clip edges and markers" onClick={() => setSnap(!snap)}><Magnet size={16} /></button>
         <button className="nle-icon" aria-pressed={vw.tl === 'lock'} title={vw.tl === 'lock' ? 'Track-locked: a cut leaves a gap and nothing else moves. Click for the magnetic timeline' : 'Magnetic: later clips close the gap. Click for the track-locked timeline'} onClick={() => { posFrom.current = null; setVw({ ...vw, tl: vw.tl === 'lock' ? 'mag' : 'lock' }) }}>{vw.tl === 'lock' ? <Rows3 size={16} /> : <AlignHorizontalJustifyStart size={16} />}</button>

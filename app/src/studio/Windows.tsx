@@ -7,6 +7,7 @@ import { setVal, valueOf } from './edit'
 import { Kf } from './parts'
 import { setView, useView } from './view'
 import type { Work } from './work'
+import { seenAt } from '../edit/model'
 
 const KINDS: [Win['t'], string, React.ReactNode][] = [['rect', 'Rectangle', <Square size={14} key="r" />], ['circle', 'Circle', <Circle size={14} key="c" />], ['poly', 'Polygon', <Pentagon size={14} key="p" />], ['curve', 'Curve', <PenTool size={14} key="v" />], ['grad', 'Gradient', <SunMedium size={14} key="g" />]]
 export const newWin = (t: Win['t']): Win => ({ t, x: 0.5, y: 0.5, w: t === 'poly' || t === 'curve' ? 1 : 0.6, h: t === 'poly' || t === 'curve' ? 1 : 0.6, r: 0, soft: t === 'grad' ? 0.2 : 0.06, ...(t === 'poly' || t === 'curve' ? { pts: [] } : {}) })
@@ -45,7 +46,7 @@ export function Tracker({ w }: { w: Work }) {
       for (const [a, b] of steps) {
         const r = await post('/api/video/studio/track_shape', { media: c.media, t0: a, t1: b, box: toMedia(w, [cx, cy, bw, bh]) })
         const [bx, by, bs, br] = pathAt(path, w.local)
-        const pts = (r.path as number[][]).map(([t, x1, y1, s1, r1]) => { const k = toFrame(w, [x1, y1]); return [+((t - c.in) / c.speed).toFixed(3), use.pan ? bx + k[0] : bx, use.pan ? by + k[1] : by, use.zoom ? bs * s1 : bs, use.turn ? br + r1 : br] })
+        const pts = (r.path as number[][]).map(([t, x1, y1, s1, r1]) => { const k = toFrame(w, [x1, y1], t); return [+((t - c.in) / c.speed).toFixed(3), use.pan ? bx + k[0] : bx, use.pan ? by + k[1] : by, use.zoom ? bs * s1 : bs, use.turn ? br + r1 : br] })
         const lo = Math.min(...pts.map((q) => q[0])), hi = Math.max(...pts.map((q) => q[0]))
         got = [...got.filter((q) => q[0] < lo - 1e-3 || q[0] > hi + 1e-3), ...pts].sort((p, q) => p[0] - q[0])
         if (r.lost) toast(`Lost it at ${r.lost.toFixed(1)} s of the source. Move the window there and go on.`, false)
@@ -63,6 +64,6 @@ export function Tracker({ w }: { w: Work }) {
       <p className="st-desc">Red and green: place. Yellow: size. Blue: turn.</p></> : <p className="st-desc">Put window {cur + 1} on the thing to follow, then press Forward. The window keeps up with its place, size and turn.</p>}</div>
 }
 /** From shares of the frame to shares of the source video (the clip may be cropped to fill), and back for a movement. */
-function cover(w: Work) { const c = w.clip!; if (c.fit === 'fill') return { sw: 1, sh: 1, ox: 0, oy: 0 }; const m = w.media[c.media], ar = w.p.w / w.p.h, mr = (m.w || 16) / (m.h || 9), k = c.fit === 'contain' ? Math.min(ar / mr, 1) : Math.max(ar / mr, 1); const sw = (mr * k) / ar, sh = k; return { sw, sh, ox: (1 - sw) * (c.fx ?? 0.5), oy: (1 - sh) * (c.fy ?? 0.5) } }
+function cover(w: Work, local = w.local) { const c = w.clip!; if (c.fit === 'fill') return { sw: 1, sh: 1, ox: 0, oy: 0 }; const m = w.media[c.media], ar = w.p.w / w.p.h, mr = (m.w || 16) / (m.h || 9), k = c.fit === 'contain' ? Math.min(ar / mr, 1) : Math.max(ar / mr, 1); const sw = (mr * k) / ar, sh = k; return { sw, sh, ox: (1 - sw) * seenAt(c, local).fx, oy: (1 - sh) * seenAt(c, local).fy } }
 const toMedia = (w: Work, [x, y, bw, bh]: number[]) => { const q = cover(w); return [(x - q.ox) / q.sw - bw / q.sw / 2, (y - q.oy) / q.sh - bh / q.sh / 2, bw / q.sw, bh / q.sh] }
-const toFrame = (w: Work, [dx, dy]: number[]) => { const q = cover(w); return [dx * q.sw, dy * q.sh] }
+const toFrame = (w: Work, [dx, dy]: number[], t: number) => { const q = cover(w), z = cover(w, (t - w.clip!.in) / w.clip!.speed); return [dx * q.sw + z.ox - q.ox, dy * q.sh + z.oy - q.oy] }

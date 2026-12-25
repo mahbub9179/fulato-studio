@@ -28,7 +28,7 @@ CAPTIONS = {  # the caption looks of the editor
     **{k: {"color": "#ffffff", "bg": "", "font": "bold", "stroke": False, "anim": "none", "size": 76, "dz": k} for k, d in studio.DESIGNS.items() if d["cat"] == "caption"},  # designed captions
 }
 OPS = ("add_clip", "add_text", "add_audio", "add_overlay", "add_adjustment", "add_marker", "split", "cut", "delete", "move", "set", "transition",
-       "zoom", "camera_move", "clear_captions", "project", "effect")
+       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats")
 
 
 
@@ -620,6 +620,12 @@ def step(pr: dict, o: dict) -> list[str]:
             o = {"to_scale": num(o, "to", 1.25), "x": o.get("x"), "y": o.get("y"), "duration": r, "hold": all_ - 2 * r, "return_duration": r, "ease": name}
         c["kf"] = camera.move(c, length(c), a, o)
         return [c["id"]]
+    if op == "cut_to_beats":
+        from . import beatcut, studio_ai
+        mid = beatcut.song(pr, media_id(o["media"]) if o.get("media") else "")
+        was = [c["id"] for c in pr["clips"]]
+        beatcut.cut(pr, studio_ai.beats_of(mid)["beats"], mid, int(num(o, "every", 1)), num(o, "punch", 0))
+        return was
     if op == "clear_captions":
         pr["texts"] = [x for x in pr["texts"] if not x.get("cap")]
         return []

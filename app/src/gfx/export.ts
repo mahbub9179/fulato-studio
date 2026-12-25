@@ -4,13 +4,13 @@
  * __gfxDraw() before every picture: that is where every canvas is drawn.
  */
 import { engine, type Env, type Src, type Step } from './engine'
-import type { GNode, Graph } from './graph'
+import { kfAt, type GNode, type Graph, type KPt } from './graph'
 import { Grader, gradeOf, readCube, type Grade } from '../grade'
 import { lookStep } from './steps'
 import { setSpec, specAt } from './spec'
 import { newFonts } from './draw2d'
 
-type Item = { el: string; cv: string; a: number; b: number; w: number; h: number; aud?: boolean; fit: 'cover' | 'contain' | 'stretch'; fx: number; fy: number; look?: Grade; steps: { g: Graph; t0: number; dur: number; gone?: number }[]; media: Record<string, string> }
+type Item = { el: string; cv: string; a: number; b: number; w: number; h: number; aud?: boolean; fit: 'cover' | 'contain' | 'stretch'; fx: number; fy: number; pan?: { fx?: KPt[]; fy?: KPt[] }; look?: Grade; steps: { g: Graph; t0: number; dur: number; gone?: number }[]; media: Record<string, string> }
 type Data = { fps: number; share: Record<string, Partial<GNode>>; luts: Record<string, string>; items: Item[]; aud?: number[] | null; spec?: Record<string, { fps: number; n: number; v: string }>; fonts?: string[] }
 declare global { interface Window { __gfxData?: Data; __gfx3d?: Env['scene']; __gfxErr?: string } }
 
@@ -49,12 +49,13 @@ async function pass() {
     const ids = [it.el, ...Object.values(it.media)]
     await Promise.all(ids.map((id) => (document.getElementById(`__render_frame_${id}__`) as HTMLImageElement | null)?.decode?.().catch(() => {})))
     let src = now(it.el), fit: Item['fit'] = it.fit
+    const fx = kfAt(it.pan?.fx, t - it.a, it.fx), fy = kfAt(it.pan?.fy, t - it.a, it.fy)  // the frame may follow somebody
     if (!src) continue
     const look = gradeOf(it.look)
     if (look) {
       grader ||= new Grader(document.createElement('canvas'))
       if (grader.canvas.width !== cv.width || grader.canvas.height !== cv.height) { grader.canvas.width = cv.width; grader.canvas.height = cv.height }
-      if (grader.draw(src as HTMLImageElement, look, { fit: it.fit === 'contain' ? 'contain' : 'cover', fx: it.fx, fy: it.fy, seed: Math.floor(t * 24) % 997 })) { src = grader.canvas; fit = 'stretch' }
+      if (grader.draw(src as HTMLImageElement, look, { fit: it.fit === 'contain' ? 'contain' : 'cover', fx, fy, seed: Math.floor(t * 24) % 997 })) { src = grader.canvas; fit = 'stretch' }
     }
     const steps: Step[] = [...lookStep(it.look, t - it.a, it.b - it.a), ...it.steps.filter((s) => t >= s.t0 - 1e-4 && t < s.t0 + s.dur + 1e-4).map((s) => ({ g: s.g, t: Math.max(0, t - s.t0), dur: s.dur, gone: s.gone }))]
     const env: Env = {
@@ -63,7 +64,7 @@ async function pass() {
       media: (_, n) => (it.media[n.id] ? now(it.media[n.id]) : null),
       lut: (id) => { if (!luts.has(id) && d.luts[id]) luts.set(id, readCube(d.luts[id])); return luts.get(id) },
     }
-    e.draw(cv, src, steps, env, { fit, fx: it.fx, fy: it.fy })
+    e.draw(cv, src, steps, env, { fit, fx, fy })
     if (e.error) { window.__gfxErr = e.error; console.error('gfx', e.error) }
   }
 }

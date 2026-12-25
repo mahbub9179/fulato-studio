@@ -67,5 +67,10 @@ export function snapToBeats(p: Project, media: Record<string, Media>, marks: num
   })
   return [{ ...p, clips }, moved]
 }
+/** The music of the film: the sound that goes down under speech, else the longest one. */
+export const songOf = (p: Project): string => { const n = new Map<string, number>(); for (const a of p.audio) if (!a.off) n.set(a.media, (n.get(a.media) || 0) + a.out - a.in + (a.duck ? 1000 : 0)); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || '' }
+/** How "Cut to the beat" was set last: every how many beats, and how far each clip pushes in. */
+export const beatOpts = (): { cut: true; every: number; punch: number } => { let v: any = {}; try { v = JSON.parse(localStorage.getItem('fulato.beat') || '{}') } catch { /* first use */ } return { cut: true, every: [1, 2, 4, 8].includes(v.every) ? v.every : 1, punch: v.punch ? 0.05 : 0 } }
+export const setBeatOpts = (v: { every: number; punch: number }): void => localStorage.setItem('fulato.beat', JSON.stringify(v))
 export const beatMarks = (p: Project, b: { media: string; beats: number[] } | null) =>
   !b ? [] : p.audio.filter((a) => a.media === b.media).flatMap((a) => b.beats.filter((t) => t >= a.in && t <= a.out).map((t) => a.start + t - a.in))
