@@ -163,8 +163,8 @@ APT = "libportaudio2 libgles2 libegl1 libnss3 libatk1.0-0* libatk-bridge2.0-0* l
 DNF = "portaudio libglvnd-gles libglvnd-egl nss atk at-spi2-atk cups-libs alsa-lib dbus-libs libXcomposite libXdamage libXfixes libXrandr mesa-libgbm libxkbcommon pango cairo"
 
 
-def linux() -> None:
-    """Looks whether this Linux has what the studio needs from it, and says which commands bring the rest. Nothing is changed here."""
+def linux() -> str:
+    """What this Linux still lacks, with the commands that bring it. Nothing is changed here, and the setup goes on, so that an update is not held up by it."""
     import ctypes
     exe = next(browser_at().glob("*/chrome-headless-shell"), None)
     text = lambda *c: (lambda r: r.stdout + r.stderr)(subprocess.run([str(x) for x in c], capture_output=True, text=True, errors="replace", timeout=60))  # noqa: E731
@@ -195,8 +195,7 @@ def linux() -> None:
         how = ("  sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm\n  sudo dnf install -y ffmpeg --allowerasing"
                if shutil.which("dnf") else "  (install the full FFmpeg of your system)")
         todo.append(f"This FFmpeg can't write H.264 films (libx264 is missing).\n{how}")
-    if todo:
-        raise SystemExit("\n" + "\n\n".join(todo) + "\n\nThen run ./install.sh again.")
+    return "\n\n".join(todo)
 
 
 def programs(plan: bool) -> None:
@@ -275,14 +274,18 @@ def main() -> None:
     if not browser_ready():
         print("\nBrowser for drawing films")
         browser()
-    if sys.platform.startswith("linux"):
-        linux()
     if left:
         print("\nFace models" if len(left) <= 3 else "\nFace models and voices")
         for f in left:
             fetch(*f)
+    more = linux() if sys.platform.startswith("linux") else ""
+    if more:
+        print(f"\nStill to do on this computer\n\n{more}\n\nRun these lines, then ./install.sh again.")
     print("\nChecking")
     run(PY, "-c", "import fulato_studio.server, fulato_studio.studio_ai, cv2, mediapipe, librosa, faster_whisper, kokoro_onnx; print('  everything loads')")
+    if more:
+        print("\nAlmost ready: films can't be drawn before the lines under \"Still to do on this computer\" have been run.")
+        return
     print(f"\nReady. Start it with {'Start.bat' if WIN else './start.sh'}, then open Connect AI in the editor to add Claude Code, Codex, Cursor and others.")
 
 
