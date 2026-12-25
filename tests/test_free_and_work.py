@@ -2,7 +2,10 @@
 import json
 import shutil
 import tempfile
+import threading
+import time
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
@@ -25,9 +28,27 @@ class Free(unittest.TestCase):
 
     def test_a_busy_library_is_asked_again(self):
         good = {"query": {"pages": {"7": {"pageid": 7, "title": "File:Surf.webm", "index": 1, "imageinfo": [{"url": "https://example.org/s.webm", "width": 1920, "height": 1080, "duration": 9, "extmetadata": {"LicenseShortName": {"value": "CC0"}}}]}}}}
-        with mock.patch.object(studio_kit, "_get", side_effect=[{"error": {"code": "cirrussearch-too-busy-error"}}, good]) as g, mock.patch.object(free_media.time, "sleep"):
+        with mock.patch.object(studio_kit, "_get", side_effect=[studio.Problem("no"), {"error": {"code": "cirrussearch-too-busy-error"}}, good]) as g, mock.patch.object(studio_kit, "_wait") as w:
             r = free_media.search("admin", {"kind": "video", "search": "surfing", "library": "commons"})["found"]
-        self.assertEqual(([x["name"] for x in r], g.call_count), (["Surf"], 2))
+        self.assertEqual(([x["name"] for x in r], g.call_count, w.call_count), (["Surf"], 3, 1))
+        good["query"]["pages"]["9"] = {**good["query"]["pages"]["7"], "pageid": 9, "title": "File:Reef.webm"}
+        with mock.patch.object(studio_kit, "_get", side_effect=[{"pages": [{"id": 9, "key": "File:Reef.webm"}, {"id": 1, "key": "Surfing"}, {"id": 7, "key": "File:Surf.webm"}]}, good]) as g:
+            r = free_media.search("admin", {"kind": "video", "search": "surfing", "library": "commons"})["found"]
+        self.assertEqual(([x["name"] for x in r], g.call_args[0][1]["pageids"]), (["Reef", "Surf"], "9|7"))  # the newer search, in its own order
+
+    def test_another_library_when_the_chosen_one_is_busy(self):
+        def ask(uid, who, kind, q, page):
+            if who == "commons":
+                raise studio_kit.Busy("commons.wikimedia.org is busy and asks to wait about 10 minutes.")
+            return {"l": [{**HIT, "id": "openverse-1", "name": "Rain", "lic": "CC0 1.0", "secs": 9}]}
+        with mock.patch.object(studio_kit, "stock", side_effect=ask):
+            r = free_media.search("admin", {"kind": "sound", "search": "rain", "library": "commons"})
+            self.assertEqual([x["id"] for x in r["found"]], ["openverse-1"])
+            self.assertIn("10 minutes", r["not_answered"][0])
+            studio_kit._found["admin:commons-audio-7"] = {**HIT, "id": "commons-audio-7", "who": "commons", "name": "Heavy rain 02", "lic": "CC0", "secs": 9, "url": "https://example.org/r.ogg", "ext": ""}
+            with mock.patch.object(studio_kit, "stock_add", side_effect=studio_kit.Busy("It is busy.")):
+                bad = free_media.get("admin", ["commons-audio-7"])["bad"][0]
+        self.assertEqual((bad["why"], [x["id"] for x in bad["similar_elsewhere"]]), ("It is busy.", ["openverse-1"]))
 
     def test_a_download_reaches_media_and_the_credits(self):
         d = Path(tempfile.mkdtemp())
@@ -44,6 +65,61 @@ class Free(unittest.TestCase):
             self.assertEqual(len(r["bad"]), 1)
             self.assertEqual(free_media.credits_of({"audio": [{"media": "abc123"}]}), ["“Laugh” by Ana, CC BY 4.0, https://example.org/x"])
             self.assertEqual(free_media.credits_of({"audio": [{"media": "other"}]}), [])
+
+
+class Wiki(BaseHTTPRequestHandler):
+    """Answers like Wikimedia: 429 for a program without a name and an address, and now and then for others."""
+    asked, busy, after = [], 0, "1"
+
+    def do_GET(self):
+        c = type(self)
+        c.asked.append((time.time(), self.headers["User-Agent"]))
+        ok = "+https://github.com/mahbub9179/fulato-studio)" in self.headers["User-Agent"] and c.busy <= 0
+        c.busy -= 1
+        self.send_response(200 if ok else 429)
+        self.send_header("Content-Length", "11")
+        if not ok and c.after:
+            self.send_header("Retry-After", c.after)
+        self.end_headers()
+        self.wfile.write(b'{"ok":true}' if ok else b"please wait")
+
+    def log_message(self, *a):
+        pass
+
+
+class Polite(unittest.TestCase):
+    def setUp(self):
+        s = ThreadingHTTPServer(("127.0.0.1", 0), Wiki)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        self.url = f"http://127.0.0.1:{s.server_address[1]}/"
+        Wiki.asked, Wiki.busy, Wiki.after = [], 0, "1"
+        studio_kit._rest.clear()
+        self.addCleanup(studio_kit._rest.clear)
+
+    def test_the_studio_says_its_name(self):
+        self.assertEqual(studio_kit._get(self.url), {"ok": True})
+        self.assertRegex(Wiki.asked[0][1], r"^FulatoStudio/[\d.]+ \(\+https://github\.com/mahbub9179/fulato-studio\)$")
+        self.assertNotIn("@", studio_kit.AGENT)  # the program and its public page, never a person
+
+    def test_it_comes_back_after_the_pause(self):
+        Wiki.busy = 2
+        self.assertEqual(studio_kit._get(self.url), {"ok": True})
+        t = [x[0] for x in Wiki.asked]
+        self.assertEqual(len(t), 3)
+        self.assertGreater(min(t[1] - t[0], t[2] - t[1]), 0.95)
+
+    def test_a_long_pause_is_told_and_kept(self):
+        Wiki.busy, Wiki.after = 99, "600"
+        for _ in range(2):
+            with self.assertRaisesRegex(studio_kit.Busy, "about 10 minutes"):
+                studio_kit._get(self.url)
+        self.assertEqual(len(Wiki.asked), 1)  # it is not asked again meanwhile
+
+    def test_pauses_grow(self):
+        for n, least in enumerate((1.5, 3, 6, 12)):
+            self.assertTrue(least <= studio_kit._pause(n) <= least * 1.25)
 
 
 class Hub:

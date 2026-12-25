@@ -27,17 +27,6 @@ def free_of(lic: str) -> bool:
     return bool(re.search(r"\bCC ?0\b|public domain|\bPDM\b|pexels|pixabay", lic, re.I))
 
 
-def _ask(uid: str, who: str, kind: str, q: str, page: int) -> list:
-    for wait in (2, 5, 0):  # an AI searches faster than a person: the library may ask for a pause
-        try:
-            return studio_kit.stock(uid, who, kind, q, page)["l"]
-        except Problem as e:
-            if not wait or "wait a little" not in str(e):
-                raise
-            time.sleep(wait)
-    return []
-
-
 def search(uid: str, a: dict) -> dict:
     kind = KINDS.get(str(a.get("kind")))
     if not kind:
@@ -45,9 +34,14 @@ def search(uid: str, a: dict) -> dict:
     q, out, bad = str(a.get("search") or ""), [], []
     if a.get("kind") == "music" and "music" not in q.lower():
         q += " music"
-    for who in _where(uid, kind, str(a.get("library") or "")):
+    wish = str(a.get("library") or "")
+    first = _where(uid, kind, wish)
+    rest = [x for x in _where(uid, kind, "") if x not in first]
+    for who in first + rest:
+        if who in rest and out:  # the others only when the chosen library gave nothing
+            break
         try:
-            for x in _ask(uid, who, kind, q, int(a.get("page") or 1)):
+            for x in studio_kit.stock(uid, who, kind, q, int(a.get("page") or 1))["l"]:
                 if re.search(r"\bNC\b|\bND\b|noncommercial|no ?deriv", x["lic"], re.I):  # not free for every film
                     continue
                 long = x["secs"]
@@ -60,7 +54,21 @@ def search(uid: str, a: dict) -> dict:
     if not out and bad:
         raise Problem(" ".join(bad))
     out.sort(key=lambda x: x["name_the_maker"])
-    return {"found": out[:max(1, min(40, int(a.get("count") or 15)))], "next": "get_free_media with the ids you want. Then listen to or look at each one (find_beats, view_media) before it goes into the film."}
+    return {"found": out[:max(1, min(40, int(a.get("count") or 15)))], **({"not_answered": bad} if bad else {}), "next": "get_free_media with the ids you want. Then listen to or look at each one (find_beats, view_media) before it goes into the film."}
+
+
+def _instead(uid: str, i: str) -> list[dict]:
+    """Similar files in the other libraries, for one that can't be had now. Nothing is downloaded: the choice stays with the AI app."""
+    x = studio_kit._found.get(f"{uid}:{i}")
+    if not x:
+        return []
+    words, l = " ".join(re.findall(r"[^\W\d_]{3,}", x["name"])[:3]), []
+    for who in [w for w in _where(uid, x["kind"], "") if w != x["who"]] if words else []:
+        try:
+            l += [{"id": y["id"], "name": y["name"], "library": studio_kit.STOCK[who]["name"], "license": y["lic"]} for y in studio_kit.stock(uid, who, x["kind"], words, 1)["l"] if not re.search(r"\bNC\b|\bND\b", y["lic"], re.I)][:3]
+        except (Problem, ValueError, RuntimeError):
+            pass
+    return l[:4]
 
 
 def get(uid: str, ids: list) -> dict:
@@ -89,7 +97,8 @@ def get(uid: str, ids: list) -> dict:
                 studio._write(CREDITS, l)
             got.append((m["id"], m, l[m["id"]]))
         except (Problem, ValueError, RuntimeError) as e:
-            bad.append({"id": i, "why": str(e)})
+            other = _instead(uid, str(i)) if len(bad) < 3 else []
+            bad.append({"id": i, "why": str(e), **({"similar_elsewhere": other} if other else {})})
     return {"got": got, "bad": bad}
 
 

@@ -19,13 +19,14 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import secure, studio, studio_ai, studio_media, studio_prod, studio_tools
+from . import VERSION, secure, studio, studio_ai, studio_media, studio_prod, studio_tools
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 Problem, _num, _safe, _ff = studio.Problem, studio._num, studio_prod._safe, studio_prod._ff
 ROOT = studio.DATA / "kit"
 _ID = re.compile(r"[0-9a-f]{10,12}")
-AGENT = "video-editor/1.0"
+# open libraries turn away programs that do not say what they are and where to read about them
+AGENT = f"FulatoStudio/{VERSION} (+https://github.com/mahbub9179/fulato-studio)"
 _lock = threading.Lock()
 
 
@@ -674,16 +675,65 @@ _found: dict[str, dict] = {}  # what a search returned: only these addresses can
 _KEYS = ("stock_pexels", "stock_pixabay")
 
 
+class Busy(Problem):
+    """The library asks for a longer pause than a person waits for."""
+
+
+_rest: dict[str, float] = {}  # a library that asked for a pause -> when it may be asked again
+TRIES, LONGEST = 5, 20.0
+
+
+def _pause(n: int, r=None) -> float:
+    """How long to wait before try n + 1: what the library says, or 1.5, 3, 6, 12 seconds and a little more, so that not everybody comes back at once."""
+    said = str(r.headers.get("retry-after") or "") if r is not None else ""
+    return float(said) if re.fullmatch(r"\d{1,6}", said) and float(said) else 1.5 * 2 ** n * (1 + secrets.randbelow(250) / 1000)
+
+
+def _wait(host: str, secs: float, last: bool, j: dict | None = None) -> None:
+    if last or secs > LONGEST:
+        mins = round(secs / 60)
+        raise Busy(f"{host} is busy and asks to wait {f'about {mins} minutes' if mins > 1 else 'a little'}.")
+    end = time.time() + secs
+    while (left := end - time.time()) > 0:
+        if j and j.get("stop"):
+            raise Problem("Stopped.")
+        time.sleep(min(0.5, left) if j else left)
+
+
+def _open(url: str, j: dict | None = None, **kw):
+    """Asks a library as its rules want it: with the studio's name, and again after a pause when it is busy."""
+    import requests
+    from urllib.parse import urlsplit
+    host = urlsplit(url).hostname or ""
+    for n in range(TRIES):
+        if (left := _rest.get(host, 0) - time.time()) > 0:
+            _wait(host, left, False, j)
+        try:
+            r = requests.get(url, **{"timeout": 20, **kw, "headers": {"User-Agent": AGENT, **(kw.get("headers") or {})}})
+        except requests.RequestException:
+            if n:  # no connection: once more, then say so
+                raise
+            _wait(host, _pause(0), False, j)
+            continue
+        if r.status_code not in (429, 500, 502, 503, 504):
+            return r
+        secs = _pause(n, r)
+        r.close()
+        if r.status_code == 429:
+            _rest[host] = time.time() + secs
+        elif n == TRIES - 1:
+            return r
+        _wait(host, secs, n == TRIES - 1, j)
+
+
 def _get(url: str, params: dict | None = None, headers: dict | None = None) -> dict:
     import requests
     try:
-        r = requests.get(url, params=params, headers={"User-Agent": AGENT, **(headers or {})}, timeout=20)
+        r = _open(url, params=params, headers=headers)
     except requests.RequestException:
         raise Problem("The library did not answer. Check the internet connection.")
     if r.status_code in (401, 403):
-        raise Problem("The library did not accept this key.")
-    if r.status_code == 429:
-        raise Problem("The library asks to wait a little before the next search.")
+        raise Problem("The library did not accept this key." if "Authorization" in (headers or {}) or "key" in (params or {}) else f"The library refused the question ({r.status_code}).")
     if r.status_code != 200:
         raise Problem(f"The library answered with an error ({r.status_code}).")
     try:
@@ -707,6 +757,36 @@ def stock_key(uid: str, who: str, key: str) -> dict:
     return stock_state(uid)
 
 
+def _commons(q: str, page: int) -> dict:
+    """The files of one page of results of Wikimedia Commons. It has two searches: the newer one is hardly ever busy but only counts from
+    the start, the older one answers "too busy" more often than not."""
+    api = "https://commons.wikimedia.org/w/api.php"
+    about = {"action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 330, "iiextmetadatafilter": "Artist|LicenseShortName"}
+    if page <= 5:
+        try:
+            l = [x for x in _get("https://commons.wikimedia.org/w/rest.php/v1/search/page", {"q": q, "limit": page * 20}).get("pages") or [] if str(x.get("key", "")).startswith("File:")][(page - 1) * 20:]
+            if not l:
+                return {}
+            r = _get(api, {**about, "pageids": "|".join(str(x["id"]) for x in l)})
+            for n, x in enumerate(l):
+                r.get("query", {}).get("pages", {}).get(str(x["id"]), {})["index"] = n
+            if not r.get("error"):
+                return r
+        except Busy:
+            raise
+        except (Problem, KeyError):
+            pass  # the older search
+    for n in range(TRIES):
+        r = _get(api, {**about, "generator": "search", "gsrnamespace": 6, "gsrlimit": 20, "gsroffset": (page - 1) * 20, "gsrsearch": q})
+        if not r.get("error"):
+            break
+        said = str(r["error"].get("code"))[:60]
+        if "busy" not in said and "ratelimited" not in said:
+            raise Problem(f"The library answered with an error ({said}).")
+        _wait("commons.wikimedia.org", _pause(n), n == TRIES - 1)
+    return r
+
+
 def stock(uid: str, who: str, kind: str, q: str, page: int) -> dict:
     p = STOCK.get(who)
     if not p or kind not in p["kinds"]:
@@ -728,10 +808,7 @@ def stock(uid: str, who: str, kind: str, q: str, page: int) -> dict:
         for x in r.get("results") or []:
             put(x.get("id"), x.get("title"), x.get("thumbnail") if kind != "audio" else "", x.get("url"), x.get("width"), x.get("height"), (x.get("duration") or 0) / 1000, x.get("creator"), f"CC {str(x.get('license') or '').upper()} {x.get('license_version') or ''}".strip(), x.get("foreign_landing_url"))
     elif who == "commons":
-        r = _get("https://commons.wikimedia.org/w/api.php", {"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 20, "gsroffset": (page - 1) * 20, "gsrsearch": f"{q} filetype:{'bitmap' if kind == 'image' else kind}",
-                                                             "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 320, "iiextmetadatafilter": "Artist|LicenseShortName"})
-        if r.get("error"):  # the search is busy, which comes as a good answer without results
-            raise Problem("The library asks to wait a little before the next search.")
+        r = _commons(f"{q} filetype:{'bitmap' if kind == 'image' else kind}", page)
         for x in sorted((r.get("query") or {}).get("pages", {}).values(), key=lambda x: x.get("index", 0)):
             i = (x.get("imageinfo") or [{}])[0]
             m, plain = i.get("extmetadata") or {}, lambda v: re.sub(r"<[^>]+>", "", str((v or {}).get("value") or "")).strip()
@@ -777,7 +854,7 @@ def _public(url: str) -> bool:
         return False
 
 
-def _fetch(url: str, out: Path, most: int, j: dict | None = None) -> str:
+def _fetch(url: str, out: Path, most: int, j: dict | None = None, again: bool = False) -> str:
     """Downloads one file, following redirects only to public addresses; returns its type."""
     import requests
     from urllib.parse import urljoin
@@ -785,7 +862,7 @@ def _fetch(url: str, out: Path, most: int, j: dict | None = None) -> str:
         if not _public(url):
             raise Problem("This address cannot be used.")
         try:
-            r = requests.get(url, headers={"User-Agent": AGENT}, timeout=30, stream=True, allow_redirects=False)
+            r = _open(url, j, timeout=30, stream=True, allow_redirects=False)
         except requests.RequestException:
             raise Problem("The file could not be downloaded.")
         if r.is_redirect:
@@ -794,14 +871,19 @@ def _fetch(url: str, out: Path, most: int, j: dict | None = None) -> str:
         if r.status_code != 200:
             raise Problem(f"The file could not be downloaded ({r.status_code}).")
         n, all_ = 0, int(r.headers.get("content-length") or 0)
-        with out.open("wb") as f:
-            for part in r.iter_content(1 << 18):
-                n += len(part)
-                if n > most or (j and j.get("stop")):
-                    break
-                f.write(part)
-                if j is not None and all_:
-                    j["pct"] = round(min(95, 95 * n / all_), 1)
+        try:
+            with out.open("wb") as f:
+                for part in r.iter_content(1 << 18):
+                    n += len(part)
+                    if n > most or (j and j.get("stop")):
+                        break
+                    f.write(part)
+                    if j is not None and all_:
+                        j["pct"] = round(min(95, 95 * n / all_), 1)
+        except requests.RequestException:
+            if again:
+                raise Problem("The connection was lost during the download.")
+            return _fetch(url, out, most, j, True)
         if n > most:
             out.unlink(missing_ok=True)
             raise Problem(f"The file is larger than {most >> 20} MB.")
