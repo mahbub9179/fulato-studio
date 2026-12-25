@@ -108,8 +108,8 @@ def small_copy(src: Path, out: Path, w: int, h: int, short: int, quality: int, g
         a, b = (H, W) if turn in (90, 270) else (W, H)  # the card shrinks the picture as it lies in the file, then it is turned
         still = ["-display_rotation:v:0", "0"] if turn else []
         spin = f",{TURN[turn]}" if turn in TURN else ""
-        # colors change on the small picture: a tenth of the work of doing it in 4K
-        if hdr and vulkan():
+        if hdr and vulkan():  # all of it on the card; else colors change on the small picture: a tenth of the work of doing it in 4K
+            ways.append(hdr_ways(W, H, turn)[0])
             ways.append((["-init_hw_device", "vulkan=vk:0", "-init_hw_device", "cuda=cu:0", "-filter_hw_device", "vk", "-hwaccel", "cuda", "-hwaccel_device", "cu", "-hwaccel_output_format", "cuda", *still],
                          f"scale_cuda={a}:{b}:format=p010le,hwdownload,format=p010le,libplacebo={TO_SDR}{spin}"))
         elif hdr:
