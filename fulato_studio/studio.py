@@ -51,9 +51,10 @@ VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi"}
 AUDIO_EXT = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac", ".opus"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 SIZES = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080), "4:5": (1080, 1350)}
-FONTS = {"sans": "'Segoe UI', 'Nirmala UI', Arial, sans-serif", "bold": "'Arial Black', 'Segoe UI', 'Nirmala UI', sans-serif",
-         "serif": "Georgia, 'Times New Roman', 'Nirmala UI', serif", "mono": "Consolas, 'Courier New', monospace",
-         "bangla": "'Nirmala UI', 'Vrinda', 'Segoe UI', sans-serif"}
+# the fonts of Windows first, then the ones that come with the studio ("FS …"), so that a title is as heavy on a Mac or on Linux
+FONTS = {"sans": "'Segoe UI', 'Nirmala UI', 'FS Inter', 'FS Sans Bengali', Arial, sans-serif", "bold": "'Arial Black', 'Segoe UI', 'Nirmala UI', 'FS Inter', 'FS Sans Bengali', sans-serif",
+         "serif": "Georgia, 'Times New Roman', 'Nirmala UI', 'FS Serif', serif", "mono": "Consolas, 'Courier New', monospace",
+         "bangla": "'Nirmala UI', 'Vrinda', 'Segoe UI', 'FS Sans Bengali', 'FS Inter', sans-serif"}
 
 
 def _font_faces() -> str:
@@ -170,13 +171,18 @@ DESIGN_FONTS = (("FS Baloo", "baloo-latin", ""), ("FS Baloo", "baloo-bengali", _
                 ("FS Inter", "inter-greek", "unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF"), ("FS Sans Bengali", "notosans-bengali", _BN))
 
 
+def _own_fonts(folder: Path) -> str:
+    """Copies the fonts of the studio next to the page and returns their CSS."""
+    (folder / "assets").mkdir(parents=True, exist_ok=True)
+    for _, f, _r in DESIGN_FONTS:
+        shutil.copy2(Path(__file__).parent / "fonts" / f"{f}.woff2", folder / "assets" / f"{f}.woff2")
+    return "".join(f"@font-face{{font-family:'{n}';font-weight:100 900;src:url(assets/{f}.woff2) format('woff2');{r}}}" for n, f, r in DESIGN_FONTS)
+
+
 def _design_kit(folder: Path) -> tuple[str, str]:
     """Copies the engine and its fonts next to the page; returns the font CSS and the script tag."""
-    here = Path(__file__).parent
-    shutil.copy2(here / "textdesign.js", folder / "assets" / "textdesign.js")
-    for _, f, _r in DESIGN_FONTS:
-        shutil.copy2(here / "fonts" / f"{f}.woff2", folder / "assets" / f"{f}.woff2")
-    faces = "".join(f"@font-face{{font-family:'{n}';font-weight:100 900;src:url(assets/{f}.woff2) format('woff2');{r}}}" for n, f, r in DESIGN_FONTS)
+    faces = _own_fonts(folder)
+    shutil.copy2(Path(__file__).parent / "textdesign.js", folder / "assets" / "textdesign.js")
     system = "".join(f"@font-face{{font-family:'{n}';font-weight:700;src:local('{b}'),local('{n}')}}" for n, b in (("Microsoft YaHei UI", "Microsoft YaHei UI Bold"), ("Microsoft YaHei", "Microsoft YaHei Bold"), ("Yu Gothic UI", "Yu Gothic UI Bold"), ("Yu Gothic", "Yu Gothic Bold"), ("Malgun Gothic", "Malgun Gothic Bold"), ("Leelawadee UI", "Leelawadee UI Bold"), ("Segoe UI Black", "Segoe UI Black"), ("Ebrima", "Ebrima Bold"), ("Gadugi", "Gadugi Bold")))
     return faces + system, '<script src="assets/textdesign.js"></script>'
 
@@ -2290,7 +2296,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         if (o.get("out") or ("fade" if o["anim"] != "none" else "none")) == "fade" and o["dur"] + o.get("li", 0) > 0.8:
             tl += _anim_out(f'"#o{i}i"', "fade", o["start"] + o["dur"])
     designed = any(x.get("dz") in DESIGNS for x in pr["texts"])
-    dfonts, dscript = _design_kit(folder) if designed else ("", "")
+    dfonts, dscript = _design_kit(folder) if designed else (_own_fonts(folder) if pr["texts"] and os.name != "nt" else "", "")
     for i, x in enumerate(pr["texts"]):
         if x.get("dz") in DESIGNS:  # a whole design: the engine makes the words, shapes and movement
             els.append(f'<div id="t{i}" class="clip txt" data-start="{x["start"]}" data-duration="{x["dur"]}" data-track-index="{10 + i}" style="max-width:none;left:{round(x["x"] * w)}px;top:{round(x["y"] * h)}px;'

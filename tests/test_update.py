@@ -65,6 +65,15 @@ class Update(unittest.TestCase):
         with mock.patch.object(update, "VERSION", v):
             yield
 
+    def test_what_python_kept_of_the_version_before_is_not_read(self):
+        f = self.root / "fulato_studio" / "__init__.py"
+        os.environ.pop("PYTHONDONTWRITEBYTECODE", None)  # setUp puts the environment back
+        update._setup("1.0.0", lambda s: None)
+        at = f.stat()
+        f.write_text('VERSION = "1.1.0"\n', encoding="utf-8")
+        os.utime(f, ns=(at.st_atime_ns, at.st_mtime_ns))  # as long and as old as the file before
+        update._setup("1.1.0", lambda s: None)
+
     def test_a_new_version_goes_in_and_back(self):
         self.release("1.1.0", program("1.1.0", **{"new/one.py": "new"}))
         s = update.seek({})

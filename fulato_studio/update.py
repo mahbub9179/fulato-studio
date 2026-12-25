@@ -172,6 +172,8 @@ def _setup(v: str, say) -> None:
     say("Setting up")
     quiet = {"cwd": ROOT, "stdin": subprocess.DEVNULL, "creationflags": 0x08000000 if os.name == "nt" else 0, "env": {**os.environ, "PYTHONUTF8": "1"}}
     HOME.mkdir(parents=True, exist_ok=True)
+    for d in list((ROOT / "fulato_studio").rglob("__pycache__")):  # Python takes a file of the same length and second for the old one
+        shutil.rmtree(d, ignore_errors=True)
     try:
         with open(HOME / "setup.log", "w", encoding="utf-8") as f:
             if subprocess.run([_python(), "install.py"], stdout=f, stderr=f, timeout=3600, **quiet).returncode:

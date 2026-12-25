@@ -4,8 +4,8 @@ import { api, isStandaloneConn, mediaUrl, useStore } from './api'
 
 export const FONTS: [string, string][] = [['sans', 'Clean'], ['bold', 'Heavy'], ['serif', 'Serif'], ['mono', 'Mono'], ['bangla', 'Indic scripts']]
 export const FONT_CSS: Record<string, string> = {
-  sans: "'Segoe UI', 'Nirmala UI', Arial, sans-serif", bold: "'Arial Black', 'Segoe UI', 'Nirmala UI', sans-serif",
-  serif: "Georgia, 'Times New Roman', 'Nirmala UI', serif", mono: "Consolas, 'Courier New', monospace", bangla: "'Nirmala UI', Vrinda, sans-serif",
+  sans: "'Segoe UI', 'Nirmala UI', 'FS Inter', 'FS Sans Bengali', Arial, sans-serif", bold: "'Arial Black', 'Segoe UI', 'Nirmala UI', 'FS Inter', 'FS Sans Bengali', sans-serif",
+  serif: "Georgia, 'Times New Roman', 'Nirmala UI', 'FS Serif', serif", mono: "Consolas, 'Courier New', monospace", bangla: "'Nirmala UI', Vrinda, 'Segoe UI', 'FS Sans Bengali', 'FS Inter', sans-serif",
 }
 export const okFont = (k: unknown): k is string => typeof k === 'string' && /^[\p{L}\p{N}_ .&+'-]{1,60}$/u.test(k)
 /** The CSS family list of a font: a built-in one, or any family by name with a plain one behind it. */
