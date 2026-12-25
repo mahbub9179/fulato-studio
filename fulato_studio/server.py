@@ -114,6 +114,41 @@ class Tries:
         self.at.setdefault(ip, []).append(time.time())
 
 
+class HearOut:
+    """Takes in the rest of a request before it is answered, and drops it. A door that shuts while somebody still sends takes the answer
+    with it: the sender sees a broken connection instead of "That is too long." Not without end: a few megabytes and a few seconds."""
+    MOST, SECONDS = 5_000_000, 10
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        head = dict(scope["headers"])
+        size, all_in = head.get(b"content-length", b"0"), not head.get(b"transfer-encoding")
+        all_in = all_in and (not size.isdigit() or int(size) == 0)
+        too_much = size.isdigit() and int(size) > self.MOST
+
+        async def take():
+            nonlocal all_in
+            m = await receive()
+            if m["type"] != "http.request" or not m.get("more_body"):
+                all_in = True
+            return m
+
+        async def answer(m):
+            if m["type"] == "http.response.start" and not all_in and not too_much:
+                got, end = 0, time.monotonic() + self.SECONDS
+                while not all_in and got < self.MOST and time.monotonic() < end:
+                    try:
+                        got += len((await asyncio.wait_for(take(), 1)).get("body") or b"")
+                    except asyncio.TimeoutError:
+                        pass
+            await send(m)
+        await self.app(scope, take, answer)
+
+
 def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     app = FastAPI(title="Fulato Studio", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(CORSMiddleware, allow_origins=PHONE_APP, allow_methods=["GET", "POST", "DELETE"],
@@ -164,9 +199,6 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             update.last_use[0] = time.time()
         size = request.headers.get("content-length") or ("0" if "transfer-encoding" not in request.headers else "x")
         if path.startswith("/review/") and (not size.isdigit() or int(size) > 100_000):
-            if size.isdigit() and int(size) < 5_000_000:
-                async for _ in request.stream():  # taken in and dropped: a door that shuts while somebody still sends looks like a broken network
-                    pass
             return JSONResponse({"error": "That is too long."}, status_code=413)
         resp = await call_next(request)
         h = resp.headers
@@ -178,6 +210,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
         if h.get("content-type", "").startswith("text/html"):
             h.setdefault("Cache-Control", "no-cache")
         return resp
+    app.add_middleware(HearOut)  # added last: around everything else
 
     @app.get("/api/update")
     async def update_state():

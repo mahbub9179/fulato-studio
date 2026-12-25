@@ -204,6 +204,19 @@ class Engine(unittest.TestCase):
         r = subprocess.run([node, str(self.dir / "alone/bridge.mjs")], input=say, capture_output=True, text=True, encoding="utf-8", env=empty, timeout=60)
         self.assertIn("studio_setup", r.stdout)
 
+    def test_a_refusal_arrives_while_the_request_is_still_being_sent(self):
+        """A server that answers and shuts the door too early loses its answer: the sender only sees a broken connection."""
+        body = b"5000\r\n" + b"y" * 0x5000 + b"\r\n"
+        for head, want in ((f"POST /review/{'x' * 32}/answer HTTP/1.1\r\nX-Forwarded-For: 203.0.113.77\r\n", 413), ("POST /api/studio/projects HTTP/1.1\r\nX-Forwarded-For: 203.0.113.77\r\n", 401),
+                           ("POST /mcp HTTP/1.1\r\nOrigin: https://evil.example\r\n", 403)):
+            with socket.create_connection(("127.0.0.1", self.port), timeout=20) as s:
+                s.sendall(f"{head}Host: 127.0.0.1:{self.port}\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n".encode())
+                for _ in range(4):
+                    time.sleep(0.1)
+                    s.sendall(body)
+                s.sendall(b"0\r\n\r\n")
+                self.assertEqual(int(s.recv(4096).split(b" ")[1]), want, head)
+
     def test_somebody_with_a_review_link_reaches_nothing_else(self):
         out = {"X-Forwarded-For": "203.0.113.9"}
         self.assertEqual(self.ask("/review/" + "x" * 32, **out)[0], 404)
