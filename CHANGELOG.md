@@ -42,6 +42,10 @@ What each release brings. The studio installs only releases, never single change
 - Downloads from Wikimedia Commons work again. They were refused with "429 Too Many Requests", because the studio did not say who it is.
 - When a library is busy, the studio waits as long as the library asks, tries again, and then looks in the other libraries. An AI app gets similar files from elsewhere when a download fails.
 
+### For people who change the code
+
+- The file of the editor page is split: `Editor.tsx` had 5,757 lines and has about 1,180. The viewer, the timeline, the inspector, the library, the tools and the parts of a project are files of their own in `app/src/edit`. The other seven pages were already separate. Nothing looks or works differently; a new test walks through every page.
+
 ## 1.1.0
 
 **Faster.** Its own engine draws titles, scenes and web pages, and plain footage goes through FFmpeg only. Several clips are imported at the same time on the graphics card. Speech recognition uses an NVIDIA card without the large AI packages.
