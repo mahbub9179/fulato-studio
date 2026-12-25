@@ -12,10 +12,10 @@ import {
   ChevronsRight, Gauge, LayoutGrid, SeparatorVertical, ListX, FoldHorizontal, ClipboardPaste, CopyPlus, Power, Paintbrush, PaintBucket, ArrowUpToLine,
   Flag, ListOrdered, AlignHorizontalJustifyStart, MousePointer2, Slice, ChevronsLeftRight, ArrowLeftRight, Columns2, Hand, UnfoldHorizontal, Copy,
   Download, FolderOpen, Share2, Loader2, Minus, Music, Pause, Play, Plus, Redo2, Scissors, Search, SkipBack, Trash2, Type, Undo2, XCircle, Layers,
-  Sparkles, Captions, AudioLines, Crop, Activity, Rows3, CircleCheck, X, Clapperboard, SkipForward, StepBack, StepForward, Repeat, Magnet, Lock, Grid3x3,
-  Blend, ArrowLeftToLine, ArrowRightToLine, Snowflake, Rewind, FlipHorizontal2, FlipVertical2, Mic, Link2, Unlink2, MoveHorizontal, Camera, Maximize,
-  Scan as ScanIcon, Diamond, RotateCw, Smile, Wand2, SlidersHorizontal, Film, Image as ImageIcon, ChevronRight, ZoomIn, ChevronLeft, Crosshair,
-  RefreshCw, Check, History as HistoryIcon, MoreHorizontal, FastForward, Upload, BetweenVerticalStart, Replace,
+  Captions, AudioLines, Crop, Activity, Rows3, CircleCheck, X, Clapperboard, SkipForward, StepBack, StepForward, Repeat, Magnet, Lock, Grid3x3, Blend,
+  ArrowLeftToLine, ArrowRightToLine, Snowflake, Rewind, FlipHorizontal2, FlipVertical2, Mic, Link2, Unlink2, MoveHorizontal, Camera, Maximize,
+  Scan as ScanIcon, Diamond, RotateCw, SlidersHorizontal, Film, Image as ImageIcon, ChevronRight, ZoomIn, ChevronLeft, Crosshair, RefreshCw, Check,
+  History as HistoryIcon, MoreHorizontal, FastForward, Upload, BetweenVerticalStart, Replace,
 } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api, mediaUrl, post, toast, useStore } from './api'
@@ -29,7 +29,7 @@ import { glow, handsOff, idleFor, join, onLive, sameCut } from './studio/togethe
 import { SceneFields, scenesReady, useSceneLinks, useSceneOf } from './studio/scenes'
 import { ColorPanel, type CTab } from './ColorPanel'
 import { withLook } from './studio/looks'
-import { creatorTab, CREATOR_TABS, isPro, keepPro, ProSwitch, QuickLook, QuickSound } from './studio/Creator'
+import { creatorTab, CREATOR_TABS, isPro, keepPro, ProSwitch } from './studio/Creator'
 import { Section, Seg, Slider } from './ui'
 import { bez, kfAt, type Graph, type KPt } from './gfx/graph'
 import { setView } from './studio/view'
@@ -62,14 +62,14 @@ import { phoneOnly, TOUCH, say, here, sendFile, aspectOf, isBig, PROXY, hasVoice
 import { starts, total, followClips } from './edit/times'
 import { actx, toSpeaker, startMeter, Scopes, VuMeter } from './edit/sound'
 import { TFX, TFX_CATS, tfxStyle, OwnStyle, motionStyle, useTileClock, WORD_MOVES } from './edit/motion'
-import { type Peek, LIB_TABS, TrPic, TRANS_CATS, TRANS_CAT, TextPane } from './edit/library'
+import { type Peek, TrPic, TRANS_CATS, TRANS_CAT } from './edit/library'
 import { Stage } from './edit/stage'
-import { StickersPane } from './edit/packs'
 import { FREE_KEY, sameTrack, freeLen, freeAll, TrackBox, MarkerList, Timeline } from './edit/Timeline'
-import { type AiState, capStyle, snapToBeats, beatMarks, SmartTools } from './edit/SmartTools'
-import { Templates, FxPane, isCut, isStab, isUp, needClip, EffectsPane, TransitionsPane } from './edit/effects'
+import { type AiState, capStyle, snapToBeats, beatMarks } from './edit/SmartTools'
+import { isCut, isStab, isUp, needClip } from './edit/effects'
 import { MediaBin } from './edit/MediaBin'
-import { type LeftProps, type AiOp, PC_AI, openAiTool, AiPane, AutoBg, Switch } from './edit/AiTools'
+import { type AiOp, PC_AI, openAiTool, AutoBg, Switch } from './edit/AiTools'
+import { RAIL, LeftPanel } from './edit/LeftPanel'
 import './studio/deliver/deliver.css'
 export { CAP_STYLES, capStyle, DUB_LANGS } from './edit/SmartTools'
 export { clipOpts, ovlDrawn, ovlOpts, ExportStage, forExport } from './edit/stage'
@@ -1570,51 +1570,6 @@ function ExportMenu({ onPick, t, dur, span, cover, setCover, lufs, setLufs, shor
           </div>
         </div>
       )}
-    </div>
-  )
-}
-const RAIL: [LTab, string, React.ReactNode][] = [
-  ['media', 'Media', <Film size={19} key="m" />], ['audio', 'Audio', <Music size={19} key="a" />], ['text', 'Text', <Type size={19} key="t" />],
-  ['captions', 'Captions', <Captions size={19} key="c" />], ['effects', 'Effects', <Sparkles size={19} key="e" />], ['trans', 'Transitions', <Blend size={19} key="r" />],
-  ['filters', 'Filters', <SlidersHorizontal size={19} key="f" />], ['stickers', 'Stickers', <Smile size={19} key="s" />], ['cutout', 'AI Tools', <Wand2 size={19} key="x" />],
-]
-function LeftPanel(props: LeftProps & { bare?: boolean }) {
-  const { tab, setTab } = props
-  useEffect(() => { if (props.ai?.status === 'running' && tab !== 'captions' && tab !== 'cutout') setTab(props.ai?.tool === 'captions' ? 'captions' : 'cutout') }, [props.ai?.status])
-  const active = tab === 'templates' ? 'filters' : tab === 'smart' ? 'cutout' : tab
-  if (props.creator) {
-    const on = creatorTab(tab), q = { p: props.p, media: props.media, sel: props.sel, at: props.at, setP: props.setP, commit: props.commit }
-    return <div data-library className={props.bare ? 'flex-1 min-h-0 flex' : 'flex gap-2 shrink-0 min-h-0'}>
-      {!props.bare && <nav className="nle-rail nle-panel w-[80px] shrink-0 flex flex-col py-1.5 gap-0.5" aria-label="Creator Mode">
-        {CREATOR_TABS.map(([k, l, ic, to]) => <button key={k} aria-current={on === k ? 'page' : undefined} onClick={() => setTab(to)}>{ic}<span>{l}</span></button>)}</nav>}
-      <aside className={`flex flex-col min-h-0 overflow-hidden ${props.bare ? 'flex-1 w-full' : 'nle-panel w-[300px] xl:w-[340px] shrink-0'}`} aria-label={CREATOR_TABS.find(([k]) => k === on)![1]}>
-        {on === 'text' && <div className="cr-seg p-2.5 pb-0"><button className="nle-seg" aria-pressed={tab !== 'captions'} onClick={() => setTab('text')}>Titles</button><button className="nle-seg" aria-pressed={tab === 'captions'} onClick={() => setTab('captions')}>Captions</button></div>}
-        <div className={`nle-lp-body flex-1 min-h-0 ${on === 'media' || (on === 'text' && tab !== 'captions') ? 'flex' : 'overflow-y-auto scroll-thin'}`}>
-          {on === 'media' ? <MediaBin {...props} onNest={undefined} onMulticam={undefined} /> : on === 'sound' ? <QuickSound {...q} library={<MediaBin key="audio" {...props} only="audio" />} />
-            : on === 'look' ? <QuickLook {...q} busy={props.busy} onAuto={props.onAuto} /> : tab === 'captions' ? <div className="flex min-h-full"><SmartTools {...props} part="captions" /></div> : <TextPane p={props.p} commit={props.commit} at={props.at} setSel={props.setSel} />}
-        </div></aside></div>
-  }
-  const title = tab === 'smart' || tab === 'cutout' ? 'AI Tools' : tab === 'templates' ? 'Templates' : RAIL.find(([k]) => k === tab)?.[1]
-  return (
-    <div data-library className={props.bare ? 'flex-1 min-h-0 flex' : 'flex gap-2 shrink-0 min-h-0'}>
-      {!props.bare && <nav className="nle-rail nle-panel w-[80px] shrink-0 flex flex-col py-1.5 gap-0.5 overflow-y-auto scroll-thin" aria-label="Assets">
-        {RAIL.map(([k, l, ic]) => (
-          <button key={k} aria-current={active === k ? 'page' : undefined} onClick={() => setTab(k)} title={l}>{ic}<span>{l}</span></button>))}
-      </nav>}
-      <aside className={`flex flex-col min-h-0 overflow-hidden ${props.bare ? 'flex-1 w-full' : 'nle-panel w-[300px] xl:w-[340px] shrink-0'}`} aria-label={title}>
-        <div className={`nle-lp-body flex-1 min-h-0 ${LIB_TABS.includes(tab) ? 'flex' : 'overflow-y-auto scroll-thin p-3'}`}>
-          {tab === 'media' ? <MediaBin {...props} />
-            : tab === 'audio' ? <MediaBin key="audio" {...props} only="audio" />
-              : tab === 'captions' ? <SmartTools {...props} part="captions" />
-                : tab === 'trans' ? <TransitionsPane p={props.p} sel={props.sel} commit={props.commit} setPeek={props.setPeek} />
-                  : tab === 'templates' ? <Templates p={props.p} commit={props.commit} />
-                    : tab === 'filters' ? <EffectsPane p={props.p} sel={props.sel} commit={props.commit} openTemplates={() => setTab('templates')} setPeek={props.setPeek} />
-                      : tab === 'effects' ? <FxPane p={props.p} sel={props.sel} commit={props.commit} setPeek={props.setPeek} at={props.at} setSel={props.setSel} media={props.media} onCut={props.onCut} />
-                        : tab === 'text' ? <TextPane p={props.p} commit={props.commit} at={props.at} setSel={props.setSel} />
-                          : tab === 'stickers' ? <StickersPane p={props.p} commit={props.commit} at={props.at} setSel={props.setSel} media={props.media} onOverlay={props.onOverlay} setMedia={props.setMedia} />
-                            : <AiPane {...props} />}
-        </div>
-      </aside>
     </div>
   )
 }
