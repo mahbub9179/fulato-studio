@@ -122,6 +122,7 @@ _dll_folders: list = []
 RATE = 16000  # what Whisper hears
 QUIET = 0.0012  # about -58 dB: below this there is nothing to hear
 # What Whisper writes when it hears music or wind: lines from the videos it learned from. Dropped only when they are all there is.
+VOICE = {"threshold": 0.3, "min_silence_duration_ms": 700, "speech_pad_ms": 400}  # what counts as somebody speaking
 PHANTOMS = re.compile(r"(thank(s| you)( so much| very much)?( for (watching|listening))?|please (like|subscribe).*|(like and )?subscribe.*|subtitles? by.*|you|bye( bye)?)[.!। ]*", re.I)
 
 
@@ -158,8 +159,37 @@ def heard(segments: list, guard: bool) -> list[dict]:
     return _flat(good)
 
 
+BROKEN = "\ufffd"  # half a letter: what is left when the model stops in the middle of one
+FULL = 224  # Whisper writes at most this many tokens for one piece of sound. That is enough for 30 seconds of English, but Bengali, Hindi and
+#             others need up to three for one letter: their text ended after some seven seconds, in the middle of a word.
+
+
 def _flat(good: list) -> list[dict]:
-    return [{"w": w.word.strip(), "s": float(w.start), "e": float(w.end)} for _, words in good for w in words]
+    out = [{"w": w.word.replace(BROKEN, "").strip(), "s": float(w.start), "e": float(w.end)} for _, words in good for w in words]
+    return [w for w in out if w["w"]]
+
+
+def pieces(sound, most: float = 13.0) -> list[float]:
+    """Where somebody speaks, in pieces of at most `most` seconds: [start, end, start, end, ...]. A piece ends at a pause, and long speech is
+    cut where it is quietest."""
+    import numpy as np
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+    step = RATE // 100
+    lvl = (sound[: len(sound) // step * step].reshape(-1, step).astype(np.float64) ** 2).mean(1)
+    lvl = np.convolve(lvl, np.ones(12) / 12, "same") if len(lvl) > 12 else lvl
+    out: list[list[float]] = []
+    for t in get_speech_timestamps(sound, VadOptions(**VOICE)):
+        a, b = t["start"] / RATE, t["end"] / RATE
+        while b - a > most:
+            i, j = int((a + most / 2) * 100), int((a + most) * 100)
+            cut = (i + int(np.argmin(lvl[i:j]))) / 100
+            out.append([a, cut])
+            a = cut
+        if out and b - out[-1][0] <= most and a - out[-1][1] < 0.5:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return [round(x, 2) for p in out for x in p]
 
 
 def on_time(words: list[dict], sound) -> list[dict]:
@@ -217,7 +247,8 @@ def transcribe(path: Path, lang: str):
     sound = listen_to(path)
     models = {}
 
-    def run(model_path: str, language):
+    def run(model_path: str, language, apart: bool = False):
+        """`apart`: sentence by sentence. The Bengali model leaves out whole sentences when it gets several at once."""
         nonlocal gpu
         if model_path not in models:
             try:
@@ -229,8 +260,24 @@ def transcribe(path: Path, lang: str):
                 models[model_path] = WhisperModel(model_path, device="cpu", compute_type="int8")
         model = models[model_path]
         ask = dict(language=language, word_timestamps=True, beam_size={"fast": 1, "exact": 10}.get(how, 5), condition_on_previous_text=False)
-        segs, info = model.transcribe(sound, vad_filter=True, vad_parameters={"threshold": 0.3, "min_silence_duration_ms": 700, "speech_pad_ms": 400}, **ask)
-        got = heard(list(segs), False)
+        parts, segs, got = pieces(sound) if apart else [], [], []
+        if not parts:
+            segs, info = model.transcribe(sound, vad_filter=True, vad_parameters=VOICE, **ask)
+            segs = list(segs)
+            got = heard(segs, False)
+            if any(len(s.tokens) >= FULL for s in segs):  # it had more to write than it can: once more, in shorter pieces
+                parts = pieces(sound)
+        if parts:
+            before, model.max_length = model.max_length, 880  # all the room there is: CTranslate2 gives half of this number
+            try:
+                again, said = model.transcribe(sound, vad_filter=False, clip_timestamps=parts, **{**ask, "language": language or info.language})
+                again = heard(list(again), False)
+            finally:
+                model.max_length = before
+            if not segs:
+                info = said
+            if sum(len(w["w"]) for w in again) >= 0.8 * sum(len(w["w"]) for w in got):  # not when it understood much less that way
+                got = again
         if not got:  # a voice in the street, behind music or far away: listen to everything once more
             segs, info = model.transcribe(sound, vad_filter=False, hallucination_silence_threshold=2, **ask)
             got = heard(list(segs), True)
@@ -243,7 +290,7 @@ def transcribe(path: Path, lang: str):
     first = local if gpu or how == "exact" else small
     timing, info = run(str(first) if first.exists() else model_here(first.name.removeprefix("faster-whisper-")), None if lang == "auto" else lang)
     if timing and info.language == "bn" and bengali.exists():
-        text_words, _ = run(str(bengali), "bn")
+        text_words, _ = run(str(bengali), "bn", True)
         return timing, text_words or timing, "bn"
     return timing, timing, info.language
 

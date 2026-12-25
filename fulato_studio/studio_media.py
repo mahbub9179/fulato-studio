@@ -236,7 +236,7 @@ def said(uid: str, admin: bool, q: str) -> dict:
             continue
         ws = _read(f, [])
         ws = ws.get("words", []) if isinstance(ws, dict) else ws
-        ws = [(float(w.get("start", w.get("s", 0))), str(w.get("word", w.get("w", w.get("text", "")))).strip()) for w in ws if isinstance(w, dict)]
+        ws = [(float(w.get("start", w.get("s", 0))), str(w.get("word", w.get("w", w.get("text", "")))).replace("\ufffd", "").strip()) for w in ws if isinstance(w, dict)]
         line, at = "", []
         for t, w in ws:
             at += [t] * (len(w) + 1)

@@ -67,8 +67,8 @@ def words_of(mid: str, lang: str = "auto", engine: str = "auto") -> list[dict]:
     """Every spoken word of a media file with its time in the file (made once, then kept)."""
     lang = lang if lang in LANGS else "auto"
     out = WORDS / f"{mid}-{lang}{'-' + engine if engine in ('fast', 'exact') else ''}.json"
-    if out.exists():
-        return json.loads(out.read_text(encoding="utf-8"))["words"]
+    if out.exists() and "\ufffd" not in (kept := out.read_text(encoding="utf-8")):  # half a letter, from version 1.1 or older: listen again
+        return json.loads(kept)["words"]
     WORDS.mkdir(parents=True, exist_ok=True)
     py = ROOT / ".venv" / "Scripts" / "python.exe"
     r = subprocess.run([str(py if py.exists() else sys.executable), "-m", "fulato_studio.studio_ai", "transcribe",
