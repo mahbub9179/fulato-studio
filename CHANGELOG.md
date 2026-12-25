@@ -2,6 +2,11 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
+## Next
+
+- **The flower does the work.** While an AI edits, the flower of the studio flies to the item that is being changed, dances there and says what is done. It sways when the AI thinks. The large box in the middle is gone; a small bar at the top shows the app, the time and **Stop**.
+- **A small export.** The flower dances in a ring that fills up, with the percent next to it. Press it for the steps and the load of the computer.
+
 ## 1.2.1
 
 - **How many people use it:** Help > How Many People Use It shows about how many studios were used on each of the last days, from the public counters of GitHub. Nobody is followed; [how it works](https://github.com/mahbub9179/fulato-studio/blob/main/docs/privacy.md).

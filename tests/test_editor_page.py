@@ -2,6 +2,7 @@
 import json
 import time
 import unittest
+import urllib.request
 
 from tests.page import PageTest
 
@@ -74,6 +75,33 @@ class EditorPage(PageTest):
         pg = self.page(pid, HOOK)
         self.api(f"/api/video/studio/projects/{pid}/export", {"res": 480})
         self.until(pg, "document.body.innerText.includes('Your video is ready')", 90)
+        self.assertEqual(pg.run("window.bad"), [])
+
+    def ai(self, tool, **a):
+        """One tool call, as an AI app on this computer makes it."""
+        key = (self.dir / "data" / "ai" / "local.key").read_text(encoding="utf-8")
+        r = urllib.request.Request(f"http://127.0.0.1:{self.port}/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": a}}).encode(),
+                                   {"Content-Type": "application/json", "Authorization": f"Bearer {key}", "X-AI-App": "claude-code"})
+        with urllib.request.urlopen(r, timeout=60) as x:
+            r = json.loads(x.read())["result"]
+        self.assertFalse(r.get("isError"), r)
+
+    def test_the_flower_works_where_the_ai_works(self):
+        pid = self.make()
+        pg = self.page(pid, HOOK)
+        item = self.api(f"/api/video/studio/projects/{pid}")["project"]["clips"][1]["id"]
+        self.ai("edit_project", project=pid, summary="Warmer", steps=[{"op": "set", "ids": [item], "adjust": {"temperature": 0.2}}])
+        self.until(pg, f"""(()=>{{const m=document.querySelector('.ai-mouse[data-off=false]'),c=document.querySelector('[data-tl-scroll] [data-id="{item}"]');if(!m||!c||m.innerText!=='Warmer')return false;
+            const f=m.querySelector('.fl').getBoundingClientRect(),r=c.getBoundingClientRect(),x=f.x+f.width/2,y=f.y+f.height/2;return x>r.left&&x<r.right&&y>r.top&&y<r.bottom}})()""")
+        stop = "document.querySelector('.ai-now-stop')"
+        self.assertTrue(pg.run("(()=>{const r=document.querySelector('.ai-now').getBoundingClientRect(),v=document.querySelector('[data-stage]').getBoundingClientRect();return r.height<50&&r.bottom<=v.top&&r.right<=innerWidth})()"), "the bar is small and covers no picture")
+        pg.run(stop + ".click()")  # a slip: nothing ends yet
+        self.until(pg, stop + ".innerText==='Press again'")
+        self.assertTrue(self.api("/api/status")["work"]["on"])
+        pg.run(stop + ".click()")
+        self.until(pg, "!document.querySelector('.ai-now')&&!!document.querySelector('.ai-off')")
+        self.assertFalse(self.api("/api/status")["work"]["on"])
+        self.api("/api/pause", {"on": False})
         self.assertEqual(pg.run("window.bad"), [])
 
     def test_on_a_phone(self):

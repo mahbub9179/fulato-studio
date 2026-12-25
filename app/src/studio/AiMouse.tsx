@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { Flower } from './Flower'
 import { onLive } from './together'
 
 const KEY = 'fulato-ai-mouse'
 export const mouseOn = () => { try { return localStorage.getItem(KEY) !== '0' } catch { return true } }
 export const setMouseOn = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0') } catch { /* private window */ } }
 
-const WHERE: Record<string, string> = { view_project: '[data-monitor]', view_scene: '[data-monitor]', keep_subject_in_frame: '[data-monitor]', export_video: '[data-monitor]', make_scene: '[data-monitor]', edit_scene: '[data-monitor]',
+const WHERE: Record<string, string> = { view_project: '[data-monitor]', view_scene: '[data-monitor]', keep_subject_in_frame: '[data-monitor]', make_scene: '[data-monitor]', edit_scene: '[data-monitor]',
   import_media: '[data-library],.st-side', view_media: '[data-library],.st-side', make_music: '[data-library],.st-side', make_voice: '[data-library],.st-side', make_sound: '[data-library],.st-side', find_blocks: '[data-library],.st-side', capture_website: '[data-library],.st-side', measure_media: '[data-library],.st-side' }
 type XY = { x: number; y: number }
 const nap = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const doing = (t: string) => { const x = t.replace(/^is /, ''); return x && x[0].toUpperCase() + x.slice(1) }  // “is making a voice”: Making a voice
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** The part of an element that can be seen, inside its scrolling timeline and the window. */
@@ -19,16 +21,18 @@ function seen(el: Element | null): DOMRect | null {
   return x - l > 3 && y - t > 3 ? new DOMRect(l, t, x - l, y - t) : null
 }
 
-/** A second mouse with the name of the AI app: it moves to every item that app changes and clicks it. It never touches the page itself. */
+/** The flower is the hand of the AI app: it flies to every item that app changes and says what it does there. When it only waits for an
+ *  export it goes back to the small bar at the top (AiLock.tsx). It never touches the page itself. */
 export function AiMouse({ pid }: { pid: string }) {
-  const box = useRef<HTMLDivElement>(null), at = useRef<XY | null>(null), queue = useRef<(() => Promise<void>)[]>([]), going = useRef(false), hide = useRef(0), who = useRef({ by: '', label: '' })
-  const [m, setM] = useState({ by: '', text: '', off: true, press: false, busy: false, left: false, up: false })
+  const box = useRef<HTMLDivElement>(null), at = useRef<XY | null>(null), queue = useRef<(() => Promise<void>)[]>([]), going = useRef(false), hide = useRef(0), idle = useRef(0), work = useRef(false), who = useRef({ by: '', label: '' })
+  const [m, setM] = useState({ by: '', text: '', off: true, press: false, busy: false, left: false, think: false })
   useEffect(() => {
     let alive = true
     const put = (p: XY) => { at.current = p; if (box.current) box.current.style.transform = `translate3d(${p.x}px,${p.y}px,0)` }
+    const home = (): XY | null => { const r = document.querySelector('.ai-now-home')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null }
     const glide = (to: XY) => new Promise<void>((done) => {
-      const a = at.current || { x: innerWidth * 0.5, y: innerHeight * 0.45 }, far = Math.hypot(to.x - a.x, to.y - a.y)
-      setM((o) => ({ ...o, off: false, left: to.x > innerWidth - 300, up: to.y > innerHeight - 70 }))
+      const a = at.current || home() || { x: innerWidth * 0.5, y: innerHeight * 0.45 }, far = Math.hypot(to.x - a.x, to.y - a.y)
+      setM((o) => ({ ...o, off: false, think: false, left: to.x > innerWidth - 300 }))
       if (still() || document.hidden || far < 2) { put(to); return done() }
       const ms = Math.min(850, 260 + far * 0.55), bend = Math.min(70, far * 0.14), nx = -(to.y - a.y) / far, ny = (to.x - a.x) / far, t0 = performance.now()
       const step = (now: number) => {
@@ -40,7 +44,7 @@ export function AiMouse({ pid }: { pid: string }) {
       requestAnimationFrame(step)
     })
     const click = async () => { setM((o) => ({ ...o, press: true })); await nap(230); setM((o) => ({ ...o, press: false })); await nap(120) }
-    const rest = () => { clearTimeout(hide.current); hide.current = window.setTimeout(() => setM((o) => (o.busy ? o : { ...o, off: true })), 3800) }
+    const rest = () => { clearTimeout(hide.current); hide.current = window.setTimeout(() => setM((o) => (o.busy || work.current ? o : { ...o, off: true })), 3800) }
     const run = async () => {
       if (going.current) return
       going.current = true
@@ -59,19 +63,26 @@ export function AiMouse({ pid }: { pid: string }) {
       void run()
     }
     const off = onLive((e) => {
+      if (e.type === 'studio_work') {  // while the page is locked the flower stays where it worked last, and sways when the AI thinks
+        const w = e as typeof e & { active?: boolean }
+        work.current = !!w.on; clearTimeout(idle.current)
+        if (!w.on) return rest()
+        if (w.active) setM((o) => ({ ...o, think: false })); else idle.current = window.setTimeout(() => setM((o) => ({ ...o, think: true })), 6000)
+        return
+      }
       if (e.project && e.project !== pid || !mouseOn()) return
       if (e.type === 'studio_edit') who.current = { by: e.by || 'AI', label: e.label || '' }
       if (e.type !== 'studio_busy') return
       if (!e.on) { setM((o) => ({ ...o, busy: false })); return rest() }
       setM((o) => ({ ...o, by: e.by || 'AI', text: e.text || '', busy: true }))
-      queue.current.push(async () => { const r = seen(document.querySelector(WHERE[e.tool || ''] || '[data-tl-scroll]')) || seen(document.querySelector('[data-monitor]')); if (r) await glide({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 }) })
+      if (e.tool === 'export_video') queue.current.push(async () => { const h = home(); if (h) { await glide(h); setM((o) => ({ ...o, off: true })) } })
+      else queue.current.push(async () => { const r = seen(document.querySelector(WHERE[e.tool || ''] || '[data-tl-scroll]')) || seen(document.querySelector('[data-monitor]')); if (r) await glide({ x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 }) })
       void run()
     })
     const went = (e: Event) => visit((e as CustomEvent<string[]>).detail)
     window.addEventListener('fulato-ai-at', went)
-    return () => { alive = false; off(); window.removeEventListener('fulato-ai-at', went); clearTimeout(hide.current); queue.current = [] }
+    return () => { alive = false; off(); window.removeEventListener('fulato-ai-at', went); clearTimeout(hide.current); clearTimeout(idle.current); queue.current = [] }
   }, [pid])
-  return <div ref={box} className="ai-mouse" aria-hidden="true" data-off={m.off} data-press={m.press} data-busy={m.busy} data-left={m.left} data-up={m.up}>
-    <i /><svg viewBox="0 0 30 30"><path d="M4 3.2 25.4 12c1.5.6 1.4 2.8-.2 3.2l-8.3 2.2-3.6 7.9c-.7 1.5-2.9 1.3-3.3-.3L4 3.2Z" fill="var(--nle-acc)" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /></svg>
-    <b>{m.by}{m.text && <span>{m.text}</span>}</b></div>
+  return <div ref={box} className="ai-mouse" aria-hidden="true" data-off={m.off} data-press={m.press} data-left={m.left}>
+    <i /><Flower mood={m.think ? 'think' : 'dance'} size={44} /><b>{m.think ? 'Thinking' : doing(m.text) || m.by}</b></div>
 }

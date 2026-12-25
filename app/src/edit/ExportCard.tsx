@@ -2,8 +2,10 @@ import type { Exp } from '../Editor'
 import { type Mode, err } from './model'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Working } from '../Working'
+import { useState } from 'react'
 import { Load, busiest } from '../studio/Load'
-import { CircleCheck, X, Share2, FolderOpen } from 'lucide-react'
+import { Flower } from '../studio/Flower'
+import { Minus, X, Share2, FolderOpen } from 'lucide-react'
 import { HealthBox } from '../studio/deliver/Health'
 import { post } from '../api'
 import { phoneOnly } from './files'
@@ -17,17 +19,19 @@ export function ExportCard({ c }: { c: ExportCardValues }) {
   const {
     mob, mode, exporting, exCard, ex, t, setPlaying, seek, setExCard, pid,
   } = c
+  const [more, setMore] = useState(false), pct = ex.pct ?? 0, many = ex.batch && ex.batch.of > 1 ? ` ${ex.batch.i} of ${ex.batch.of}` : ''
   return (
     <AnimatePresence>{(mob || mode !== 'deliver') && (exporting || (exCard && (ex.status === 'done' || ex.status === 'error'))) && (
       <motion.div key="exp" initial={{ opacity: 0, y: -12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -12 }}
         className={`nle-excard fixed right-3 sm:right-5 ${mob ? 'top-16' : 'top-[86px]'} z-[80] w-[min(380px,calc(100vw-24px))]`}>
-        {exporting ? <Working compact title={ex.batch ? `Exporting ${ex.batch.aspect || ''} · ${ex.batch.i} of ${ex.batch.of}` : 'Exporting your video'} step={ex.step || 'Getting ready'} pct={ex.pct ?? 0}
-          steps={['Prepare', 'Render frames', 'Encode']} at={(ex.pct || 0) < 3 ? 1 : (ex.pct || 0) < 92 ? 2 : 3}><Load use={ex.use} /></Working>
+        {exporting && !more ? <button className="nle-exchip" aria-expanded={false} title={`${ex.step || 'Getting ready'}. Press for more.`} onClick={() => setMore(true)}><Flower size={34} pct={pct} /><span>Exporting{many}</span><b>{Math.round(pct)}%</b></button>
+          : exporting ? <div className="nle-exchip-more"><button className="nle-exless" aria-expanded={true} aria-label="Make it small" title="Make it small" onClick={() => setMore(false)}><Minus size={14} /></button><Working compact title={ex.batch ? `Exporting ${ex.batch.aspect || ''} · ${ex.batch.i} of ${ex.batch.of}` : 'Exporting your video'} step={ex.step || 'Getting ready'} pct={ex.pct ?? 0}
+          steps={['Prepare', 'Render frames', 'Encode']} at={(ex.pct || 0) < 3 ? 1 : (ex.pct || 0) < 92 ? 2 : 3}><Load use={ex.use} /></Working></div>
           : ex.status === 'done' ? (
             <div className="rounded-2xl bg-[color:#14161d] ring-1 ring-emerald-400/30 p-4">
               <div className="flex items-start gap-3">
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}
-                  className="w-10 h-10 rounded-full grid place-items-center bg-emerald-400/15 text-emerald-300 shrink-0"><CircleCheck size={22} /></motion.div>
+                  className="shrink-0"><Flower mood="glad" size={40} /></motion.div>
                 <div className="min-w-0 flex-1">
                   <div className="text-white font-medium">{/\.m4a$/i.test(ex.output || '') ? 'Your sound is ready' : /\.gif$/i.test(ex.output || '') ? 'Your GIF is ready' : 'Your video is ready'}</div>
                   {ex.batch && ex.batch.of > 1 ? <div className="text-[11px] text-slate-400 space-y-0.5 mt-0.5">{[...ex.batch.files, ex.output || ''].map((f) => (

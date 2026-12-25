@@ -85,8 +85,8 @@ Say what you have, how long it should be, where it will be shown, and what matte
 
 ## Work together
 
-- **Watch.** Each change appears on the timeline while it happens. The page is locked for that time, so that you don't get in each other's way.
-- **Stop.** **Stop the AI** ends the work and opens the page at once.
+- **Watch.** Each change appears on the timeline while it happens. The flower flies to the item that is being changed and says what is done there. The page is locked for that time, so that you don't get in each other's way.
+- **Stop.** **Stop** at the top right ends the work and opens the page at once. It asks for a second press, so that a slip can't end it.
 - **Leave notes.** Open **Notes**, write on a moment of the film, and ask your AI to read them.
 - **Undo.** Every group of changes by the AI is one step of Undo.
 - **Decide on the export.** Turn on **Ask me before the final export** in Connect AI.

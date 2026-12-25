@@ -46,9 +46,9 @@ They all work on the same project. Let the AI make the first cut, grade it yours
 
 1. **You ask.** "Make a 30 second vertical video from the clips in this folder. Cut the pauses, add captions and quiet music."
 2. **Your AI edits.** It works on the timeline with the same clips, titles and effects you would use, and looks at the result before it says it is done.
-3. **You watch and decide.** The edit appears live at `http://localhost:8770`. Press **Stop the AI** at any moment, write a note on a frame, change it by hand, or press Undo.
+3. **You watch and decide.** The edit appears live at `http://localhost:8770`. Press **Stop** at any moment, write a note on a frame, change it by hand, or press Undo.
 
-![The editor while an AI app works: the page is held, the new title is lit up on the timeline, and there is a button to stop the AI](assets/ai.webp)
+![The editor while an AI app works: the flower sits on the new title on the timeline, and a small bar at the top has a button to stop the AI](assets/ai.webp)
 
 ## What you can make
 
@@ -285,7 +285,7 @@ fulato batch "Name tag" --data people.csv --out-dir films
 - The AI can't delete or overwrite your original files. It can read only media you imported or named, and the folders you put in My Libraries.
 - Every AI change is one step of Undo.
 - Updates come only from finished releases, are compared with their checksum, and go in when nobody works with the studio. You can go back to the version before, or switch them off.
-- While an AI works, the page is locked so that you don't get in each other's way. **Stop the AI** opens it at once.
+- While an AI works, the page is locked so that you don't get in each other's way. The flower shows where it works, and **Stop** at the top opens the page at once.
 
 ## Questions
 

@@ -1,0 +1,18 @@
+/* the flower that dances while something is being made (Flower.tsx) */
+.fl{position:relative;display:inline-grid;place-items:center;flex:none}.fl svg{display:block;width:100%;height:100%;overflow:visible}
+.fl-body{width:100%;height:100%;transform-origin:50% 88%;animation:fl-dance 1.6s ease-in-out infinite;will-change:transform}
+.fl[data-ring=true] .fl-body{width:72%;height:72%}
+.fl-ring{position:absolute;inset:0;transform:rotate(-90deg)}.fl-ring circle{fill:none;stroke:#ffffff24;stroke-width:3}.fl-ring circle+circle{stroke:#58e0c8;stroke-linecap:round;transition:stroke-dasharray .6s ease-out}
+.fl-p1{animation:fl-wave 3.2s ease-in-out infinite}.fl-eye{transform-box:fill-box;transform-origin:center;animation:fl-blink 4.3s infinite}
+.fl[data-mood=think] .fl-body{animation:fl-sway 3.4s ease-in-out infinite}
+.fl[data-mood=glad] .fl-body{animation:fl-jump .62s cubic-bezier(.3,.6,.4,1) 2}.fl[data-mood=glad] .fl-p1{animation-iteration-count:1}
+@keyframes fl-dance{0%,100%{transform:rotate(-8deg)}25%{transform:translateY(-10%) scale(.97,1.04)}50%{transform:rotate(8deg)}75%{transform:translateY(-10%) scale(.97,1.04)}}
+@keyframes fl-sway{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+@keyframes fl-jump{0%,100%{transform:none}18%{transform:scale(1.12,.84)}50%{transform:translateY(-34%) scale(.95,1.07)}84%{transform:scale(1.1,.88)}}
+@keyframes fl-wave{0%,60%,100%{transform:none}70%,90%{transform:rotate(17deg)}80%{transform:rotate(-7deg)}}
+@keyframes fl-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.fl *{animation:none!important;transition:none!important}}
+/* the person's own export: a small button that opens the whole card (ExportCard.tsx) */
+.nle-exchip{display:flex;align-items:center;gap:9px;height:44px;margin-left:auto;padding:0 15px 0 6px;border-radius:22px;background:#1a202b;border:1px solid #3a4556;box-shadow:0 6px 20px #0008;color:#eef1f6;font-size:13px}.nle-exchip:hover{border-color:#58e0c8}
+.nle-exchip b{min-width:34px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;color:#8fe6d6}.nle-exchip:focus-visible,.nle-exless:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nle-exchip-more{position:relative}.nle-exless{position:absolute;z-index:2;right:-6px;top:-8px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1a202b;border:1px solid #3a4556;color:#cbd5e1}
