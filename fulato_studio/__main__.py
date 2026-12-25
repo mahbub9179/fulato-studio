@@ -1,7 +1,8 @@
-"""Starts Fulato Studio: python -m fulato_studio [--open | --app] [--port 8770]. With a command (list, preview, lint, render, batch) it does that instead: cli.py"""
+"""Starts Fulato Studio: python -m fulato_studio [--open | --app] [--port 8770]. With a command (list, preview, lint, render, batch, review, update) it does that instead: cli.py"""
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -18,11 +19,28 @@ def running(port: int) -> bool:
         return False
 
 
+def wait_for(port: int, old: str, most: float = 1200) -> str:
+    """The version that answers after the studio went away and came back."""
+    end, gone = time.time() + most, False
+    while time.time() < end:
+        time.sleep(0.5)
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=2) as r:
+                v = str(json.loads(r.read(400)).get("version", ""))
+            if gone or v != old:
+                return v
+        except (OSError, ValueError):
+            gone = True
+    return ""
+
+
 def main() -> None:
     from . import update
     if sys.argv[1:2] != ["start"] and len(sys.argv) > 1 and not sys.argv[1].startswith("--"):
         update.wait_for_other()  # a command must not start with half of the files
     from . import cli
+    if sys.argv[1:2] == ["update"]:  # it replaces the files, so it does not count as somebody who works with them
+        sys.exit(cli.main(sys.argv[1:]))
     if len(sys.argv) > 1 and (sys.argv[1] in cli.NAMES[1:] or sys.argv[1] in ("-h", "--help")):
         with update.using():
             sys.exit(cli.main(sys.argv[1:]))

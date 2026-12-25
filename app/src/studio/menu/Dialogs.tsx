@@ -27,9 +27,10 @@ function About({ close }: P) {
   return <Win title="About Fulato Studio" close={close} size="is-s" foot={<Btn l="Close" main on={close} />}>
     <div className="fm-about"><b>Fulato Studio</b><span>{tr('Version')} {APP_VERSION}</span><p>{tr('A free video editor that works on your own PC. No account, no watermark, no upload.')}</p><p>{tr('Free Edition, MIT license.')}</p></div></Win>
 }
-function Update({ close }: P) {
-  const u = useUpdate(true)
-  return <Win title="Check for Updates" close={close} size="is-s" foot={u.now ? undefined : <>{u.r?.back && <Btn l={`${tr('Back to')} ${u.r.back}`} on={() => void u.put('back')} />}<Btn l="Check again" off={!u.r} on={u.look} />{u.r?.ready ? <Btn l="Install now" main on={() => void u.put('install')} /> : <Btn l="Close" main on={close} />}</>}>
+function Update({ arg, close }: P) {
+  const u = useUpdate(true), once = useRef(false) // Update Now: what is found goes in without another question
+  useEffect(() => { if (arg === 'now' && u.r?.ready && !u.now && !once.current) { once.current = true; void u.put('install') } }, [u.r])
+  return <Win title="Updates" close={close} size="is-s" foot={u.now ? undefined : <>{u.r?.back && <Btn l={`${tr('Back to')} ${u.r.back}`} on={() => void u.put('back')} />}<Btn l="Check for Updates Now" off={!u.r} on={u.look} />{u.r?.ready ? <Btn l="Update Now" main on={() => void u.put('install')} /> : <Btn l="Close" main on={close} />}</>}>
     <UpdateText u={u} /></Win>
 }
 function People({ close }: P) {

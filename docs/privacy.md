@@ -28,7 +28,7 @@ You can see what is being done at the top of the page, stop it, pause all AI app
 | A scene uses a library from the web | That library | The address in the scene |
 | Your AI captures a website | That page | The page you named |
 | You set up a message for when an export is done | The message you wrote is sent | Discord, Slack or Telegram, whichever you chose |
-| Once a day while the studio runs, and when you press **Check for Updates** | The number and checksum of the newest release, and the release itself when it is newer. Nothing about you or your projects is sent; GitHub sees your internet address, as with every download. You can switch it off in the same window | GitHub |
+| Once a day while the studio runs, and when you press **Check for Updates Now** (or use `fulato update`) | The number and checksum of the newest release, and the release itself when it is newer. Nothing about you or your projects is sent; GitHub sees your internet address, as with every download. You can switch it off in the same window | GitHub |
 | You open **Help > How Many People Use It**, and once a day after that | The public counters of this project | GitHub |
 
 After setup, and once the speech model and the voices you use are there, you can edit, caption and export without the internet.

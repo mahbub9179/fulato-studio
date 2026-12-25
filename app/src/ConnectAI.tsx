@@ -75,7 +75,7 @@ export default function ConnectAI() {
 function Updates() {
   const u = useUpdate(false), [people, setPeople] = useState(false)
   return <section><h2>Updates</h2><UpdateText u={u} />{!u.now && <div className="sc-acts"><button className="btn" disabled={!u.r} onClick={u.look}><RefreshCw size={14} />Look now</button><button className="btn" aria-expanded={people} onClick={() => setPeople(!people)}>How many people use it</button>
-    {u.r?.ready && <button className="btn btn-primary" onClick={() => void u.put('install')}>Install now</button>}{u.r?.back && <button className="btn" onClick={() => void u.put('back')}>Back to {u.r.back}</button>}</div>}{people && <People />}</section>
+    {u.r?.ready && <button className="btn btn-primary" onClick={() => void u.put('install')}>Update Now</button>}{u.r?.back && <button className="btn" onClick={() => void u.put('back')}>Back to {u.r.back}</button>}</div>}{people && <People />}</section>
 }
 const People = () => <div className="ca-people"><UserNumbers u={useUsers()} /></div>
 

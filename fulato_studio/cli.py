@@ -7,8 +7,9 @@
     fulato render  PROJECT|SCENE|FOLDER -o film.mp4 -q delivery
     fulato batch   PROJECT|SCENE|FOLDER --data rows.csv --out-dir films
     fulato review  PROJECT -o draft.html       one file with the draft, for notes and an OK from somebody else
+    fulato update                              look for a new version and install it (--check only looks, --back goes back)
 
-It only reads projects: nothing here changes one, so it can run beside the open studio."""
+The commands only read projects: nothing here changes one, so it can run beside the open studio."""
 from __future__ import annotations
 
 import argparse
@@ -23,12 +24,14 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.request
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
-NAMES = ("start", "list", "preview", "lint", "render", "batch", "review")
+NAMES = ("start", "list", "preview", "lint", "render", "batch", "review", "update")
 SOUNDS = {".wav": "wav", ".mp3": "mp3", ".flac": "flac", ".m4a": "audio"}
 FILMS = {".mp4": "mp4", ".mov": "mov", ".webm": "webm"}
 
@@ -468,6 +471,61 @@ def send(a) -> int:
     return 0
 
 
+# ── new versions ──────────────────────────────────────────────────────────
+def renew(a) -> int:
+    """The same updater as Help > Updates. A studio that is running does it itself, and starts again as the new version."""
+    from . import VERSION, __main__ as start, config, update
+    cfg = config.load()
+    port = int(cfg["server"]["port"])
+    on = start.running(port)
+
+    def ask(do: str = "") -> dict:
+        if not on:
+            return update.seek(cfg, True) if do else update.status(cfg)
+        r = urllib.request.Request(f"http://127.0.0.1:{port}/api/update", json.dumps({"do": do}).encode() if do else None, {"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(r, timeout=1800) as x:
+                return json.loads(x.read())
+        except urllib.error.HTTPError as e:
+            raise Stop(json.loads(e.read() or b"{}").get("error") or "The studio did not answer.") from None
+        except (OSError, ValueError):
+            raise Stop("The studio did not answer.") from None
+
+    if a.back:
+        s = ask()
+        if not s["back"]:
+            raise Stop("There is no earlier version to go back to.")
+    else:
+        say("Looking for a new version ...")
+        s = ask("look")
+        if s["error"]:
+            raise Stop(s["error"])
+    want = s["back"] if a.back else s["ready"] or s["new"]
+    if not want:
+        print(f"You have the newest version: {s['version']}")
+        return 0
+    if not a.back and s["notes"]:
+        say(s["notes"].strip() + "\n")
+    if a.check:
+        print(f"A new version is there: {want} (you have {s['version']}). Install it with: fulato update")
+        return 0
+    if on:
+        ask("back" if a.back else "install")
+        say(f"The studio stops, installs {want} and starts again ...")
+        now = start.wait_for(port, s["version"])
+    else:
+        if update.commands():
+            raise Stop("Another command is working with the studio. Try again when it is done.")
+        try:
+            now = (update.go_back if a.back else update.install)(lambda t: say(f"{t} ..."))
+        except update.Bad as e:
+            raise Stop(f"{e} You go on with {VERSION}.") from None
+    if now != want:
+        raise Stop(f"The version stayed {now or 'the same'}. The reason is in Help > Updates.")
+    print(f"Fulato Studio is now {now}")
+    return 0
+
+
 # ── looking ────────────────────────────────────────────────────────────────────
 def preview(a) -> int:
     kind, x = find(a.what)
@@ -575,6 +633,10 @@ def main(argv: list[str]) -> int:
     q.add_argument("-o", "--out", help="the .html file to write")
     q.add_argument("--force", action="store_true", help="replace a file that is there")
     q.add_argument("--json", action="store_true")
+    q = sub.add_parser("update", help="look for a new version and install it")
+    g = q.add_mutually_exclusive_group()
+    g.add_argument("--check", action="store_true", help="only look, install nothing")
+    g.add_argument("--back", action="store_true", help="go back to the version before")
     a = p.parse_args(argv)
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -582,7 +644,7 @@ def main(argv: list[str]) -> int:
     from .accounts import Problem
     from .studio import Problem as Other
     try:
-        return {"list": listing, "preview": preview, "lint": lint, "render": render, "batch": batch, "review": send}[a.do](a)
+        return {"list": listing, "preview": preview, "lint": lint, "render": render, "batch": batch, "review": send, "update": renew}[a.do](a)
     except (Stop, Problem, Other) as e:
         say(e)
         return 2

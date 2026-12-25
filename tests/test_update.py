@@ -3,6 +3,7 @@ import contextlib
 import functools
 import hashlib
 import http.server
+import io
 import json
 import os
 import shutil
@@ -15,7 +16,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from fulato_studio import update
+from fulato_studio import cli, update
 
 
 def program(v: str, setup: str = "print('setup')", **more) -> dict:
@@ -87,6 +88,32 @@ class Update(unittest.TestCase):
         self.assertEqual((self.text("README.md"), self.text("new/one.py"), self.text("old.py")), ("This is 1.0.0", "", "old"))
         self.assertEqual(update.seek({})["ready"], "")  # it does not come again by itself
         self.assertEqual(update.seek({}, by_hand=True)["ready"], "1.1.0")
+
+    def command(self, *a: str) -> tuple[int, str]:
+        out = io.StringIO()
+        with mock.patch.object(cli, "say", lambda *x: out.write(" ".join(map(str, x)) + "\n")), contextlib.redirect_stdout(out), mock.patch("fulato_studio.__main__.running", return_value=False), mock.patch("fulato_studio.VERSION", update.VERSION):
+            code = cli.main(["update", *a])
+        return code, out.getvalue()
+
+    def test_the_command_looks_installs_and_goes_back(self):
+        self.release("1.0.0")
+        self.assertEqual(self.command()[0], 0)
+        self.assertIn("newest version: 1.0.0", self.command()[1])
+        self.assertEqual(self.command("--back")[0], 2)  # nothing to go back to
+        self.release("1.1.0")
+        code, text = self.command("--check")
+        self.assertEqual((code, self.text("README.md")), (0, "This is 1.0.0"))
+        self.assertIn("1.1.0", text)
+        code, text = self.command()
+        self.assertEqual((code, self.text("README.md"), self.text("data/film.json")), (0, "This is 1.1.0", "mine"))
+        self.assertIn("Fulato Studio is now 1.1.0", text)
+        with self.now_is("1.1.0"):
+            self.assertEqual(self.command("--back")[0], 0)
+        self.assertEqual(self.text("README.md"), "This is 1.0.0")
+        self.release("1.2.0", program("1.2.0", "raise SystemExit(1)"))
+        code, text = self.command()
+        self.assertEqual((code, self.text("README.md")), (2, "This is 1.0.0"))
+        self.assertIn("You go on with 1.0.0", text)
 
     def test_a_file_that_a_version_dropped_goes_away_and_comes_back(self):
         self.release("1.1.0", program("1.1.0", **{"gone.py": "x"}))
