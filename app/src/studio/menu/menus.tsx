@@ -63,8 +63,7 @@ export function buildMenus(E: any): Menu[] {
       { l: 'Ripple', sub: () => [K('trimL', 'Start to Playhead'), K('trimR', 'End to Playhead')] },
       K('trimL', 'Trim Start', colorOff), K('trimR', 'Trim End', colorOff), K('extend', 'Extend Edit', { off: !some, why: need }), { l: 'Split Edit (J-Cut, L-Cut)...', off: p.clips.length < 2, why: 'There is no cut between two clips yet.', run: () => E.ask('split') }, '-',
       { l: 'Edit Tools', sub: () => [K('roll', 'Roll', { on: E.tool === 'roll' }), K('slip', 'Slip', { on: E.tool === 'slip' }), K('slide', 'Slide', { on: E.tool === 'slide' }), K('stretch', 'Rate Stretch', { on: E.tool === 'stretch' }), K('track', 'Track Forward', { on: E.tool === 'track' })] },
-      ,
-      { l: 'Nudge', sub: () => [K('nudgeL', 'One Frame Left'), K('nudgeR', 'One Frame Right'), '-', K('nudgeLL', 'Fast Nudge Left'), K('nudgeRR', 'Fast Nudge Right')] },
+            { l: 'Nudge', sub: () => [K('nudgeL', 'One Frame Left'), K('nudgeR', 'One Frame Right'), '-', K('nudgeLL', 'Fast Nudge Left'), K('nudgeRR', 'Fast Nudge Right')] },
     ] },
     { l: 'Timeline', items: () => [
       { l: 'Create New Timeline...', id: 'newTl', run: () => E.run('newTl') }, { l: 'Duplicate Timeline', run: () => E.dupTimeline() }, { l: 'Switch Timeline', sub: () => E.timelines() }, '-',
