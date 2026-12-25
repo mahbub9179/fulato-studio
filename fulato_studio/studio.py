@@ -1177,7 +1177,7 @@ def _kf(v, d: float) -> dict:
                     if len(q) == 3 and q[2] == -1:
                         ez = [-1]  # hold until the next keyframe
                     elif len(q) == 6:  # cubic Bezier easing to the next keyframe
-                        ez = [round(_num(q[2], 0, 1, 0), 3), round(_num(q[3], -0.5, 1.5, 0), 3), round(_num(q[4], 0, 1, 1), 3), round(_num(q[5], -0.5, 1.5, 1), 3)]
+                        ez = [round(_num(q[2], 0, 1, 0), 3), round(_num(q[3], -1, 2, 0), 3), round(_num(q[4], 0, 1, 1), 3), round(_num(q[5], -1, 2, 1), 3)]
                     ok[round(_num(q[0], 0, d, 0), 3)] = [_num(q[1], lo, hi, lo), *ez]
             if ok:
                 out[k] = [[t, *ok[t]] for t in sorted(ok)]
@@ -2198,10 +2198,10 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         tf_css = (f'transform:translate({v0["xPercent"]}%,{v0["yPercent"]}%) rotate({v0["rotation"]}deg) scale({v0["scaleX"]},{v0["scaleY"]});'
                   f'opacity:{v0["opacity"]};{clip_path}{mask_css(c.get("mk") or {}, h / w)}')
         times = {q[0] for pts in kf.values() for q in pts if 0 < q[0] <= d}
-        for pts in kf.values():  # an eased or held move: a point every 1/30 s, so the export matches the preview
+        for pts in kf.values():  # an eased or held move: a point for every frame, so the export matches the preview
             for a, b in zip(pts, pts[1:]):
                 if len(a) > 2 and b[0] > a[0]:
-                    n = max(1, min(900, math.ceil((b[0] - a[0]) * 30)))
+                    n = max(1, min(1800, math.ceil((b[0] - a[0]) * max(30, min(60, pr.get("fps") or 30)))))
                     times |= {round(a[0] + (b[0] - a[0]) * j / n, 4) for j in range(1, n)}
                     if a[2] == -1:
                         times.add(round(max(a[0], b[0] - 0.001), 4))

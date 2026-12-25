@@ -754,6 +754,17 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
         body = await request.json()
         return await asyncio.to_thread(_sp, lambda: {"ai": studio_ai.start(pid, uid, admin, body)})
 
+    @app.post("/api/video/studio/camera")
+    async def studio_camera(request: Request):
+        """One more camera move on a clip: its keyframes with the move in them. Nothing is saved here."""
+        from . import camera
+        _who(request)
+        b = await request.json()
+        o = b.get("move") if isinstance(b.get("move"), dict) else {}
+        d = studio._num(b.get("length"), 0, 36000, 0)
+        clip = {"kf": studio._kf(b.get("kf"), d), "tf": studio._tf(b.get("tf"))}
+        return _sp(lambda: {"kf": camera.move(clip, d, studio._num(b.get("at"), 0, 36000, 0), o)})
+
     @app.post("/api/video/studio/match")
     async def studio_match(request: Request):
         """Colour match: the grade that makes one clip look like another (worked out on this PC)."""

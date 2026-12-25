@@ -27,7 +27,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 
 | Tool | What it does |
 | --- | --- |
-| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions |
+| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions, camera moves |
 | `remove_silence` | Cuts the pauses between words |
 | `add_captions` | Listens to the film and writes captions on it |
 | `keep_subject_in_frame` | Keeps a person or thing in the picture when the shape changes |

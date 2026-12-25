@@ -6,6 +6,8 @@ What each release brings. The studio installs only releases, never single change
 
 ### Editor
 
+- **Camera moves:** aim at a point of the picture, push in, stay, and come back, with ready moves (punch in, hard cut in, bounce, slow push, pull out). They become normal keyframes, so the curve can be changed by hand. In the inspector under Animation.
+- **A cut inside an eased move keeps its curve** when an AI app or a tool makes the cut, as it already did by hand.
 - The viewer shows its picture right after opening and on every page. It stayed black when the picture engine loaded slowly, when the window was in the background, and after the graphics card was lost. Without WebGL 2 the picture is painted plain, and the viewer says that the export has the effects.
 - While a film is still loading, the studio shows the picture at the playhead. The playhead of every project stays where it was.
 - **My Libraries:** choose the folders with your memes, sounds, music, B-roll and brand files once, and they are there in every project. Search by name, folder or tag and drag onto the timeline; the files stay where they are.
@@ -16,6 +18,7 @@ What each release brings. The studio installs only releases, never single change
 
 ### For AI apps
 
+- **New step `camera_move` in `edit_project`:** `{start, duration, from_scale, to_scale, x, y, hold, return_duration, ease}`. The point x, y stays in its place while the picture grows around it. Eases: `expo.out`, `power3.out`, `back.out`, `cubic`, `smooth`, `linear`. The older `zoom` step is now its short form, keeps the clip's own size and takes these names too.
 - `find_local_media` searches My Libraries. What it finds can be used at once, without importing it. Only folders that the person at the computer added are read.
 
 ### Free media

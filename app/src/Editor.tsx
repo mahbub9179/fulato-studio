@@ -59,6 +59,8 @@ import { keyLabel, loadKeys, saveKeys, type KeyMap } from './studio/menu/keys'
 import { emit } from './studio/menu/bus'
 import { STOCK_DND } from './studio/kit/store'
 import { HealthBox, type Health } from './studio/deliver/Health'
+import { CameraMoves } from './studio/Camera'
+import { CAM_EASES } from './studio/ease'
 import { tr, useLang } from './studio/menu/i18n'
 import { askName } from './studio/menu/ask'
 import { PAGE_NAMES, VW0, type Vw } from './studio/menu/menus'
@@ -185,7 +187,7 @@ const BLEND_MODES: [string, string][] = [['normal', 'Normal'], ['multiply', 'Mul
 /** Value of a keyframed property at time t (straight lines between keyframes), or d when it has none. */
 /** Easing presets for the move between two keyframes. */
 const EASES: [string, string, number[] | null][] = [['line', 'Linear', null], ['in', 'Ease in', [0.42, 0, 1, 1]], ['out', 'Ease out', [0, 0, 0.58, 1]],
-  ['inout', 'Ease in-out', [0.42, 0, 0.58, 1]], ['back', 'Overshoot', [0.34, 1.56, 0.64, 1]], ['hold', 'Hold', [-1]]]
+  ['inout', 'Ease in-out', [0.42, 0, 0.58, 1]], ['back', 'Overshoot', [0.34, 1.56, 0.64, 1]], ...CAM_EASES.filter(([, , b]) => b.length).map(([k, , b]) => [k, k, b] as [string, string, number[]]), ['hold', 'Hold', [-1]]]
 /** Keyframes for one half of a clip cut at `at` seconds. */
 function kfCut(kf: KF | undefined, at: number, first: boolean): KF | undefined {
   if (!kf) return kf
@@ -5175,6 +5177,9 @@ function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDuplicate
     </> : cur === 'anim' ? <>{head}
       <Section title="Animation" onReset={c.ca && (c.ca.in || c.ca.out || c.ca.loop) ? () => upd('clips', c.id, { ca: undefined }, true) : undefined}>
         <ClipAnimPicker c={c} set={(ca) => upd('clips', c.id, { ca }, true)} />
+      </Section>
+      <Section title="Camera moves">
+        <CameraMoves key={c.id} clip={c} len={len} local={local} ratio={p.w / p.h} pic={thumb(c.media)} set={(k2) => upd('clips', c.id, { kf: k2 as KF }, true)} say={(t) => toast(t, false)} />
       </Section>
       <Section title="Motion presets" onReset={Object.keys(kf).length ? () => upd('clips', c.id, { kf: {} }, true) : undefined}>
         <div className="grid grid-cols-3 gap-1.5">{KF_PRESETS.map(([n, mk]) => (

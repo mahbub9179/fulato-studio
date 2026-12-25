@@ -8,7 +8,7 @@ import difflib
 import re
 import secrets
 
-from . import studio
+from . import camera, studio
 from .accounts import Problem
 
 LISTS = ("clips", "texts", "audio", "overlays", "adjust", "marks")
@@ -28,7 +28,7 @@ CAPTIONS = {  # the caption looks of the editor
     **{k: {"color": "#ffffff", "bg": "", "font": "bold", "stroke": False, "anim": "none", "size": 76, "dz": k} for k, d in studio.DESIGNS.items() if d["cat"] == "caption"},  # designed captions
 }
 OPS = ("add_clip", "add_text", "add_audio", "add_overlay", "add_adjustment", "add_marker", "split", "cut", "delete", "move", "set", "transition",
-       "zoom", "clear_captions", "project", "effect")
+       "zoom", "camera_move", "clear_captions", "project", "effect")
 
 
 
@@ -151,17 +151,7 @@ def media_id(v) -> str:
 
 # ── cutting ───────────────────────────────────────────────────────────────────
 def _kf_cut(kf: dict, at: float, first: bool) -> dict:
-    out = {}
-    for k, pts in (kf or {}).items():
-        pts = [list(p) for p in pts]
-        before, after = [p for p in pts if p[0] < at], [p for p in pts if p[0] >= at]
-        if not before or not after:
-            v = (after[0] if after else before[-1])[1]
-        else:
-            a, b = before[-1], after[0]
-            v = a[1] + (b[1] - a[1]) * (at - a[0]) / max(1e-6, b[0] - a[0])
-        out[k] = [*before, [at, v]] if first else [[0, v], *([p[0] - at, *p[1:]] for p in after if p[0] > at)]
-    return out
+    return {k: camera.cut(pts, at)[0 if first else 1] for k, pts in (kf or {}).items() if pts}
 
 
 def _parts(c: dict, at: float) -> tuple[dict, dict]:
@@ -605,28 +595,26 @@ def step(pr: dict, o: dict) -> list[str]:
             if o.get("ripple", True) and abs(d) > 0.001:
                 _open(pr, was, d)
         return ids
-    if op == "zoom":  # a camera push on a part of a clip
-        at, dur, to = num(o, "at"), num(o, "duration", o.get("dur", 2)), num(o, "to", 1.25)
+    if op in ("camera_move", "zoom"):  # the camera goes to a point of a clip, and back
+        if op == "zoom":  # the short form: there and back in one length
+            at, dur, r = num(o, "at", o.get("start")), num(o, "duration", o.get("dur", 2)), o.get("ease", 0.35)
+        else:
+            at = num(o, "start", o.get("at"))
+            extra = [k for k in o if k not in ("op", "at", *camera.KEYS)]
+            if extra:
+                raise Problem(f"camera_move has no value “{str(extra[0])[:30]}”. It has: {', '.join(camera.KEYS)}.")
         st = studio.clip_starts(pr["clips"])
-        n = next((j for j, (s, c) in enumerate(zip(st, pr["clips"])) if s <= at < s + length(c)), None)
+        n = next((j for j, (s, c) in enumerate(zip(st, pr["clips"])) if s - 1e-6 <= at < s + length(c)), None)
         if n is None:
             raise Problem(f"There is no clip at {at:g} s.")
-        c, a = pr["clips"][n], at - st[n]
-        b, r = min(length(c), a + dur), num(o, "ease", 0.35)
-        r = min(r, (b - a) / 2)
-        if b - a < 0.2:
-            raise Problem("The zoom is too short.")
-        if not 0.1 <= to <= 4:
-            raise Problem("“to” is a size from 0.1 to 4 (1 is normal).")
-        fx, fy = (0.5 - num(o, "x", 0.5)) * (to - 1), (0.5 - num(o, "y", 0.5)) * (to - 1)
-        ez = [0.33, 0, 0.67, 1]
-        kf = c.setdefault("kf", {}) or {}
-        for k, rest, v in (("s", 1, to), ("x", 0, fx), ("y", 0, fy)):
-            if k != "s" and abs(v) < 0.001:
-                continue
-            own = [p for p in kf.get(k) or [] if not a - 0.001 <= p[0] <= b + 0.001]
-            kf[k] = sorted([*own, [a, rest, *ez], [a + r, v], [b - r, v, *ez], [b, rest]], key=lambda p: p[0])
-        c["kf"] = kf
+        c, a = pr["clips"][n], max(0.0, at - st[n])
+        if op == "zoom":
+            all_, name = min(length(c) - a, dur), r if isinstance(r, str) else "smooth"
+            if all_ < 0.2:
+                raise Problem("The zoom is too short.")
+            r = min(num(o, "ease", 0.35) if not isinstance(r, str) else 0.35, all_ / 2)
+            o = {"to_scale": num(o, "to", 1.25), "x": o.get("x"), "y": o.get("y"), "duration": r, "hold": all_ - 2 * r, "return_duration": r, "ease": name}
+        c["kf"] = camera.move(c, length(c), a, o)
         return [c["id"]]
     if op == "clear_captions":
         pr["texts"] = [x for x in pr["texts"] if not x.get("cap")]
