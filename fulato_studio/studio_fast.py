@@ -83,6 +83,17 @@ TO_SDR = "tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=b
 TO_SDR_CPU = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
 
 
+def hdr_ways(w: int, h: int, turn: int = 0, first: str = "", deep: bool = False) -> list:
+    """How HDR footage becomes a normal picture of w x h, quickest way first: [(arguments before the input, filters)]. `w`, `h`: as it is shown;
+    `turn`: how far a phone turned it; `first`: filters that choose the frames, so that only those are converted."""
+    sdr = TO_SDR.replace("yuv420p", "yuv420p10le") if deep else TO_SDR
+    first, vk = first and first + ",", ["-init_hw_device", "vulkan=vk:0", "-filter_hw_device", "vk"]
+    return [([*vk, "-hwaccel", "vulkan", "-hwaccel_device", "vk", "-hwaccel_output_format", "vulkan", "-display_rotation:v:0", "0"],  # opened, turned, shrunk and colored without leaving the card
+             f"{first}libplacebo=rotate={turn % 360}:w={w}:h={h}:{sdr}"),
+            ([*vk, "-hwaccel", "auto"], f"{first}libplacebo=w={w}:h={h}:{sdr}"),
+            ([], f"{first}scale={w}:{h}:flags=bicubic,{TO_SDR_CPU}")]
+
+
 def small_copy(src: Path, out: Path, w: int, h: int, short: int, quality: int, gop: int, hdr: bool, turn: int = 0, tags: str = "", hw: bool = True) -> bool:
     """A small H.264 copy for editing, straight from the original. `w`, `h`: the size as it is shown; `turn`: how far a phone turned it."""
     k = min(1.0, short / max(1, min(w, h)))

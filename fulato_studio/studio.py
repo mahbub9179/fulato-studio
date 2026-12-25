@@ -357,20 +357,54 @@ def probe(path: Path) -> dict:
 HDR = ("arib-std-b67", "smpte2084")  # iPhone and camera HDR (HLG, PQ)
 
 
-def _from_hdr(src: Path, out: Path) -> bool:
+SDR_SIDE = 1440  # lines on the short side of the large copy
+
+
+def _from_hdr(src: Path, out: Path, wait=None) -> bool:
     """HDR footage as a normal picture (BT.709), its bright parts rolled off instead of cut: browsers, titles and exports then all
-    show the same colors. Up to 1440 lines on the short side. The graphics card does it when it can."""
-    size = "w='if(gt(iw,ih),-2,min(1440,iw))':h='if(gt(iw,ih),min(1440,ih),-2)'"
-    gpu = f"libplacebo={size}:tonemapping=bt.2390:colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:format=yuv420p"
-    cpu = f"scale={size},zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+    show the same colors. The graphics card does it when it can. `wait`: says when the work has to stand still for something more important."""
+    from . import studio_fast
+    it = probe(src)
+    k = min(1.0, SDR_SIDE / max(1, min(it["w"], it["h"])))
+    card, vulkan, cpu = studio_fast.hdr_ways(max(2, round(it["w"] * k / 2) * 2), max(2, round(it["h"] * k / 2) * 2), it.get("turn", 0))
     nv, x264 = ["-c:v", "h264_nvenc", "-preset", "p5", "-cq", "18", "-b:v", "0"], ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17"]
-    for hw, vf, enc in ((["-init_hw_device", "vulkan=vk:0", "-hwaccel", "auto"], gpu, nv), (["-init_hw_device", "vulkan=vk:0"], gpu, x264), ([], cpu, x264)):
-        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *hw, "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", "-vf", vf, *enc, "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709",
-                            "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(out)], capture_output=True, creationflags=NO_WINDOW, timeout=4 * 3600)
-        if r.returncode == 0 and out.is_file() and probe(out)["duration"]:
+    for (hw, vf), enc in ((card, nv), (vulkan, nv), (vulkan, x264), (cpu, x264)):
+        r = _patient(["ffmpeg", "-v", "error", "-nostdin", "-y", *hw, "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?", "-vf", vf, *enc, "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709",
+                            "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-fps_mode", "passthrough", "-enc_time_base", "demux",  # every picture at its own time: a phone does not film at an even rate
+                      "-movflags", "+faststart", str(out)], wait)
+        if r == 0 and out.is_file() and probe(out)["duration"]:
             return True
     out.unlink(missing_ok=True)
     return False
+
+
+def _patient(args: list, wait=None) -> int:
+    """Runs a program that stands still for as long as wait() says so. Returns its exit code."""
+    import psutil
+    p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
+    try:
+        from . import sandbox
+        sandbox.end_with_us(p)
+    except Exception:
+        pass
+    still, end = False, time.time() + 4 * 3600
+    try:
+        while p.poll() is None and time.time() < end:
+            if wait and bool(wait()) != still:
+                still = not still
+                try:
+                    (psutil.Process(p.pid).suspend if still else psutil.Process(p.pid).resume)()
+                except psutil.Error:
+                    pass
+            try:
+                p.wait(0.5)
+            except subprocess.TimeoutExpired:
+                pass
+    finally:
+        if p.poll() is None:
+            p.kill()
+            p.wait(10)
+    return p.returncode
 
 
 def hdr_wait(mid: str) -> bool:
@@ -381,12 +415,25 @@ def hdr_wait(mid: str) -> bool:
 _sdr_locks: dict = {}
 _sdr_todo: list = []
 _sdr_on = threading.Event()
+_sdr_need: list = []  # copies somebody waits for: these never stand still
 
 
-def ensure_sdr(mid: str) -> None:
-    """The large copy of HDR footage in normal colors, made now if it is not there yet. Exports and close looks need it, editing does not."""
+def ensure_sdr(mid: str, later: bool = False) -> None:
+    """The large copy of HDR footage in normal colors, made now if it is not there yet. Tools that work on a whole file need it; editing and exports
+    do not. `later`: nobody waits for it, so it stands still while a film is exported."""
     with _lock:
         gate = _sdr_locks.setdefault(mid, threading.Lock())
+        if not later:
+            _sdr_need.append(mid)
+    try:
+        _make_sdr(mid, gate)
+    finally:
+        if not later:
+            with _lock:
+                _sdr_need.remove(mid)
+
+
+def _make_sdr(mid: str, gate) -> None:
     with gate:
         it = media().get(mid) or {}
         if not it.get("hdr") or it.get("orig") or it.get("kind") != "video":
@@ -394,7 +441,7 @@ def ensure_sdr(mid: str) -> None:
         done = DERIVED / "sdr" / f"{mid}.mp4"
         done.parent.mkdir(parents=True, exist_ok=True)
         part = done.with_name(f"{mid}.part.mp4")
-        if not _from_hdr(Path(it["path"]), part):
+        if not _from_hdr(Path(it["path"]), part, lambda: bool(_renders) and mid not in _sdr_need):
             raise Problem(f"The HDR colors of {it['name']} could not be read.")
         part.replace(done)
         info = probe(done)
@@ -406,10 +453,22 @@ def ensure_sdr(mid: str) -> None:
                 _write(MEDIA, l)
 
 
+def _whole(pr: dict) -> set:
+    """The files whose pixels are worked on before the film is drawn (a green background taken out, a LUT): these need their copy in normal colors.
+    All other HDR footage gets its normal colors in the export itself, only the frames that are used."""
+    out = set()
+    for c in [*pr.get("clips", []), *(pr.get("overlays") or [])]:
+        if (c.get("tf") or {}).get("key") or c.get("key") or c.get("lut"):
+            out.add(c.get("media"))
+        if c.get("sub"):
+            out |= _whole({"clips": c["sub"]})
+    return out
+
+
 def ensure_all(pr: dict) -> None:
-    """The same for a whole project. Called before the lock is taken: a copy can need a minute, and writes to Media itself."""
+    """The copies a film can't do without. Called before the lock is taken: a copy can need a minute, and writes to Media itself."""
     m = media()
-    for k in _used(pr):
+    for k in _whole(pr):
         if (m.get(k) or {}).get("hdr") and Path(m[k]["path"]).is_file():
             ensure_sdr(k)
 
@@ -425,7 +484,7 @@ def _sdr_later(mid: str) -> None:
 
     def go():
         while True:
-            while _proxy_busy:
+            while _proxy_busy or _renders:
                 time.sleep(1)
             with _lock:
                 if not _sdr_todo:
@@ -433,7 +492,7 @@ def _sdr_later(mid: str) -> None:
                     return
                 m = _sdr_todo.pop(0)
             try:
-                ensure_sdr(m)
+                ensure_sdr(m, True)
             except Exception as e:  # tried again when it is needed
                 logging.getLogger("fulato_studio").warning("HDR copy of %s: %s", m, e)
     threading.Thread(target=go, daemon=True, name="hdr-copies").start()
@@ -1443,6 +1502,9 @@ def derive(mid: str, op: str, at: float, uid: str, admin: bool, to: float = 0) -
     it = media().get(mid)
     if not it:
         raise Problem("Media not found.")
+    if it["kind"] == "video" and it.get("hdr") and not it.get("orig") and op != "freeze":  # work on a whole file: from its copy in normal colors
+        ensure_sdr(mid)
+        it = media()[mid]
     src, stem = Path(it["path"]), Path(it["name"]).stem[:60]
     folder = DERIVED / mid
     folder.mkdir(parents=True, exist_ok=True)
@@ -1456,7 +1518,16 @@ def derive(mid: str, op: str, at: float, uid: str, admin: bool, to: float = 0) -
         t = max(0.0, min(float(at), max(0.0, it["duration"] - 0.05)))
         out = folder / f"{stem} frame {t:.2f}s.png"
         if not out.exists():
-            _ff(["-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1"], out, "grab the frame")
+            from . import studio_fast
+            now = probe(src) if it.get("hdr") else {}
+            ways = studio_fast.hdr_ways(now["w"], now["h"], now.get("turn") or 0) if now.get("hdr") else [([], "")]
+            for i, (pre, vf) in enumerate(ways):
+                try:
+                    _ff([*pre, "-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1", *(["-vf", vf] if vf else [])], out, "grab the frame")
+                    break
+                except Problem:
+                    if i == len(ways) - 1:
+                        raise
     elif op == "reverse":
         if it["kind"] != "video":
             raise Problem("Only videos can be reversed.")
@@ -1989,8 +2060,8 @@ def _follow(sel: str, it: dict, w: int, h: int) -> list:
     return out
 
 
-def composition(pr: dict, folder: Path) -> Path:
-    """Write the project as a web page in `folder`; returns index.html."""
+def composition(pr: dict, folder: Path, side: float = 0) -> Path:
+    """Write the project as a web page in `folder`; returns index.html. `side`: lines on the short side of the export, when it is larger than the project."""
     trk = _tracks(pr.get("tracks"))
     pr = json.loads(json.dumps(pr))  # hidden / muted tracks change this copy only
     if trk["V"]["mute"]:
@@ -2011,10 +2082,12 @@ def composition(pr: dict, folder: Path) -> Path:
     if pr.get("useProxy"):  # Use Proxy Media: quicker, less sharp
         m = {k: {**it, "path": str(proxy_file(k)), "hdr": 0} if it.get("kind") == "video" and proxy_file(k).is_file() else it for k, it in m.items()}
     used = {c["media"] for c in pr["clips"] if not c.get("off")} | {x["media"] for x in pr["overlays"] + pr["audio"]}
-    if wait := [k for k in used if (m.get(k) or {}).get("hdr") and not m[k].get("orig") and Path(m[k]["path"]).is_file()]:  # still only the original
+    if wait := [k for k in used & _whole(pr) if (m.get(k) or {}).get("hdr") and not m[k].get("orig") and Path(m[k]["path"]).is_file()]:
         for k in wait:
             ensure_sdr(k)
         m = {**m, **{k: it for k, it in media().items() if k in wait}}
+    if side > SDR_SIDE:  # sharper than the copies in normal colors: HDR footage comes from the original
+        m = {k: {**it, "path": it["orig"]} if k in used - _whole(pr) and it.get("orig") and not pr.get("useProxy") and Path(it["orig"]).is_file() else it for k, it in m.items()}
     if away := lost({k: m[k] for k in used if k in m}):
         names = sorted(m[k]["name"] for k in away)
         raise Problem(f"{names[0]}{f' and {len(names) - 1} more' if len(names) > 1 else ''} {'are' if len(names) > 1 else 'is'} missing. The Media page can find it again.")
@@ -2777,7 +2850,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
             view = {**pr, "w": SIZES[aspect][0], "h": SIZES[aspect][1]}
         if x.get("alpha"):  # only the picture itself, on nothing
             view = {**view, "bg": "transparent"}
-        composition(view, folder)
+        composition(view, folder, min(view["w"], view["h"]) * _scale(export_opts(opts), view["w"], view["h"]))
         if out_dir and not admin:
             raise Problem("Only the owner of this computer can choose the folder.")
         home = out_folder(out_dir) if out_dir else OUT_DIR

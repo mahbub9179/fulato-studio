@@ -641,7 +641,7 @@ def _render(pid: str, uid: str, admin: bool, j: dict) -> dict:
         view = {**view, "bg": "transparent"}
     if s["txl"]:  # textless: no titles, no captions
         view = {**view, "texts": []}
-    studio.composition(view, folder)
+    studio.composition(view, folder, min(view["w"], view["h"]))
     d = folder_of(s, admin)
     d.mkdir(parents=True, exist_ok=True)
     base = s["name"] or _name(pr["name"]) or "video"

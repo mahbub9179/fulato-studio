@@ -6,6 +6,10 @@ What each release brings. The studio installs only releases, never single change
 
 **Faster.** Its own engine draws titles, scenes and web pages, and plain footage goes through FFmpeg only. Several clips are imported at the same time on the graphics card. Speech recognition uses an NVIDIA card without the large AI packages.
 
+**HDR footage from phones** no longer waits. An export takes only the frames it uses, straight from the original, in the same colors as before. The large copy that some tools need is made in the background, stands still while a film is exported, and keeps every picture at its own time. A film in 4K is drawn from the original, not from that copy.
+
+**Speech in Bengali, Hindi and other languages with many signs** is written to the end. Long sentences used to stop after some seconds, in the middle of a word.
+
 **Simpler.** Creator Mode has four tabs: media, text, look and sound. One switch at the top brings all eight pages of Pro Mode.
 
 **Scenes made from code are clips.** Their words, colors and length are fields beside the viewer, and a change in the code shows at once.

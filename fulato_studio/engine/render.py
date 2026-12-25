@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import studio_fast
 from .browser import NO_WINDOW, Browser, BrowserError, Page, kill
 
 CLOCK = "\n;".join(Path(__file__).with_name(f"{n}.js").read_text(encoding="utf-8") for n in ("clock", "mount", "kit"))  # the clock, pages inside a page, and what blocks are made with
@@ -49,7 +50,7 @@ def rate(fps: float) -> Fraction:
 
 
 def ffprobe(path: Path) -> dict:
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height,pix_fmt,color_space,color_range,sample_aspect_ratio,avg_frame_rate,duration:format=duration:stream_tags=alpha_mode:stream_side_data=rotation", "-of", "json", str(path)],
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width,height,pix_fmt,color_space,color_transfer,color_range,sample_aspect_ratio,avg_frame_rate,duration:format=duration:stream_tags=alpha_mode:stream_side_data=rotation", "-of", "json", str(path)],
                        capture_output=True, text=True, errors="ignore", creationflags=NO_WINDOW, timeout=60)
     d = json.loads(r.stdout or "{}")
     s = (d.get("streams") or [{}])[0]
@@ -59,11 +60,13 @@ def ffprobe(path: Path) -> dict:
         raise RuntimeError(f"{path.name} has no picture that can be read.")
     if any(abs(float(d.get("rotation") or 0)) % 180 == 90 for d in s.get("side_data_list") or []):
         w, h = h, w
+    turn = next((round(-float(d["rotation"])) % 360 for d in s.get("side_data_list") or [] if d.get("rotation")), 0)  # clockwise
+    hdr = s.get("color_transfer") in ("arib-std-b67", "smpte2084")  # its frames come as normal colors, see Feed
     pix = s.get("pix_fmt") or ""
     vp = s.get("codec_name") in ("vp8", "vp9") and (s.get("tags") or {}).get("alpha_mode") == "1"
     space = s.get("color_space") or "unknown"
     return {"w": w, "h": h, "codec": s.get("codec_name"), "clear": vp or bool(re.match(r"yuva|rgba|argb|bgra|abgr|gbrap|ya\d|pal8", pix)), "vp": vp, "rgb": bool(re.match(r"rgb|bgr|gbr|argb|abgr|pal8", pix)),
-            "matrix": "bt601" if space in ("smpte170m", "bt470bg") or (space == "unknown" and min(w, h) < 720) else "bt2020" if space.startswith("bt2020") else "bt709", "full": s.get("color_range") == "pc" or pix.startswith("yuvj"),
+            "hdr": hdr, "turn": turn, "matrix": "bt709" if hdr else "bt601" if space in ("smpte170m", "bt470bg") or (space == "unknown" and min(w, h) < 720) else "bt2020" if space.startswith("bt2020") else "bt709", "full": not hdr and (s.get("color_range") == "pc" or pix.startswith("yuvj")),
             "dur": float(next((x for x in (s.get("duration"), (d.get("format") or {}).get("duration")) if x and x != "N/A"), 0)), "step": float(b or 1) / float(a) if a.strip("0") else 0.04}
 
 
@@ -97,13 +100,24 @@ def tv(pix: str, matrix: str = "auto", full: bool | None = None) -> str:
 class Feed:
     """The frames of one file, one after another, at the film's own rate."""
 
-    def __init__(self, job: "Job", src: Path, info: dict, at: float, speed: float, vf: str, pix: str, size: int, still: bool = False):
-        self.size, self.n, self.last, self.job = size, -1, None, job
+    def __init__(self, job: "Job", src: Path, info: dict, at: float, speed: float, vf: str, pix: str, size: int, still: bool = False, to: tuple = ()):
+        self.size, self.n, self.last, self.job, self.ways = size, -1, None, job, []
         eps = 0 if still else min(at, 0.004)
         big = info["w"] * info["h"] > 2100000 and not info["clear"]
+        # a thousandth late: a picture halfway between two frames (60 in a second, a film of 30) then always goes to the same side, however its file rounds times
+        when = "" if still else f"settb=1/90000,setpts=(PTS-{eps - 0.001:.6f}/TB)/{speed:.6f},fps=fps={job.fps}:start_time=0:round=near"
+        if info.get("hdr") and not still:  # in normal colors, at the size it is shown, and only the frames of the film
+            w, h = (min(to[0], info["w"]), min(to[1], info["h"])) if to else (info["w"], info["h"])
+            self.ways = [["ffmpeg", "-v", "error", "-nostdin", *pre, "-ss", f"{at - eps:.6f}", "-i", str(src), "-map", "0:v:0", "-an", "-sn", "-vf", f"{chain},{vf}", "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"]
+                         for pre, chain in studio_fast.hdr_ways(w, h, info["turn"], when, job.pix.deep > 8)]
+            self.p = None
+            return self.open()
         self.p = job.start(["ffmpeg", "-v", "error", "-nostdin", *(["-hwaccel", "auto"] if big and not still else []), *(["-c:v", {"vp8": "libvpx", "vp9": "libvpx-vp9"}[info["codec"]]] if info["vp"] else []),
                             *([] if still else ["-ss", f"{at - eps:.6f}"]), "-i", str(src), "-map", "0:v:0", "-an", "-sn",
-                            "-vf", ("" if still else f"setpts=(PTS-{eps:.6f}/TB)/{speed:.6f},fps=fps={job.fps}:start_time=0:round=near,") + vf, *(["-frames:v", "1"] if still else []), "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"], stdout=subprocess.PIPE, cwd=job.folder)
+                            "-vf", when + ("," if when else "") + vf, *(["-frames:v", "1"] if still else []), "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"], stdout=subprocess.PIPE, cwd=job.folder)
+
+    def open(self) -> None:
+        self.p = self.job.start(self.ways[min(self.job.hdr_way, len(self.ways) - 1)], stdout=subprocess.PIPE, cwd=self.job.folder)
 
     def next(self) -> np.ndarray:
         f = np.empty(self.size, np.uint8)
@@ -111,6 +125,13 @@ class Feed:
         while self.p and got < self.size:
             k = self.p.stdout.readinto(v[got:])
             if not k:
+                if self.n < 0 and not got and self.ways and not self.job.halt.is_set():  # this computer can't do it that way: the next one, for the rest of the film too
+                    way = self.ways.index(self.p.args)
+                    self.close()
+                    if way + 1 < len(self.ways):
+                        self.job.hdr_way = max(self.job.hdr_way, way + 1)
+                        self.open()
+                        continue
                 break
             got += k
         self.n += 1
@@ -190,6 +211,7 @@ class Job:
         self.pix = Pix("rgba" if see else "yuv422p10le" if fmt == "mov" else "yuv420p", self.W, self.H)
         self.tabs = tabs or max(1, min(6, (os.cpu_count() or 4) // 3))
         self.token, self.feeds, self.info = secrets.token_hex(8), {}, {}
+        self.hdr_way = 0  # the first of studio_fast.hdr_ways that works here
         self.took = {"base": 0, "page": 0, "top": 0, "drawn": 0}
 
     # ── programs and files ──
@@ -303,7 +325,7 @@ class Job:
                 pic = Pix(self.pix.name, cw, ch)
                 still = c["kind"] == "image"
                 t = self.a + n0 / self.fps
-                feeds.append((c, Feed(self, src, info, max(0.0, c["in"] + float(t - c["a"]) * c["rate"]), c["rate"], vf + f",format={pic.name}", pic.name, pic.size, still), pic, still,
+                feeds.append((c, Feed(self, src, info, max(0.0, c["in"] + float(t - c["a"]) * c["rate"]), c["rate"], vf + f",format={pic.name}", pic.name, pic.size, still, (sw, sh)), pic, still,
                               round((W - cw) * c["fx"]) // 2 * 2, round((H - ch) * c["fy"]) // 2 * 2))
             for n in range(n0, n1):
                 if len(feeds) == 1 and feeds[0][2].size == self.pix.size:
@@ -750,6 +772,6 @@ def frame(job: Job, f: dict, n: int):
         mat = f":in_color_matrix={i['matrix']}:in_range={'pc' if i['full'] else 'tv'}" if not i["rgb"] else ""
         vf = f"scale={f['w']}:{f['h']}{mat}:flags=bicubic+accurate_rnd+full_chroma_int" + (",format=rgba" if clear else ":out_color_matrix=bt709:out_range=tv,format=yuv420p")
         size = f["w"] * f["h"] * 4 if clear else f["w"] * f["h"] * 3 // 2
-        f["feed"], f["first"] = Feed(job, f["file"], i, at, f["rate"], vf, "rgba" if clear else "yuv420p", size), n
+        f["feed"], f["first"] = Feed(job, f["file"], i, at, f["rate"], vf, "rgba" if clear else "yuv420p", size, to=(f["w"], f["h"])), n
         fd = f["feed"]
     return memoryview(fd.get(n - f["first"]))

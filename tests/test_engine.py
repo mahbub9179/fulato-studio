@@ -162,6 +162,38 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
                 with self.subTest(picture=k, x=x):
                     self.assertAlmostEqual(at[k][32, x], want, delta=5)
 
+    def test_hdr_footage_is_colored_in_the_export(self):
+        """Phone footage in HDR: the export takes only the frames it needs from the original, and shows the colors of the large copy, also turned and sped up."""
+        src, flat = self.d / "hdr.mov", self.d / "turned.mov"
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=3", "-vf", "format=yuv420p10le", "-c:v", "libx265", "-crf", "8",
+                            "-x265-params", "log-level=none:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc", "-color_primaries", "bt2020", "-color_trc", "arib-std-b67", "-colorspace", "bt2020nc", "-tag:v", "hvc1", str(flat)], capture_output=True)
+        if r.returncode:
+            self.skipTest("this FFmpeg cannot write HEVC")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-display_rotation", "90", "-i", str(flat), "-c", "copy", str(src)], check=True, capture_output=True)
+        it = studio.probe(src)
+        self.assertEqual((it["w"], it["h"], bool(it.get("hdr"))), (360, 640, True))
+        copy = self.d / "copy.mp4"
+        self.assertTrue(studio._from_hdr(src, copy))
+        self.assertFalse(studio.probe(copy).get("hdr"))
+        v = {}
+        for name, f in (("original", src), ("copy", copy)):
+            film = self.page()
+            (film / "assets").mkdir(exist_ok=True)
+            (film / f"assets/{name}{f.suffix}").write_bytes(f.read_bytes())
+            page = PAGE % ("#000000", 1, 1, "")
+            page = page.replace('data-width="320" data-height="180"', 'data-width="180" data-height="320"').replace("width:320px;height:180px", "width:180px;height:320px")
+            (film / "index.html").write_text(page.replace('<div id="b"', f'<video id="v" class="clip" src="assets/{name}{f.suffix}" data-start="0" data-duration="1" data-media-start="0.5" data-playback-rate="2" muted '
+                                                          'style="position:absolute;inset:0;width:180px;height:320px;object-fit:cover"></video><div id="b"'), encoding="utf-8")
+            out = self.d / f"{name}.out.mp4"
+            r = engine(film, "-o", out, "--fps", 10)
+            self.assertEqual(r.returncode, 0, r.stdout[-400:])
+            v[name] = pictures(out, 180, 320).astype(int)
+        self.assertEqual(len(v["original"]), len(v["copy"]))
+        self.assertGreater(v["copy"].std(), 30)  # really a picture
+        for a, b in zip(v["original"], v["copy"]):
+            self.assertLess(np.abs(a - b).mean(), 4)  # a pattern of thin lines; real footage: under 1
+            self.assertLess(abs(a.mean() - b.mean()), 2)
+
     def test_stills_are_quick_the_second_time(self):
         f = self.page(secs=2)
         self.addCleanup(stills.close)

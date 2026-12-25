@@ -185,7 +185,7 @@ def film(pr: dict, out: Path, a, tell) -> None:
         pr = {**pr, "w": studio.SIZES[a.aspect][0], "h": studio.SIZES[a.aspect][1]}
     studio.ensure_all(pr)
     with workplace() as d:
-        studio.composition(pr, d)
+        studio.composition(pr, d, float(getattr(a, "size", 0) or 0))
         if out.suffix.lower() in SOUNDS and a.end is None:
             a = argparse.Namespace(**{**vars(a), "end": max(studio.duration(pr), 0.5)})
         draw(d, out, a, pr["w"], pr["h"], pr.get("fps", 30), (pr.get("master") or {}).get("lufs"), tell=tell)
