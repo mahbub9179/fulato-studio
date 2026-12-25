@@ -21,6 +21,7 @@ What each release brings. The studio installs only releases, never single change
 - **Long films need much less memory.** A film of 20 minutes with 120 clips now needs under 4 GB from start to end. Before, every clip that had been shown kept a program open, and memory grew until the end.
 - **Autosave every 30 seconds.** If the studio ended unexpectedly, the next opening shows what was saved and asks which version you want.
 - **A calmer editor.** Five text sizes instead of fifteen, none smaller than 11 pixels, and one filled button on each page. The curves no longer run under the scopes, the buttons of the Audio page no longer touch, and the zoom of the timeline is always in reach.
+- **On a phone** the name of the project can be read, and the tools over the timeline have the whole row. Motion Graphics is also in the Creator menu.
 - **A reloaded page** opens your project again.
 - **"Also open in another window"** goes away as soon as the other window is closed.
 - **Quit ends the program.** Fulato Studio > Quit used to close only the project. It now stops the studio, and asks first when something is still being made.
