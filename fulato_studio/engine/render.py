@@ -314,7 +314,7 @@ class Job:
                     got = tab.page.run(f"__fulato.bake({c['i']},{N})", 60)
                     if got:
                         t = np.frombuffer(base64.b64decode(got), np.uint8).reshape(-1, 3) / 255
-                        c["table"] = f"look-{c['i']}.cube"
+                        c["table"] = f"run-look-{c['i']}.cube"
                         (self.folder / c["table"]).write_text(f"LUT_3D_SIZE {N}\n" + "\n".join("%.5f %.5f %.5f" % tuple(x) for x in t.tolist()) + "\n", encoding="ascii")
             finally:
                 tab.close()

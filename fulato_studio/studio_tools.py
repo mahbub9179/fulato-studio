@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from .config import DATA, ROOT
-from . import studio, voices
+from . import say_lang, studio, voices
 
 log = logging.getLogger(__name__)
 MODELS = ROOT / "data" / "models"
@@ -294,15 +294,22 @@ def upscale(mid: str, uid: str, admin: bool) -> dict:
 
 
 # ── text to speech, and a voice copied from a clip ───────────────────────────
-VOICES = {  # id: (name, Kokoro voice, Kokoro language) ; "bn" and "clone" use the on-device Bengali model
+VOICES = {  # id: (name, Kokoro voice, Kokoro language)
     "auto": ("Match the text's language", "", ""),
     "af_heart": ("Heart (US, female)", "af_heart", "en-us"), "af_bella": ("Bella (US, female)", "af_bella", "en-us"),
     "af_nicole": ("Nicole (US, soft)", "af_nicole", "en-us"), "am_michael": ("Michael (US, male)", "am_michael", "en-us"),
     "am_adam": ("Adam (US, male)", "am_adam", "en-us"), "am_fenrir": ("Fenrir (US, deep)", "am_fenrir", "en-us"),
     "bf_emma": ("Emma (UK, female)", "bf_emma", "en-gb"), "bf_isabella": ("Isabella (UK, female)", "bf_isabella", "en-gb"),
     "bm_george": ("George (UK, male)", "bm_george", "en-gb"), "bm_lewis": ("Lewis (UK, male)", "bm_lewis", "en-gb"),
-    "bn": ("Bengali voice", "", ""), "clone": ("Copy a voice from a clip", "", ""),
+    "ef_dora": ("Dora (Spanish, female)", "ef_dora", "es"), "em_alex": ("Alex (Spanish, male)", "em_alex", "es"),
+    "ff_siwis": ("Siwis (French, female)", "ff_siwis", "fr-fr"),
+    "if_sara": ("Sara (Italian, female)", "if_sara", "it"), "im_nicola": ("Nicola (Italian, male)", "im_nicola", "it"),
+    "pf_dora": ("Dora (Portuguese, female)", "pf_dora", "pt-br"), "pm_alex": ("Alex (Portuguese, male)", "pm_alex", "pt-br"),
+    "hf_alpha": ("Alpha (Hindi, female)", "hf_alpha", "hi"), "hm_omega": ("Omega (Hindi, male)", "hm_omega", "hi"),
+    "bn": ("Bengali voice", "", ""),
 }
+if (studio.ROOT / "vendor" / "chatterbox-finetuning").is_dir():  # only with a model that does not come with the studio
+    VOICES["clone"] = ("Copy a voice from a clip", "", "")
 _speaker = None
 
 
@@ -313,6 +320,18 @@ def _speak_engine():
         from .voice_out import Speaker
         _speaker = Speaker(config.load())
     return _speaker
+
+
+def _bengali(sp, text: str):
+    """Bengali: its own model where there is one, else a Kokoro voice."""
+    from .voice_out import normalize, sentences
+    if (studio.ROOT / "vendor" / "chatterbox-finetuning").is_dir():
+        sp.bn_ready.wait(240)
+        if sp.bn is not None:
+            import numpy as np
+            parts = [sp._synth_bn(s) for s in sentences(text) or [text]]
+            return np.concatenate([x.reshape(-1) for x, _ in parts]), parts[0][1]
+    return sp._load_kokoro().create(normalize(text), voice="hf_alpha", speed=1, lang="bn")
 
 
 def speak(text: str, voice: str, ref: str, speed: float, uid: str, admin: bool) -> dict:
@@ -335,17 +354,15 @@ def speak(text: str, voice: str, ref: str, speed: float, uid: str, admin: bool) 
         if not out.exists():  # the same words with the same voice are never paid for twice
             cloud_voices.speak(uid, voice, text, speed, out)
     elif not out.exists():
-        if voice in ("bn", "clone"):
+        if voice == "clone":
             sp.bn_ready.wait(240)
             if sp.bn is None:
                 raise studio.Problem("The on-device voice model is not ready: " + (sp.bn_error or "still loading"))
-            prompt = None
-            if voice == "clone":
-                it = _media(ref, uid, admin)
-                if it["kind"] == "image":
-                    raise studio.Problem("Pick a clip where the person talks.")
-                prompt = folder / f"ref-{key}.wav"  # 12 seconds of the voice is enough
-                _run(["ffmpeg", "-v", "error", "-y", "-i", it["path"], "-vn", "-t", "12", "-ac", "1", "-ar", "24000", str(prompt)], "read that voice")
+            it = _media(ref, uid, admin)
+            if it["kind"] == "image":
+                raise studio.Problem("Pick a clip where the person talks.")
+            prompt = folder / f"ref-{key}.wav"  # 12 seconds of the voice is enough
+            _run(["ffmpeg", "-v", "error", "-y", "-i", it["path"], "-vn", "-t", "12", "-ac", "1", "-ar", "24000", str(prompt)], "read that voice")
             from .voice_out import sentences
             import torch
             chunks = []
@@ -353,14 +370,17 @@ def speak(text: str, voice: str, ref: str, speed: float, uid: str, admin: bool) 
                 with sp._gpu:
                     for s in sentences(text) or [text]:
                         torch.manual_seed(1234)
-                        w = sp.bn.generate(s, audio_prompt_path=str(prompt) if prompt else None, exaggeration=0.5, cfg_weight=0.5, temperature=0.8)
+                        w = sp.bn.generate(s, audio_prompt_path=str(prompt), exaggeration=0.5, cfg_weight=0.5, temperature=0.8)
                         chunks += [w.squeeze(0).cpu().numpy().astype(np.float32), np.zeros(int(sp.bn.sr * 0.18), np.float32)]
             finally:
-                if prompt:
-                    prompt.unlink(missing_ok=True)
+                prompt.unlink(missing_ok=True)
             wav, sr = np.concatenate(chunks), sp.bn.sr
+        elif voice == "bn" or voice == "auto" and (lang := say_lang.guess(text)) == "bn":
+            wav, sr = _bengali(sp, text)
         elif voice == "auto":
-            wav, sr = sp._synth_raw(text)
+            if lang not in DUB:
+                raise studio.Problem(f"The voices on this computer do not speak {say_lang.NAMES.get(lang, 'this language')}. They speak {', '.join(say_lang.SPOKEN.values())}. With your own ElevenLabs or OpenAI account you get voices for more languages.")
+            wav, sr = sp._load_kokoro().create(text, voice=DUB[lang][0], speed=speed, lang=DUB[lang][2])
         else:
             _, kv, lang = VOICES[voice]
             wav, sr = sp._load_kokoro().create(text, voice=kv, speed=speed, lang=lang)
@@ -368,7 +388,7 @@ def speak(text: str, voice: str, ref: str, speed: float, uid: str, admin: bool) 
         tmp = folder / f"tts-{key}.wav"
         sf.write(str(tmp), wav, sr)
         try:
-            atempo = [] if voice not in ("bn", "clone", "auto") or abs(speed - 1) < 0.01 else ["-af", f"atempo={speed}"]
+            atempo = [] if voice != "clone" and not (voice in ("bn", "auto") and say_lang.guess(text) == "bn") or abs(speed - 1) < 0.01 else ["-af", f"atempo={speed}"]
             _run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), *atempo, "-c:a", "aac", "-b:a", "160k", str(out)], "save the voice")
         finally:
             tmp.unlink(missing_ok=True)
@@ -421,7 +441,6 @@ def say_line(target: str, text: str, man: bool) -> bytes:
     import io
     import numpy as np
     import soundfile as sf
-    from .voice_out import sentences
     if target not in DUB:
         raise studio.Problem("There is no on-device voice for this language yet.")
     text = " ".join(str(text or "").split())[:400]
@@ -430,11 +449,7 @@ def say_line(target: str, text: str, man: bool) -> bytes:
     sp = _speak_engine()
     woman, his, code = DUB[target]
     if target == "bn":
-        sp.bn_ready.wait(240)
-        if sp.bn is None:
-            raise studio.Problem("The on-device voice model is not ready: " + (sp.bn_error or "still loading"))
-        parts = [sp._synth_bn(s) for s in sentences(text)]
-        w, r = np.concatenate([x.reshape(-1) for x, _ in parts]), parts[0][1]
+        w, r = _bengali(sp, text)
     else:
         w, r = sp._load_kokoro().create(text, voice=(man and his) or woman, speed=1, lang=code)
     b = io.BytesIO()
@@ -448,7 +463,6 @@ def dub(asst, lines: list, target: str, name: str, man: bool, uid: str, admin: b
     import numpy as np
     import soundfile as sf
     from . import studio_ai
-    from .voice_out import sentences
     if target not in DUB:
         raise studio.Problem("There is no on-device voice for this language yet.")
     groups = dub_groups(lines)
@@ -465,10 +479,6 @@ def dub(asst, lines: list, target: str, name: str, man: bool, uid: str, admin: b
     if not out.exists():
         sp, sr = _speak_engine(), 24000
         woman, his, code = DUB[target]
-        if target == "bn":
-            sp.bn_ready.wait(240)
-            if sp.bn is None:
-                raise studio.Problem("The on-device voice model is not ready: " + (sp.bn_error or "still loading"))
         wavs, tmp = [], folder / f"dub-{key}.wav"
         try:
             for text in said["lines"]:
@@ -476,8 +486,7 @@ def dub(asst, lines: list, target: str, name: str, man: bool, uid: str, admin: b
                     wavs.append(np.zeros(1, np.float32))
                     continue
                 if target == "bn":
-                    parts = [sp._synth_bn(s) for s in sentences(text)]
-                    w, r = np.concatenate([x.reshape(-1) for x, _ in parts]), parts[0][1]
+                    w, r = _bengali(sp, text)
                 else:
                     w, r = sp._load_kokoro().create(text, voice=(man and his) or woman, speed=1, lang=code)
                 w = np.asarray(w, np.float32).reshape(-1)

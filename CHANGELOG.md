@@ -2,7 +2,7 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
-## Next
+## 1.4.0
 
 - **The flower does the work.** While an AI edits, the flower of the studio flies to the item that is being changed, dances there and says what is done. It sways when the AI thinks. The large box in the middle is gone; a small bar at the top shows the app, the time and **Stop**.
 - **A small export.** The flower dances in a ring that fills up, with the percent next to it. Press it for the steps and the load of the computer.
@@ -12,6 +12,7 @@ What each release brings. The studio installs only releases, never single change
 - **Storyboard:** Production > Storyboard turns a topic or a script into scenes, each with its length, picture, headline, spoken words and camera move. Change what you like, then *Build Timeline from Storyboard* speaks the words, finds the pictures by their names in your files (or in free libraries, if you allow it), and lays out titles, captions and music. An AI app writes the scenes with `plan_film`.
 - **Compound clips hold everything.** Choose clips together with the titles, overlays, sounds and adjustment layers over them, right-click, *Create compound clip*: they become one clip that can be moved, sped up and graded as one. Open it to change what is inside, or break it apart and every item is back, also when the clip has moved. For AI apps: the steps `compound` and `break_apart`.
 - **Your own ElevenLabs or OpenAI voices, if you want them.** Preferences > Voice Services takes your key, checks it, keeps it encrypted on your computer, and puts the voices of your account into *Text to speech* and `make_voice`. The voices of the studio stay the default: free, without an account, without the internet.
+- **A voice for each language.** Text to speech finds the language of your text and takes a voice that speaks it: English, Spanish, French, Italian, Portuguese, Hindi and Bengali. For another language it says so, where before an English voice read it wrongly.
 - **50 LUTs that are always there.** Cinema, film, vintage, clean, places, and black and white. They are made by the studio itself, so nothing is downloaded and nobody has to be credited. The list shows your own clip through each one.
 - **Packs:** looks, LUTs, text designs, effects and motion scenes from other people, as a `.fulato-pack.zip`, as a single file, or straight from a repository on GitHub. **Import Pack** under Creator > Add-on Packs, or `fulato pack install`. The [guide](docs/packs.md) shows how to make one.
 - **Installers** for Windows (`.exe`), macOS (`.dmg`) and Linux (`.AppImage`, or one line in a terminal). They are not signed; the [install guide](docs/install.md#installers) says what your system asks and why.
@@ -20,6 +21,7 @@ What each release brings. The studio installs only releases, never single change
 - **Long films need much less memory.** A film of 20 minutes with 120 clips now needs under 4 GB from start to end. Before, every clip that had been shown kept a program open, and memory grew until the end.
 - **Autosave every 30 seconds.** If the studio ended unexpectedly, the next opening shows what was saved and asks which version you want.
 - **A calmer editor.** Five text sizes instead of fifteen, none smaller than 11 pixels, and one filled button on each page. The curves no longer run under the scopes, the buttons of the Audio page no longer touch, and the zoom of the timeline is always in reach.
+- **A reloaded page** opens your project again.
 - **"Also open in another window"** goes away as soon as the other window is closed.
 - **Quit ends the program.** Fulato Studio > Quit used to close only the project. It now stops the studio, and asks first when something is still being made.
 - **Update from anywhere:** Help > Updates, or `fulato update` in a terminal.

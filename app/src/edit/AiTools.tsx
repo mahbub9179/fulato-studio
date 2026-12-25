@@ -77,7 +77,7 @@ function AiStudio({ busy, onAi, media, only, p, sel, at, setMedia, onAdd }: { bu
       </div>}
       {(!only || only === 'tts') && <div className="fx-progress !gap-2">
         <div className="flex items-center gap-2 font-semibold"><Speech size={15} className="text-[var(--nle-acc-hi)]" />Text to speech</div>
-        <div className="text-[12px] text-[var(--nle-t2)] leading-snug">{phoneOnly() ? "Reads your text aloud with this phone's own voices and puts it at the playhead. For more languages, add voices in the phone's text-to-speech settings." : `Reads your text aloud on ${here()} and puts it at the playhead. All languages; or copy the voice of the person in the selected clip.`}</div>
+        <div className="text-[12px] text-[var(--nle-t2)] leading-snug">{phoneOnly() ? "Reads your text aloud with this phone's own voices and puts it at the playhead. For more languages, add voices in the phone's text-to-speech settings." : `Reads your text aloud on ${here()} and puts it at the playhead. The voices speak English, Spanish, French, Italian, Portuguese, Hindi and Bengali.${st.voices.some((v) => v.id === 'clone') ? ' Or copy the voice of the person in the selected clip.' : ''}`}</div>
         {!st.voices.length ? <div className="text-[12px] text-[var(--nle-t2)] leading-snug">This needs the newest Fulato Studio app for Android. Update the app in Settings, then open this again.</div> : <>
         <textarea className="field w-full !min-h-[64px] !text-[12px] !py-1.5" maxLength={2000} placeholder="Type what to say…" value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to speak" />
         <select className="field !h-8 !text-xs w-full" value={voice} onChange={(e) => setVoice(e.target.value)} aria-label="Voice">

@@ -50,6 +50,8 @@ Good to know:
 - Free music, sounds, pictures and videos: find_free_media, then get_free_media. Tell the person whom to name in the description.
 - While you work, the person's page is locked, so finish what you start: show_to_user or read_notes opens it for them.
 - Real footage is cut, captioned, colored and mixed with edit_project. Everything drawn (motion graphics, explainers, launch films, charts, maps, 3D, kinetic text) is a scene written as code: read scene_guide first. One film can hold both.
+- From a topic or a script to a first film: plan_film, scene by scene. Its cover: make_thumbnail. Cuts on the music: the step cut_to_beats; find_beats gives the times.
+- make_voice speaks English, Spanish, French, Italian, Portuguese, Hindi and Bengali; voice auto finds the language by itself.
 - Music under speech: duck 12 to 15 lowers it by that many decibels while someone talks.
 - The person's own files are never changed or deleted. Exports are new files."""
 

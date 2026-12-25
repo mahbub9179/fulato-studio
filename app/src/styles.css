@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@layer base { small { font-size: 11px; } }
 
 @theme {
   --font-display: "Inter Variable", "Inter", system-ui, sans-serif;

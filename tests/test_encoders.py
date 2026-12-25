@@ -119,6 +119,15 @@ class Long(unittest.TestCase):
         (self.film / "index.html").write_text(PAGE % ("#224467", self.SECS, self.SECS, ""), encoding="utf-8")
         self.assertNotEqual(a, keep.key(self.film))
 
+    def test_what_an_export_writes_changes_nothing(self):
+        """A stopped export leaves its color tables, sounds and notes in the folder of the film. It is still the same film."""
+        a = keep.key(self.film)
+        for n in ("run-look-3.cube", "mix-run-2.wav", "encoder.log"):
+            (self.film / n).write_text("x", encoding="utf-8")
+        self.assertEqual(a, keep.key(self.film))
+        (self.film / "look.cube").write_text("x", encoding="utf-8")  # a table that belongs to the film
+        self.assertNotEqual(a, keep.key(self.film))
+
     def test_a_card_that_gives_up(self):
         """The encoder of the card dies in the middle. The program makes the film with the processor, whole."""
         code = ("import sys\nfrom fulato_studio import studio_fast as f\nreal = f.encoder\nf.H264['h264_nvenc'] = ([], '', lambda q, fast: ['-frames:v', '40', '-crf', '30'])\n"

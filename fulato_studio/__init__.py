@@ -1,5 +1,5 @@
 """Fulato Studio: the open-source AI video editor."""
-VERSION = "1.2.1"
+VERSION = "1.4.0"
 
 import os  # noqa: E402
 import sys  # noqa: E402

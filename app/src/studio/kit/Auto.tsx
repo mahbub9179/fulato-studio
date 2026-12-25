@@ -11,6 +11,7 @@ import { FolderPick } from '../menu/Settings'
 import { Btn, Check, Pick, Row, Win } from '../menu/Win'
 import { Drop, Empty, Sel, Text, thumb, type P } from '../prod/ui'
 import { filled, fileNamed, holes, type Fill } from './bulk'
+import { type Lut, LutChoices } from '../lutpics'
 import { ask, pickText, table } from './data'
 import { filmAt } from './ui'
 import { useKept } from './store'
@@ -74,14 +75,14 @@ export function BulkWin({ E, close }: P) {
 // ── folders that are watched ──
 type W1 = { id?: string; dir: string; on: boolean; project: string; sub: boolean; place: boolean; proxy: boolean; words: boolean; sync: boolean; lut: string; since?: number; got?: { name: string; at: number; bad?: string }[]; bad?: string }
 export function WatchWin({ E, close }: P) {
-  const [l, setL] = useState<W1[] | null>(null), [pick, setPick] = useState(false), [luts, setLuts] = useState<[string, string][]>([])
-  useEffect(() => { let on = true; const look = () => void ask<{ l: W1[] }>('watch').then((r) => on && r && setL(r.l)); look(); const i = setInterval(look, 4000); void api<any>('/api/video/studio/luts').then((r) => on && setLuts((r.luts || []).map((x: any) => [x.id, x.name]))).catch(() => {}); return () => { on = false; clearInterval(i) } }, [])
+  const [l, setL] = useState<W1[] | null>(null), [pick, setPick] = useState(false), [luts, setLuts] = useState<Lut[]>([])
+  useEffect(() => { let on = true; const look = () => void ask<{ l: W1[] }>('watch').then((r) => on && r && setL(r.l)); look(); const i = setInterval(look, 4000); void api<any>('/api/video/studio/luts').then((r) => on && setLuts(r.luts || [])).catch(() => {}); return () => { on = false; clearInterval(i) } }, [])
   const save = async (n: W1[]) => { const r = await ask<{ l: W1[] }>('watchset', { l: n }); if (r) { setL(r.l); E.watching() } }, one = (i: number, c: Partial<W1>) => void save(l!.map((x, k) => (k === i ? { ...x, ...c } : x)))
   return <Win title="Watch Folders" size="is-l" close={close} foot={<><span className="pr-sum">{tr('Folders are watched while Fulato Studio runs.')}</span><Btn l="Done" main on={close} /></>}>
     {l && !l.length && !pick && <Empty>{tr('Choose a folder, such as the one your camera card or phone copies to. New files are added by themselves and prepared while you work.')}</Empty>}
     {l?.map((w, i) => <section key={w.id} className="kt-watch" data-off={!w.on || undefined}><header><Check l="" v={w.on} set={(on) => one(i, { on })} /><b title={w.dir}>{w.dir}</b><Drop l="Stop watching this folder" on={() => void save(l.filter((_, k) => k !== i))} /></header>
       <div className="kt-ticks"><Check l="Folders inside it too" v={w.sub} set={(sub) => one(i, { sub })} /><Check l="Make proxies" v={w.proxy} set={(proxy) => one(i, { proxy })} /><Check l="Write down what is said" v={w.words} set={(words) => one(i, { words })} /><Check l="Match recorder sound to cameras" v={w.sync} set={(sync) => one(i, { sync })} /><Check l="Put new files on the timeline" v={w.place} set={(place) => one(i, { place })} /></div>
-      <Row l="LUT for new clips"><Sel label="LUT for new clips" v={w.lut} l={[['', 'None'], ...luts]} set={(lut) => one(i, { lut })} /></Row><Row l="For"><Pick label="For" v={w.project ? 1 : 0} l={[[0, 'Whatever is open'], [1, w.project && w.project !== E.pid ? 'Another project' : 'This project']]} set={(v) => one(i, { project: v ? E.pid : '' })} /></Row>
+      <Row l="LUT for new clips"><select aria-label={tr('LUT for new clips')} value={w.lut} onChange={(e) => one(i, { lut: e.target.value })}><option value="">{tr('None')}</option><LutChoices l={luts} /></select></Row><Row l="For"><Pick label="For" v={w.project ? 1 : 0} l={[[0, 'Whatever is open'], [1, w.project && w.project !== E.pid ? 'Another project' : 'This project']]} set={(v) => one(i, { project: v ? E.pid : '' })} /></Row>
       {w.bad ? <p className="kt-bad">{tr(w.bad)}</p> : !!w.got?.length && <p className="kt-got">{w.got.slice(-4).reverse().map((g) => <span key={g.name + g.at} data-bad={g.bad ? true : undefined} title={g.bad}>{g.name}<small>{new Date(g.at * 1000).toLocaleTimeString([], { timeStyle: 'short' })}</small></span>)}</p>}</section>)}
     {pick ? <div className="dv-pick"><FolderPick at="" close={() => setPick(false)} done={(dir) => { setPick(false); void save([...(l || []), { dir, on: true, project: '', sub: false, place: false, proxy: true, words: false, sync: false, lut: '' }]) }} /></div> : l && l.length < 10 && <div className="kt-foot"><Btn l="Add a Folder..." main={!l.length} on={() => setPick(true)} /></div>}
   </Win>
