@@ -18,7 +18,7 @@ What each release brings. The studio installs only releases, never single change
 - **Installers** for Windows (`.exe`), macOS (`.dmg`) and Linux (`.AppImage`, or one line in a terminal). They are not signed; the [install guide](docs/install.md#installers) says what your system asks and why.
 - **Every graphics chip helps.** Exports are encoded by NVIDIA, Intel Quick Sync, AMD or Apple VideoToolbox, whichever is there. When one fails in the middle, the processor takes over and the export goes on. The Deliver page says which one is used. NVIDIA and Intel are tested on real hardware, AMD and Apple not yet.
 - **An export that was interrupted goes on.** After a crash, a power cut or a restart, the finished parts are used again.
-- **Long films need much less memory.** A film of 20 minutes with 120 clips now needs under 4 GB from start to end. Before, every clip that had been shown kept a program open, and memory grew until the end.
+- **Long films need much less memory.** A film of 20 minutes with 120 clips in full HD now needs 5.3 GB at most, as much at the end as at the start (3.6 GB as a small draft). Before, every clip that had been shown kept a program open, and memory grew until the end.
 - **Autosave every 30 seconds.** If the studio ended unexpectedly, the next opening shows what was saved and asks which version you want.
 - **A calmer editor.** Five text sizes instead of fifteen, none smaller than 11 pixels, and one filled button on each page. The curves no longer run under the scopes, the buttons of the Audio page no longer touch, and the zoom of the timeline is always in reach.
 - **On a phone** the name of the project can be read, and the tools over the timeline have the whole row. Motion Graphics is also in the Creator menu.
