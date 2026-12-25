@@ -62,7 +62,7 @@ def add(uid: str, admin: bool, local: bool, folder: str, name: str = "", tags=No
     d = Path(str(folder or "").strip().strip('"'))
     if not (d.is_absolute() and d.is_dir()):
         raise Problem("The folder was not found.")
-    d = d.resolve()
+    given, d = os.path.normpath(d), d.resolve()
     closed = [studio.DATA, *(os.environ[k] for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData") if os.environ.get(k)), *(["/etc", "/usr", "/proc", "/sys", "/System", "/Library"] if os.name != "nt" else [])]
     if d in (h := Path.home().resolve(), *h.parents) or any(d == Path(c).resolve() or Path(c).resolve() in d.parents for c in closed):
         raise Problem("Choose a folder with media in it, not your whole home folder, the system's drive or a folder of the system.")
@@ -73,6 +73,8 @@ def add(uid: str, admin: bool, local: bool, folder: str, name: str = "", tags=No
         if len(l) >= 50:
             raise Problem("There are already 50 libraries. Remove one first.")
         one = {"id": secrets.token_hex(5), "dir": str(d), "name": " ".join(str(name or "").split())[:60] or d.name, "tags": _words(tags), "at": round(time.time())}
+        if given != str(d):
+            one["given"] = given  # the folder as the person wrote it, when that is a link or a short name
         _keep(uid, [*l, one])
     scan(one)
     return state(uid)
@@ -303,10 +305,10 @@ def inside(uid: str, path: str) -> Path | None:
     if not os.path.isabs(p) or Path(p).suffix.lower() not in KINDS:
         return None
     for one in mine(uid):
-        top = os.path.normpath(one["dir"])
-        if not os.path.normcase(p).startswith(os.path.join(os.path.normcase(top), "")):
+        top = next((t for t in map(os.path.normpath, (one["dir"], one.get("given") or one["dir"])) if os.path.normcase(p).startswith(os.path.join(os.path.normcase(t), ""))), "")
+        if not top:
             continue
-        rel, root = Path(os.path.relpath(p, top)), Path(top).resolve()
+        rel, root = Path(os.path.relpath(p, top)), Path(one["dir"]).resolve()
         if any(x.startswith((".", "$")) for x in rel.parts):
             continue
         f = (root / rel).resolve()

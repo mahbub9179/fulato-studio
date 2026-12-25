@@ -121,6 +121,24 @@ class Libraries(unittest.TestCase):
         libraries._seen.clear()
         self.assertEqual(self.names("linked"), [])
 
+    def test_a_folder_with_two_names(self):
+        """Added through a link, as macOS and short names on Windows have them: a file is found under both names, and nothing else is."""
+        way = self.root / "way"
+        if os.name == "nt":
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(way), str(self.d["Memes"])], check=True, capture_output=True, **QUIET)
+        else:
+            way.symlink_to(self.d["Memes"])
+        libraries.add("owner", True, True, str(way), "Memes")
+        self.ready()
+        f = (self.d["Memes"] / "SurprisedCat_reaction.mp4").resolve()
+        for p in (way / f.name, f):
+            self.assertEqual(libraries.inside("owner", str(p)), f)
+        ff("-f", "lavfi", "-i", "testsrc2=s=64x64", "-frames:v", "1", self.root / "private.png")
+        for p in (way / ".." / "private.png", self.root / "private.png", self.root / "way2" / f.name):
+            self.assertIsNone(libraries.inside("owner", str(p)))
+        with self.assertRaises(studio.Problem):
+            libraries.add("owner", True, True, str(self.d["Memes"]), "Again")
+
     def test_no_id_leads_out_of_a_library(self):
         ff("-f", "lavfi", "-i", "testsrc2=s=64x64", "-frames:v", "1", self.root / "files" / "private.png")
         self.add("Memes")
