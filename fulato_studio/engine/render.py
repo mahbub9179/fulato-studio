@@ -22,6 +22,7 @@ import urllib.parse
 from collections import deque
 from fractions import Fraction
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from pathlib import Path
 
 import numpy as np
@@ -754,6 +755,7 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
                     pass
 
     class S(ThreadingHTTPServer):
+        server_bind = TCPServer.server_bind  # Python's own also looks up the name of the address, which takes half a minute on some Macs
         daemon_threads, request_queue_size = True, 64
         handle_error = lambda *_: None  # noqa: E731  # a tab that closes in the middle of an answer
     s = S(("127.0.0.1", port), H)

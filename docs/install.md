@@ -13,7 +13,7 @@
 
 uv brings the right Python by itself, so you don't need to install Python.
 
-Fulato Studio is made and tested on Windows 11. For macOS and Linux we checked that every Python package has a ready build, but the whole studio has not been run there yet. Please [tell us](https://github.com/mahbub9179/fulato-studio/issues/new/choose) what you find.
+Fulato Studio is made on Windows 11 and used there every day. On macOS 15 and 26, Ubuntu 24.04, Debian 13 and Fedora 43 it is set up and tried on fresh rented computers: an AI app connects, makes a scene, a title and music, and exports a film. Nobody has worked with the editor on such a computer for long yet, and graphics cards and microphones were not part of that test. Please [tell us](https://github.com/mahbub9179/fulato-studio/issues/new/choose) what you find.
 
 ## What setup downloads
 
@@ -103,6 +103,12 @@ Install nvm as its page says, open a new terminal, then:
 nvm install 22
 ```
 
+Fedora:
+
+```bash
+sudo dnf install git curl ffmpeg-free portaudio nodejs npm
+```
+
 On other systems, install Git, FFmpeg, PortAudio and Node.js 22 or newer with your own package manager.
 
 ### 2. uv
@@ -119,6 +125,17 @@ Open a new terminal afterwards.
 git clone https://github.com/mahbub9179/fulato-studio
 cd fulato-studio
 ./install.sh
+```
+
+At its end, setup looks whether your system has all that is needed to draw films. If something is missing, it shows the lines to run, and changes nothing by itself. Run them, then `./install.sh` again. You may see:
+
+- **Libraries of the system.** A computer without a desktop often lacks some that the drawing browser needs.
+- **A small AppArmor profile.** Ubuntu 23.10 and newer don't let a browser from another place lock itself in. The profile allows it for this one program.
+- **The full FFmpeg.** The one that comes with Fedora can't write H.264. The full one is in RPM Fusion.
+
+When setup says it is ready:
+
+```bash
 ./start.sh
 ```
 
@@ -181,5 +198,7 @@ Node.js, FFmpeg and uv stay, because other programs may use them.
 **`./install.sh`: permission denied.** Run `chmod +x install.sh start.sh` once.
 
 **"PortAudio library not found" on Linux.** Install `libportaudio2`, or `portaudio` on Fedora and Arch.
+
+**"The browser that draws the films can't start on this Linux yet."** Run `./install.sh` again. It names the lines that are still to be run.
 
 **Something else.** [Open an issue](https://github.com/mahbub9179/fulato-studio/issues/new/choose) with your system, what you did and the last lines you saw.

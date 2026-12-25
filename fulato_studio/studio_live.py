@@ -15,6 +15,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from urllib.parse import parse_qs, urlsplit
 
 from . import studio, studio_media, studio_prod
@@ -259,6 +260,11 @@ class _Page(BaseHTTPRequestHandler):
         return self._out(404, b"Not here.")
 
 
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+    server_bind = TCPServer.server_bind  # without looking up a name, see engine/render.py
+
+
 def _open(safe: bool) -> int:
     """The port of the small server; started when the first share begins."""
     have = S.https if safe else S.http
@@ -266,11 +272,10 @@ def _open(safe: bool) -> int:
         return have.server_address[1]
     for port in (*(range(8795, 8805) if safe else range(8785, 8795)), 0):
         try:
-            h = ThreadingHTTPServer(("0.0.0.0", port), _Page)
+            h = _Server(("0.0.0.0", port), _Page)
             break
         except OSError:
             continue
-    h.daemon_threads = True
     if safe:
         from . import server
         c = server.server_cert()
