@@ -61,7 +61,7 @@ export const specMaker: { f?: (m: string) => void } = {}
 
 export type LiveOpts = {
   look?: Grade; steps: Step[]; share?: Record<string, Partial<GNode>>; t: number; fps: number; dur: number; fit: 'cover' | 'contain' | 'stretch'; fx: number; fy: number
-  playing: boolean; key?: string; keyStrength?: number; lut?: { id: string; amt: number }; split?: number
+  playing: boolean; key?: string; keyStrength?: number; lut?: { id: string; amt: number }; /** a LUT that the studio puts into the file itself, before look and nodes: single pictures have to do it themselves */ under?: { id: string; amt: number }; split?: number
   view?: Env['view']; /** the clip, and whether it was marked for the frame cache */ id?: string; keep?: boolean; audio?: (t: number) => number; kind: (mid: string) => Kind; url: (mid: string) => string
 }
 let grader: Grader | null = null

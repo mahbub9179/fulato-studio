@@ -24,7 +24,7 @@ function Pic({ h, id, one }: { h: Host; id: string; one: Look }) {
       }, 200)
     })
     if (box.current) io.observe(box.current); return () => { on = false; io.disconnect() }
-  }, [c?.media, c?.in, one])
+  }, [c?.media, c?.in, c?.lut?.id, c?.lut?.amt, one])
   return <canvas ref={box} className="st-shot" style={{ aspectRatio: '16/10', objectFit: 'cover' }} />
 }
 

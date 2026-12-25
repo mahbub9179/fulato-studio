@@ -72,10 +72,11 @@ export function Luts({ w }: { w: Work }) {
 }
 /** A small picture of a clip with its grade. */
 export function Shot({ h, id, wide = 150 }: { h: Host; id: string; wide?: number }) {
-  const box = useRef<HTMLCanvasElement>(null), { p, media } = h, i = p.clips.findIndex((c) => c.id === id), c = p.clips[i], m = c && media[c.media], key = JSON.stringify([c?.look, c?.gfx, c?.grp, c?.in, c?.fit, c?.fx, c?.fy, p.gtl, p.gshare, p.groups, p.w / p.h])
+  const box = useRef<HTMLCanvasElement>(null), { p, media } = h, i = p.clips.findIndex((c) => c.id === id), c = p.clips[i], m = c && media[c.media], key = JSON.stringify([c?.look, c?.lut, c?.gfx, c?.grp, c?.in, c?.fit, c?.fx, c?.fy, p.gtl, p.gshare, p.groups, p.w / p.h])
   useEffect(() => {
     if (!c || !m || m.kind === 'audio') return; let on = true
-    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); setTimeout(async () => { if (!on) return; const at = Math.min(clipLen(c) / 2, 1.5), s = starts(p)[i], r = await still(c.media, m.kind, c.in + at * c.speed, clipOpts(p, media, c, s, s + at, false), wide * 2, p.w / p.h); if (on && r && box.current) { box.current.width = r.width; box.current.height = r.height; box.current.getContext('2d')!.drawImage(r, 0, 0) } }, 350) })
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); setTimeout(async () => { if (!on) return; const at = Math.min(clipLen(c) / 2, 1.5), s = starts(p)[i], one = () => still(c.media, m.kind, c.in + at * c.speed, clipOpts(p, media, c, s, s + at, false), wide * 2, p.w / p.h); let r = await one(); if (!r && on) { await new Promise((ok) => setTimeout(ok, 1500)); if (on) r = await one() }  // a busy computer: once more
+      if (on && r && box.current) { box.current.width = r.width; box.current.height = r.height; box.current.getContext('2d')!.drawImage(r, 0, 0) } }, 350) })
     if (box.current) io.observe(box.current); return () => { on = false; io.disconnect() }
   }, [key])
   return <canvas ref={box} className="st-shot" style={{ aspectRatio: `${p.w}/${p.h}` }} />

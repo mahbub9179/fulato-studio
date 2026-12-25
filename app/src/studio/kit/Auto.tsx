@@ -95,7 +95,7 @@ function arrive(E: any, l: New[]) {
   const lay = mine.filter((x) => x.place); let q = E.pRef.current as Project
   for (const x of lay) {
     const id = x.media.id, m = media[id], snd = x.pair && media[x.pair.audio] ? x.pair : null
-    if (m.kind !== 'audio') { const c = { id: uid(), media: id, in: 0, out: m.kind === 'image' ? 3 : m.duration, speed: 1, volume: 1, fit: 'cover', ...(x.lut ? { lut: { id: x.lut, amount: 1 } } : {}) } as any as Clip; q = { ...q, clips: [...q.clips, c] } }
+    if (m.kind !== 'audio') { const c = { id: uid(), media: id, in: 0, out: m.kind === 'image' ? 3 : m.duration, speed: 1, volume: 1, fit: 'cover', ...(x.lut ? { lut: { id: x.lut, amt: 1 } } : {}) } as any as Clip; q = { ...q, clips: [...q.clips, c] } }
     if (snd) {
       const i = q.clips.findIndex((c) => c.media === snd.video), a = media[snd.audio]; if (i < 0) continue
       const k = q.clips[i], at = snd.off + k.in, from = Math.max(0, at), end = Math.min(a.duration, at + k.out - k.in); if (end - from < 0.1) continue
