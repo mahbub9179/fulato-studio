@@ -10,7 +10,7 @@ What each release brings. The studio installs only releases, never single change
 - **A cut inside an eased move keeps its curve** when an AI app or a tool makes the cut, as it already did by hand.
 - The viewer shows its picture right after opening and on every page. It stayed black when the picture engine loaded slowly, when the window was in the background, and after the graphics card was lost. Without WebGL 2 the picture is painted plain, and the viewer says that the export has the effects.
 - While a film is still loading, the studio shows the picture at the playhead. The playhead of every project stays where it was.
-- **My Libraries:** choose the folders with your memes, sounds, music, B-roll and brand files once, and they are there in every project. Search by name, folder or tag and drag onto the timeline; the files stay where they are.
+- **My Libraries:** choose the folders with your memes, sounds, music, B-roll and brand files once, and they are there in every project. Search by name, folder or tag and drag onto the timeline; the files stay where they are. A folder that was chosen by a link or a short name is found under both names.
 
 ### Export
 
@@ -48,6 +48,7 @@ What each release brings. The studio installs only releases, never single change
 - **HDR footage on macOS keeps its colors.** Install `ffmpeg-full` from Homebrew: the studio uses it when it is there, and setup says when it is missing. The smaller `ffmpeg` can't read the colors that iPhones film in by default.
 - A film on macOS no longer waits half a minute before it is drawn. The studio looked up the name of its own address, which took about 35 seconds on some Macs.
 - Titles on Linux use the studio's own fonts where the fonts of Windows are missing.
+- **A film no longer fails because the browser gives no picture.** On Linux this happened in about one of 300 short films. The studio now opens the page again in a new browser and finishes the film.
 
 ### Updates
 
