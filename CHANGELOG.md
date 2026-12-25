@@ -2,9 +2,9 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
-## Next version (not released yet)
+## 1.2.1
 
-- **How many people use it:** Help > How Many People Use It shows about how many studios were used on each of the last days, from the public counters of GitHub. Nobody is followed; [how it works](docs/privacy.md).
+- **How many people use it:** Help > How Many People Use It shows about how many studios were used on each of the last days, from the public counters of GitHub. Nobody is followed; [how it works](https://github.com/mahbub9179/fulato-studio/blob/main/docs/privacy.md).
 - The studio looks for a new version once a day, not at every start.
 
 ## 1.2.0

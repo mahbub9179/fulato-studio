@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "fulato-studio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Edit real video by asking: cuts, captions, transitions, color, music and export in Fulato Studio, a free open-source editor on your own computer. Watch every change live and undo any of it.",
   "author": {
     "name": "Fulato Studio",
