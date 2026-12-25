@@ -322,14 +322,19 @@ def speak(text: str, voice: str, ref: str, speed: float, uid: str, admin: bool) 
     text = " ".join(str(text or "").split())[:2000]
     if not text:
         raise studio.Problem("Type what to say.")
-    voice = voice if voice in VOICES else "auto"
+    from . import cloud_voices
+    cloud = bool(cloud_voices.split(voice)[0])
+    voice = voice if cloud or voice in VOICES else "auto"
     speed = max(0.6, min(1.6, float(speed or 1)))
-    sp = _speak_engine()
+    sp = None if cloud else _speak_engine()
     key = hashlib.sha1(f"{voice}|{ref}|{speed}|{text}".encode()).hexdigest()[:12]
     folder = OUT / "speech"
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / f"Voice {text[:28].strip()} {key}.m4a".replace("/", " ").replace("\\", " ").replace(":", " ")
-    if not out.exists():
+    if cloud:
+        if not out.exists():  # the same words with the same voice are never paid for twice
+            cloud_voices.speak(uid, voice, text, speed, out)
+    elif not out.exists():
         if voice in ("bn", "clone"):
             sp.bn_ready.wait(240)
             if sp.bn is None:

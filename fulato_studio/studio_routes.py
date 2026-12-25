@@ -302,11 +302,12 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
             return wsfail(e)
 
     @app.get("/api/video/studio/tools")
-    async def studio_tools_status():
+    async def studio_tools_status(request: Request):
         """AI tools on this PC: which models are downloaded, and the voices for text to speech."""
-        from . import studio_tools
+        from . import cloud_voices, studio_tools
+        uid, _ = _who(request)
         return {**await asyncio.to_thread(studio_tools.status),
-                "voices": [{"id": k, "name": v[0]} for k, v in studio_tools.VOICES.items()]}
+                "voices": [{"id": k, "name": v[0]} for k, v in studio_tools.VOICES.items()] + await asyncio.to_thread(cloud_voices.voices, uid)}
 
     @app.post("/api/video/studio/tools/{name}/install")
     async def studio_tools_install(name: str, request: Request):

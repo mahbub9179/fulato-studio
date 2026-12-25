@@ -98,6 +98,9 @@
     {"id": "accounts", "name": "Internet Accounts", "groups": [
       {"name": "Accounts", "items": [
         {"k": "acc", "l": "", "t": "acc", "d": {}}]}]},
+    {"id": "voices", "name": "Voice Services", "groups": [
+      {"name": "Voices of your own account", "items": [
+        {"k": "voicekeys", "l": "", "t": "voices"}]}]},
     {"id": "plugins", "name": "Audio Plugins", "groups": [
       {"name": "VST3 and AU folders", "items": [
         {"k": "vst", "l": "Plugin folders", "t": "dirs", "d": []},

@@ -9,6 +9,8 @@ import { KEY_ACTIONS, keyLabel, loadKeys } from './keys'
 import { keySheet, KNOBS, learnMidi, midiInputs, padNames } from './midi'
 import { PDEF, SETS, setOf, setPrefs, UDEF, usePrefs, type SetItem, type SetPage } from './prefs'
 import { Btn, Win } from './Win'
+import { kit } from '../kit/data'
+import { emit } from './bus'
 
 type Rec = Record<string, any>
 type Ctx = { v: Rec; set: (c: Rec) => void; sys: any; E: any }
@@ -78,6 +80,21 @@ function Accounts({ i, c }: { i: SetItem; c: Ctx }) {
     {v[s.id]?.on && <div className="fm-acc-n"><input type="text" maxLength={60} aria-label={`${s.name} ${tr('channel')}`} placeholder={tr('Channel name (a note for you)')} value={v[s.id]?.name || ''} onChange={(e) => put(s.id, { name: e.target.value })} /><a className="fm-btn" href={s.url} target="_blank" rel="noreferrer">{tr('Open')}<ExternalLink size={13} /></a></div>}</section>)}
     <p className="fm-p">{tr('Fulato Studio never asks for your password. You sign in on the site itself, in your own browser, and choose the finished file there.')}</p></div>
 }
+type Voices = { id: string; name: string; site: string; keys: string; langs: string; ready: boolean; ai: boolean }
+/** Keys for voices of a paid service. They are saved on their own, at once, and never come back to this page. */
+function VoiceKeys() {
+  const [l, setL] = useState<Voices[] | null>(null), [sealed, setSealed] = useState(true), [open, setOpen] = useState(''), [key, setKey] = useState(''), [busy, setBusy] = useState(''), [bad, setBad] = useState('')
+  useEffect(() => { kit<{ sealed: boolean; l: Voices[] }>('voicekeys').then((r) => { setL(r.l); setSealed(r.sealed) }).catch(err) }, [])
+  const save = async (who: string, body: any, says: string) => { setBusy(who); setBad(''); try { setL((await kit<{ l: Voices[] }>('voicekey', { who, ...body })).l); setKey(''); setOpen(''); emit('voicekeys', null); toast(tr(says)) } catch (e: any) { setBad(String(e?.message || e)) } finally { setBusy('') } }
+  return <div className="fm-acc is-keys"><p className="fm-p">{tr('The voices of the studio are free, need no account and work without the internet. If you have an account with one of these services, its voices can be in the list too. The service bills you for what you make.')}</p>
+    {!l ? <p className="fm-p">{tr('Loading…')}</p> : l.map((s) => <section key={s.id}><i style={{ background: s.ready ? '#4cc38a' : '#5b606b' }} aria-hidden /><div><b>{s.name}</b><small>{s.ready ? tr('Connected. Its voices are in Text to speech.') : tr(s.langs)}</small></div>
+      {s.ready ? <Btn l="Remove Key" off={!!busy} on={() => void save(s.id, { key: '' }, 'Key removed')} /> : <Btn l={open === s.id ? 'Cancel' : 'Add Key…'} off={!!busy} on={() => { setOpen(open === s.id ? '' : s.id); setKey(''); setBad('') }} />}
+      {open === s.id && !s.ready && <form className="fm-acc-n" onSubmit={(e) => { e.preventDefault(); if (key.trim()) void save(s.id, { key }, 'Key saved') }}><input type="password" autoFocus autoComplete="off" spellCheck={false} maxLength={300} aria-label={`${s.name} ${tr('key')}`} placeholder={tr('Paste your key')} value={key} onChange={(e) => setKey(e.target.value)} />
+        <button type="submit" className="fm-btn is-main" disabled={!key.trim() || !!busy}>{tr(busy === s.id ? 'Checking…' : 'Check and Save')}</button><a className="fm-btn" href={s.keys} target="_blank" rel="noreferrer">{tr('Get a Key')}<ExternalLink size={13} /></a></form>}
+      {open === s.id && bad && <small className="is-bad fm-acc-w" role="alert">{tr(bad)}</small>}
+      {s.ready && <label className="fm-check fm-acc-w"><input type="checkbox" checked={s.ai} disabled={!!busy} onChange={(e) => void save(s.id, { ai: e.target.checked }, 'Saved')} /><span>{tr('Connected AI apps may use these voices when you ask for one')}</span></label>}</section>)}
+    <p className="fm-p">{tr(sealed ? 'A key stays on this computer, encrypted, and is sent only to its own service.' : 'A key stays on this computer and is sent only to its own service. This system has no keychain, so it is not encrypted.')} {tr('Your text goes there only when you choose one of its voices.')}</p></div>
+}
 function Plugins({ c }: { c: Ctx }) {
   const [l, setL] = useState<any[] | null>(null), [busy, setBusy] = useState(false), scan = () => { setBusy(true); post('/api/video/studio/vst', { dirs: c.v.vst || [] }).then((r) => setL(r.plugins || r)).catch((e) => { setL([]); err(e) }).finally(() => setBusy(false)) }
   useEffect(scan, [JSON.stringify(c.v.vst)]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -114,12 +131,13 @@ function Field({ i, c }: { i: SetItem; c: Ctx }) {
     case 'mon': return <Monitor i={i} c={c} />
     case 'midi': return <Midi i={i} c={c} />
     case 'acc': return <Accounts i={i} c={c} />
+    case 'voices': return <VoiceKeys />
     case 'vst': return <Plugins c={c} />
     case 'sync': return <Sync c={c} />
   }
   return null
 }
-const BIG = ['dirs', 'midi', 'acc', 'vst']
+const BIG = ['dirs', 'midi', 'acc', 'vst', 'voices']
 function Pages({ pages, at, q, c }: { pages: SetPage[]; at: string; q: string; c: Ctx }) {
   const s = q.trim().toLowerCase(), has = (...x: (string | undefined)[]) => x.some((y) => y && (y.toLowerCase().includes(s) || tr(y).toLowerCase().includes(s)))
   const l = pages.filter((p) => (s ? true : p.id === at)).map((p) => ({ ...p, groups: p.groups.map((g) => ({ ...g, items: g.items.filter((i) => (!i.if || i.if[1].includes(c.v[i.if[0]])) && (!s || has(i.l, i.note, g.name, p.name, ...(i.o || []).map((o) => o[1])))) })).filter((g) => g.items.length) })).filter((p) => p.groups.length)

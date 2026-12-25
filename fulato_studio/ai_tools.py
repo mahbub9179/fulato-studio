@@ -139,7 +139,7 @@ TOOLS = [
            "at": {"type": "number", "description": "This moment of the film (seconds) instead of the best one"}, "media": {"type": "string", "description": "A frame of this file instead"}, "time": {"type": "number", "description": "Seconds in that file"},
            "cutout": {"type": "boolean", "description": "Cuts the person out, with an outline"}, "background": {"type": "string", "enum": ["blur", "clean", "keep"], "description": "With cutout: blurred without the person, a plain color, or as it was"},
            "lift": {"type": "boolean", "description": "false: leaves the light of the face as it is"}, "count": {"type": "integer", "minimum": 1, "maximum": 4, "description": "Several to choose from"}, "format": {"type": "string", "enum": ["png", "jpg"]}}, ("project",)),
-    _tool("make_voice", "Speak a text", "Makes a voice-over from text on this computer and adds it to Media.",
+    _tool("make_voice", "Speak a text", "Makes a voice-over from text on this computer, free, and adds it to Media. When the person added a key of ElevenLabs or OpenAI, options kind=voices lists those voices too; they cost the person money, so use one only when the person asked for it.",
           {"text": _S, "voice": {"type": "string", "description": "A name from options kind=voices (auto picks by language)"}, "speed": _N}, ("text",)),
     _tool("make_music", "Make music", "Composes an original music track on this computer, free to use, and adds it to Media.",
           {"mood": {"type": "string", "enum": list(music_gen.MOODS)}, "track": {"type": "string", "description": "A track name of that mood, from options kind=music; without it the first"}, "seconds": {"type": "number", "minimum": 5, "maximum": 600}}, ("mood",)),
@@ -339,8 +339,9 @@ def _await(j: dict):
 def _options(a: dict) -> dict:
     kind, q = a.get("kind"), str(a.get("search") or "").lower().strip()
     if kind == "voices":
+        from . import cloud_voices
         from .studio_tools import VOICES
-        got = {k: v[0] for k, v in VOICES.items() if k != "clone"}
+        got = {**{k: v[0] for k, v in VOICES.items() if k != "clone"}, **{v["id"]: f"{v['name']}, {v['who']} (the person's own account pays for it)" for v in cloud_voices.voices(UID, ai=True)}}
     elif kind == "nodes":
         return ai_more.nodes(q)
     elif kind == "settings":
@@ -549,10 +550,15 @@ def _thumbnail(a: dict) -> list:
 
 
 def _voice(a: dict) -> dict:
-    from . import studio_tools, voices
+    from . import cloud_voices, studio_tools, voices
     v = str(a.get("voice") or "auto")
     if v == "clone":
         raise Problem("Copying a real person's voice is only possible by hand, in the editor.")
+    if who := cloud_voices.split(v)[0]:
+        if not next(x["ai"] for x in cloud_voices.state(UID)["l"] if x["id"] == who):
+            raise Problem("The person does not let AI apps use this voice service. Use a voice of the studio.")
+        m = studio_tools.speak(a.get("text"), v, "", float(a.get("speed") or 1), UID, ADMIN)
+        return {"media": _media(m["id"], m), "next": "Place it with edit_project: add_audio."}
     if v != "bn" and (says := voices.need(studio.ROOT / voices.DIR, 40)):
         raise Problem(says)
     m = studio_tools.speak(a.get("text"), ai_edit.pick(v, studio_tools.VOICES, "voice"), "", float(a.get("speed") or 1), UID, ADMIN)

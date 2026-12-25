@@ -21,7 +21,7 @@ from .engine import browser
 
 SCHEMA = json.loads((Path(__file__).with_name("studioset.json")).read_text(encoding="utf-8"))
 PREFS = studio.DATA / "prefs"
-_SHOW = ("sync", "vst")  # shown in the window, nothing to keep
+_SHOW = ("sync", "vst", "voices")  # shown in the window, nothing to keep
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 _synced: dict = {}
 _lock = threading.RLock()

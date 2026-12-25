@@ -3,18 +3,20 @@ import { Download } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, isNative, post } from '../api'
 import { Progress } from '../ui'
+import { useBus } from './menu/bus'
 
 type ToolSt = { installed: boolean; downloading?: boolean; done?: number; size?: number; error?: string; about: string }
 /** Status of the on-device AI tools (models download once, when asked). */
 export function useTools() {
-  const [st, setSt] = useState<{ separate?: ToolSt; upscale?: ToolSt; remove?: ToolSt; expand?: ToolSt; video?: ToolSt; voices: { id: string; name: string }[] } | null>(null)
-  const [msg, setMsg] = useState('')
+  const [st, setSt] = useState<{ separate?: ToolSt; upscale?: ToolSt; remove?: ToolSt; expand?: ToolSt; video?: ToolSt; voices: { id: string; name: string; who?: string }[] } | null>(null)
+  const [msg, setMsg] = useState(''), [again, setAgain] = useState(0)
   const busy = !!(st?.separate?.downloading || st?.upscale?.downloading || st?.remove?.downloading || st?.expand?.downloading || st?.video?.downloading)
   useEffect(() => {
     let live = true, timer = 0
     const poll = async () => { try { const s = await api('/api/video/studio/tools'); if (!live) return; setSt(s); if (s.separate?.downloading || s.upscale?.downloading || s.remove?.downloading || s.expand?.downloading || s.video?.downloading) timer = window.setTimeout(poll, 1000) } catch { /* engine offline */ } }
     poll(); return () => { live = false; clearTimeout(timer) }
-  }, [busy])
+  }, [busy, again])
+  useBus({ voicekeys: () => setAgain((n) => n + 1) })
   const get = async (k: string) => {
     setMsg('')
     try { const r = await post(`/api/video/studio/tools/${k}/install`, {}); if (r?.error) setMsg(r.error); else setSt((x) => ({ ...(x as any), ...r })) } catch (e: any) { setMsg(e?.message || 'Could not start the download.') }

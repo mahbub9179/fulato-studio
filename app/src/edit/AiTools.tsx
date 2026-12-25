@@ -16,6 +16,7 @@ import { SmartTools } from './SmartTools'
 import { PC_AI, Switch, takeWant } from './aiopen'
 import { isCut } from './effects'
 import { MediaBin } from './MediaBin'
+import { emit } from '../studio/menu/bus'
 
 export type LeftProps = { creator?: boolean; setP: (p: Project) => void; onAuto: (c: Clip, on: boolean) => void | Promise<void> } & React.ComponentProps<typeof MediaBin> & React.ComponentProps<typeof SmartTools> & { tab: LTab; setTab: (t: LTab) => void; sel: Sel; setSel: (s: Sel) => void; at: number; busy: string; onCut: (c: Clip, on: boolean, main?: boolean) => void | Promise<void>; onAi: (op: AiOp, o?: any) => void; onOpenCut: () => void; setPeek: (p: Peek) => void
   onFix: (op: string) => void; onMatch: (ref: string, all: boolean) => void }
@@ -30,7 +31,8 @@ function AiStudio({ busy, onAi, media, only, p, sel, at, setMedia, onAdd }: { bu
   const [speed, setSpeed] = useState(1)
   const [shape, setShape] = useState('')
   const [hint, setHint] = useState('')
-  const hasSound = Object.values(media).some((m) => m.kind !== 'image')
+  const hasSound = Object.values(media).some((m) => m.kind !== 'image'), own = st?.voices.find((v) => v.id === voice)?.who
+  useEffect(() => { if (st && !st.voices.some((v) => v.id === voice)) setVoice('auto') }, [st, voice])  // its key was taken away
   if (!st) return null
   return (
     <div className="space-y-2">
@@ -79,8 +81,11 @@ function AiStudio({ busy, onAi, media, only, p, sel, at, setMedia, onAdd }: { bu
         {!st.voices.length ? <div className="text-[12px] text-[var(--nle-t2)] leading-snug">This needs the newest Fulato Studio app for Android. Update the app in Settings, then open this again.</div> : <>
         <textarea className="field w-full !min-h-[64px] !text-[12.5px] !py-1.5" maxLength={2000} placeholder="Type what to say…" value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to speak" />
         <select className="field !h-8 !text-xs w-full" value={voice} onChange={(e) => setVoice(e.target.value)} aria-label="Voice">
-          {st.voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          {st.voices.filter((v) => !v.who).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+          {[...new Set(st.voices.flatMap((v) => v.who || []))].map((w) => <optgroup key={w} label={`${w} (your account)`}>{st.voices.filter((v) => v.who === w).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</optgroup>)}
         </select>
+        {!phoneOnly() && (own ? <div className="text-[11px] text-[var(--nle-t3)] leading-snug">Your text is sent to {own}, and your account there pays for it.</div>
+          : !st.voices.some((v) => v.who) && <div className="text-[11px] text-[var(--nle-t3)] leading-snug">Have an ElevenLabs or OpenAI account? <button type="button" className="pr-link" onClick={() => emit('open', ['prefs', 'voices'])}>Add its voices</button></div>)}
         {voice === 'clone' && <div className="text-[11px] text-[var(--nle-t3)] leading-snug">Uses the first 12 seconds of the selected clip. Only copy a voice you have the right to use.</div>}
         <Slider label="Speed" value={speed} min={0.6} max={1.6} step={0.05} mul={100} unit="%" onChange={setSpeed} onCommit={() => {}} />
         <button className="hud-btn justify-center !h-8" disabled={!!busy || !text.trim()} onClick={() => onAi('speak', { text, voice, speed })}>Make the voice</button></>}

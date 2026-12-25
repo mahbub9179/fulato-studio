@@ -152,7 +152,7 @@ def places(ids: list, uid: str, admin: bool, local: bool) -> dict:
 
 
 def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=None) -> dict:
-    from . import libraries, studio_live
+    from . import cloud_voices, libraries, studio_live
     s = lambda k: str(body.get(k) or "")  # noqa: E731
     n = lambda k, a=0, b=36000, d=0: _num(body.get(k), a, b, d)  # noqa: E731
     ids = [str(x) for x in body.get("ids") or []] if isinstance(body.get("ids"), list) else []
@@ -168,7 +168,7 @@ def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=No
         "libs": lambda: libraries.state(uid), "libadd": lambda: libraries.add(uid, admin, local, s("dir"), s("name"), body.get("tags")), "libset": lambda: libraries.change(uid, admin, local, s("id"), body.get("name"), body.get("tags")),
         "libgone": lambda: libraries.remove(uid, admin, local, s("id")), "libfind": lambda: libraries.find(uid, s("q"), s("kind"), s("lib"), int(n("count", 1, 100, 60)), int(n("page", 1, 1000, 1))),
         "libtake": lambda: {"media": studio_prod._pub((lambda k: {"id": k, **studio.media()[k]})(libraries.take(uid, s("id"))))}, "libtag": lambda: libraries.tag(uid, admin, local, s("id"), body.get("tags")),
-        "stock": lambda: stock(uid, s("who"), s("kind"), s("q"), int(n("page", 1, 50, 1))), "stockstate": lambda: stock_state(uid), "stockkey": lambda: stock_key(uid, s("who"), s("key")), "stockadd": lambda: stock_add(uid, s("id")),
+        "stock": lambda: stock(uid, s("who"), s("kind"), s("q"), int(n("page", 1, 50, 1))), "voicekeys": lambda: cloud_voices.state(uid), "voicekey": lambda: cloud_voices.keep(uid, s("who"), s("key"), body["ai"] if isinstance(body.get("ai"), bool) else None), "stockstate": lambda: stock_state(uid), "stockkey": lambda: stock_key(uid, s("who"), s("key")), "stockadd": lambda: stock_add(uid, s("id")),
         "fonts": lambda: fonts(uid), "fontadd": lambda: font_add(uid, s("name"), raw()), "fontgone": lambda: font_remove(uid, s("id")), "fontnet": lambda: font_google(uid, s("family")),
         "vfr": lambda: vfr(ids, uid, admin), "cfr": lambda: cfr(ids, n("fps", 0, 120), uid, admin), "drift": lambda: drift(s("a"), s("b"), uid, admin), "undrift": lambda: undrift(s("media"), n("ppm", -20000, 20000), uid, admin),
         "loop": lambda: loop(s("media"), n("a"), n("b"), n("over", 0.05, 10, 1), uid, admin), "small": lambda: small(body, uid, admin), "check": lambda: check(s("project"), bool(body.get("deep")), uid, admin),
