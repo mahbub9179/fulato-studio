@@ -1,5 +1,5 @@
 {
- "_about": "Fulato text motion (original). Read by the preview (app/src/Editor.tsx) and the export (fulato_studio/studio.py) so both move the same. o opacity, x/y px, s scale, sx/sy, r/rx/ry degrees, sk skew, b blur px, clip inset % [top,right,bottom,left]. in: from-state; out: to-state; loop: to-state, d is half a cycle. br brightness (1 = normal). cat: the picker category (_cats).",
+ "_about": "Fulato text motion (original). Read by the preview (app/src/edit/model.tsx) and the export (fulato_studio/studio.py) so both move the same. o opacity, x/y px, s scale, sx/sy, r/rx/ry degrees, sk skew, b blur px, clip inset % [top,right,bottom,left]. in: from-state; out: to-state; loop: to-state, d is half a cycle. br brightness (1 = normal). cat: the picker category (_cats).",
  "in": {
   "fade": {
    "name": "Fade",

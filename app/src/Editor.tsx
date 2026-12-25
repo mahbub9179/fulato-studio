@@ -1,3 +1,5 @@
+/** The editor: it holds the open project, saves it, and runs every action. What it shows lives in ./edit (viewer, timeline, inspector, library, tools)
+    and in ./studio (the other seven pages: Media, Photo, Cut, Effects, Color, Audio, Deliver). What a project is made of: ./edit/model.tsx. */
 import { ExportCard } from './edit/ExportCard'
 import { TopBar } from './edit/TopBar'
 import { ViewerPanel } from './edit/ViewerPanel'

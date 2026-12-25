@@ -80,7 +80,7 @@ def font_css(k: str) -> str:
     """The family list of a font: a built-in one, or any family by its name with a plain one behind it. Written inside style="…"."""
     return FONTS.get(k) or f"'{html.escape(k.replace(chr(39), ''))}', {FONTS['sans']}"
 
-# text motion shared with the preview (Editor.tsx reads the same file): in / out / loop
+# text motion shared with the preview (app/src/edit/model.tsx reads the same file): in / out / loop
 MOTION = json.loads((Path(__file__).with_name("motion.json")).read_text(encoding="utf-8"))
 TRANSX = {k: v for k, v in json.loads((Path(__file__).with_name("transitions.json")).read_text(encoding="utf-8")).items() if not k.startswith("_")}
 # text effect styles (glow, metal, gradient, 3D, outline...): CSS in em units, the same in the preview and the export
@@ -101,7 +101,7 @@ def _mk(v) -> dict:
 
 
 def mask_svg(mk: dict, aspect: float) -> str:
-    """The mask as an SVG picture (white = shown). The editor builds the same picture (Editor.tsx maskSvg)."""
+    """The mask as an SVG picture (white = shown). The editor builds the same picture (maskSvg in app/src/edit/model.tsx)."""
     W, H = 1000, round(1000 * aspect)
     f1 = lambda n: f"{round(n, 1):g}"
     sw, sh = mk["w"] * W, mk["h"] * W
@@ -156,7 +156,7 @@ def _letters(s: str) -> list[str]:
     return out
 
 
-# a text's own style, written by hand or by an AI app: these CSS properties, sizes in em (Editor.tsx draws the same)
+# a text's own style, written by hand or by an AI app: these CSS properties, sizes in em (app/src/edit/motion.tsx draws the same)
 TEXT_CSS = ("color", "text-shadow", "filter", "background", "background-clip", "padding", "border", "border-radius", "box-shadow", "-webkit-text-stroke", "paint-order", "letter-spacing",
             "word-spacing", "line-height", "text-transform", "font-weight", "font-style", "font-stretch", "text-decoration")
 _CSS_FN = {"rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix", "linear-gradient", "radial-gradient", "conic-gradient", "repeating-linear-gradient",
@@ -225,7 +225,7 @@ def _tfx_fill(css: dict) -> bool:
     return css.get("background-clip") == "text"
 ANIMS = ("none", "words", "letters", *MOTION["in"])
 OUTS = ("none", *MOTION["out"])
-# how each word comes in when captions go word by word (Editor.tsx WORD_MOVES): seconds, ease, from-state
+# how each word comes in when captions go word by word (WORD_MOVES in app/src/edit/motion.tsx): seconds, ease, from-state
 WORD_MOVES = {"none": (0, "none", {}), "pop": (0.2, "back.out(2)", {"o": 0, "s": 0.6}), "bounce": (0.35, "bounce.out", {"o": 0, "y": -40}),
               "rise": (0.25, "power3.out", {"o": 0, "y": 30}), "fade": (0.2, "power1.out", {"o": 0}), "slam": (0.2, "power4.out", {"o": 0, "s": 2.2})}
 LOOPS = ("none", *MOTION["loop"])
@@ -247,7 +247,7 @@ FILTERS = {k: v for k, v in json.loads((Path(__file__).with_name("filters.json")
 BLENDS = ("normal", "multiply", "screen", "overlay", "plus-lighter", "lighten", "darken", "soft-light", "hard-light", "color-dodge", "color-burn", "difference", "exclusion", "luminosity")
 KF_PROPS = {"s": (0.1, 4), "x": (-1, 1), "y": (-1, 1), "r": (-360, 360), "op": (0, 1)}
 TRANS = ("none", "fade", "black", "white", "slide-left", "slide-up", "zoom", "wipe", "slide-right", "slide-down", "wipe-right", "wipe-up", "wipe-down", "split-v", "split-h", "iris", "diagonal", "zoom-out", "spin", "blur", "drop", "pop", "whip-left", "whip-right", "box", "corner", "diamond", "flip", "turn", "zoom-blur", "glitch", "swirl", "stretch", "tilt", "bounce", *TRANSX)
-TRANS_TWEENS = {  # extra transitions: motion from / to / ease on the incoming clip (same as transStyle in Editor.tsx)
+TRANS_TWEENS = {  # extra transitions: motion from / to / ease on the incoming clip (same as transStyle in app/src/edit/stage.tsx)
     "slide-right": ('{xPercent:-100}', '{xPercent:0}', "power3.inOut"),
     "slide-down": ('{yPercent:-100}', '{yPercent:0}', "power3.inOut"),
     "wipe-right": ('{clipPath:"inset(0% 0% 0% 100%)"}', '{clipPath:"inset(0% 0% 0% 0%)"}', "power2.inOut"),
@@ -1765,7 +1765,7 @@ def _efx_filter(e: dict, a: float) -> str:
 
 
 def _loop(sel: str, a: dict, b: dict, lp: dict, start: float, dur: float, yoyo: bool, gone: float = 0) -> str:
-    """A move that repeats until its clip ends, cut off exactly there (loopK in Editor.tsx draws the same). gone: how long it had run before a cut."""
+    """A move that repeats until its clip ends, cut off exactly there (loopK in app/src/edit/motion.tsx draws the same). gone: how long it had run before a cut."""
     if dur <= 0:
         return ""
     y = ",yoyo:true" if yoyo else ""
@@ -1960,7 +1960,7 @@ def _ducked(a: dict, regions: list) -> Path | None:
     return out
 
 
-# text bent along an arc: each letter moved and turned. The editor has the same maths (Editor.tsx arcLayout).
+# text bent along an arc: each letter moved and turned. The editor has the same maths (arcLayout in app/src/edit/motion.tsx).
 _ARC_JS = """document.querySelectorAll('[data-arc]').forEach(function (el) {
   var b = +el.dataset.arc, cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
   c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
@@ -2010,7 +2010,7 @@ def _anim_out(sel: str, k: str, end: float) -> list[str]:
 
 
 def _once(sel: str, a: dict, b: dict, lp: dict, t0: float, d: float, gone: float, rest: float = 0) -> str:
-    """An effect's move at the start or the end of a clip (efxK in Editor.tsx). After a cut (gone) a start move only plays what was left of it."""
+    """An effect's move at the start or the end of a clip (efxK in app/src/edit/motion.tsx). After a cut (gone) a start move only plays what was left of it."""
     dd = round(min(lp["d"], d + (gone + rest if lp["at"] == "in" else 0)), 4)
     if lp["at"] == "out" or not gone:
         return f'tl.fromTo("{sel}",{json.dumps(a)},{{...{json.dumps(b)},duration:{dd},ease:"{lp["ease"]}"}},{t0 if lp["at"] == "in" else round(t0 + d - dd, 4)});'

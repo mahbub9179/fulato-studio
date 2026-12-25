@@ -1,5 +1,5 @@
 {
- "_about": "Fulato filter recipes (original). Shared by the editor preview (app/src/Editor.tsx) and the export (fulato_studio/studio.py). Values add to the clip's own colour settings, scaled by the filter strength. wheels: zone -> [hue 0-360, amount 0-1].",
+ "_about": "Fulato filter recipes (original). Shared by the editor preview (app/src/grade.ts) and the export (fulato_studio/studio.py). Values add to the clip's own colour settings, scaled by the filter strength. wheels: zone -> [hue 0-360, amount 0-1].",
  "glow-skin": {
   "name": "Glow skin",
   "cats": [

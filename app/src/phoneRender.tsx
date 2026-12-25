@@ -1,4 +1,4 @@
-/** Makes the finished video on the phone itself. The preview's own picture (ExportStage in Editor.tsx) is laid out at the video's
+/** Makes the finished video on the phone itself. The preview's own picture (ExportStage in edit/stage.tsx) is laid out at the video's
  *  size and drawn onto a canvas frame by frame, so colours, effects, text and transitions match the editor. Videos are decoded
  *  and encoded by the phone's video chip (WebCodecs, through mediabunny); nothing is uploaded. */
 import { specAt } from './gfx/spec'

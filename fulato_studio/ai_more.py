@@ -121,7 +121,7 @@ def _mask(boxes) -> bytes:
     return f.getvalue()
 
 
-# ── where a clip's picture is on the frame (clipGeo in Editor.tsx) ────────────
+# ── where a clip's picture is on the frame (clipGeo in app/src/edit/model.tsx) ───
 def _geo(c: dict, m: dict, W: int, H: int):
     tf, kf = c.get("tf") or {}, c.get("kf") or {}
     k = (min if c.get("fit") == "contain" else max)(W / m["w"], H / m["h"])
