@@ -16,6 +16,12 @@ What each release brings. The studio installs only releases, never single change
 
 - **Every export is checked before it is called finished:** pictures that are black for more than 0.3 seconds, pictures that stand still while the clip moves, captions that are cut off, and sound over -0.5 dBTP. Each place is listed with its time, and a click goes there. Fades, black clips, stills and a source that stands still itself are not reported.
 
+### Speed
+
+- **A scene that looks the same is not drawn again.** The studio knows a scene by everything in it: code, files, values, size, length and pictures a second. Change a word and change it back, or use the same scene twice, and the film is there at once: 0.1 s instead of 8.5 s for a scene of 10 seconds in Full HD.
+- Scenes, titles and effects are drawn by up to eight workers in three browsers, before by up to five in five. A new scene takes 9 to 17 percent less time, a film with effects 7 to 10 percent less, on a computer with 16 threads.
+- A long file in a scene that was replaced by another one of the same size is noticed.
+
 ### For AI apps
 
 - **New step `camera_move` in `edit_project`:** `{start, duration, from_scale, to_scale, x, y, hold, return_duration, ease}`. The point x, y stays in its place while the picture grows around it. Eases: `expo.out`, `power3.out`, `back.out`, `cubic`, `smooth`, `linear`. The older `zoom` step is now its short form, keeps the clip's own size and takes these names too.

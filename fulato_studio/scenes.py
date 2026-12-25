@@ -38,6 +38,7 @@ CDN = "https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com h
 RULE = (f"default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval' {CDN} https://fonts.googleapis.com https://fonts.gstatic.com; "
         "form-action 'none'; frame-src 'self' data: blob:; object-src 'none'")
 _locks: dict[str, threading.Lock] = {}
+_guard = threading.Lock()
 _gate = threading.Lock()
 
 
@@ -532,14 +533,94 @@ def frames(sid: str, ts: list[float]) -> list:
     return [(t, im.convert("RGBA")) for t, im in got]
 
 
-def _state(folder: Path, m: dict) -> str:
-    h = hashlib.sha256(json.dumps([m["see_through"], m["name"]]).encode())
+BIG = 4_000_000
+DRAWING = 1  # goes up when the engine draws the same scene differently: then nothing that was kept is used
+_sums: dict[tuple, bytes] = {}
+
+
+def _sum(f: Path) -> bytes:
+    """What a long file is, without reading all of a film of an hour. Worked out once for a file."""
+    s = f.stat()
+    k = (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns)
+    if k not in _sums:
+        h = hashlib.sha256(str(s.st_size).encode())
+        with f.open("rb") as x:
+            for i in range(32) if s.st_size > 64_000_000 else ():
+                x.seek(i * (s.st_size - 1_000_000) // 31)
+                h.update(x.read(1_000_000))
+            while s.st_size <= 64_000_000 and (b := x.read(1 << 20)):
+                h.update(b)
+        if len(_sums) > 2000:
+            _sums.clear()
+        _sums[k] = h.digest()
+    return _sums[k]
+
+
+def _inside(folder: Path, h, old: bool = False) -> None:
     for f in sorted(folder.rglob("*")):
         rel = f.relative_to(folder).as_posix()
         if f.is_file() and rel != "scene.json" and not rel.startswith((".", "frames")):
             h.update(rel.encode())
-            h.update(f.read_bytes() if f.stat().st_size < 4_000_000 else f"{f.stat().st_size}".encode())
+            n = f.stat().st_size
+            h.update(f.read_bytes() if n < BIG else str(n).encode() if old else _sum(f))
+
+
+def _state(folder: Path, m: dict, old: bool = False) -> str:
+    h = hashlib.sha256(json.dumps([m["see_through"], m["name"]]).encode())
+    _inside(folder, h, old)
     return h.hexdigest()[:20]
+
+
+def same(folder: Path, m: dict) -> bool:
+    """Is the newest film of this scene still what the scene shows? Films made before 1.2.0 knew long files by their size only."""
+    had = str(m.get("state") or "")
+    return had.startswith(_state(folder, m)) or had.startswith(_state(folder, m, True))
+
+
+# ── films that were made before ─────────────────────────────────────────────
+def _key(work: Path, m: dict, quality: str) -> str:
+    """Everything the picture depends on: the code, the files in it, the values, the size, the length, the pictures a second and the quality. Not the name."""
+    h = hashlib.sha256(json.dumps([DRAWING, _root(work), bool(m["see_through"]), m.get("fps") or 30, quality], sort_keys=True).encode())
+    _inside(work, h)
+    return h.hexdigest()
+
+
+def _kept(put: dict | None = None) -> dict:
+    """Key to the files that show it."""
+    f = SHOTS / "kept.json"
+    with _guard:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            d = {}
+        if put:
+            for k, name in put.items():
+                d[k] = [name, *(x for x in d.pop(k, []) if x != name)][:4]
+            d = dict(list(d.items())[-2000:])
+            t = f.with_name(f"kept.{secrets.token_hex(3)}.tmp")
+            t.write_text(json.dumps(d), encoding="utf-8")
+            os.replace(t, f)
+    return d
+
+
+def _film(work: Path, m: dict, name: str, quality: str) -> tuple[Path, bool]:
+    """The film of this folder, and whether it was there already. A scene that looks the same is never drawn a second time, also after it was changed and changed back."""
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", name).strip()[:80] or "Scene"
+    out = SHOTS / f"{safe} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
+    key = _key(work, m, quality)
+    for old in _kept().get(key, []):
+        f = SHOTS / Path(old).name
+        if f.is_file() and f.suffix == out.suffix and f.stat().st_size:
+            try:
+                os.link(f, out)  # takes no room, and stays when the other one is deleted
+            except OSError:
+                shutil.copy2(f, out)
+            _kept({key: out.name})
+            return out, True
+    _draw(work, out, m, quality)
+    _kept({key: out.name})
+    return out, False
 
 
 def _draw(folder: Path, out: Path, m: dict, quality: str) -> None:
@@ -561,13 +642,10 @@ def render(sid: str, quality: str = "looks") -> dict:
             with _lock(sid):
                 folder, m = _folder(sid), get(sid)
                 state = f"{_state(folder, m)}-{quality}"
-                if m.get("state") == state and m.get("media") in studio.media() and Path(studio.media_path(m["media"])).is_file():
+                if (m.get("state") == state or m.get("state") == f"{_state(folder, m, True)}-{quality}") and m.get("media") in studio.media() and Path(studio.media_path(m["media"])).is_file():
                     return m
                 shutil.copytree(folder, work, ignore=shutil.ignore_patterns(".*", "frames"), copy_function=_copy)
-            SHOTS.mkdir(parents=True, exist_ok=True)
-            name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", m["name"]).strip() or "Scene"
-            out = SHOTS / f"{name} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
-            _draw(work, out, m, quality)
+            out, _ = _film(work, m, m["name"], quality)
         finally:
             shutil.rmtree(work, ignore_errors=True)
         it = studio.add_media(out, "owner")
@@ -613,11 +691,7 @@ def version(sid: str, name: str, values: dict) -> dict:
         with _lock(sid):
             shutil.copytree(folder, work, ignore=shutil.ignore_patterns(".*", "frames"))
         _set_values(work / "index.html", values)
-        SHOTS.mkdir(parents=True, exist_ok=True)
-        safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", f"{m['name']} {name}").strip()[:80]
-        out = SHOTS / f"{safe} {secrets.token_hex(3)}.{'webm' if m['see_through'] else 'mp4'}"
-        _draw(work, out, m, "looks")
-        return studio.add_media(out, "owner")
+        return studio.add_media(_film(work, m, f"{m['name']} {name}", "looks")[0], "owner")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

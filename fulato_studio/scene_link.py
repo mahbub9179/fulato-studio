@@ -25,7 +25,7 @@ def of(mids: list[str]) -> dict:
         for mid in want & {m.get("media"), *m.get("was", [])}:
             now = mid == m.get("media")
             out[mid] = {"scene": m["id"], "name": m["name"], "seconds": m["seconds"], "see": bool(m.get("see_through")), "newest": now,
-                        "stale": not now or not str(m.get("state") or "").startswith(scenes._state(scenes._folder(m["id"]), m))}
+                        "stale": not now or not scenes.same(scenes._folder(m["id"]), m)}
     return out
 
 

@@ -34,7 +34,14 @@ FONTS = Path(__file__).resolve().parents[1] / "fonts"
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
         ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".wasm": "application/wasm", ".hdr": "application/octet-stream"}
 MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
-CHUNK = 30
+CHUNK, CHUNK_VIDEO = 12, 30  # pictures one worker makes in a row: few, so that all end at nearly the same time; more where a video has to be opened again for each part
+SHARE = 3  # workers that share one browser: each has its own page, and while one waits for its picture the others draw
+
+
+def many(gpu: bool = True) -> int:
+    """How many workers draw at the same time. With graphics hardware they mostly wait for the picture, without it each one fills a processor core and more."""
+    n = os.cpu_count() or 4
+    return max(1, min(8, n // 2)) if gpu else max(1, min(6, n // 3))
 
 
 class Stopped(Exception):
@@ -204,12 +211,13 @@ class Job:
         self.film = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
         size = self.film or root_of(page)
         self.w, self.h, self.total = int(size["w"]), int(size["h"]), float(size["total"])
+        self.chunk = CHUNK_VIDEO if "<video" in page else CHUNK
         self.a, self.b = max(0.0, a), min(self.total, b) if b else self.total
         self.count = max(1, round((self.b - self.a) * self.fps))
         self.W, self.H = round(self.w * scale) // 2 * 2, round(self.h * scale) // 2 * 2
         see = alpha or fmt in ("webm-alpha", "png")
         self.pix = Pix("rgba" if see else "yuv422p10le" if fmt == "mov" else "yuv420p", self.W, self.H)
-        self.tabs = tabs or max(1, min(6, (os.cpu_count() or 4) // 3))
+        self.tabs = tabs or many(gpu)
         self.token, self.feeds, self.info = secrets.token_hex(8), {}, {}
         self.hdr_way = 0  # the first of studio_fast.hdr_ways that works here
         self.took = {"base": 0, "page": 0, "top": 0, "drawn": 0}
@@ -358,7 +366,7 @@ class Job:
                 put(n, was, False)
             return
         kind = "png" if self.pix.packed or self.pix.deep > 8 else "jpeg"
-        p = self.start(["ffmpeg", "-v", "error", "-f", "image2pipe", "-c:v", "png" if kind == "png" else "mjpeg", "-framerate", "30", "-i", "pipe:0", "-vf", (f"scale={self.W}:{self.H}," if self.scale != 1 else "") + tv(self.pix.name), "-f", "rawvideo", "-pix_fmt", self.pix.name, "pipe:1"],
+        p = self.start(["ffmpeg", "-v", "error", "-threads", "1", "-f", "image2pipe", "-c:v", "png" if kind == "png" else "mjpeg", "-framerate", "30", "-i", "pipe:0", "-vf", (f"scale={self.W}:{self.H}," if self.scale != 1 else "") + tv(self.pix.name), "-f", "rawvideo", "-pix_fmt", self.pix.name, "pipe:1"],
                        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         order: queue.Queue = queue.Queue()
         bad: list = []
@@ -427,7 +435,7 @@ class Job:
         for n in range(self.count):
             r = self.recipe(n)
             k = r[0]
-            if parts and parts[-1][1] == r and (k == "base" or n - parts[-1][2] < CHUNK):
+            if parts and parts[-1][1] == r and (k == "base" or n - parts[-1][2] < self.chunk):
                 parts[-1][3] = n + 1
             else:
                 parts.append([k, r, n, n + 1])
@@ -467,9 +475,12 @@ class Job:
             with room:
                 room.notify_all()
 
-        def draw():
+        browsers: dict = {}  # number of the group: [browser, workers that still use it]
+        starts = [threading.Lock() for _ in range(-(-min(self.tabs, len(drawn)) // SHARE))]
+
+        def draw(me):
             tabs = {}
-            browser = None
+            browser, group = None, me % len(starts)
             try:
                 while not self.halt.is_set():
                     with self.lock:
@@ -482,7 +493,12 @@ class Job:
                         time.sleep(0.01)
                         continue
                     if not browser:
-                        browser = Browser(self.gpu)
+                        with starts[group]:
+                            b = browsers.get(group)
+                            if not b or b[0].dead:
+                                b = browsers[group] = [Browser(self.gpu), 0]
+                            b[1] += 1
+                            browser = b[0]
                     if x[0] not in tabs:
                         tabs[x[0]] = Tab(self, browser, x[0] == "top")
                     tabs[x[0]].last = None  # the first picture of a part is always taken, also when the page stands still
@@ -493,7 +509,11 @@ class Job:
                 for t in tabs.values():
                     t.close()
                 if browser:
-                    browser.close()
+                    with starts[group]:
+                        browsers[group][1] -= 1
+                        last = not browsers[group][1]
+                    if last:
+                        browser.close()
 
         def basic():
             try:
@@ -506,8 +526,7 @@ class Job:
             except BaseException as e:
                 fail(e)
         self.server = self.server or (serve(self) if drawn else None)
-        many = min(self.tabs, len(drawn))
-        threads = [threading.Thread(target=draw, daemon=True) for _ in range(many)] + [threading.Thread(target=basic, daemon=True) for _ in range(min(3, len(bases)))]
+        threads = [threading.Thread(target=draw, args=(i,), daemon=True) for i in range(min(self.tabs, len(drawn)))] + [threading.Thread(target=basic, daemon=True) for _ in range(min(3, len(bases)))]
         self.out.parent.mkdir(parents=True, exist_ok=True)
         enc, pics = None, self.out if self.fmt == "png" else None
         try:
