@@ -77,7 +77,7 @@ cd fulato-studio
 A Mac with Apple silicon and macOS 15 or newer, with [Homebrew](https://brew.sh).
 
 ```bash
-brew install git uv node ffmpeg
+brew install git uv node ffmpeg-full
 git clone https://github.com/mahbub9179/fulato-studio
 cd fulato-studio
 ./install.sh
@@ -102,10 +102,10 @@ cd fulato-studio
 ./start.sh
 ```
 
-Ubuntu 24.04 and Debian 13 bring a Node.js that is too old. The [guide](docs/install.md#linux) shows what to do.
+Ubuntu 24.04 and Debian 13 bring a Node.js that is too old, and some systems need a few more packages. Setup names them, and the [guide](docs/install.md#linux) shows what to do.
 
 > [!NOTE]
-> Fulato Studio is made and tested on Windows 11. On macOS and Linux the packages have been checked, but nobody has run the whole studio there yet. If you try it, [tell us how it went](https://github.com/mahbub9179/fulato-studio/issues/new/choose).
+> Fulato Studio is made on Windows 11. On macOS and Linux it is set up and tried on fresh rented computers, from the first command to a finished film, but few people have worked with it there. If you do, [tell us how it went](https://github.com/mahbub9179/fulato-studio/issues/new/choose).
 
 To see what setup would do without changing anything, add `--plan`: `.\Install.bat --plan` or `./install.sh --plan`.
 
@@ -325,7 +325,7 @@ The studio puts no limits on your videos. Free media you download has its own li
 This is a young project. It is made and tested on Windows 11 with an NVIDIA card.
 
 - **Works and is tested:** editing by hand and by AI, captions, text designs, scenes from code, color, sound, export, the `fulato` command and notes from a reviewer in your own network.
-- **Not tried enough yet:** a fresh install of the optional large AI packages (`--ai`: background removal, smooth slow motion, voice and music separation, AI remove, upscaling; the tools themselves are tested with packages that were already here), a whole update from one release to the next (finding, checking and copying 1.1.0 from GitHub was tried, its setup only with a pretend release), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, macOS and Linux.
+- **Not tried enough yet:** a fresh install of the optional large AI packages (`--ai`: background removal, smooth slow motion, voice and music separation, AI remove, upscaling; the tools themselves are tested with packages that were already here), a whole update from one release to the next (finding, checking and copying 1.1.0 from GitHub was tried, its setup only with a pretend release), downloads of free media, the repair tools when an AI app starts them, a second device, the phone layout, Windows 10, and long work on macOS and Linux.
 
 ## Community
 

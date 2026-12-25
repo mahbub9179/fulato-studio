@@ -37,12 +37,14 @@ FILES = [  # (where, address, size, sha256)
 VOICES = [(f"{voices.DIR}/{n}", f"{voices.FROM}/{n}", size, sha) for n, size, sha in voices.FILES]
 PROGRAMS = [  # (command, name, winget, brew, apt)
     ("node", "Node.js 22 or newer", "OpenJS.NodeJS.LTS", "node", "nodejs npm"),
-    ("ffmpeg", "FFmpeg", "Gyan.FFmpeg", "ffmpeg", "ffmpeg"),
+    ("ffmpeg", "FFmpeg", "Gyan.FFmpeg", "ffmpeg-full", "ffmpeg"),
 ]
 
 
 def find(name: str) -> str | None:
     """A program, also when it was installed a moment ago and this window does not know its folder yet."""
+    if sys.platform == "darwin" and name == "ffmpeg" and (hit := shutil.which(name, path="/opt/homebrew/opt/ffmpeg-full/bin")):
+        return hit
     if hit := shutil.which(name):
         return hit
     if WIN:
@@ -198,6 +200,13 @@ def linux() -> str:
     return "\n\n".join(todo)
 
 
+def mac() -> str:
+    """The FFmpeg of Homebrew is a small one. The complete one lies beside it and is used when it is there."""
+    if " zscale " in subprocess.run([find("ffmpeg"), "-hide_banner", "-filters"], capture_output=True, text=True).stdout:
+        return ""
+    return "This FFmpeg can't read the colors of HDR footage, which iPhones film by default. The complete one can:\n  brew install ffmpeg-full"
+
+
 def programs(plan: bool) -> None:
     for cmd, name, winget, brew, apt in PROGRAMS:
         if find(cmd):
@@ -278,13 +287,13 @@ def main() -> None:
         print("\nFace models" if len(left) <= 3 else "\nFace models and voices")
         for f in left:
             fetch(*f)
-    more = linux() if sys.platform.startswith("linux") else ""
+    more = linux() if sys.platform.startswith("linux") else mac() if sys.platform == "darwin" else ""
     if more:
         print(f"\nStill to do on this computer\n\n{more}\n\nRun these lines, then ./install.sh again.")
     print("\nChecking")
     run(PY, "-c", "import fulato_studio.server, fulato_studio.studio_ai, cv2, mediapipe, librosa, faster_whisper, kokoro_onnx; print('  everything loads')")
     if more:
-        print("\nAlmost ready: films can't be drawn before the lines under \"Still to do on this computer\" have been run.")
+        print("\nAlmost ready: not everything works before the lines under \"Still to do on this computer\" have been run.")
         return
     print(f"\nReady. Start it with {'Start.bat' if WIN else './start.sh'}, then open Connect AI in the editor to add Claude Code, Codex, Cursor and others.")
 

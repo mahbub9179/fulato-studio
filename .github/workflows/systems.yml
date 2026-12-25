@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - name: Programs (macOS)
         if: runner.os == 'macOS'
-        run: brew install git uv node ffmpeg
+        run: brew install git uv node ffmpeg-full
       - name: Programs (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -55,12 +55,12 @@ jobs:
         with:
           node-version: 22
       - name: This computer
-        run: uname -a; node -v; ffmpeg -version | head -1; uv --version; df -h . | tail -1
+        run: uname -a; node -v; (ffmpeg -version || true) | head -1; uv --version; df -h . | tail -1
       - name: Set up
         run: |
           if [ "$RUNNER_OS" = Windows ]; then uv run --no-project --python 3.11 install.py; else ./install.sh --plan; .github/setup.sh; fi
-      - name: How fast the browser starts
-        run: ./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python tools/browser_start.py
+      - name: Name of the own address
+        run: ./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python -c "import socket, time; t = time.time(); print(socket.getfqdn('127.0.0.1'), round(time.time() - t, 2), 's')"
       - name: Use it like an AI app
         id: use
         if: success()
