@@ -8,17 +8,18 @@
   const T0 = 1767225600000 // the page believes it is this moment when the film starts: the same in every export
   let at = 0, armed = false, id = 1, frames = new Map(), timers = new Map()
   const F = (window.__fulato = window.__fulato || {}), EPS = 1e-6
-  performance.now = () => (armed ? at * 1000 : real.now())
-  Date.now = () => (armed ? T0 + Math.round(at * 1000) : real.date())
-  const D = Date; class Day extends D { constructor(...a) { a.length ? super(...a) : super(armed ? T0 + Math.round(at * 1000) : real.date()) } }
+  // until the film starts, the page's clock stands at zero: how long a page takes to load never moves its animations
+  performance.now = () => at * 1000
+  Date.now = () => T0 + Math.round(at * 1000)
+  const D = Date; class Day extends D { constructor(...a) { a.length ? super(...a) : super(T0 + Math.round(at * 1000)) } }
   Day.now = Date.now; window.Date = Day
   let s = 1234567 // the same "random" numbers in every worker
   Math.random = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
-  window.requestAnimationFrame = (f) => { if (!armed) return real.raf(f); frames.set(++id, f); return id }
+  window.requestAnimationFrame = (f) => { frames.set(++id, f); return id }
   window.cancelAnimationFrame = (n) => { frames.delete(n) }
-  window.setTimeout = (f, ms = 0, ...a) => { if (!armed || typeof f !== 'function') return real.st(f, ms, ...a); timers.set(++id + 1e9, { t: at * 1000 + Math.max(0, +ms || 0), f: () => f(...a) }); return id + 1e9 }
+  window.setTimeout = (f, ms = 0, ...a) => { if (typeof f !== 'function' || (!armed && !(ms >= 20))) return real.st(f, ms, ...a); timers.set(++id + 1e9, { t: at * 1000 + Math.max(0, +ms || 0), f: () => f(...a) }); return id + 1e9 }
   window.clearTimeout = (n) => { timers.delete(n) || real.ct(n) }
-  window.setInterval = (f, ms = 0, ...a) => { const k = ++id + 2e9, step = Math.max(4, +ms || 0), go = (t) => timers.set(k, { t, f: () => { go(t + step); f(...a) } }); go((armed ? at * 1000 : 0) + step); return k }
+  window.setInterval = (f, ms = 0, ...a) => { const k = ++id + 2e9, step = Math.max(4, +ms || 0), go = (t) => timers.set(k, { t, f: () => { go(t + step); f(...a) } }); go(at * 1000 + step); return k }
   window.clearInterval = (n) => { timers.delete(n) }
   const wait = (ms) => new Promise((r) => real.st(r, ms))
   const num = (e, k, d = 0) => { const v = parseFloat(e.getAttribute(k)); return v === v ? v : d }
@@ -83,7 +84,8 @@
     const until = real.now() + 20000
     await Promise.race([document.fonts.ready, wait(8000)])
     await Promise.all([...document.images].map((i) => (i.complete ? i.decode().catch(() => 0) : new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); real.st(r, 15000) }))))
-    while (window.__fulatoWait && real.now() < until) await wait(20) // a page can say that it still loads something
+    const t0 = real.now()
+    while (window.__fulatoWait && real.now() < until) { await wait(20); due(real.now() - t0); frame() } // a page can say that it still loads something: what it waits for goes on
     F.timed = [...document.querySelectorAll('[data-start]')].filter((e) => !e.hasAttribute('data-composition-id') || e.hasAttribute('data-composition-src') || e.parentElement?.closest('[data-composition-id]')).filter((e) => e.tagName !== 'AUDIO')
       .map((e) => ({ e, a: begin(e), b: begin(e) + num(e, 'data-duration', 1e9) }))
     armed = true; at = 0
@@ -104,15 +106,24 @@
       try { a.currentTime = Math.max(0, (t - a.__at) * 1000) } catch {}
     }
   }
-  function ticks() {
+  function due(ms) {
     for (let i = 0; i < 1000; i++) { // timers in the order they are due
-      let k, best = Infinity; for (const [n, x] of timers) if (x.t <= at * 1000 + EPS && x.t < best) { best = x.t; k = n }
+      let k, best = Infinity; for (const [n, x] of timers) if (x.t <= ms + EPS && x.t < best) { best = x.t; k = n }
       if (k === undefined) break
       const x = timers.get(k); timers.delete(k); try { x.f() } catch (e) { console.error(String(e?.stack || e)) }
     }
-    const now = frames; frames = new Map(); for (const f of now.values()) try { f(at * 1000) } catch (e) { console.error(String(e?.stack || e)) }
+  }
+  function frame() { const now = frames; frames = new Map(); for (const f of now.values()) try { f(at * 1000) } catch (e) { console.error(String(e?.stack || e)) } }
+  const ticks = () => { due(at * 1000); frame() }
+  /** A page that moves by its own clock is taken through the time before t as a browser would, 60 times a second: every part of an export then finds it in the same state. */
+  let last = -1
+  async function walk(t) {
+    if (last < 0) for (const tl of Object.values(window.__timelines || {})) tl?.pause?.() // these are put in place by lines()
+    for (let k = last < 0 ? 0 : Math.floor(last * 60 + 1e-3) + 1; k / 60 < t - 1e-4 && (frames.size || timers.size); k++) { at = k / 60; ticks(); await 0 }
+    last = t
   }
   window.__fulatoSeek = async (t, n) => {
+    await walk(t)
     at = t
     for (const x of F.timed) { const v = t >= x.a - EPS && t < x.b - EPS ? '' : 'hidden'; if (x.v !== v) { x.v = v; x.e.style.visibility = v || (x.e.classList.contains('clip') ? 'visible' : '') } }
     lines(t); ticks()

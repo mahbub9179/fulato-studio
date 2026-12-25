@@ -89,6 +89,47 @@ class Engine(unittest.TestCase):
         for n in range(30, 360, 7):
             self.assertGreater(int(got[n][80, 120, 0]), 200, n)
 
+    def test_a_page_with_its_own_clock_starts_with_the_film(self):
+        """Timelines nobody registered, requestAnimationFrame, timers and clocks: zero is the film's first picture, in every part of an export."""
+        f = self.d / "own"
+        f.mkdir()
+        (f / "motion.js").write_bytes(Path(studio.__file__).with_name("motion.js").read_bytes())
+        boxes = "".join(f'<div id="{k}" style="position:absolute;left:0;top:{i * 30}px;width:10px;height:20px;background:#f00"></div>' for i, k in enumerate("abcdef"))
+        (f / "index.html").write_text(f"""<!doctype html><html><body style="margin:0;background:#00f"><div data-composition-id="main" data-width="320" data-height="180" data-duration="8" style="position:absolute;inset:0">{boxes}</div>
+<script src="motion.js"></script><script>
+const put = (k, x) => {{ document.getElementById(k).style.left = x + 'px' }}
+gsap.timeline().to('#a', {{ x: 240, duration: 8, ease: 'none' }})
+let t1; const b = (ms) => {{ t1 ??= ms; put('b', (ms - t1) * .03); requestAnimationFrame(b) }}; requestAnimationFrame(b)
+const t0 = performance.now(), d0 = Date.now(), c = () => {{ put('c', (performance.now() - t0 + Date.now() - d0) * .015); requestAnimationFrame(c) }}; c()
+setTimeout(() => put('d', 100), 1000)
+let n = 0; const e = () => {{ put('e', n++ * .5); requestAnimationFrame(e) }}; requestAnimationFrame(e)
+gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f', {{ x: 240, duration: 7, ease: 'none' }}) }})
+</script></body></html>""", encoding="utf-8")
+        left = lambda im, i: int(np.nonzero(im[i * 30 + 10, :, 0] > 128)[0][0])  # noqa: E731
+        should = lambda t: [30 * t, 30 * t, 30 * t, 100 if t > 0.99 else 0, 30 * t, 30 * t]  # noqa: E731
+        out = self.d / "own.mp4"
+        r = engine(f, "-o", out, "--fps", 30)
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+        got = pictures(out, 320, 180)
+        self.assertEqual(len(got), 240)
+        for n in range(0, 240, 9):
+            for i, x in enumerate(should(n / 30)):
+                self.assertLessEqual(abs(left(got[n], i) - x), 2, ("abcdef"[i], n))
+        self.addCleanup(stills.close)
+        for t, im in stills.stills(f, [6.0, 2.0])[0]:  # one after the other in the same page, or each in its own
+            for i in (0, 1, 2, 5):
+                self.assertLessEqual(abs(left(np.asarray(im.convert("RGB")), i) - 30 * t), 2, ("abcdef"[i], t))
+
+    def test_going_back_to_before_a_start_undoes_what_it_wrote(self):
+        with browser.Browser() as b:
+            page = browser.Page(b, 320, 180)
+            page.open("about:blank")
+            page.run((Path(studio.__file__).with_name("motion.js")).read_text(encoding="utf-8") + ";0")
+            got = page.run("""(() => { const o = { v: 0 }; let said = null; const tl = motion.timeline({ paused: true })
+              tl.to(o, { v: 10, duration: 1, ease: 'none', onUpdate() { said = o.v } }, .5); tl.to({}, { duration: 1 }, 2)
+              return [2.5, 1, 0, 1, 0].map((t) => { tl.totalTime(t, false); return said }) })()""")
+        self.assertEqual(got, [10, 5, 0, 5, 0])
+
     def test_see_through(self):
         out = self.d / "a.mov"
         r = engine(self.page("transparent"), "-o", out, "--format", "mov", "--profile", "4444", "--alpha", "--fps", 10)

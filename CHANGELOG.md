@@ -10,6 +10,8 @@ What each release brings. The studio installs only releases, never single change
 
 **Scenes made from code are clips.** Their words, colors and length are fields beside the viewer, and a change in the code shows at once.
 
+**Pages that move by their own clock** (a plain timeline, `requestAnimationFrame`, timers) start exactly with the film, however long they take to load.
+
 **Mistakes are found before the export**, with file and line: missing files and fonts, words outside the picture, gaps, empty scenes.
 
 **The `fulato` command** previews, checks, renders, and makes many films from a table, without the editor.

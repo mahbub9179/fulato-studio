@@ -34,7 +34,7 @@ You can ask your AI for one, start from a ready graphic in **Motion**, or write 
 </html>
 ```
 
-`motion` is the studio's own library for timelines. It uses the names that most animated pages use, so pages written for GSAP run as they are, and the clock of the page follows the film.
+`motion` is the studio's own library for timelines. It uses the names that most animated pages use, so most pages written for GSAP run as they are, and the clock of the page follows the film. A timeline that is not in `window.__timelines` works too: it starts with the film. The same is true for `requestAnimationFrame`, `setTimeout` and `performance.now()`. In a page that is placed inside another one, put the timeline into `window.__timelines`, or it starts with the whole film and not with its page.
 
 ## In React
 

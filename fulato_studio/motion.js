@@ -308,7 +308,7 @@
     /** where a total time lies: [time in this round, number of the round] */
     _in(T) { const d = this._d; if (!this._rep) return [T, 0]; const c = d + this._rd, tot = this._total(); let n = T >= tot && tot < BIG ? this._rep : Math.floor(near(T / c)); let t = T >= tot && tot < BIG ? d : T - n * c; if (n && t < 1e-5 && !(T >= tot)) { n--; t = d } /* exactly between two rounds: still the end of the one before */ if (t > d) t = d; if (this._yo && n % 2) t = d - t; return [t, n] }
     _call(n) { const f = this.vars[n]; if (f) f.apply(this.vars.callbackScope || this, this.vars[n + 'Params'] || []) }
-    totalTime(T, quiet) { if (T === undefined) return this._t; this._go(Math.max(0, Math.min(this._total(), T)), quiet); this._from = tick; return this }
+    totalTime(T, quiet) { if (T === undefined) return this._t; this._go(Math.max(0, Math.min(this._total(), T)), quiet); this._from = tick - this._t / (this._k || 1); return this }
     time(t, quiet) { if (t === undefined) return this._in(this._t)[0]; return this.totalTime(Math.min(t, this._d) + this._in(this._t)[1] * (this._d + this._rd), quiet) }
     seek(t, quiet) { return this.totalTime(this._pos ? this._pos(t) : t, quiet !== false) }
     progress(p, q) { if (p === undefined) return this._d ? this.time() / this._d : this._t > 0 ? 1 : 0; return this.time(p * this._d, q) }
@@ -321,9 +321,9 @@
     repeat(v) { if (v === undefined) return this._rep >= BIG ? -1 : this._rep; this._rep = v < 0 ? BIG : v; this.parent && this.parent._grown(); return this }
     repeatDelay(v) { if (v === undefined) return this._rd; this._rd = v; return this }
     yoyo(v) { if (v === undefined) return this._yo; this._yo = v; return this }
-    timeScale(v) { if (v === undefined) return this._k; this._k = v; return this }
+    timeScale(v) { if (v === undefined) return this._k; if (this._t && v) this._from = tick - this._t / v; this._k = v; return this }
     iteration() { return this._in(this._t)[1] + 1 }
-    paused(v) { if (v === undefined) return this._p; this._p = !!v; if (!v) this._from = tick; return this }
+    paused(v) { if (v === undefined) return this._p; this._p = !!v; if (!v) { this._from = tick - this._t / (this._k || 1); run() } return this } // goes on from where it stopped
     pause(t) { if (t !== undefined && t !== null) this.seek(t); this._p = true; return this }
     play(t) { if (t !== undefined && t !== null) this.seek(t); this._k = Math.abs(this._k); return this.paused(false) }
     resume() { return this.paused(false) }
@@ -397,6 +397,7 @@
       this._t = T; this.ratio = r; this._shown = back ? -1 : 1
       if (this._inner && back) this._inner._go(0, true, true); else if (back && this._before) { for (const [el, o] of this._before) { let t = false; for (const k in o) if (k in T0) { form(el)[k] = o[k]; t = true } else put(el, k, o[k]); if (t) draw(el, form(el)) } } else this._paint(r, back ? -1 : 0)
       if (!quiet && !back) { if (!this._begun) { this._begun = true; this._call('onStart') } this._call('onUpdate'); if (T >= tot && !this._was) { this._was = true; this._call('onComplete') } }
+      if (!quiet && back && d && this._begun) this._call('onUpdate') // taken back to before its start: what it wrote goes back too
       if (T < tot) this._was = false; if (back) { this._begun = false; this._t = 0 }
     }
     invalidate() { this._ways = null; this._shown = undefined; return this }
@@ -461,7 +462,7 @@
     _run(t, from, quiet, back) {
       const at = (c) => { const x = (t - c._s) * Math.abs(c._k || 1), tot = c._total(); return x < 0 ? -1 : Math.min(x, tot) }
       if (t >= from && !back) { for (const c of [...this._kids]) { const x = at(c); if (x >= -EPS && x !== -1) c._go(Math.max(0, x), quiet); else if (c._on) { c._go(0, quiet, true) } c._on = x !== -1 } } else {
-        for (const c of [...this._kids].reverse()) { const x = at(c); if (x === -1 || back) { if (c._on) c._go(0, true, true); c._on = false } }
+        for (const c of [...this._kids].reverse()) { const x = at(c); if (x === -1 || back) { if (c._on) c._go(0, quiet, true); c._on = false } }
         if (!back) for (const c of [...this._kids].reverse()) { const x = at(c); if (x !== -1 && !(c._t === x && c._on)) c._go(x, quiet); if (x !== -1) c._on = true }
       }
     }
@@ -499,7 +500,8 @@
     t._from = tick + (t._delay || 0); if (v.paused) t._p = true; roots.add(t); if (!t._d && !t._delay && !t._p && !t._size) { t._go(0); roots.delete(t) } return t
   }
   let begun = null
-  const beat = (ms) => { begun ??= ms; const now = (ms - begun) / 1000, step = now - tick; tick = now; for (const a of [...roots]) { if (a._p || a._dead) continue; const x = a._k < 0 ? a._t + step * a._k : a._at === undefined ? (now - (a._from || 0)) * a._k : a._at + step * a._k; if (x < 0 && a._k > 0) continue; a._go(Math.max(0, Math.min(a._total(), x))); if (a._k > 0 && x >= a._total() && !(a._size)) roots.delete(a) } for (const f of ticks) f(now, step * 1000, Math.round(now * 60)); if (roots.size || ticks.size) requestAnimationFrame(beat); else running = false }
+  const film = () => !!W.__fulatoSeek // drawn picture by picture: the film's time is the time, and it may go back
+  const beat = (ms) => { begun ??= film() ? 0 : ms; const now = (ms - begun) / 1000, step = now - tick; tick = now; for (const a of [...roots]) { if (a._p || a._dead) continue; const x = a._k < 0 ? a._t + step * a._k : a._at === undefined ? (now - (a._from || 0)) * a._k : a._at + step * a._k; if (x < 0 && a._k > 0) { if (film() && a._t) a._go(0); continue } a._go(Math.max(0, Math.min(a._total(), x))); if (a._k > 0 && x >= a._total() && !(a._size) && !film()) roots.delete(a) } for (const f of ticks) f(now, step * 1000, Math.round(now * 60)); if (ticks.size || (film() ? [...roots].some((a) => !a._p && !a._dead) : roots.size)) requestAnimationFrame(beat); else running = false }
   const ticks = new Set(); let running = false
   const run = () => { if (!running) { running = true; requestAnimationFrame(beat) } }
 

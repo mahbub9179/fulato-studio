@@ -49,7 +49,7 @@ FACTS = r"""(() => {
   for (const e of document.querySelectorAll('body *')) if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !/^(SCRIPT|STYLE)$/.test(e.tagName)) fonts.add(getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, ''))
   const gone = [...fonts].filter((f) => !/^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-.*|inherit)$/i.test(f) && wide(`40px "${f}", monospace`) === wide('40px monospace') && wide(`40px "${f}", serif`) === wide('40px serif'))
   const lines = Object.entries(l).filter(([, t]) => t && typeof t.duration === 'function').map(([k, t]) => { const host = document.querySelector(`[data-mount="${CSS.escape(k)}"]`); return [k, t.duration(), host ? +host.getAttribute('data-duration') || end : end] })
-  return { lines, any: lines.some((x) => x[1] > 0) || !!window.__fulatoFrame || document.getAnimations().length > 0 || !!document.querySelector('video'), bad, net, gone, mounts: [...document.querySelectorAll('[data-composition-src]')].filter((e) => !e.children.length).map((e) => e.getAttribute('data-composition-src')) }
+  return { lines, any: lines.some((x) => x[1] > 0) || (window.motion?.globalTimeline?.getChildren() || []).some((a) => !a.paused() && a.totalDuration() > 0) || !!window.__fulatoFrame || document.getAnimations().length > 0 || !!document.querySelector('video'), bad, net, gone, mounts: [...document.querySelectorAll('[data-composition-src]')].filter((e) => !e.children.length).map((e) => e.getAttribute('data-composition-src')) }
 })()"""
 
 
