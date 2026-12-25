@@ -1942,11 +1942,9 @@
   "cat": "decor",
   "ov": [
    {
-    "bg": "conic-gradient(from 45deg at 50% 50%, transparent 0 80deg, #fff 85deg 95deg, transparent 100deg 170deg, #fff 175deg 185deg, transparent 190deg 260deg, #fff 265deg 275deg, transparent 280deg 350deg, #fff 355deg 5deg, transparent 10deg)",
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 380%27%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M70 38Q72.64 57.36 92 60Q72.64 62.64 70 82Q67.36 62.64 48 60Q67.36 57.36 70 38Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.9%27 d=%27M236 105Q237.56 116.44 249 118Q237.56 119.56 236 131Q234.44 119.56 223 118Q234.44 116.44 236 105Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M352 35Q354.04 49.96 369 52Q354.04 54.04 352 69Q349.96 54.04 335 52Q349.96 49.96 352 35Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M142 198Q143.92 212.08 158 214Q143.92 215.92 142 230Q140.08 215.92 126 214Q140.08 212.08 142 198Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M306 222Q308.88 243.12 330 246Q308.88 248.88 306 270Q303.12 248.88 282 246Q303.12 243.12 306 222Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.85%27 d=%27M48 306Q49.44 316.56 60 318Q49.44 319.44 48 330Q46.56 319.44 36 318Q46.56 316.56 48 306Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M204 313Q206.28 329.72 223 332Q206.28 334.28 204 351Q201.72 334.28 185 332Q201.72 329.72 204 313Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.8%27 d=%27M388 333Q389.32 342.68 399 344Q389.32 345.32 388 355Q386.68 345.32 377 344Q386.68 342.68 388 333Z%27/%3E%3C/svg%3E')",
     "o": 1,
-    "blend": "screen",
-    "size": "{140} {160}",
-    "mask": "radial-gradient(circle, #000 0 {6}, transparent {9})",
+    "size": "{420} {380}",
     "loop": {
      "d": 0.6,
      "ease": "sine.inOut",
@@ -1954,7 +1952,8 @@
       0.3,
       1
      ]
-    }
+    },
+    "blend": "screen"
    }
   ]
  },
@@ -7881,11 +7880,9 @@
   "cat": "decor",
   "ov": [
    {
-    "bg": "conic-gradient(from 45deg at 50% 50%, transparent 0 80deg, #fff 85deg 95deg, transparent 100deg 170deg, #fff 175deg 185deg, transparent 190deg 260deg, #fff 265deg 275deg, transparent 280deg 350deg, #fff 355deg 5deg, transparent 10deg)",
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 380%27%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M70 38Q72.64 57.36 92 60Q72.64 62.64 70 82Q67.36 62.64 48 60Q67.36 57.36 70 38Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.9%27 d=%27M236 105Q237.56 116.44 249 118Q237.56 119.56 236 131Q234.44 119.56 223 118Q234.44 116.44 236 105Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M352 35Q354.04 49.96 369 52Q354.04 54.04 352 69Q349.96 54.04 335 52Q349.96 49.96 352 35Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M142 198Q143.92 212.08 158 214Q143.92 215.92 142 230Q140.08 215.92 126 214Q140.08 212.08 142 198Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M306 222Q308.88 243.12 330 246Q308.88 248.88 306 270Q303.12 248.88 282 246Q303.12 243.12 306 222Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.85%27 d=%27M48 306Q49.44 316.56 60 318Q49.44 319.44 48 330Q46.56 319.44 36 318Q46.56 316.56 48 306Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M204 313Q206.28 329.72 223 332Q206.28 334.28 204 351Q201.72 334.28 185 332Q201.72 329.72 204 313Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.8%27 d=%27M388 333Q389.32 342.68 399 344Q389.32 345.32 388 355Q386.68 345.32 377 344Q386.68 342.68 388 333Z%27/%3E%3C/svg%3E')",
     "o": 1,
-    "blend": "screen",
-    "size": "{140} {160}",
-    "mask": "radial-gradient(circle, #000 0 {6}, transparent {9})",
+    "size": "{420} {380}",
     "loop": {
      "d": 0.36,
      "ease": "sine.inOut",
@@ -7893,7 +7890,8 @@
       0.3,
       1
      ]
-    }
+    },
+    "blend": "screen"
    }
   ]
  },
@@ -8121,11 +8119,9 @@
   "cat": "decor",
   "ov": [
    {
-    "bg": "conic-gradient(from 45deg at 50% 50%, transparent 0 80deg, #fff 85deg 95deg, transparent 100deg 170deg, #fff 175deg 185deg, transparent 190deg 260deg, #fff 265deg 275deg, transparent 280deg 350deg, #fff 355deg 5deg, transparent 10deg)",
+    "bg": "url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 380%27%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M70 38Q72.64 57.36 92 60Q72.64 62.64 70 82Q67.36 62.64 48 60Q67.36 57.36 70 38Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.9%27 d=%27M236 105Q237.56 116.44 249 118Q237.56 119.56 236 131Q234.44 119.56 223 118Q234.44 116.44 236 105Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M352 35Q354.04 49.96 369 52Q354.04 54.04 352 69Q349.96 54.04 335 52Q349.96 49.96 352 35Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M142 198Q143.92 212.08 158 214Q143.92 215.92 142 230Q140.08 215.92 126 214Q140.08 212.08 142 198Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M306 222Q308.88 243.12 330 246Q308.88 248.88 306 270Q303.12 248.88 282 246Q303.12 243.12 306 222Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.85%27 d=%27M48 306Q49.44 316.56 60 318Q49.44 319.44 48 330Q46.56 319.44 36 318Q46.56 316.56 48 306Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%271%27 d=%27M204 313Q206.28 329.72 223 332Q206.28 334.28 204 351Q201.72 334.28 185 332Q201.72 329.72 204 313Z%27/%3E%3Cpath fill=%27white%27 fill-opacity=%270.8%27 d=%27M388 333Q389.32 342.68 399 344Q389.32 345.32 388 355Q386.68 345.32 377 344Q386.68 342.68 388 333Z%27/%3E%3C/svg%3E')",
     "o": 1,
-    "blend": "screen",
-    "size": "{140} {160}",
-    "mask": "radial-gradient(circle, #000 0 {6}, transparent {9})",
+    "size": "{420} {380}",
     "loop": {
      "d": 1.02,
      "ease": "sine.inOut",
@@ -8133,7 +8129,8 @@
       0.3,
       1
      ]
-    }
+    },
+    "blend": "screen"
    }
   ]
  },

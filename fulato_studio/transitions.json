@@ -1242,7 +1242,7 @@
    "clipPath": "ellipse(0% 0% at 50% 50%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 50% 50%)"
+   "clipPath": "ellipse(160% 130% at 50% 50%)"
   }
  },
  "ci-top": {
@@ -1268,7 +1268,7 @@
    "clipPath": "ellipse(0% 0% at 50% 0%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 50% 0%)"
+   "clipPath": "ellipse(160% 130% at 50% 0%)"
   }
  },
  "ci-right": {
@@ -1294,7 +1294,7 @@
    "clipPath": "ellipse(0% 0% at 100% 50%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 100% 50%)"
+   "clipPath": "ellipse(160% 130% at 100% 50%)"
   }
  },
  "ci-top-left": {
@@ -1320,7 +1320,7 @@
    "clipPath": "ellipse(0% 0% at 0% 0%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 0% 0%)"
+   "clipPath": "ellipse(160% 130% at 0% 0%)"
   }
  },
  "ci-top-right": {
@@ -1346,7 +1346,7 @@
    "clipPath": "ellipse(0% 0% at 100% 0%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 100% 0%)"
+   "clipPath": "ellipse(160% 130% at 100% 0%)"
   }
  },
  "ci-bottom-left": {
@@ -1372,7 +1372,7 @@
    "clipPath": "ellipse(0% 0% at 0% 100%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 0% 100%)"
+   "clipPath": "ellipse(160% 130% at 0% 100%)"
   }
  },
  "ci-bottom-right": {
@@ -1398,7 +1398,7 @@
    "clipPath": "ellipse(0% 0% at 100% 100%)"
   },
   "to": {
-   "clipPath": "ellipse(160% 90% at 100% 100%)"
+   "clipPath": "ellipse(160% 130% at 100% 100%)"
   }
  },
  "shs-triangle": {
@@ -1588,7 +1588,7 @@
    "clipPath": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%)"
   },
   "to": {
-   "clipPath": "polygon(50% -110%, 89.6% 10.4%, 210% 50%, 89.6% 89.6%, 50% 210%, 10.4% 89.6%, -110% 50%, 10.4% 10.4%)"
+   "clipPath": "polygon(50% -160%, 103% -3%, 260% 50%, 103% 103%, 50% 260%, -3% 103%, -160% 50%, -3% -3%)"
   }
  },
  "shs-sparkle": {
@@ -1603,7 +1603,7 @@
    "rotation": -90
   },
   "to": {
-   "clipPath": "polygon(50% -110%, 89.6% 10.4%, 210% 50%, 89.6% 89.6%, 50% 210%, 10.4% 89.6%, -110% 50%, 10.4% 10.4%)",
+   "clipPath": "polygon(50% -160%, 103% -3%, 260% 50%, 103% 103%, 50% 260%, -3% 103%, -160% 50%, -3% -3%)",
    "rotation": 0
   }
  },

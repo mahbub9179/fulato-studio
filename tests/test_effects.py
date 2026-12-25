@@ -24,6 +24,8 @@ class Effects(unittest.TestCase):
                     self.assertNotIn('"', o["bg"])  # it stands in a style="..."
                     for uri in re.findall(r"url\('data:image/svg\+xml,([^']*)'\)", o["bg"]):
                         xml.parseString(unquote(uri))
+                    if o.get("size"):  # the mask covers the whole picture once, the tiles repeat: a dot in the mask would hide nearly all of them
+                        self.assertNotRegex(o.get("mask", ""), r"radial-gradient\(circle, #000 0 \{\d+\}")
                     a, b = (o.get("loop") or {}).get("bgp", ("", ""))
                     self.assertEqual(re.sub(r"-?[\d.]+", "", a), re.sub(r"-?[\d.]+", "", b))  # the editor moves number by number
 

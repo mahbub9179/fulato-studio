@@ -6,3 +6,7 @@
 *.mp4 binary
 *.woff2 binary
 fulato text eol=lf
+# made by app/scripts/gfx.mjs: the same bytes on every system
+fulato_studio/*.js text eol=lf
+fulato_studio/*.cjs text eol=lf
+fulato_studio/*.json text eol=lf
