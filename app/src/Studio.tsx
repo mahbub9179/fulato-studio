@@ -96,7 +96,10 @@ export default function Studio({ onClose }: { onClose: () => void }) {
   useEffect(() => { let id = 0; const off = onLive((m) => { if (m.type === 'studio_new' || m.type === 'studio_edit') { clearTimeout(id); id = window.setTimeout(loadProjects, 400) } }); return () => { off(); clearTimeout(id) } }, [])
   useEffect(() => {  // Fulato Studio: a link from an AI app opens its project
     const id = EDITION.alone && new URLSearchParams(location.search).get('project'); if (id && /^[0-9a-f]{6,16}$/.test(id)) { setEditing(id); history.replaceState(null, '', location.pathname) }
+    else if (EDITION.alone && (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'reload') { const o = sessionStorage.getItem('fulato.open'); if (o) setEditing(o) }  // loaded again, by hand or after an update: back to the same project
   }, [])
+  const opened = useRef(false)
+  useEffect(() => { if (editing) { opened.current = true; sessionStorage.setItem('fulato.open', editing) } else if (opened.current) sessionStorage.removeItem('fulato.open') }, [editing])
   useEffect(() => {  // live updates from the engine
     if (live) setJobs((js) => [live, ...js.filter((j) => j.id !== live.id)].sort((a, b) => b.created - a.created))
   }, [live])

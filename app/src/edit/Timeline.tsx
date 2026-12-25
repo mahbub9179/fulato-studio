@@ -399,7 +399,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
           <div data-row="V:0" className={`nle-lane is-main ${dim('V')}`} style={{ height: rowH('V', 0) }} {...laneProps('V')}>
             {p.clips.map((c, i) => {
               const m = media[c.media]
-              const fx = !!(c.look?.preset || (c.motion && c.motion !== 'none') || Object.values(c.look?.adjust || {}).some(Boolean) || Object.values(c.look?.effects || {}).some(Boolean))
+              const fx = !!(c.look?.preset || (c.motion && c.motion !== 'none') || Object.values(c.look?.adjust || {}).some(Boolean) || Object.values(c.look?.effects || {}).some(Boolean) || c.lut?.id || c.gfx?.n?.length)
               return (
                 <div key={c.id} data-id={c.id} title={isGap(c) ? 'A gap: select it and press Delete to close it' : m?.lost ? `${m.name} is missing. The Media page can find it again.` : c.off ? 'Deactivated: not shown or heard' : undefined} data-lost={m?.lost || undefined} className={`absolute top-0 bottom-0 nle-vclip ${isGap(c) ? 'is-gap' : ''} ${ring(c.id)} ${c.off ? 'opacity-40 grayscale' : ''}`}
                   style={{ left: 8 + st[i] * zoom, width: Math.max(6, clipLen(c) * zoom), zIndex: i, backgroundImage: vw.thumbs !== 'none' && !isGap(c) && m && m.kind !== 'audio' ? `url(${thumb(c.media)})` : undefined, backgroundSize: 'auto 100%', backgroundRepeat: vw.thumbs === 'ends' ? 'no-repeat' : 'repeat-x', backgroundPosition: '0 16px' }}

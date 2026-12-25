@@ -260,7 +260,7 @@ const tileWords = (s: string, max = 16) => s.split(/\s+/).reduce((a, w) => (a &&
 const tileFont = (s: string, line = false) => Math.min(13, 50 / (Math.max(...(line ? [tileWords(s, 10)] : tileWords(s).split(' ')).map(w => w.length)) * (line ? 0.62 : 0.72)))
 export function TextPane({ p, commit, at, setSel }: { p: Project; commit: (p: Project) => void; at: number; setSel: (s: Sel) => void }) {
   return <Library store="text" cols={2} cats={[['designs', 'Designs'], ...GRAPHICS_CATS.map(([k, l]) => ['g-' + k, l] as [string, string]), ['titles', 'Titles'], ['captions', 'Captions'], ['labels', 'Labels'], ['bold', 'Bold'], ['elegant', 'Elegant'], ['effects', 'Text effects'], ...TFX_CATS.map(([k, l]) => ['fx-' + k, '· ' + l] as [string, string])]}
-    top={<button className="btn btn-primary w-full justify-center !h-8 text-[12px]" onClick={() => newText(p, commit, at, setSel, {})}><Plus size={14} />Add text</button>}
+    top={<button className="nle-import w-full !h-8 text-[12px]" onClick={() => newText(p, commit, at, setSel, {})}><Plus size={14} />Add text</button>}
     items={TEXT_PRESETS.map(([n, ch]) => ({
       id: n, name: n, cats: TEXT_CAT[n] || [], title: `Add “${n}” at the playhead`, apply: () => newText(p, commit, at, setSel, ch),
       art: <span className="nle-pic nle-pic-text"><span className={`nle-an-${ch.anim}`} style={{ fontFamily: fontCss(ch.font || 'bold'), color: ch.color || '#fff', background: ch.bg || undefined, WebkitTextStroke: ch.stroke ? '0.6px #000' : undefined, fontSize: tileFont(ch.text || n, ch.anim === 'words'), whiteSpace: ch.anim === 'words' ? 'nowrap' : undefined }}>{tileWords(ch.text || n, ch.anim === 'words' ? 10 : 16)}</span></span>,
