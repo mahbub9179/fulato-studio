@@ -2,6 +2,13 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
+## 1.2.0 (not released yet)
+
+### Editor
+
+- The viewer shows its picture right after opening and on every page. It stayed black when the picture engine loaded slowly, when the window was in the background, and after the graphics card was lost. Without WebGL 2 the picture is painted plain, and the viewer says that the export has the effects.
+- While a film is still loading, the studio shows the picture at the playhead. The playhead of every project stays where it was.
+
 ## 1.1.0
 
 **Faster.** Its own engine draws titles, scenes and web pages, and plain footage goes through FFmpeg only. Several clips are imported at the same time on the graphics card. Speech recognition uses an NVIDIA card without the large AI packages.

@@ -71,7 +71,7 @@ export function drawLive(cv: HTMLCanvasElement, src: Src, o: LiveOpts): boolean 
   let s: Src = src, fit = o.fit
   const look = gradeOf(o.look)
   if (look || o.key || o.lut) {
-    grader ||= new Grader(document.createElement('canvas'))
+    if (!grader || grader.lost) grader = new Grader(document.createElement('canvas'))
     const g = grader.canvas; if (g.width !== cv.width || g.height !== cv.height) { g.width = cv.width; g.height = cv.height }
     if (!grader.draw(src as any, look || {}, { fit, fx: o.fx, fy: o.fy, seed: Math.floor(o.t * 24) % 997, key: o.key || '', keyStrength: o.keyStrength ?? 0.15, lut: o.lut })) return false
     s = g; fit = 'stretch'

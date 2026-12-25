@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from . import workspace as wsp
 from .accounts import Problem
@@ -771,6 +771,12 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
     @app.get("/api/video/studio/media/{mid}/thumb")
     async def studio_thumb(mid: str, request: Request):
         own_media(request, mid)
+        try:
+            at = float(request.query_params["at"])
+        except (KeyError, ValueError):
+            at = -1.0
+        if at >= 0 and (jpg := await asyncio.to_thread(studio.picture_at, mid, at)):  # the picture at one moment, for the viewer until the film is loaded
+            return Response(jpg, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})
         return await asyncio.to_thread(_sp, lambda: FileResponse(studio.thumb(mid), media_type="image/jpeg"))
 
     @app.post("/api/video/upload")

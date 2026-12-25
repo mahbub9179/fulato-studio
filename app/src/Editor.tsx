@@ -46,6 +46,8 @@ import type { Mix, Strip } from './sound/types'
 import { drawn, stepsAt, touched, type Group } from './gfx/steps'
 import { GfxCanvas } from './studio/GfxCanvas'
 import { useView } from './studio/view'
+import { Again } from './gfx/again'
+import { firstPic, headOf, keepHead } from './studio/viewer'
 import { Frame } from './studio/deliver/Frame'
 import './studio/deliver/deliver.css'
 import { regPic } from './studio/frame'
@@ -1188,12 +1190,15 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   FPS = p?.fps || 30; DROP = !!p && dropOf(p)
 
   useEffect(() => {
-    api(`/api/video/studio/projects/${pid}`).then((r) => { const got = packRows({ ...r.project, overlays: r.project.overlays || [] }); sync.current = { base: got, at: r.project.ai_at || 0 }; setP(got); setMedia(r.media); setCount((x) => ({ ...x, loads: x.loads + 1 })); const n = [...usedIn(r.project)].filter((k) => r.media[k]?.lost).length; if (n) toast(`${n === 1 ? 'A file' : `${n} files`} of this project ${n === 1 ? 'is' : 'are'} missing. The Media page can find ${n === 1 ? 'it' : 'them'} again.`, false) }).catch(async (e) => {
+    api(`/api/video/studio/projects/${pid}`).then((r) => { const got = packRows({ ...r.project, overlays: r.project.overlays || [] }); sync.current = { base: got, at: r.project.ai_at || 0 }; if (!tryN) { tRef.current = headOf(pid, total(got)); setT(tRef.current) } setP(got); setMedia(r.media); setCount((x) => ({ ...x, loads: x.loads + 1 })); const n = [...usedIn(r.project)].filter((k) => r.media[k]?.lost).length; if (n) toast(`${n === 1 ? 'A file' : `${n} files`} of this project ${n === 1 ? 'is' : 'are'} missing. The Media page can find ${n === 1 ? 'it' : 'them'} again.`, false) }).catch(async (e) => {
       // a project with a password asks for it here
       if (/locked with a password/.test(String(e?.message))) { const { openLocked } = await import('./studio/prod/Key'); if (await openLocked(pid)) return setTry((x) => x + 1); return onClose() }
       err(e); onClose()
     })
   }, [pid, tryN])
+  // the playhead stays where it was, also when the project is opened again
+  useEffect(() => { if (playing || !pRef.current || insideOn) return; const id = setTimeout(() => keepHead(pid, tRef.current), 400); return () => clearTimeout(id) }, [t, playing, pid])
+  useEffect(() => () => { if (pRef.current && !inside.current) keepHead(pid, tRef.current) }, [pid])
   useEffect(() => { if (evt && evt.project === pid) setP((x) => x && { ...x, export: evt.export }) }, [evt])
   // progress also by asking, while an export runs: live events go only to the project's owner and can drop with the connection
   const exportRuns = p?.export?.status === 'running'
@@ -4065,6 +4070,11 @@ export const ovlOpts = (proj: Project, media: Record<string, Media>, o: Ovl, t: 
   key: phoneOnly() ? o.key || '' : '', keyStrength: o.keyStrength, audio: (x) => loudAt(proj, media, x), kind: (id) => media[id]?.kind || 'image', url: pic })
 export { PRESETS, rowFlags, setRowFlags, FLAGS0, sendFile, toWav, clipLen, kfCut, clipGeo, fmt, tc, starts, total, uid, tfOf, pic, aspectOf, stagePixels, startMeter, soundUrl, OVERLAP, TF0, MARK_COLORS, TRANS, VuMeter }
 
+/** The first picture of a clip, made by the studio, until the browser has loaded the film itself. */
+function First({ mid, at, style }: { mid: string; at: number; style: React.CSSProperties }) {
+  const [src] = useState(() => firstPic(mid, at)), [ok, setOk] = useState(false)
+  return <img src={src} alt="" data-first="" onLoad={() => setOk(true)} className="absolute inset-0 w-full h-full" style={{ ...style, visibility: ok ? 'inherit' : 'hidden' }} />
+}
 /** One layer of the main track. Two of these take turns (odd / even clips), so a transition can show both
  *  clips and the next clip is already loaded before the cut. */
 function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split = 0, aspect = 16 / 9, proj, media, second }: {
@@ -4074,7 +4084,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
 }) {
   const v = useRef<HTMLVideoElement>(null), b = useRef<HTMLVideoElement>(null), im = useRef<HTMLImageElement>(null), cv = useRef<HTMLCanvasElement>(null)
   const [bad, setBad] = useState('')
-  const [glFail, setGlFail] = useState(false)
+  const [glFail, setGlFail] = useState(false), [glNew, setGlNew] = useState(0), glAgain = useRef(new Again()), [got, setGot] = useState('')
   const pkey = c && phoneOnly() ? tfOf(c).key : '', plut = c?.lut?.id && phoneOnly() ? c.lut : undefined
   const nodes = !!c && !!proj && touched(proj, c, start, clipLen(c)), view = useView()
   const g = nodes ? null : gradeOf(c?.look) || (pkey || plut ? {} : null), gl = !!g && !glFail && !!c && (m?.kind === 'video' || m?.kind === 'image')
@@ -4090,6 +4100,8 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
         const d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(canvas.clientWidth * d)), h = Math.max(1, Math.round(canvas.clientHeight * d))
         if (canvas.width !== w) canvas.width = w
         if (canvas.height !== h) canvas.height = h
+        // the graphics card was lost: on a new canvas, and when that fails too often with the browser's own filters for a while
+        if (grader?.lost) { alive = false; if (glAgain.current.may()) setGlNew((n) => n + 1); else { setGlFail(true); setTimeout(() => setGlFail(false), 20000) } return }
         try { grader = grader || new Grader(canvas); grader.draw(el, L.g, { fit: L.c.fit === 'fill' ? 'stretch' : L.c.fit, fx: L.c.fx, fy: L.c.fy, split: L.split, seed: Math.floor(performance.now() / 42) % 997, key: L.pkey, keyStrength: tfOf(L.c).keyStrength, lut: L.plut }) }
         catch { alive = false; setGlFail(true); return }
       }
@@ -4097,7 +4109,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
     }
     loop()
     return () => { alive = false; cancelAnimationFrame(raf) }
-  }, [gl, show, m?.kind, c?.media])
+  }, [gl, show, m?.kind, c?.media, glNew])
   const isVid = !!c && m?.kind === 'video'
   useEffect(() => (c && show && !second ? regPic(c.id, () => (isVid ? v.current : im.current)) : undefined), [c?.id, show, isVid])
   const blur = !!c && !!c.bgblur && c.fit === 'contain'
@@ -4107,7 +4119,7 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
       if (!isVid) { if (!el.paused) el.pause(); continue }
       const kk = tfOf(c).key
       const url = kk && el === v.current ? keyedUrl(c!.media, kk, tfOf(c).keyStrength) : el === v.current ? soundUrl(c!.media, c!.denoise, c!.voice, c!.lut) : pic(c!.media)
-      if (el.dataset.src !== url) { el.src = url; el.dataset.src = url }
+      if (el.dataset.src !== url) { el.src = url; el.dataset.src = url; if (el === v.current) setGot('') }
       const want = Math.max(c!.in, c!.in + (t - start) * c!.speed)
       el.playbackRate = c!.speed
       if (el === v.current) { el.volume = Math.min(1, c!.volume * fadeGain(t - start, clipLen(c!), c!.fadeIn, c!.fadeOut)); el.muted = c!.volume === 0 || !show || !!muted || !!c!.off } else el.muted = true
@@ -4130,14 +4142,15 @@ function ClipLayer({ c, m, start, t, playing, sc, show, style, z, muted, split =
         {blur && (isVid
           ? <video ref={b} playsInline muted preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', filter: `blur(${Math.max(8, 60 * sc)}px) brightness(.8)`, transform: 'scale(1.15)' }} />
           : <img src={pic(c!.media)} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: 'cover', filter: `blur(${Math.max(8, 60 * sc)}px) brightness(.8)`, transform: 'scale(1.15)' }} />)}
-        <video ref={v} onError={() => setBad(c?.media || '')} onLoadedData={(e) => setBad(e.currentTarget.videoWidth ? '' : c?.media || '')  /* only the sound could be read */} playsInline preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: c?.fit || 'cover', objectPosition: op, filter: own ? undefined : filter, display: isVid ? 'block' : 'none', opacity: own ? 0 : 1 }} />
+        <video ref={v} onError={() => setBad(c?.media || '')} onLoadedData={(e) => { setBad(e.currentTarget.videoWidth ? '' : c?.media || '')  /* only the sound could be read */; if (!e.currentTarget.seeking) setGot(c?.media || '') }} onSeeked={() => setGot(c?.media || '')} playsInline preload="auto" className="absolute inset-0 w-full h-full" style={{ objectFit: c?.fit || 'cover', objectPosition: op, filter: own ? undefined : filter, display: isVid ? 'block' : 'none', opacity: own ? 0 : 1 }} />
+        {c && isVid && show && got !== c.media && bad !== c.media && !phoneOnly() && <First key={c.media} mid={c.media} at={Math.max(c.in, c.in + (t - start) * c.speed)} style={{ objectFit: c.fit || 'cover', objectPosition: op, filter: lookCss(c.look, sc) || undefined }} />}
         {c && isVid && bad === c.media && m?.proxy === 'making' && <div data-wait="" className="absolute inset-0 grid place-items-center bg-black">{/* this browser cannot show the original: its first picture until the small copy is there */}
           <img src={mediaUrl(`/api/video/studio/media/${c.media}/thumb`)} alt="" className="absolute inset-0 w-full h-full opacity-60" style={{ objectFit: c.fit || 'cover', objectPosition: op }} />
           <span className="relative rounded-full bg-black/70 px-3 py-1.5 text-xs text-white inline-flex items-center gap-2"><Loader2 size={13} className="animate-spin" />{tr('Getting this clip ready. You can go on editing.')}</span></div>}
         {c && m?.kind === 'image' && <img ref={im} src={tfOf(c).key ? keyedUrl(c.media, tfOf(c).key, tfOf(c).keyStrength) : soundUrl(c.media, false, undefined, c.lut)} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: c.fit, objectPosition: op, filter: own ? undefined : filter, opacity: own ? 0 : 1 }} />}
         {c && <LiveScene mid={c.media} at={Math.max(c.in, c.in + (t - start) * c.speed)} fit={c.fit} on={show} />}
-        {gl && <canvas ref={cv} data-grade="" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" style={{ filter: filter || undefined }} />}
-        {nodes && c && (m?.kind === 'video' || m?.kind === 'image') && <GfxCanvas on={show} src={() => (m.kind === 'video' ? v.current : im.current)} opts={{ ...clipOpts(proj!, media || {}, c, start, t, playing && show), split, view: view.node?.pic === c.id && view.node.m !== 'out' ? view.node : undefined }} />}
+        {gl && <canvas key={glNew} ref={cv} data-grade="" aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" style={{ filter: filter || undefined }} />}
+        {nodes && c && (m?.kind === 'video' || m?.kind === 'image') && <GfxCanvas on={show} src={() => (m.kind === 'video' ? v.current : im.current)} opts={{ ...clipOpts(proj!, media || {}, c, start, t, playing && show), split, view: view.node?.pic === c.id && view.node.m !== 'out' ? view.node : undefined }} css={lookCss(c.look, sc)} />}
         {!!view.tool && !!c && show && (view.node ? view.node.pic === c.id : view.tool === 'pick') && <svg data-pic={c.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
        </div>
        </EfxLayers>
@@ -4247,7 +4260,7 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
           ? <video ref={v} key={src} src={src} playsInline preload="auto" className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />
           : <img ref={im} src={src} alt="" draggable={false} className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />}
         <LiveScene mid={o.media} at={o.in + Math.max(0, t - o.start)} on={show} />
-        {nodes && <GfxCanvas on={show} style={{ borderRadius: r }} src={() => (m?.kind === 'video' ? v.current : im.current)} opts={{ ...ovlOpts(proj, media, o, t, playing && show), view: view.node?.pic === o.id && view.node.m !== 'out' ? view.node : undefined }} />}
+        {nodes && <GfxCanvas on={show} css={lookCss(o.look, sc)} style={{ borderRadius: r }} src={() => (m?.kind === 'video' ? v.current : im.current)} opts={{ ...ovlOpts(proj, media, o, t, playing && show), view: view.node?.pic === o.id && view.node.m !== 'out' ? view.node : undefined }} />}
         {!!view.tool && show && (view.node ? view.node.pic === o.id : view.tool === 'pick') && <svg data-pic={o.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
         {o.key && phoneOnly() && <KeyedView color={o.key} strength={o.keyStrength} on={show} r={r} />}
       </div>

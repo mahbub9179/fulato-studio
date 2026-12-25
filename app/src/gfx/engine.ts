@@ -3,6 +3,7 @@
  * One WebGL2 context for the whole page. The preview, fulato_studio/gfx.js (the PC export) and the phone's exporter all call `Engine.draw`,
  * with the frame's time, so the same settings give the same picture everywhere.
  */
+import { Again } from './again'
 import { rowAt } from './cam'
 import { CURVE_N, bake, curveTable, hueTable, type Pt } from './curve'
 import { CST_GLSL, gammaIx, gamutMatrix } from './cst'
@@ -528,11 +529,12 @@ export class Engine {
     try { if (k.fx || k.col || k.own === 'cst' || k.own === 'lut') this.kindProg(k); k.blur?.forEach((b, i) => { if (b.pre) this.preProg(k, i) }); return '' } catch (e) { return String((e as Error).message) }
   }
 }
-let one: Engine | null = null, dead = false
-/** The page's one engine, or null where WebGL 2 is missing. */
+let one: Engine | null = null
+const again = new Again()
+/** The page's one engine, or null where WebGL 2 is missing or the graphics card is lost at the moment. */
 export function engine(): Engine | null {
   if (one?.lost) one = null
-  if (!one && !dead) { try { one = new Engine() } catch { dead = true } }
+  if (!one && again.may()) { try { one = new Engine() } catch { /* asked again a little later */ } }
   return one
 }
 

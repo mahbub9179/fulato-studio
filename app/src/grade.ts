@@ -175,10 +175,13 @@ export class Grader {
   adv: WebGLTexture
   loc: Record<string, WebGLUniformLocation | null> = {}
   advKey = ''
+  /** the graphics card was taken away: this one never draws again, a new canvas is needed */
+  lost = false
   constructor(public canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true })
     if (!gl) throw new Error('WebGL is not available')
-    this.gl = gl
+    this.gl = gl; this.lost = gl.isContextLost()
+    canvas.addEventListener('webglcontextlost', () => { this.lost = true })
     const sh = (type: number, s: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || 'shader'); return o }
     const p = gl.createProgram()!
     gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p)
@@ -212,7 +215,7 @@ export class Grader {
   draw(el: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement, g: Grade, o: { fit?: 'cover' | 'contain' | 'stretch'; fx?: number; fy?: number; split?: number; seed?: number; key?: string; keyStrength?: number; lut?: { id: string; amt: number } } = {}) {
     const gl = this.gl, cv = this.canvas
     const sw = (el as HTMLVideoElement).videoWidth || (el as HTMLImageElement).naturalWidth || el.width, sh = (el as HTMLVideoElement).videoHeight || (el as HTMLImageElement).naturalHeight || el.height
-    if (!sw || !sh || !cv.width || !cv.height) return false
+    if (!sw || !sh || !cv.width || !cv.height || this.lost) return false
     gl.viewport(0, 0, cv.width, cv.height)
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.src)
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el) } catch { return false }

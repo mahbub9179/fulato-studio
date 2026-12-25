@@ -776,6 +776,23 @@ def thumb(mid: str) -> Path:
     return t
 
 
+def picture_at(mid: str, at: float) -> bytes:
+    """One picture of a video as JPEG, from the small editing copy when there is one; b"" when it can't be made quickly."""
+    it = media().get(mid)
+    if not it or it["kind"] != "video" or not math.isfinite(at):
+        return b""
+    small = proxy_file(mid)
+    if not small.is_file() and it.get("hdr"):
+        return b""  # its colors would be wrong
+    at = max(0.0, min(at, (it.get("duration") or 0) - 0.05))
+    try:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{at:.3f}", "-i", str(small if small.is_file() else media_path(mid)), "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "4", "-f", "image2pipe", "-c:v", "mjpeg", "-"],
+                           capture_output=True, timeout=10, creationflags=NO_WINDOW)
+    except (subprocess.TimeoutExpired, Problem):
+        return b""
+    return r.stdout
+
+
 # ── projects ─────────────────────────────────────────────────────────────────
 def _pp(pid: str) -> Path:
     if not re.fullmatch(r"[0-9a-f]{10}", pid or ""):
