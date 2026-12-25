@@ -134,9 +134,10 @@ More in the [connection guide](docs/connect.md).
 
 - **A real editor, not only commands.** What the AI makes is clips, titles, keyframes and color on a timeline. You can take over at any point, and nothing is baked into a file until you export.
 - **Bring the AI you already use.** No built-in chat to pay for and no key to paste. Any app that speaks MCP can edit.
-- **The AI checks its work.** It sees real frames, reads transcripts, and looks for text over faces, words outside the picture and black or frozen frames before it exports.
-- **The parts that AI video tools often leave out.** A color page with wheels, curves and scopes, a mixer, 121 effect nodes, a photo page and professional export formats, next to motion graphics and scenes from code.
+- **The AI checks its work.** It sees real frames, reads transcripts, and looks for text over faces, words outside the picture and black or frozen frames before it exports. Every finished file is checked once more, and each problem is listed with its time.
+- **The parts that AI video tools often leave out.** A color page with wheels, curves and scopes, a mixer, 121 effect nodes, a photo page and professional export formats, next to motion graphics and scenes from code. Save a look once and use it in every project, or match your clips to a reference picture.
 - **Beautiful words in any language.** 131 moving text designs, for titles and for captions, in every script your fonts cover.
+- **Nothing is locked in.** The cut goes to other editors as FCPXML, EDL or OpenTimelineIO, with one click on the Deliver page.
 - **Yours.** MIT license. It works on your computer, your originals are never changed, and the studio sends no usage statistics ([one note about a library in it](docs/privacy.md)).
 
 ## Compare
