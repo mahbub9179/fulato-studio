@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import studio_fast
-from .browser import NO_WINDOW, Browser, BrowserError, Page, kill
+from .browser import NO_WINDOW, Browser, BrowserError, NoAnswer, Page, kill
 
 CLOCK = "\n;".join(Path(__file__).with_name(f"{n}.js").read_text(encoding="utf-8") for n in ("clock", "mount", "kit"))  # the clock, pages inside a page, and what blocks are made with
 FONTS = Path(__file__).resolve().parents[1] / "fonts"
@@ -36,6 +36,7 @@ MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "
         ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".wasm": "application/wasm", ".hdr": "application/octet-stream"}
 MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
 CHUNK, CHUNK_VIDEO = 12, 30  # pictures one worker makes in a row: few, so that all end at nearly the same time; more where a video has to be opened again for each part
+FIRST = 15  # seconds until a page that gives no first picture is opened again in another browser
 SHARE = 3  # workers that share one browser: each has its own page, and while one waits for its picture the others draw
 
 
@@ -219,6 +220,7 @@ class Job:
         see = alpha or fmt in ("webm-alpha", "png")
         self.pix = Pix("rgba" if see else "yuv422p10le" if fmt == "mov" else "yuv420p", self.W, self.H)
         self.tabs = tabs or many(gpu)
+        self.again = False  # a page gave no picture and was opened again: from then on with more patience
         self.token, self.feeds, self.info = secrets.token_hex(8), {}, {}
         self.hdr_way = 0  # the first of studio_fast.hdr_ways that works here
         self.took = {"base": 0, "page": 0, "top": 0, "drawn": 0}
@@ -481,7 +483,7 @@ class Job:
 
         def draw(me):
             tabs = {}
-            browser, group = None, me % len(starts)
+            mine, group = None, me % len(starts)
             try:
                 while not self.halt.is_set():
                     with self.lock:
@@ -493,15 +495,15 @@ class Job:
                             todo.appendleft(x)
                         time.sleep(0.01)
                         continue
-                    if not browser:
+                    if not mine:
                         with starts[group]:
                             b = browsers.get(group)
-                            if not b or b[0].dead:
+                            if not b or b[0].dead or b[0].stuck:
                                 b = browsers[group] = [Browser(self.gpu), 0]
                             b[1] += 1
-                            browser = b[0]
+                            mine = b
                     if x[0] not in tabs:
-                        tabs[x[0]] = Tab(self, browser, x[0] == "top")
+                        tabs[x[0]] = Tab(self, mine[0], x[0] == "top")
                     tabs[x[0]].last = None  # the first picture of a part is always taken, also when the page stands still
                     (self.top if x[0] == "top" else self.page)(tabs[x[0]], x[2], x[3], putter(layers if x[0] == "top" else frames))
             except BaseException as e:
@@ -509,12 +511,14 @@ class Job:
             finally:
                 for t in tabs.values():
                     t.close()
-                if browser:
+                if mine:
                     with starts[group]:
-                        browsers[group][1] -= 1
-                        last = not browsers[group][1]
+                        mine[1] -= 1
+                        last = not mine[1]
+                        if last and browsers.get(group) is mine:
+                            del browsers[group]
                     if last:
-                        browser.close()
+                        mine[0].close()
 
         def basic():
             try:
@@ -627,9 +631,13 @@ class Tab:
     """One browser tab that shows the page at any frame."""
 
     def __init__(self, job: Job, browser: Browser, top: bool):
-        self.job, self.top = job, top
+        self.job, self.top, self.own = job, top, None
         self.keys: list = []
-        self.page = Page(browser, job.w, job.h, job.scale, clear=top or job.pix.packed or job.fmt == "png", scripts=(CLOCK,))
+        self.open(browser)
+
+    def open(self, browser: Browser) -> None:
+        job, top = self.job, self.top
+        self.page = Page(browser, job.w, job.h, job.scale, clear=top or job.pix.packed or job.fmt == "png", scripts=(CLOCK,), first=60 if job.again else FIRST)
         self.page.open(f"http://127.0.0.1:{job.server.server_address[1]}/{job.token}/index.html", 90)
         if top:
             self.page.run("__fulato.onlyTop()")
@@ -645,6 +653,18 @@ class Tab:
         """The picture of frame n, or None when it is the same as the one before."""
         if self.job.halt.is_set():
             raise Stopped
+        try:
+            return self.take(n, kind, quality, moving)
+        except NoAnswer:
+            if self.own or self.job.halt.is_set():
+                raise
+        self.job.again = True
+        self.leave()
+        self.own = Browser(self.job.gpu)
+        self.open(self.own)
+        return self.take(n, kind, quality, moving)
+
+    def take(self, n: int, kind: str, quality: int, moving: bool) -> bytes | None:
         t = float(self.job.a + n / self.job.fps)
         same = (self.still or self.top) and not moving
         got = self.page.run(f"__fulatoSeek({t!r},{n}).then(()=>{'__fulato.state()' if same else '0'})", 120)
@@ -655,6 +675,11 @@ class Tab:
         return self.page.shot(kind, quality)
 
     def close(self) -> None:
+        self.leave()
+        if self.own:
+            self.own.close()
+
+    def leave(self) -> None:
         self.job.errors_of = [*getattr(self.job, "errors_of", []), *self.page.errors][:20]
         for k in self.keys:
             f = self.job.feeds.pop(k, None)

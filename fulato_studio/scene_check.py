@@ -96,6 +96,8 @@ def inspect(folder: Path, seconds: float, see_through: bool = False, keep: dict 
 
     def look(tab, job):
         out = []
+        if keep is not None:
+            keep.pop("bare", None)
         for t in ts:
             for d in (0.05, 0):  # a moment earlier too: what still moves is not judged
                 at = max(0.0, t - d)

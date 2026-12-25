@@ -29,6 +29,10 @@ class BrowserError(RuntimeError):
     pass
 
 
+class NoAnswer(BrowserError):
+    """The browser runs, but one page of it stands still. On Linux about one browser in 300 never gives its first picture; asking that page again does not help, a new browser does."""
+
+
 def _version(p: Path) -> tuple:
     for part in reversed(p.parts):
         n = part.split("-")[-1].split(".")
@@ -94,7 +98,8 @@ class Browser:
         except Exception:
             pass
         self._ids, self._wait, self._events, self._send = itertools.count(1), {}, {}, threading.Lock()
-        self.dead = False
+        self.dead = self.stuck = False  # stuck: one of its pages gave no picture, so no new work goes to it
+        self.users = 0  # of the browser that stays open (stills.py)
         _all.add(self)
         try:
             self.ws = self._connect()
@@ -147,7 +152,7 @@ class Browser:
             self.ws.send(json.dumps({"id": i, "method": method, "params": params or {}, **({"sessionId": session} if session else {})}))
         if not w[0].wait(timeout):
             self._wait.pop(i, None)
-            raise BrowserError(f"The browser did not answer in time ({method}).")
+            raise NoAnswer(f"The browser did not answer in time ({method}).")
         if w[1] is None:
             raise BrowserError("The browser ended while it was drawing.")
         if "error" in w[1]:
@@ -208,8 +213,9 @@ def close_all() -> None:
 class Page:
     """One tab with a fixed size. `clear` leaves out the page's own background, for pictures that go over a film."""
 
-    def __init__(self, browser: Browser, w: int, h: int, scale: float = 1, clear: bool = False, scripts: tuple = ()):
+    def __init__(self, browser: Browser, w: int, h: int, scale: float = 1, clear: bool = False, scripts: tuple = (), first: float = 60):
         self.b, self.w, self.h, self.errors = browser, w, h, []
+        self.wait = first  # seconds for the first picture
         self.target = browser.call("Target.createTarget", {"url": "about:blank", "width": w, "height": h})["targetId"]
         self.s = browser.call("Target.attachToTarget", {"targetId": self.target, "flatten": True})["sessionId"]
         browser.on(self.s, "Runtime.exceptionThrown", lambda p: self.errors.append(_said(p.get("exceptionDetails") or {})))
@@ -248,7 +254,13 @@ class Page:
         if box:
             x, y, w, h = box
             p["clip"] = {"x": x, "y": y, "width": w, "height": h, "scale": 1}
-        return base64.b64decode(self.call("Page.captureScreenshot", p)["data"])
+        try:
+            raw = self.call("Page.captureScreenshot", p, self.wait)["data"]
+        except NoAnswer:
+            self.b.stuck = True
+            raise
+        self.wait = 60
+        return base64.b64decode(raw)
 
     def close(self) -> None:
         try:

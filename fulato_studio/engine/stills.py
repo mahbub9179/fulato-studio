@@ -9,12 +9,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .browser import Browser, BrowserError
+from .browser import Browser, BrowserError, NoAnswer
 from .render import Job, Tab, serve
 
 IDLE = 300
 _lock = threading.Lock()
-_warm: dict = {"browser": None, "used": 0.0, "busy": 0, "gpu": True}
+_warm: dict = {"browser": None, "used": 0.0, "gpu": True}
 
 
 def _tidy() -> None:
@@ -24,7 +24,7 @@ def _tidy() -> None:
             b = _warm["browser"]
             if not b:
                 return
-            if _warm["busy"] or time.time() - _warm["used"] < IDLE:
+            if b.users or time.time() - _warm["used"] < IDLE:
                 continue
             _warm["browser"] = None
         b.close()
@@ -37,21 +37,23 @@ class warm:
     def __enter__(self) -> Browser:
         with _lock:
             b = _warm["browser"]
-            if not b or b.dead or b.proc.poll() is not None:
-                if b:
+            if not b or b.dead or b.stuck or b.proc.poll() is not None:
+                if b and not b.users:  # else the last one that draws with it closes it
                     b.close()
                 b = _warm["browser"] = Browser(_warm["gpu"])
                 threading.Thread(target=_tidy, daemon=True, name="warm-browser").start()
-            _warm["busy"] += 1
+            b.users += 1
         self.b = b
         return b
 
     def __exit__(self, kind, *_):
         with _lock:
-            _warm["busy"] -= 1
+            self.b.users -= 1
             _warm["used"] = time.time()
-            if kind and issubclass(kind, BrowserError) and _warm["browser"] is self.b and not _warm["busy"]:  # it may be broken: the next one starts fresh
-                _warm["browser"] = None
+            now = _warm["browser"] is self.b
+            if not self.b.users and (not now or self.b.stuck or kind and issubclass(kind, BrowserError)):  # it may be broken: the next one starts fresh
+                if now:
+                    _warm["browser"] = None
                 self.b.close()
 
 
@@ -98,18 +100,25 @@ def stills(folder: Path, ts: list, width: int = 0, tabs: int = 6, jpeg: bool = F
 
 
 def visit(folder: Path, f, width: int = 0, top: bool = False):
-    """f(tab, job) with one open page of this scene. What it returns, and what the page complained about. `top`: a film without its clips."""
+    """f(tab, job) with one open page of this scene; a second time when the page gives no picture. What it returns, and what the page complained about. `top`: a film without its clips."""
     job = Job(folder, Path(folder) / "still", fps=1000, fmt="png")
     if width and width < job.w:
         job = Job(folder, Path(folder) / "still", fps=1000, fmt="png", scale=width / job.w)
     job.server = serve(job)
     try:
-        with warm() as b:
-            tab = Tab(job, b, top)
+        while True:
             try:
-                got = f(tab, job)
-            finally:
-                tab.close()
+                with warm() as b:
+                    tab = Tab(job, b, top)
+                    try:
+                        got = f(tab, job)
+                    finally:
+                        tab.close()
+                break
+            except NoAnswer:
+                if job.again:
+                    raise
+                job.again = True  # once more from the start, in a new browser
         return got, list(dict.fromkeys(getattr(job, "errors_of", [])))
     finally:
         job.halt.set()

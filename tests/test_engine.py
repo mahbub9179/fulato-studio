@@ -7,6 +7,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import psutil
@@ -14,7 +15,7 @@ from PIL import Image
 
 from fulato_studio import studio
 from fulato_studio.engine import browser, loud, stills
-from fulato_studio.engine.render import rate
+from fulato_studio.engine.render import Job, rate
 
 PAGE = """<!doctype html><html><body style="margin:0;background:%s"><div id="r" data-composition-id="main" data-width="320" data-height="180" data-duration="%s" style="position:relative;width:320px;height:180px;overflow:hidden">
 <div id="b" style="position:absolute;left:0;top:60px;width:40px;height:40px;background:#ff0000"></div></div>
@@ -203,6 +204,40 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
         self.assertLess(time.time() - t, 3)
         self.assertEqual([t for t, _ in got], [0.5, 1.5])
         self.assertEqual(got[1][1].convert("RGB").getpixel((170, 80)), (255, 0, 0))
+
+    def test_a_browser_that_gives_no_picture_is_replaced(self):
+        """As it happens on Linux now and then: the browser runs and answers, but one page never gives a picture."""
+        real, made = browser.Browser.call, []
+
+        def call(b, method, *a, **k):
+            if method == "Page.captureScreenshot":
+                if b not in made:
+                    made.append(b)
+                if b is made[0]:
+                    raise browser.NoAnswer("no picture")
+            return real(b, method, *a, **k)
+        f = self.page(secs=2)
+        self.addCleanup(stills.close)
+        stills.close()
+        with mock.patch.object(browser.Browser, "call", call):
+            Job(f, self.d / "a.mp4", tabs=3).run()
+            got = pictures(self.d / "a.mp4", 320, 180)
+            self.assertEqual(len(got), 60)
+            for n in (0, 14, 31, 59):
+                x = np.where(got[n][80, :, 0] > 128)[0]
+                self.assertAlmostEqual(x.min(), round(n / 30 * 100), delta=2, msg=f"picture {n}")
+            for look in (lambda tab, job: tab.shot(500), lambda tab, job: (tab.page.run("__fulatoSeek(.5,500)"), tab.page.shot())[1]):
+                made.clear()
+                raw = stills.visit(f, look)[0]
+                self.assertEqual(Image.open(io.BytesIO(raw)).convert("RGB").getpixel((70, 80)), (255, 0, 0))
+                self.assertEqual(len(made), 2)
+            made.clear()
+            self.assertEqual([im.convert("RGB").getpixel((round(t * 100) + 20, 80)) for t, im in stills.stills(f, [0.2, 0.7, 1.2, 1.7])[0]], [(255, 0, 0)] * 4)
+            with mock.patch.object(browser.Page, "shot", side_effect=browser.NoAnswer("no picture")):  # it never works: that is said, and nothing goes round in circles
+                with self.assertRaises(browser.BrowserError):
+                    stills.visit(f, lambda tab, job: tab.shot(500))
+        stills.close()
+        self.assertEqual([b for b in browser._all if b.proc.poll() is None], [])
 
     def test_nothing_is_left_after_a_stop(self):
         p = subprocess.Popen(studio.engine_cmd("render", self.page(secs=600), "-o", self.d / "a.mp4"), stdout=subprocess.PIPE, env=studio.engine_env(), creationflags=studio.NO_WINDOW)
