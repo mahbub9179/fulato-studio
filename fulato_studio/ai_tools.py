@@ -130,6 +130,13 @@ TOOLS = [
     _tool("dub_captions", "Speak it in another language", "A new voice in another language, at the times of the captions. The first call gives the sentences to translate; the second call takes your translations as lines.",
           {"project": _P, "language": {"type": "string", "enum": ai_more.dub_languages()}, "lines": {"type": "array", "items": _S}, "man": {"type": "boolean"}, "original_volume": {"type": "number", "description": "How loud the first voice stays, 0 to 1 (0)"}}, ("project", "language")),
     _tool("find_beats", "Find the beat", "The tempo and beat times of a music file, for cutting on the beat. Times are in the file.", {"media": _S}, ("media",), True),
+    _tool("make_thumbnail", "Make a thumbnail", "Makes a finished thumbnail of a film and adds it to Media: it finds the sharpest, best lit moment with open eyes and an expression, gives the face light, can put the person in front of a calm background, and sets a few big designed words where they never cover the face. You see every picture. Keep the words short (2 to 5).",
+          {"project": _P, "title": {"type": "string", "maxLength": 90, "description": "The words on it; without it there are none"}, "big_word": {"type": "string", "description": "The word that matters most"},
+           "design": {"type": "string", "description": "A name from options kind=text_designs, such as power, slab, solid, sticker"}, "accent": {"type": "string", "description": "#rrggbb"},
+           "shape": {"type": "string", "enum": ["16:9", "9:16", "1:1"], "description": "1280x720, 1080x1920 or 1080x1080. Without it: as the film"},
+           "at": {"type": "number", "description": "This moment of the film (seconds) instead of the best one"}, "media": {"type": "string", "description": "A frame of this file instead"}, "time": {"type": "number", "description": "Seconds in that file"},
+           "cutout": {"type": "boolean", "description": "Cuts the person out, with an outline"}, "background": {"type": "string", "enum": ["blur", "clean", "keep"], "description": "With cutout: blurred without the person, a plain color, or as it was"},
+           "lift": {"type": "boolean", "description": "false: leaves the light of the face as it is"}, "count": {"type": "integer", "minimum": 1, "maximum": 4, "description": "Several to choose from"}, "format": {"type": "string", "enum": ["png", "jpg"]}}, ("project",)),
     _tool("make_voice", "Speak a text", "Makes a voice-over from text on this computer and adds it to Media.",
           {"text": _S, "voice": {"type": "string", "description": "A name from options kind=voices (auto picks by language)"}, "speed": _N}, ("text",)),
     _tool("make_music", "Make music", "Composes an original music track on this computer, free to use, and adds it to Media.",
@@ -509,6 +516,36 @@ def _reframe(app, who, a: dict) -> dict:
     return {"clips": len(focus), "following_a_person": got["moving"], "size": f"{size[0]}x{size[1]}", "next": "Look at the result with view_project."}
 
 
+def _thumbnail(a: dict) -> list:
+    from . import thumbs
+    pr = _project(a)
+    o = {k: a[k] for k in ("title", "big_word", "at", "time", "cutout", "lift", "count") if a.get(k) is not None}
+    if a.get("design"):
+        o["design"] = ai_edit.pick(a["design"], studio.DESIGNS, "text design")
+    if a.get("accent"):
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(a["accent"])):
+            raise Problem("Write the accent as #rrggbb.")
+        o["accent"] = str(a["accent"])
+    if a.get("shape"):
+        o["shape"] = ai_edit.pick(a["shape"], thumbs.SIZES, "shape")
+    if a.get("background"):
+        o["background"] = ai_edit.pick(a["background"], ("blur", "clean", "keep"), "background")
+    if a.get("media"):
+        o["media"] = ai_edit.media_id(a["media"])
+    got, out, kind = thumbs.make(pr, o), [], "jpg" if a.get("format") == "jpg" else "png"
+    folder = studio.DERIVED / "made" / secrets.token_hex(4)
+    folder.mkdir(parents=True, exist_ok=True)
+    for i, x in enumerate(got):
+        f = folder / f"{re.sub(r'[^A-Za-z0-9 _-]+', '', pr['name'])[:50].strip() or 'Film'} thumbnail{' ' + 'ABCD'[i] if len(got) > 1 else ''}.{kind}"
+        x["im"].save(f, "JPEG", quality=93, subsampling=0) if kind == "jpg" else x["im"].save(f, "PNG", optimize=True)
+        m = studio.add_media(f, UID)
+        mb = f.stat().st_size / 1e6
+        out.append({"media": m["id"], "name": f.name, "size": "{}x{}".format(*x["im"].size), "megabytes": round(mb, 1), "from": x["m"], "time": x["t"], "face": x["face"], "design": x["design"] if x["word"] else None,
+                    **({"note": "Some sites take at most 2 MB: use format jpg for them."} if mb > 2 else {})})
+    pics = [x["im"] for x in got]
+    return [_text({"thumbnails": out, "next": "Look at it: is the face clear, and can the words be read when it is small? The person can change it in Tools, Thumbnail Studio."}), *[_jpeg(p, 900 if len(pics) == 1 else 640) for p in pics]]
+
+
 def _voice(a: dict) -> dict:
     from . import studio_tools, voices
     v = str(a.get("voice") or "auto")
@@ -750,7 +787,7 @@ def _export(app, a: dict, who: dict | None = None) -> dict:
 
 EXPORTS: set[str] = set()  # the films an AI app is exporting now
 BUSY = {"edit_media": "is working on a file", "find_local_media": "is searching your libraries", "find_free_media": "is searching free media", "get_free_media": "is downloading free media", "follow": "is following something", "cut_cameras": "is cutting the cameras", "dub_captions": "is speaking another language", "view_media": "is looking at a file", "transcript": "is listening", "view_project": "is checking the film", "remove_silence": "is finding the pauses", "add_captions": "is writing captions",
-        "keep_subject_in_frame": "is finding the subject", "find_beats": "is finding the beat", "make_voice": "is making a voice", "make_music": "is composing music", "make_sound": "is making a sound",
+        "keep_subject_in_frame": "is finding the subject", "find_beats": "is finding the beat", "make_thumbnail": "is making a thumbnail", "make_voice": "is making a voice", "make_music": "is composing music", "make_sound": "is making a sound",
         "read_notes": "is reading your notes", "check_film": "is checking the film", "export_video": "is exporting", "import_media": "is adding files", "make_scene": "is making a scene", "edit_scene": "is changing a scene", "view_scene": "is looking at a scene",
         "place_scene": "is rendering a scene", "make_versions": "is rendering versions", "capture_website": "is looking at a website", "measure_media": "is measuring a video", "match_color": "is matching the colors", "find_blocks": "is choosing a block"}
 
@@ -819,7 +856,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         return [_text(quick[name]()), *_heard(who, name, a)]
     slow = {
         "import_media": lambda: _import(a, who), "view_media": lambda: _view_media(a), "transcript": lambda: _transcript(a), "remove_silence": lambda: _silence(app, who, a),
-        "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
+        "add_captions": lambda: _captions(app, who, a), "keep_subject_in_frame": lambda: _reframe(app, who, a), "make_thumbnail": lambda: _thumbnail(a), "find_beats": lambda: studio_ai.beats_of(ai_edit.media_id(a["media"])),
         "find_free_media": lambda: free_media.search(UID, a), "find_local_media": lambda: libraries.find(UID, str(a.get("search") or ""), ai_edit.pick(a["kind"], libraries.ASKED, "kind") if a.get("kind") else "", str(a.get("library") or ""), int(a.get("count") or 20), int(a.get("page") or 1)), "get_free_media": lambda: _free(a), "make_voice": lambda: _voice(a), "make_music": lambda: _music(a), "make_sound": lambda: _sound(a), "view_project": lambda: _view_project(a), "export_video": lambda: _export(app, a, who),
         "read_notes": lambda: review.read(_project(a), who["app"], a.get("wait") or 0), "check_film": lambda: _check(a),
         "match_color": lambda: _match(app, who, a), "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),

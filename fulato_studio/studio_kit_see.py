@@ -10,7 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import studio, studio_kit, studio_media
+from . import studio, studio_gfx, studio_kit, studio_media
 
 
 # ── how loud each pitch is, 30 times a second ────────────────────────────────
@@ -551,36 +551,74 @@ def titles(asst, texts: list) -> dict:
     return {"l": plain, "by": ""}
 
 
-def sharp(mid: str, count: int, uid: str, admin: bool) -> dict:
-    """The clearest moments of a video: sharp, well lit, with a face when there is one, and different from each other."""
-    import cv2
+def sharp(mid: str, count: int, uid: str, admin: bool, parts=None) -> dict:
+    """The best moments of a video for a picture: sharp, well lit, a face with open eyes when there is one, and different from each other. `parts`: only these [from, to]."""
+    from . import thumbs
     it = studio_kit._own(mid, uid, admin)
     if it["kind"] != "video":
         raise studio_kit.Problem("Choose a video.")
-    cap = cv2.VideoCapture(it["path"])
-    casc = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    n, d, got = 60, it["duration"], []
-    for i in range(n):
-        t = d * (i + 0.5) / n
-        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
-        ok, img = cap.read()
-        if not ok:
-            continue
-        k = 640 / max(img.shape[:2])
-        g = cv2.cvtColor(cv2.resize(img, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-        s, light = cv2.Laplacian(g, cv2.CV_64F).var(), g.mean()
-        f = casc.detectMultiScale(g, 1.15, 7, minSize=(50, 50))
-        got.append((t, s, (0.35 if light < 35 or light > 225 else 1) * min(1, g.std() / 45) * (1.6 if len(f) else 1), len(f), cv2.resize(g, (16, 9)).astype(float)))
-    cap.release()
-    if not got:
-        raise studio_kit.Problem("This video could not be read.")
-    top, pick = max(q[1] for q in got) or 1, []
-    for t, s, w, f, small in sorted(got, key=lambda q: -((q[1] / top) ** 0.5 * q[2])):
-        if all(abs(small - p[3]).mean() > 9 for p in pick):
-            pick.append((t, (s / top) ** 0.5 * w, f, small))
-        if len(pick) >= count:
-            break
-    return {"l": [{"t": round(t, 3), "score": round(min(1, s / 1.6) * 100), "face": bool(f)} for t, s, f, _ in pick]}
+    part = [(mid, max(0.0, float(p[0])), min(it["duration"], float(p[1]))) for p in (parts if isinstance(parts, list) else [])[:200] if isinstance(p, list) and len(p) == 2]
+    return {"l": thumbs.moments(part or [(mid, 0.0, it["duration"])], count)}
+
+
+def _pic(data: bytes):
+    import io
+    from PIL import Image
+    if len(data) > 30_000_000:
+        raise studio_kit.Problem("This picture is too large.")
+    try:
+        im = Image.open(io.BytesIO(data))
+        im.load()
+    except Exception:
+        raise studio_kit.Problem("This picture could not be read.") from None
+    im.thumbnail((2560, 2560))
+    return im
+
+
+def _jpg(im) -> str:
+    import io
+    out = io.BytesIO()
+    im.convert("RGB").save(out, "JPEG", quality=95, subsampling=0)
+    return base64.b64encode(out.getvalue()).decode()
+
+
+def _words(x: dict) -> dict:
+    """Words with a text design, with legal values only."""
+    dz = x.get("dz") if x.get("dz") in studio.DESIGNS else "power"
+    hue = lambda k: x[k] if isinstance(x.get(k), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", x[k]) else ""  # noqa: E731
+    return {"text": str(x.get("text") or " ")[:120], "dz": dz, "size": max(20, min(400, studio_kit._num(x.get("size"), 20, 400, 200))), "big": str(x.get("big") or "")[:60], "acc": hue("acc"), "color": hue("color")}
+
+
+def thumb_part(what: str, body: dict, data: bytes, uid: str, admin: bool) -> dict:
+    """What the Thumbnail Studio asks for: a frame with the colors of its clip, a face with more light, the background without the person, designed words, or a whole layout."""
+    from PIL import Image
+    from . import cutout, thumbs
+    if what == "frame":
+        it = studio_kit._own(str(body.get("media") or ""), uid, admin)
+        clip = {"look": studio._look(body.get("look")), "gfx": studio_gfx.graph(body.get("gfx"), {})}
+        return {"jpg": _jpg(thumbs.frame(str(body["media"]), studio_kit._num(body.get("t"), 0, max(0, it.get("duration") or 0), 0), clip))}
+    if what == "words":
+        l = [_words(x) for x in (body.get("l") if isinstance(body.get("l"), list) else [])[:8] if isinstance(x, dict)]
+        return {"l": [{"png": base64.b64encode(thumbs.png(im)).decode(), "w": im.width, "h": im.height} for im in thumbs.words(l)]} if l else {"l": []}
+    im = _pic(data).convert("RGB")
+    if what == "lift":
+        return {"jpg": _jpg(thumbs.lift(im, thumbs.face_of(im)))}
+    if what == "behind":
+        cut = Image.open(studio_kit._own(str(body.get("media") or ""), uid, admin)["path"]).convert("RGBA")
+        return {"jpg": _jpg(thumbs.behind(im, cut))}
+    shape = body.get("shape") if body.get("shape") in thumbs.SIZES else "16:9"
+    W, H = thumbs.SIZES[shape]
+    cut, face = None, thumbs.face_of(im)
+    im = thumbs.lift(im, face)
+    if body.get("cutout"):
+        if not cutout.installed():
+            raise studio_kit.Problem("The background remover is not on this PC yet. Get it once in AI Tools, Remove background.")
+        cut = cutout.cut_pil(im, bool(face))
+    w = _words({**body, "text": body.get("title")})
+    at = thumbs.layout(im.size, W, H, face, " ".join(str(body.get("title") or "")[:90].split(" ")).strip(), w["dz"], w["big"], w["acc"], cut, cut is not None)
+    k = max(W / im.width, H / im.height) * at["z"]
+    return {"z": round(at["z"], 4), "x": at["px"] / W, "y": at["py"] / H, "w": im.width * k / W, "h": im.height * k / H, "face": bool(face), "word": at["word"],
+            **({"png": base64.b64encode(thumbs.png(cut)).decode()} if cut is not None else {})}
 
 
 def cut_person(data: bytes) -> dict:

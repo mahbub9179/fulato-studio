@@ -163,7 +163,8 @@ def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=No
         "who": lambda: tell_apart(body.get("l") if isinstance(body.get("l"), list) else [], int(n("n", 2, 8, 2)), uid, admin), "dubline": lambda: {"wav": base64.b64encode(studio_tools.say_line(s("lang"), s("text"), bool(body.get("man")))).decode()},
         "focus": lambda: focus(s("media"), n("a"), n("b"), int(n("w", 16, 8192, 1080)), int(n("h", 16, 8192, 1920)), uid, admin), "beep": lambda: beep(n("hz", 200, 4000, 1000), uid),
         "mouth": lambda: mouth(s("media"), n("a"), n("b"), uid, admin), "beats": lambda: _own(s("media"), uid, admin) and hits(s("media")),
-        "private": lambda: private(s("media"), n("a"), n("b"), body.get("want") or [], uid, admin), "breaths": lambda: breaths(s("media"), uid, admin), "cut": lambda: cut_person(raw()), "sharp": lambda: sharp(s("media"), int(n("n", 1, 24, 8)), uid, admin),
+        "private": lambda: private(s("media"), n("a"), n("b"), body.get("want") or [], uid, admin), "breaths": lambda: breaths(s("media"), uid, admin), "cut": lambda: cut_person(raw()), "sharp": lambda: sharp(s("media"), int(n("n", 1, 24, 8)), uid, admin, body.get("parts")),
+        **{k: (lambda k=k: thumb_part(k, body, raw() if body.get("data") else b"", uid, admin)) for k in ("frame", "words", "lift", "behind", "thumb")},
         "libs": lambda: libraries.state(uid), "libadd": lambda: libraries.add(uid, admin, local, s("dir"), s("name"), body.get("tags")), "libset": lambda: libraries.change(uid, admin, local, s("id"), body.get("name"), body.get("tags")),
         "libgone": lambda: libraries.remove(uid, admin, local, s("id")), "libfind": lambda: libraries.find(uid, s("q"), s("kind"), s("lib"), int(n("count", 1, 100, 60)), int(n("page", 1, 1000, 1))),
         "libtake": lambda: {"media": studio_prod._pub((lambda k: {"id": k, **studio.media()[k]})(libraries.take(uid, s("id"))))}, "libtag": lambda: libraries.tag(uid, admin, local, s("id"), body.get("tags")),
@@ -188,7 +189,7 @@ def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=No
 # They ask for things through this file (studio_kit.name), so it has to be loaded first: import studio_kit, not one of them.
 from .studio_kit_see import (  # noqa: E402, F401
     STOCK, _found, beep, breaths, cut_person, eyes, focus, follow, hits, mouth, private, read_text, secret_words, sharp, spectrum, spoken, tell_apart,
-    titles, unsaid,
+    thumb_part, titles, unsaid,
 )
 from .studio_kit_stock import (  # noqa: E402, F401
     Busy, FONTS, LONGEST, TRIES, _fetch, _get, _pause, _rest, _wait, font_add, font_css, font_file, font_files, font_google, font_remove, fonts, fonts_of,

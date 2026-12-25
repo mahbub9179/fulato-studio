@@ -231,10 +231,10 @@ def _main(a):
     return np.where(rest > 0, 0, a * (near / 255.0)).astype(np.uint8)
 
 
-def cut_pil(im):
-    """An RGB picture -> the same picture, see-through (RGBA)."""
+def cut_pil(im, only_main: bool = False):
+    """An RGB picture -> the same picture, see-through (RGBA). `only_main`: just the main person."""
     with _run_lock:
-        return _picture(im.convert("RGB"))
+        return _picture(im.convert("RGB"), only_main)
 
 
 def loaded() -> bool:

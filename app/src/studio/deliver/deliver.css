@@ -73,7 +73,7 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-main:hover:not(:disabled) { background: linear-gradient(180deg, #ffc974, #f7b24b); }
 .dv-main:active:not(:disabled) { transform: translateY(1px); }
 .dv-main:disabled { background: #2b2d37; color: #7d818d; cursor: not-allowed; }
-.dv-text { font-size: 12px; color: var(--nle-t2); white-space: nowrap; } .dv-text:hover { color: #fff; }
+.dv-text { font-size: 12px; color: var(--nle-t2); white-space: nowrap; } .dv-text:hover { color: #fff; } .dv-text + .dv-text { margin-left: 14px; }
 
 /* the queue */
 .nle .dv-q { display: flex; flex-direction: column; gap: 8px; padding: 8px; }

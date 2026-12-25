@@ -48,7 +48,7 @@ const VOICE_CAT: Record<string, string> = { chipmunk: 'char', high: 'char', deep
   echo: 'place', hall: 'place', room: 'place', stadium: 'place', cathedral: 'place', underwater: 'place',
   kid: 'char', old: 'char', elf: 'char', troll: 'char', cyborg: 'char', ghost: 'char', demon: 'char', mouse: 'char', bee: 'char', drunk: 'char', astronaut: 'char', choir: 'char', cave: 'place', space: 'place' }
 /** Named tiles with category chips and search: the look used across the editor's pickers. */
-function NameGrid({ items, value, set, cats, label, search = true }: {
+export function NameGrid({ items, value, set, cats, label, search = true }: {
   items: { k: string; name: string; cat?: string; icon?: React.ReactNode }[]; value: string; set: (k: string) => void
   cats?: [string, string][]; label: string; search?: boolean
 }) {

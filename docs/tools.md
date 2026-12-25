@@ -1,4 +1,4 @@
-# The 45 tools
+# The 46 tools
 
 What an AI app can do in Fulato Studio. You never need to type these names. Ask in your own words, and the AI chooses.
 
@@ -32,7 +32,8 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions, camera moves |
 | `remove_silence` | Cuts the pauses between words |
 | `add_captions` | Listens to the film and writes captions on it |
-| `keep_subject_in_frame` | Keeps a person or thing in the picture when the shape changes |
+| `keep_subject_in_frame` | Another shape for the film (`aspect`), with the person kept in the picture: the frame follows softly and starts afresh at every cut. `ids` for some clips only, `follow: false` for a frame that stands still |
+| `make_thumbnail` | A finished thumbnail: the best moment, light on the face, the person cut out if you like, and a few big designed words that never cover the face |
 | `follow` | A label, arrow, blur or sticker that moves with a face or a thing |
 | `cut_cameras` | Lines up several cameras by their sound and cuts to whoever speaks |
 | `edit_media` | A new file from an old one: stabilize, reverse, freeze, slow motion, cut out (`only_main` keeps just the main person), sharpen, separate the voice and more |
