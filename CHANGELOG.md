@@ -2,7 +2,7 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
-## 1.2.0 (not released yet)
+## 1.2.0
 
 ### Editor
 
