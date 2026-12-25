@@ -325,7 +325,7 @@ const idle = (pid: string) => { if (exporting.has(pid)) throw new Error('This vi
 
 // ------------------------------------------------------------------ what is used, and clearing what is not
 const usedBy = (p: any): string[] => [
-  ...(p.clips || []).flatMap((c: any) => [c.media, c.orig, ...(c.sub ? usedBy({ clips: c.sub }) : []), ...((c.mc?.angles || []) as any[]).map((a) => a.media)]),
+  ...(p.clips || []).flatMap((c: any) => [c.media, c.orig, ...(c.sub ? usedBy({ ...c.subx, clips: c.sub }) : []), ...((c.mc?.angles || []) as any[]).map((a) => a.media)]),
   ...(p.audio || []).map((a: any) => a.media), ...(p.overlays || []).map((o: any) => o.media)].filter(Boolean)
 const size = (ids: Iterable<string>) => [...new Set(ids)].reduce((n, id) => n + (media.get(id)?.blob.size || 0), 0)
 async function storage() {
@@ -494,7 +494,9 @@ async function projectCall(id: string, act: string | undefined, sub: string | un
     const clips = b.inside ? p.clips.find((c) => c.id === b.inside)?.sub : p.clips.filter((c) => (b.ids || []).includes(c.id)).map((c, i) => (i ? c : { ...c, trans: undefined }))
     if (!clips?.length) throw new Error('Those clips are not on the timeline any more.')
     const q: PProject = { ...p, clips, texts: [], audio: [], overlays: [], adjust: [], cover: null, tracks: undefined, master: undefined }
-    return asked(await addMedia(await (await import('./phoneRender')).renderBlob(q), 'Compound clip.mp4', true))
+    const made: any = asked(await addMedia(await (await import('./phoneRender')).renderBlob(q), 'Compound clip.mp4', true)); if (b.inside) return made
+    const cid = Math.random().toString(16).slice(2, 10), k = p.clips.findIndex((c) => c.id === clips[0].id), sub = p.clips.slice(k, k + clips.length)
+    return { ...made, id: cid, lists: { clips: [...p.clips.slice(0, k), { id: cid, media: made.media.id, in: 0, out: made.media.duration, speed: 1, volume: 1, fit: 'cover', trans: sub[0].trans, sub }, ...p.clips.slice(k + sub.length)] } }
   }
   if (act === 'ai') {
     if (!put) return { ai: ais.get(id) || { status: '' } }

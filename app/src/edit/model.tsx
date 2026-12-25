@@ -26,6 +26,8 @@ export type Clip = {
   ramp?: { name: string; in: number; out: number } | null
   /** compound clip: the clips it was made from (Break apart puts them back) */
   sub?: Clip[]
+  /** the titles, sounds, overlays and adjustment layers inside it; their times count from its start */
+  subx?: Partial<Pick<Project, 'texts' | 'audio' | 'overlays' | 'adjust'>>
   /** from the menus: clip color, flag, the items it is linked with, keep its drawn frames in memory */
   col?: string; flag?: string; lk?: string; rc?: boolean
   /** nested sequence: the project this clip was made from, its name then and when it was made */

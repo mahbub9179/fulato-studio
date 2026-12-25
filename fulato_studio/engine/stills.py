@@ -13,6 +13,7 @@ from .browser import Browser, BrowserError, NoAnswer
 from .render import Job, Tab, serve
 
 IDLE = 300
+FINE = 3000  # single pictures are asked for by number, in steps so fine that every frame of a film of 24, 25, 30, 50 or 60 has one
 _lock = threading.Lock()
 _warm: dict = {"browser": None, "used": 0.0, "gpu": True}
 
@@ -68,9 +69,9 @@ def stills(folder: Path, ts: list, width: int = 0, tabs: int = 6, jpeg: bool = F
     """([(seconds, picture)], what the page complained about). `width`: smaller pictures are quicker."""
     from PIL import Image
     ts = sorted(set(ts))
-    job = Job(folder, Path(folder) / "still", fps=1000, fmt="png")
+    job = Job(folder, Path(folder) / "still", fps=FINE, fmt="png")
     if width and width < job.w:
-        job = Job(folder, Path(folder) / "still", fps=1000, fmt="png", scale=width / job.w)
+        job = Job(folder, Path(folder) / "still", fps=FINE, fmt="png", scale=width / job.w)
     job.server = serve(job)
     many = max(1, min(tabs, len(ts), (os.cpu_count() or 4) // 2))
     size = -(-len(ts) // many)
@@ -78,7 +79,7 @@ def stills(folder: Path, ts: list, width: int = 0, tabs: int = 6, jpeg: bool = F
     def shoot(part: list) -> list:
         tab = Tab(job, b, False)
         try:
-            return [(t, tab.shot(round(min(t, max(0.0, job.total - 0.002)) * 1000), "jpeg" if jpeg else "png", 92)) for t in part]
+            return [(t, tab.shot(round(min(t, max(0.0, job.total - 0.002)) * FINE), "jpeg" if jpeg else "png", 92)) for t in part]
         finally:
             tab.close()
     try:
@@ -101,9 +102,9 @@ def stills(folder: Path, ts: list, width: int = 0, tabs: int = 6, jpeg: bool = F
 
 def visit(folder: Path, f, width: int = 0, top: bool = False):
     """f(tab, job) with one open page of this scene; a second time when the page gives no picture. What it returns, and what the page complained about. `top`: a film without its clips."""
-    job = Job(folder, Path(folder) / "still", fps=1000, fmt="png")
+    job = Job(folder, Path(folder) / "still", fps=FINE, fmt="png")
     if width and width < job.w:
-        job = Job(folder, Path(folder) / "still", fps=1000, fmt="png", scale=width / job.w)
+        job = Job(folder, Path(folder) / "still", fps=FINE, fmt="png", scale=width / job.w)
     job.server = serve(job)
     try:
         while True:
@@ -131,7 +132,7 @@ def visit(folder: Path, f, width: int = 0, top: bool = False):
 def ask(folder: Path, js: str, t: float = 0) -> tuple:
     """What an expression says in the page at that moment, for checks. (value, complaints)"""
     def f(tab, job):
-        tab.page.run(f"__fulatoSeek({float(t)!r},{round(t * 1000)})", 60)
+        tab.page.run(f"__fulatoSeek({float(t)!r},{round(t * FINE)})", 60)
         return tab.page.run(js, 60)
     got, said = visit(folder, f)
     return json.loads(json.dumps(got)), said

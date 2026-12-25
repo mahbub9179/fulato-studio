@@ -138,7 +138,7 @@ def _whole(pr: dict) -> set:
         if (c.get("tf") or {}).get("key") or c.get("key") or c.get("lut"):
             out.add(c.get("media"))
         if c.get("sub"):
-            out |= _whole({"clips": c["sub"]})
+            out |= _whole({**(c.get("subx") or {}), "clips": c["sub"]})
     return out
 
 
@@ -403,7 +403,11 @@ def _proxy_run(mid: str, fmt: str = "720") -> None:
 
 
 def _used(pr: dict) -> set:
-    return {c.get("media") for c in pr.get("clips", []) + pr.get("audio", []) + pr.get("overlays", [])} | studio_gfx.media_of(pr)
+    out = {c.get("media") for k in ("clips", "audio", "overlays") for c in pr.get(k) or []} | studio_gfx.media_of(pr)
+    for c in pr.get("clips") or []:
+        if c.get("sub"):  # what a compound clip was made of comes back with Break apart
+            out |= _used({**(c.get("subx") or {}), "clips": c["sub"]})
+    return out
 
 
 def may_use(mid: str, uid: str, admin: bool) -> bool:

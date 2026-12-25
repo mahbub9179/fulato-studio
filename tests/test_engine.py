@@ -163,6 +163,29 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
                 with self.subTest(picture=k, x=x):
                     self.assertAlmostEqual(at[k][32, x], want, delta=5)
 
+    def test_a_film_a_part_of_it_and_a_single_picture_show_the_same_frame(self):
+        """Every frame of the footage carries its own number in black and white fields."""
+        def number(p):
+            return sum(int(p[36, int((b + 0.5) * 32)] > 128) << b for b in range(12))
+        for name, fps, start, speed in (("24", 24, 1.234, 1), ("30000/1001", 30000 / 1001, 1.0, 1), ("60", 60, 0, 2)):
+            a = np.zeros((round(fps * 6), 72, 384), np.uint8)
+            for i in range(len(a)):
+                for b in range(12):
+                    a[i, :, b * 32:b * 32 + 32] = 255 * (i >> b & 1)
+            f = self.d / f"n{fps:.0f}"
+            f.mkdir()
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", "384x72", "-r", name, "-i", "-", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-qp", "10", str(f / "v.mp4")],
+                           input=a.tobytes(), check=True, creationflags=studio.NO_WINDOW)
+            (f / "index.html").write_text(f"""<html><body style="margin:0"><div data-composition-id="main" data-start="0" data-duration="2" data-width="384" data-height="72" data-fps="30">
+<video id="v0" src="v.mp4" data-start="0" data-duration="2" data-media-start="{start}" data-playback-rate="{speed}" style="width:384px;height:72px" muted></video></div></body></html>""", encoding="utf-8")
+            Job(f, f / "all.mp4", fps=30).run()
+            Job(f, f / "part.mp4", fps=30, a=0.5, b=1.5).run()
+            whole, part = ([number(x) for x in pictures(f / n, 384, 72)[..., 0]] for n in ("all.mp4", "part.mp4"))
+            self.assertEqual(whole, [int((start + (k / 30 + 0.0156) * speed) * fps + 1e-6) for k in range(60)], name)
+            self.assertEqual(part, whole[15:45], name)
+            at = [0, 1, 16, 31, 32, 50]
+            self.assertEqual([number(np.asarray(im.convert("L"))) for _, im in stills.stills(f, [k / 30 for k in at], 0, 2)[0]], [whole[k] for k in at], name)
+
     def test_hdr_footage_is_colored_in_the_export(self):
         """Phone footage in HDR: the export takes only the frames it needs from the original, and shows the colors of the large copy, also turned and sped up."""
         src, flat = self.d / "hdr.mov", self.d / "turned.mov"
@@ -226,7 +249,7 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
             for n in (0, 14, 31, 59):
                 x = np.where(got[n][80, :, 0] > 128)[0]
                 self.assertAlmostEqual(x.min(), round(n / 30 * 100), delta=2, msg=f"picture {n}")
-            for look in (lambda tab, job: tab.shot(500), lambda tab, job: (tab.page.run("__fulatoSeek(.5,500)"), tab.page.shot())[1]):
+            for look in (lambda tab, job: tab.shot(stills.FINE // 2), lambda tab, job: (tab.page.run(f"__fulatoSeek(.5,{stills.FINE // 2})"), tab.page.shot())[1]):
                 made.clear()
                 raw = stills.visit(f, look)[0]
                 self.assertEqual(Image.open(io.BytesIO(raw)).convert("RGB").getpixel((70, 80)), (255, 0, 0))
@@ -235,7 +258,7 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
             self.assertEqual([im.convert("RGB").getpixel((round(t * 100) + 20, 80)) for t, im in stills.stills(f, [0.2, 0.7, 1.2, 1.7])[0]], [(255, 0, 0)] * 4)
             with mock.patch.object(browser.Page, "shot", side_effect=browser.NoAnswer("no picture")):  # it never works: that is said, and nothing goes round in circles
                 with self.assertRaises(browser.BrowserError):
-                    stills.visit(f, lambda tab, job: tab.shot(500))
+                    stills.visit(f, lambda tab, job: tab.shot(stills.FINE // 2))
         stills.close()
         self.assertEqual([b for b in browser._all if b.proc.poll() is None], [])
 

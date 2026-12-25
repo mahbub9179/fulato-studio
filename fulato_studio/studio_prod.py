@@ -620,7 +620,7 @@ def archive(pid: str, uid: str, admin: bool, v: dict) -> dict:
     """Project, files, LUTs, fonts, finished films and papers in one folder, every copy checked, with a list of checksums."""
     pr, m = studio.get(pid, uid, admin), studio.media()
     kind = "sha256" if v.get("sum") == "sha256" else "xxh64"
-    use = {x["media"] for k in ("clips", "audio", "overlays") for x in pr[k]} | {a["media"] for c in pr["clips"] for a in (c.get("mc") or {}).get("angles", [])} | {s["media"] for c in pr["clips"] for s in c.get("sub") or []}
+    use = {x["media"] for k in ("clips", "audio", "overlays") for x in pr[k]} | {a["media"] for c in pr["clips"] for a in (c.get("mc") or {}).get("angles", [])} | {s["media"] for c in pr["clips"] for s in [*(c.get("sub") or []), *(c.get("subx") or {}).get("audio", []), *(c.get("subx") or {}).get("overlays", [])]}
     files = [(Path(m[k]["path"]), "media", m[k]["name"]) for k in sorted(use) if k in m and Path(m[k]["path"]).is_file()]
     lost = [m[k]["name"] if k in m else k for k in sorted(use) if k not in m or not Path(m[k]["path"]).is_file()]
     if v.get("luts", True):

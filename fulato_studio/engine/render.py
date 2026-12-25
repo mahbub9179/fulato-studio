@@ -111,18 +111,20 @@ class Feed:
 
     def __init__(self, job: "Job", src: Path, info: dict, at: float, speed: float, vf: str, pix: str, size: int, still: bool = False, to: tuple = ()):
         self.size, self.n, self.last, self.job, self.ways = size, -1, None, job, []
-        eps = 0 if still else min(at, 0.004)
+        back = 0 if still else min(at, 2.5 * info["step"] + 0.004)  # opened a little earlier: the picture that is on the screen at `at` began before it
         big = info["w"] * info["h"] > 2100000 and not info["clear"]
-        # a thousandth late: a picture halfway between two frames (60 in a second, a film of 30) then always goes to the same side, however its file rounds times
-        when = "" if still else f"settb=1/90000,setpts=(PTS-{eps - 0.001:.6f}/TB)/{speed:.6f},fps=fps={job.fps}:start_time=0:round=near"
+        # a thousandth late: a picture halfway between two frames (60 in a second, a film of 30) then always goes to the same side, however its file rounds times.
+        # Single pictures are asked for in much finer steps (stills.FINE): each is the one the film itself has at that moment, so they come half a frame of the film sooner
+        sooner = (0.5 / job.film_fps - 0.5 / float(job.fps)) * speed if job.fps > 240 else 0
+        when = "" if still else f"settb=1/90000,setpts=(PTS-{back + sooner - 0.001:.6f}/TB)/{speed:.6f},fps=fps={job.fps}:start_time=0:round=near"
         if info.get("hdr") and not still:  # in normal colors, at the size it is shown, and only the frames of the film
             w, h = (min(to[0], info["w"]), min(to[1], info["h"])) if to else (info["w"], info["h"])
-            self.ways = [["ffmpeg", "-v", "error", "-nostdin", *pre, "-ss", f"{at - eps:.6f}", "-i", str(src), "-map", "0:v:0", "-an", "-sn", "-vf", f"{chain},{vf}", "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"]
+            self.ways = [["ffmpeg", "-v", "error", "-nostdin", *pre, "-ss", f"{at - back:.6f}", "-i", str(src), "-map", "0:v:0", "-an", "-sn", "-vf", f"{chain},{vf}", "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"]
                          for pre, chain in studio_fast.hdr_ways(w, h, info["turn"], when, job.pix.deep > 8)]
             self.p = None
             return self.open()
         self.p = job.start(["ffmpeg", "-v", "error", "-nostdin", *(["-hwaccel", "auto"] if big and not still else []), *(["-c:v", {"vp8": "libvpx", "vp9": "libvpx-vp9"}[info["codec"]]] if info["vp"] else []),
-                            *([] if still else ["-ss", f"{at - eps:.6f}"]), "-i", str(src), "-map", "0:v:0", "-an", "-sn",
+                            *([] if still else ["-ss", f"{at - back:.6f}"]), "-i", str(src), "-map", "0:v:0", "-an", "-sn",
                             "-vf", when + ("," if when else "") + vf, *(["-frames:v", "1"] if still else []), "-f", "rawvideo", "-pix_fmt", pix, "pipe:1"], stdout=subprocess.PIPE, cwd=job.folder)
 
     def open(self) -> None:
@@ -213,6 +215,7 @@ class Job:
         self.film = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
         size = self.film or root_of(page)
         self.w, self.h, self.total = int(size["w"]), int(size["h"]), float(size["total"])
+        self.film_fps = float(m[1]) if (m := re.search(r'data-fps="(\d+(?:\.\d+)?)"', page)) else 30.0
         self.chunk = CHUNK_VIDEO if "<video" in page else CHUNK
         self.a, self.b = max(0.0, a), min(self.total, b) if b else self.total
         self.count = max(1, round((self.b - self.a) * self.fps))

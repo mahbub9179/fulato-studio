@@ -101,7 +101,7 @@ def inspect(folder: Path, seconds: float, see_through: bool = False, keep: dict 
         for t in ts:
             for d in (0.05, 0):  # a moment earlier too: what still moves is not judged
                 at = max(0.0, t - d)
-                tab.page.run(f"__fulatoSeek({at!r},{round(at * 1000)})", 60)
+                tab.page.run(f"__fulatoSeek({at!r},{round(at * stills.FINE)})", 60)
                 out.append((t, d, tab.page.run(LOOK, 60)))
             out[-1] = (*out[-1], tab.page.shot("png"))
             if keep is not None:

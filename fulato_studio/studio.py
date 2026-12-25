@@ -642,7 +642,7 @@ def _clean_clips(raw: list, m: dict) -> list:
                              if v and v in {"in": MOTION["in"], "out": MOTION["out"], "loop": MOTION["loop"]}[k]} | (_gone(c["ca"].get("lo")) if c["ca"].get("loop") in MOTION["loop"] else {})
                       if isinstance(c.get("ca"), dict) else {},
                       "mk": _mk(c.get("mk")),
-                      "sub": _sub(c.get("sub")), **_mc(c.get("mc"), m),
+                      "sub": _sub(c.get("sub")), **_subx(c), **_mc(c.get("mc"), m),
                       "ramp": _ramp_info(c.get("ramp")), "off": bool(c.get("off")), "voice": _voice_opts(c.get("voice")),
                       "lut": _lut_opts(c.get("lut")), "efx": _efx_opts(c.get("efx")), **_seq(c.get("seq")), **studio_gfx.clip(c, m, _look), **studio_mix.of(c), **_tag(c),
                       **({"rc": True} if c.get("rc") else {})})
@@ -654,6 +654,74 @@ def _clean_clips(raw: list, m: dict) -> list:
     if clips:
         clips[0]["trans"] = {"kind": "none", "dur": 0.5}
     return clips
+
+
+def _clean_texts(body: dict, m: dict) -> list:
+    texts = []
+    for t in (body.get("texts") or [])[:MAX_ITEMS]:
+        txt = str(t.get("text") or "").strip()[:300]
+        if not txt:
+            continue
+        texts.append({"id": str(t.get("id") or secrets.token_hex(4))[:12], "text": txt,
+                      "start": round(_num(t.get("start"), 0, 36000, 0), 3), "dur": round(_num(t.get("dur"), 0.2, 36000, 2), 3),
+                      "x": _num(t.get("x"), 0, 1, 0.5), "y": _num(t.get("y"), 0, 1, 0.5), "size": _num(t.get("size"), 12, 400, 72),
+                      "color": t.get("color") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("color", ""))) else "#ffffff",
+                      "bg": t.get("bg") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("bg", ""))) else "",
+                      "font": t.get("font") if t.get("font") in FONTS or re.fullmatch(r"[\w .&+'-]{1,60}", str(t.get("font") or "")) else "sans",
+                      "anim": t.get("anim") if t.get("anim") in ANIMS else "fade", "stroke": bool(t.get("stroke")),
+                      "cap": bool(t.get("cap")), **({"tr": True} if t.get("tr") else {}),
+                      "out": t.get("out") if t.get("out") in OUTS else "", "loop": t.get("loop") if t.get("loop") in LOOPS else "", **_gone(t.get("lo")),
+                      **{k: (t.get(k) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get(k, ""))) else "") for k in ("hl", "hbg", "said")},
+                      "wm": t.get("wm") if t.get("wm") in WORD_MOVES else "pop",
+                      "tfx": t.get("tfx") if t.get("tfx") in TEXTFX else "", **({"dz": t["dz"], **({"big": str(t["big"])[:80]} if t.get("big") else {}), **({"acc": t["acc"]} if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("acc", ""))) else {})} if t.get("dz") in DESIGNS else {}), **({"css": own} if (own := text_css(t.get("css"), _num(t.get("size"), 12, 400, 72))) else {}), **_row(t), **_path(t.get("path")),
+                      **({"arc": round(_num(t.get("arc"), -1, 1, 0), 2)} if _num(t.get("arc"), -1, 1, 0) else {}),
+                      **({"rd": round(_num(t.get("rd"), 0, 1, 0.3), 2)} if t.get("rd") is not None else {}),
+                      **({"al": t["al"]} if t.get("al") in ("l", "r") else {}), **_tag(t)})
+    return texts
+
+
+def _clean_audio(body: dict, m: dict) -> list:
+    audio = []
+    for a in (body.get("audio") or [])[:MAX_ITEMS]:
+        it = m.get(str(a.get("media")))
+        if not it or it["kind"] == "image":
+            continue
+        i = _num(a.get("in"), 0, it["duration"], 0)
+        audio.append({"id": str(a.get("id") or secrets.token_hex(4))[:12], "media": a["media"],
+                      "start": round(_num(a.get("start"), 0, 36000, 0), 3), "in": round(i, 3),
+                      "out": round(_num(a.get("out"), i + 0.05, it["duration"], it["duration"]), 3),
+                      "volume": _num(a.get("volume"), 0, 2, 1), "denoise": bool(a.get("denoise")), "voice": _voice_opts(a.get("voice")),
+                      "fadeIn": round(_num(a.get("fadeIn"), 0, 10, 0), 2), "fadeOut": round(_num(a.get("fadeOut"), 0, 10, 0), 2), **_row(a),
+                      **({"duck": round(_num(a.get("duck"), 3, 30, 12), 1)} if a.get("duck") else {}), **studio_mix.of(a), **_tag(a)})
+    return audio
+
+
+def _clean_overlays(body: dict, m: dict) -> list:
+    overlays = []
+    for o in (body.get("overlays") or [])[:MAX_ITEMS]:
+        it = m.get(str(o.get("media")))
+        if not it or it["kind"] == "audio":
+            continue
+        top = it["duration"] if it["kind"] == "video" else 36000
+        overlays.append({"id": str(o.get("id") or secrets.token_hex(4))[:12], "media": o["media"],
+                         "start": round(_num(o.get("start"), 0, 36000, 0), 3),
+                         "dur": round(_num(o.get("dur"), 0.2, top if it["kind"] == "video" else 36000, min(top, 4)), 3),
+                         "in": round(_num(o.get("in"), 0, max(0, top - 0.1), 0), 3),
+                         "x": _num(o.get("x"), 0, 1, 0.5), "y": _num(o.get("y"), 0, 1, 0.5), "w": _num(o.get("w"), 0.05, 4, 0.4),
+                         "opacity": _num(o.get("opacity"), 0, 1, 1), "round": bool(o.get("round")),
+                         "anim": o.get("anim") if o.get("anim") in ANIMS else "pop", **({"out": o["out"]} if o.get("out") in ("none", "fade") else {}), "volume": _num(o.get("volume"), 0, 2, 0),
+                         "key": o.get("key") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(o.get("key", ""))) else "",
+                         "keyStrength": _num(o.get("keyStrength"), 0.02, 0.6, 0.15), "look": _look(o.get("look")), **_row(o), **_path(o.get("path")), **studio_gfx.of(o, m), **studio_mix.of(o), **_tag(o)})
+    return overlays
+
+
+def _clean_adjust(body: dict, m: dict) -> list:
+    adjust = []
+    for x in (body.get("adjust") or [])[:MAX_ITEMS]:
+        if isinstance(x, dict):
+            adjust.append({"id": str(x.get("id") or secrets.token_hex(4))[:12], "start": round(_num(x.get("start"), 0, 36000, 0), 3),
+                           "dur": round(_num(x.get("dur"), 0.1, 36000, 3), 3), **{k: round(_num(x.get(k), lo, hi, d), 3) for k, (lo, hi, d) in ADJ_LAYER.items()}, **_row(x), **studio_gfx.of(x, m), **_tag(x)})
+    return adjust
 
 
 def _snapshot(pr: dict, label: str = "", force: bool = False, uid: str = "", pin: bool = False) -> None:
@@ -742,58 +810,7 @@ def save(pid: str, body: dict, uid: str, admin: bool) -> dict:
             pr["fps"] = pr["set"].get("fps", 30)
         pr["bg"] = body.get("bg") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(body.get("bg", ""))) else pr.get("bg", "#000000")
         clips = _clean_clips(list(body.get("clips") or []), m)
-        texts = []
-        for t in (body.get("texts") or [])[:MAX_ITEMS]:
-            txt = str(t.get("text") or "").strip()[:300]
-            if not txt:
-                continue
-            texts.append({"id": str(t.get("id") or secrets.token_hex(4))[:12], "text": txt,
-                          "start": round(_num(t.get("start"), 0, 36000, 0), 3), "dur": round(_num(t.get("dur"), 0.2, 36000, 2), 3),
-                          "x": _num(t.get("x"), 0, 1, 0.5), "y": _num(t.get("y"), 0, 1, 0.5), "size": _num(t.get("size"), 12, 400, 72),
-                          "color": t.get("color") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("color", ""))) else "#ffffff",
-                          "bg": t.get("bg") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("bg", ""))) else "",
-                          "font": t.get("font") if t.get("font") in FONTS or re.fullmatch(r"[\w .&+'-]{1,60}", str(t.get("font") or "")) else "sans",
-                          "anim": t.get("anim") if t.get("anim") in ANIMS else "fade", "stroke": bool(t.get("stroke")),
-                          "cap": bool(t.get("cap")), **({"tr": True} if t.get("tr") else {}),
-                          "out": t.get("out") if t.get("out") in OUTS else "", "loop": t.get("loop") if t.get("loop") in LOOPS else "", **_gone(t.get("lo")),
-                          **{k: (t.get(k) if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get(k, ""))) else "") for k in ("hl", "hbg", "said")},
-                          "wm": t.get("wm") if t.get("wm") in WORD_MOVES else "pop",
-                          "tfx": t.get("tfx") if t.get("tfx") in TEXTFX else "", **({"dz": t["dz"], **({"big": str(t["big"])[:80]} if t.get("big") else {}), **({"acc": t["acc"]} if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("acc", ""))) else {})} if t.get("dz") in DESIGNS else {}), **({"css": own} if (own := text_css(t.get("css"), _num(t.get("size"), 12, 400, 72))) else {}), **_row(t), **_path(t.get("path")),
-                          **({"arc": round(_num(t.get("arc"), -1, 1, 0), 2)} if _num(t.get("arc"), -1, 1, 0) else {}),
-                          **({"rd": round(_num(t.get("rd"), 0, 1, 0.3), 2)} if t.get("rd") is not None else {}),
-                          **({"al": t["al"]} if t.get("al") in ("l", "r") else {}), **_tag(t)})
-        audio = []
-        for a in (body.get("audio") or [])[:MAX_ITEMS]:
-            it = m.get(str(a.get("media")))
-            if not it or it["kind"] == "image":
-                continue
-            i = _num(a.get("in"), 0, it["duration"], 0)
-            audio.append({"id": str(a.get("id") or secrets.token_hex(4))[:12], "media": a["media"],
-                          "start": round(_num(a.get("start"), 0, 36000, 0), 3), "in": round(i, 3),
-                          "out": round(_num(a.get("out"), i + 0.05, it["duration"], it["duration"]), 3),
-                          "volume": _num(a.get("volume"), 0, 2, 1), "denoise": bool(a.get("denoise")), "voice": _voice_opts(a.get("voice")),
-                          "fadeIn": round(_num(a.get("fadeIn"), 0, 10, 0), 2), "fadeOut": round(_num(a.get("fadeOut"), 0, 10, 0), 2), **_row(a),
-                          **({"duck": round(_num(a.get("duck"), 3, 30, 12), 1)} if a.get("duck") else {}), **studio_mix.of(a), **_tag(a)})
-        overlays = []
-        for o in (body.get("overlays") or [])[:MAX_ITEMS]:
-            it = m.get(str(o.get("media")))
-            if not it or it["kind"] == "audio":
-                continue
-            top = it["duration"] if it["kind"] == "video" else 36000
-            overlays.append({"id": str(o.get("id") or secrets.token_hex(4))[:12], "media": o["media"],
-                             "start": round(_num(o.get("start"), 0, 36000, 0), 3),
-                             "dur": round(_num(o.get("dur"), 0.2, top if it["kind"] == "video" else 36000, min(top, 4)), 3),
-                             "in": round(_num(o.get("in"), 0, max(0, top - 0.1), 0), 3),
-                             "x": _num(o.get("x"), 0, 1, 0.5), "y": _num(o.get("y"), 0, 1, 0.5), "w": _num(o.get("w"), 0.05, 4, 0.4),
-                             "opacity": _num(o.get("opacity"), 0, 1, 1), "round": bool(o.get("round")),
-                             "anim": o.get("anim") if o.get("anim") in ANIMS else "pop", **({"out": o["out"]} if o.get("out") in ("none", "fade") else {}), "volume": _num(o.get("volume"), 0, 2, 0),
-                             "key": o.get("key") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(o.get("key", ""))) else "",
-                             "keyStrength": _num(o.get("keyStrength"), 0.02, 0.6, 0.15), "look": _look(o.get("look")), **_row(o), **_path(o.get("path")), **studio_gfx.of(o, m), **studio_mix.of(o), **_tag(o)})
-        adjust = []
-        for x in (body.get("adjust") or [])[:MAX_ITEMS]:
-            if isinstance(x, dict):
-                adjust.append({"id": str(x.get("id") or secrets.token_hex(4))[:12], "start": round(_num(x.get("start"), 0, 36000, 0), 3),
-                               "dur": round(_num(x.get("dur"), 0.1, 36000, 3), 3), **{k: round(_num(x.get(k), lo, hi, d), 3) for k, (lo, hi, d) in ADJ_LAYER.items()}, **_row(x), **studio_gfx.of(x, m), **_tag(x)})
+        texts, audio, overlays, adjust = _clean_texts(body, m), _clean_audio(body, m), _clean_overlays(body, m), _clean_adjust(body, m)
         marks = []  # timeline markers: a time, a name, a colour and a note (editing only; not in the video)
         for x in (body.get("marks", pr.get("marks")) or [])[:MAX_ITEMS]:
             if isinstance(x, dict):
@@ -875,7 +892,7 @@ from .studio_derive import (  # noqa: E402, F401
     RAMPS, SMOOTH, _ff, _fps, _keyed, derive, ramp_speed,
 )
 from .studio_nest import (  # noqa: E402, F401
-    _mc, _path, _pcm, _seq, _sub, bounce, compound, multicam, nest, track,
+    _mc, _path, _pcm, _seq, _sub, _subx, apart, bounce, compound, film_of, group, place, multicam, nest, track,
 )
 from .studio_export import (  # noqa: E402, F401
     EXPORT_FMTS, EXPORT_FPS, EXPORT_RATES, EXPORT_RES, KNOWN_EXT, _update, bare_name, cancel, export, export_jobs, export_opts, export_versions,

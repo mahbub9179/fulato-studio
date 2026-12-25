@@ -28,7 +28,7 @@ CAPTIONS = {  # the caption looks of the editor
     **{k: {"color": "#ffffff", "bg": "", "font": "bold", "stroke": False, "anim": "none", "size": 76, "dz": k} for k, d in studio.DESIGNS.items() if d["cat"] == "caption"},  # designed captions
 }
 OPS = ("add_clip", "add_text", "add_audio", "add_overlay", "add_adjustment", "add_marker", "split", "cut", "delete", "move", "set", "transition",
-       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats")
+       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats", "compound", "break_apart")
 
 
 
@@ -626,6 +626,12 @@ def step(pr: dict, o: dict) -> list[str]:
         was = [c["id"] for c in pr["clips"]]
         beatcut.cut(pr, studio_ai.beats_of(mid)["beats"], mid, int(num(o, "every", 1)), num(o, "punch", 0))
         return was
+    if op == "compound":
+        if not isinstance(o.get("_made"), dict):
+            raise Problem("A compound clip is made with edit_project.")
+        return [studio.place(pr, _ids(o), o["_made"])]
+    if op == "break_apart":
+        return studio.apart(pr, _ids(o)[0])
     if op == "clear_captions":
         pr["texts"] = [x for x in pr["texts"] if not x.get("cap")]
         return []
@@ -664,6 +670,8 @@ def view(pr: dict, full: bool = False) -> dict:
         v = {"id": c["id"], "media": c["media"], "file": name(c["media"]), "start": _short(s), "end": _short(s + length(c)), "in": c["in"], "out": c["out"], **slim(c, sorted(CLIP - {"in", "out", "voice", "lut"}))}
         if c.get("look"):
             v["look"] = c["look"]
+        if c.get("sub"):
+            v["compound"] = {"clips": len(c["sub"]), **{k: len(x) for k, x in (c.get("subx") or {}).items()}}
         if c.get("efx"):
             v["effects"] = [{"name": e["id"], "amount": e["amt"]} for e in c["efx"]]
         if c.get("ca"):

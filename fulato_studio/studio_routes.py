@@ -379,9 +379,9 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
 
     @app.post("/api/video/studio/projects/{pid}/compound")
     async def studio_compound(pid: str, body: dict, request: Request):
-        """Clips next to each other rendered into one video (compound clip)."""
+        """Clips next to each other, with the titles, sounds and overlays chosen with them, as one video (compound clip)."""
         uid, admin = _who(request)
-        return await asyncio.to_thread(_sp, lambda: {"media": studio.compound(pid, list(body.get("ids") or []), uid, admin, str(body.get("inside") or ""))})
+        return await asyncio.to_thread(_sp, lambda: studio.compound(pid, list(body.get("ids") or []), uid, admin, str(body.get("inside") or "")))
 
     @app.post("/api/video/studio/projects/{pid}/bounce")
     async def studio_bounce(pid: str, body: dict, request: Request):

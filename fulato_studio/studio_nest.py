@@ -12,49 +12,145 @@ import time
 from . import studio, studio_mix
 
 
+REST = ("texts", "audio", "overlays", "adjust")  # what can lie over the clips of a compound clip
+
+
 def _sub(v) -> list:
     """The clips inside a compound clip, kept only so "Break apart" can put them back (they are checked again when they return)."""
-    if not isinstance(v, list) or not v or len(v) > 60 or not all(isinstance(x, dict) for x in v):
+    if not isinstance(v, list) or not v or len(v) > 200 or not all(isinstance(x, dict) for x in v):
         return []
-    return v if len(json.dumps(v)) < 400_000 else []
+    return v if len(json.dumps(v)) < 2_000_000 else []
 
 
-def compound(pid: str, ids: list, uid: str, admin: bool, inside: str = "") -> dict:
-    """Render clips that sit next to each other into one video (a compound clip), with their effects, masks, transitions and sound.
-    With `inside` (a compound clip's id), its own clips are rendered again after they were edited."""
-    pr = studio.get(pid, uid, admin)
-    if inside:
-        host = next((c for c in pr["clips"] if c["id"] == str(inside)), None)
-        if not host or not host.get("sub"):
-            raise studio.Problem("That compound clip is not in the project any more.")
-        mine = {k: v for k, v in studio.media().items() if admin or v.get("owner") == uid or k in studio._used(pr)}
-        clips = studio._clean_clips(host["sub"], mine)
-        if not clips:
-            raise studio.Problem("The compound clip is empty. Add a clip inside it first.")
-    else:
-        want = [str(x) for x in ids][:60]
-        idx = [i for i, c in enumerate(pr["clips"]) if c["id"] in want]
-        if not idx:  # one clip is "Render in Place": the same clip as finished video
-            raise studio.Problem("Choose a clip first.")
-        if idx != list(range(idx[0], idx[0] + len(idx))):
-            raise studio.Problem("The clips must sit next to each other.")
-        clips = json.loads(json.dumps([pr["clips"][i] for i in idx]))
+def _subx(c: dict) -> dict:
+    """The titles, sounds, overlays and adjustment layers inside a compound clip; their times count from its start."""
+    v = c.get("subx")
+    if not c.get("sub") or not isinstance(v, dict):
+        return {}
+    v = {k: [x for x in v[k] if isinstance(x, dict)][:500] for k in REST if isinstance(v.get(k), list) and v[k]}
+    return {"subx": v} if v and len(json.dumps(v)) < 2_000_000 else {}
+
+
+def group(pr: dict, ids: list) -> tuple[int, list, dict]:
+    """Takes the chosen items out of the project: (place on the main track, the clips, what lies over them with times from their start).
+    An item that begins before the clips or ends after them is split there, and the part outside stays where it is."""
+    from . import ai_edit
+    want = {str(x) for x in ids}
+    idx = [i for i, c in enumerate(pr["clips"]) if c["id"] in want]
+    if not idx:  # one clip is "Render in Place": the same clip as finished video
+        raise studio.Problem("Choose at least one clip of the main track. Titles, sounds and overlays go in together with it.")
+    if idx != list(range(idx[0], idx[0] + len(idx))):
+        raise studio.Problem("The clips must sit next to each other.")
+    st = studio.clip_starts(pr["clips"])
+    a, b = st[idx[0]], st[idx[-1]] + ai_edit.length(pr["clips"][idx[-1]])
+    rest = {}
+    for k in REST:
+        inside = []
+        for x in [x for x in pr.get(k) or [] if x["id"] in want]:
+            s, e = x["start"], x["start"] + ai_edit.item_len(k, x)
+            if e <= a + 0.05 or s >= b - 0.05:
+                raise studio.Problem("Something you chose is not over the chosen clips. Choose only what lies over them.")
+            if s < a - 0.05:
+                new = ai_edit.split(pr, a, [x["id"]])[0]
+                x = next(y for y in pr[k] if y["id"] == new)
+            if e > b + 0.05:
+                ai_edit.split(pr, b, [x["id"]])
+            inside.append(x["id"])
+        got = [x for x in pr.get(k) or [] if x["id"] in inside]
+        if got:
+            pr[k] = [x for x in pr[k] if x["id"] not in inside]
+            rest[k] = [{**x, "start": round(max(0, x["start"] - a), 3)} for x in got]
+    clips = pr["clips"][idx[0]:idx[-1] + 1]
+    if not _sub(clips) or rest and not _subx({"sub": clips, "subx": rest}):
+        raise studio.Problem("That is too much for one compound clip. Choose fewer clips.")
+    pr["clips"][idx[0]:idx[-1] + 1] = []
+    return idx[0], clips, rest
+
+
+def _film(pr: dict, clips: list, rest: dict, uid: str, name: str = "") -> dict:
+    """The clips with everything over them as one video in Media. What works on the whole track or film (its mute, its fader, the master, the look of
+    the timeline) is left out: it works on the finished clip."""
+    clips = json.loads(json.dumps(clips))
     clips[0]["trans"] = studio._trans(None)
-    sub = {**pr, "clips": clips, "texts": [], "audio": [], "overlays": [], "adjust": [], "gtl": None, "tracks": None, "mix": None}
+    mix, trk = pr.get("mix") or {}, pr.get("tracks") or {}
+    mix = {"s": {k: {x: y for x, y in v.items() if x != "solo"} for k, v in (mix.get("s") or {}).items() if k != "V"}, **({"b": mix["b"]} if mix.get("b") else {})}
+    sub = {**pr, "clips": clips, **{k: rest.get(k) or [] for k in REST}, "gtl": None, "mix": mix, "tracks": {**trk, "V": {}}}
     tag = secrets.token_hex(4)
     folder = studio.RENDERS / f"compound-{tag}"
     shutil.rmtree(folder, ignore_errors=True)
     studio.composition(sub, folder)
     studio.DERIVED.mkdir(parents=True, exist_ok=True)
-    out = studio.DERIVED / f"compound {tag}.mp4"
+    out = studio.DERIVED / f"{re.sub(r'[^A-Za-z0-9 _-]', '', str(name)).strip()[:40] or 'Compound'} {tag}.mp4"
     try:
-        r = subprocess.run(studio.engine_cmd("render", folder, "-o", out, "--fps", pr.get("fps") or 30), capture_output=True, text=True, encoding="utf-8", errors="ignore", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=3600)
+        r = subprocess.run(studio.engine_cmd("render", folder, "-o", out, "--fps", pr.get("fps") or 30, "--end", studio.duration(sub), "--quality", "delivery"),
+                           capture_output=True, text=True, encoding="utf-8", errors="ignore", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=3600)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if r.returncode != 0 or not out.is_file():
         raise studio.Problem("The compound clip could not be made.")
-    m = studio.add_media(out, uid)
-    return {k: v for k, v in m.items() if k != "path"}
+    return {k: v for k, v in studio.add_media(out, uid).items() if k != "path"}
+
+
+def _same(clips: list, rest: dict) -> str:
+    """What a finished compound clip was made of, without the ids."""
+    bare = lambda l: [{k: v for k, v in x.items() if k != "id"} for x in l]
+    return json.dumps([bare(clips), {k: bare(v) for k, v in rest.items()}], sort_keys=True)
+
+
+def film_of(pr: dict, ids: list, uid: str, name: str = "") -> dict:
+    """The video for a compound clip of these items, made before the project is changed (it takes a moment)."""
+    _, clips, rest = group(json.loads(json.dumps(pr)), ids)
+    return {"media": _film(pr, clips, rest, uid, name), "of": _same(clips, rest)}
+
+
+def place(pr: dict, ids: list, made: dict) -> str:
+    """The chosen items become one clip, the video `film_of` made of them. Gives the new clip's id."""
+    i, clips, rest = group(pr, ids)
+    if _same(clips, rest) != made["of"]:
+        raise studio.Problem("Those items were changed while the compound clip was made. Try it again.")
+    one = {"id": secrets.token_hex(4), "media": made["media"]["id"], "in": 0, "out": made["media"]["duration"], "speed": 1, "volume": 1, "fit": "cover",
+           "trans": clips[0].get("trans") or studio._trans(None), "sub": clips, **({"subx": rest} if rest else {})}
+    pr["clips"].insert(i, one)
+    return one["id"]
+
+
+def apart(pr: dict, cid: str) -> list[str]:
+    """A compound clip becomes what it was made of again, where it sits now."""
+    i = next((i for i, c in enumerate(pr["clips"]) if c["id"] == str(cid)), -1)
+    if i < 0 or not pr["clips"][i].get("sub"):
+        raise studio.Problem("That is not a compound clip.")
+    host, at = pr["clips"][i], studio.clip_starts(pr["clips"])[i]
+    have = {x["id"] for k in ("clips", *REST) for x in pr.get(k) or [] if x is not host}
+    own = lambda x: {**x, "id": x["id"] if x.get("id") and x["id"] not in have else secrets.token_hex(4)}
+    clips = [own(x) for x in json.loads(json.dumps(host["sub"]))]
+    if clips[0].get("trans") or (host.get("trans") or {}).get("kind", "none") != "none":
+        clips[0]["trans"] = host.get("trans") or studio._trans(None)
+    pr["clips"][i:i + 1] = clips
+    made = [x["id"] for x in clips]
+    for k in REST:
+        new = [{**own(x), "start": round(at + studio._num(x.get("start"), 0, 36000, 0), 3)} for x in (host.get("subx") or {}).get(k) or []]
+        pr[k] = [*(pr.get(k) or []), *new]
+        made += [x["id"] for x in new]
+    return made
+
+
+def compound(pid: str, ids: list, uid: str, admin: bool, inside: str = "") -> dict:
+    """Clips that sit next to each other, with the titles, sounds and overlays chosen with them, become one clip: a finished video.
+    Gives the video and the new timeline; the page puts it in. With `inside` (a compound clip's id) the video is made again after its content was edited."""
+    pr = studio.get(pid, uid, admin)
+    if not inside:
+        made = film_of(pr, ids, uid)
+        new = place(pr, ids, made)
+        return {"media": made["media"], "id": new, "lists": {k: pr.get(k) or [] for k in ("clips", *REST)}}
+    host = next((c for c in pr["clips"] if c["id"] == str(inside)), None)
+    if not host or not host.get("sub"):
+        raise studio.Problem("That compound clip is not in the project any more.")
+    mine = {k: v for k, v in studio.media().items() if admin or v.get("owner") == uid or k in studio._used(pr)}
+    clips, x = studio._clean_clips(host["sub"], mine), host.get("subx") or {}
+    if not clips:
+        raise studio.Problem("The compound clip is empty. Add a clip inside it first.")
+    rest = {"texts": studio._clean_texts(x, mine), "audio": studio._clean_audio(x, mine), "overlays": studio._clean_overlays(x, mine), "adjust": studio._clean_adjust(x, mine)}
+    return {"media": _film(pr, clips, rest, uid)}
 
 
 def bounce(pid: str, trk: str, rng, uid: str, admin: bool) -> dict:

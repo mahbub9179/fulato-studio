@@ -16,7 +16,7 @@ import { useKept } from './store'
 export const bytes = (n: number) => (n < 1e6 ? `${Math.max(n ? 1 : 0, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(2)} GB`)
 /** One file in place of another everywhere it is used, clips inside clips and camera angles too. */
 export function swapMedia(p: Project, map: Record<string, string>): Project {
-  const f = (x: any): any => ({ ...x, ...(map[x.media] ? { media: map[x.media] } : {}), ...(x.sub ? { sub: x.sub.map(f) } : {}), ...(x.mc?.angles ? { mc: { ...x.mc, angles: x.mc.angles.map((a: any) => (map[a.media] ? { ...a, media: map[a.media] } : a)) } } : {}) })
+  const f = (x: any): any => ({ ...x, ...(map[x.media] ? { media: map[x.media] } : {}), ...(x.sub ? { sub: x.sub.map(f) } : {}), ...(x.subx ? { subx: { ...x.subx, ...(x.subx.audio ? { audio: x.subx.audio.map(f) } : {}), ...(x.subx.overlays ? { overlays: x.subx.overlays.map(f) } : {}) } } : {}), ...(x.mc?.angles ? { mc: { ...x.mc, angles: x.mc.angles.map((a: any) => (map[a.media] ? { ...a, media: map[a.media] } : a)) } } : {}) })
   return { ...p, clips: p.clips.map(f), audio: p.audio.map(f), overlays: p.overlays.map(f), ...((p as any).groups ? { groups: (p as any).groups.map((g: any) => ({ ...g, ...(g.clips ? { clips: g.clips.map(f) } : {}) })) } : {}) } as Project
 }
 type M = Record<string, Media>
@@ -26,7 +26,7 @@ const chosen = (E: any): string => { const l = [picked(E)?.media, E.sel?.kind ==
 
 // ── uneven frames, clocks, loops ──
 type Even = { id: string; name: string; vfr: boolean; fps: number; min: number; max: number; odd: number; to: number }
-const usedIn = (p: Project): Set<string> => { const s = new Set<string>(), f = (x: any): void => { s.add(x.media); x.sub?.forEach(f); x.mc?.angles?.forEach(f) }; [...p.clips, ...p.audio, ...p.overlays].forEach(f); return s }
+const usedIn = (p: Project): Set<string> => { const s = new Set<string>(), f = (x: any): void => { s.add(x.media); x.sub?.forEach(f); x.subx?.audio?.forEach(f); x.subx?.overlays?.forEach(f); x.mc?.angles?.forEach(f) }; [...p.clips, ...p.audio, ...p.overlays].forEach(f); return s }
 function Uneven({ E }: { E: any }) {
   const [every, setEvery] = useState(false), media = E.media as M, [l, setL] = useState<Even[] | null>(null), [fps, setFps] = useState('0'), [off, setOff] = useState<string[]>([])
   const look = async () => { setL(null); const u = usedIn(E.pRef.current), ids = Object.entries(media).filter(([k, m]) => (every || u.has(k)) && m.kind === 'video' && !m.lost).map(([k]) => k), out: Even[] = []; for (let i = 0; i < ids.length; i += 20) { const r = await ask<{ l: Even[] }>('vfr', { ids: ids.slice(i, i + 20) }); if (!r) break; out.push(...r.l) } setL(out.sort((a, b) => +b.vfr - +a.vfr)) }

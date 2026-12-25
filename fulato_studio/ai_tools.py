@@ -79,6 +79,8 @@ STEPS = """Steps, applied in order. Each is an object with "op":
 - camera_move {start, duration (0.5), from_scale? (as it is), to_scale (1.25), x, y, hold (1), return_duration (0.4), ease}: the camera pushes in on the point x, y (0 to 1, the middle is 0.5, 0.5), stays for hold seconds and comes back. return_duration 0: it stays there. duration 0: a hard punch-in from one frame to the next. ease: expo.out (fast, then settles), power3.out, back.out (swings a little past), cubic (soft at both ends), smooth, linear. For a slow drift give a long duration, to_scale 1.08, ease linear, return_duration 0. Aim x, y at the face or the thing that is spoken about
 - zoom {at, duration, to (1.25), x, y}: the short form of it, there and back within duration
 - cut_to_beats {media? (the music on the timeline; without it the longest sound), every? (1, 2, 4 or 8 beats, 1), punch? (0 to 0.2, 0)}: moves every cut, and the middle of every transition, onto the beat of the music, inside what each file has. Titles, captions and sounds go along with their clip. punch 0.05 lets each clip start a little closer and settle, for a lively film
+- compound {ids, name?}: clips that sit next to each other, with the texts, sounds and overlays over them that you name too, become one clip: a finished video that can be moved, sped up and graded as one. What sticks out on either side is split off and stays. It is rendered first, so it takes a moment
+- break_apart {id}: a compound clip becomes what it was made of again
 - clear_captions {}   - project {name?, aspect? (9:16, 16:9, 1:1, 4:5), background?, loudness? (LUFS, -14 for social)}
 Tracks: every text, sound and overlay sits on a named track, as many as you need (up to 1000 of each kind). They are named for you (Captions, Titles, Music, Sounds, Overlays); give track: "Memes", "Scoreboard", "Voice" to sort things onto tracks of your own, so that the person can hide, mute, lock or move each kind at once.
 Clip values: speed 0.25-4, volume 0-2, fit (cover, contain, fill), fadeIn, fadeOut, motion (zoom-in, zoom-out, pan-left, pan-right), filter + filter_amount, grade + grade_amount, adjust {""" + ai_edit.ranges("adjust") + """}, details {""" + ai_edit.ranges("details", "vignette", "grain") + """}, blur {""" + ai_edit.ranges("blur") + """}, effects [{name, amount}], animation {in, out, loop}, transform {scale, x, y, rotate, opacity, flip_h, crop {l, r, t, b}}, keyframes {scale: [[t, value], ...], x, y, rotate, opacity}, denoise."""
@@ -915,25 +917,37 @@ def _edit(app, who, a: dict) -> dict:
         raise Problem("steps is a list of 1 to 200 steps.")
     log, fixed = [], []
     for s in steps:  # listening takes a moment: it is done before the project is held
+        if isinstance(s, dict):
+            s.pop("_made", None)
         if isinstance(s, dict) and s.get("op") == "cut_to_beats":
             now = _project(a)
             if now.get("audio"):
                 studio_ai.beats_of(ai_edit.media_id(s["media"]) if s.get("media") else beatcut.song(now))
 
-    def go(q):
+    def go(q, ahead=False):
         ids = []
         for i, s in enumerate(steps):
             try:
+                if ahead and isinstance(s, dict) and s.get("op") == "compound":
+                    s["_made"] = studio.film_of(q, ai_edit._ids(s), UID, str(s.get("name") or ""))
                 got = ai_edit.step(q, s)
             except (Problem, studio.Problem) as e:
                 raise Problem(f"Step {i + 1} ({(s or {}).get('op') if isinstance(s, dict) else '?'}): {e} Nothing was changed.") from None
             except (TypeError, ValueError, KeyError, IndexError, AttributeError) as e:
                 raise Problem(f"Step {i + 1} has a value that does not fit ({type(e).__name__}: {str(e)[:80]}). Nothing was changed.") from None
-            log.append(got[:20])
+            if not ahead:
+                log.append(got[:20])
             ids += got
+        if ahead:
+            return ids
         fixed.extend(ai_edit.untangle(q, set(ids) | {str(i) for s in steps if isinstance(s, dict) for i in [s.get("id"), *(s.get("ids") or [])] if i}))
         return ids
+    if any(isinstance(s, dict) and s.get("op") == "compound" for s in steps):  # the video of a compound clip is made first, on a copy of the project
+        go(json.loads(json.dumps(_project(a))), True)
     pr, _ = _change(app, who, _project(a)["id"], a["summary"], go)
+    for s in steps:
+        if isinstance(s, dict):
+            s.pop("_made", None)
     lost = ai_more.unused(pr, steps)
     return {"ok": True, "ids_by_step": log, **({"texts_kept_apart": fixed} if fixed else {}), **({"outside_the_range": far, "why_changed": "These values do not exist on the slider, so the nearest end was used. Tell the person, or set a value inside the range."} if (far := ai_edit.outside(steps)) else {}), **({"not_used": lost, "why": "These settings are not known there or were outside their limits: options kind=settings."} if lost else {}), "timeline": ai_edit.view(pr)}
 

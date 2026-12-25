@@ -52,7 +52,7 @@ def captions(pr: dict, folder: Path, rng: list | None = None) -> list[dict]:
             gone = 1.0
             for u in (0.55, 0.8):  # a text that only flies in or out is right at one of these moments
                 at = s + d * u
-                tab.page.run(f"__fulatoSeek({at!r},{round(at * 1000)})", 60)
+                tab.page.run(f"__fulatoSeek({at!r},{round(at * stills.FINE)})", 60)
                 gone = min(gone, tab.page.run(f"{OUT}({i!r})", 60))
                 if gone < 0.03:
                     break

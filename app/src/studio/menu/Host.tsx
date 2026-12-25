@@ -161,7 +161,7 @@ export default function MenuHost({ c }: { c: any }) {
     }
     if (!gone) return toast('There are no empty tracks.'); c.commit({ ...n, tracks: f }); toast(`${gone} empty ${gone === 1 ? 'track' : 'tracks'} removed`)
   }
-  const newCompound = () => { const l = p.clips.map((x, i) => (ids.has(x.id) ? i : -1)).filter((i) => i >= 0), x = pickClip(), a = l.length ? l[0] : x ? p.clips.indexOf(x) : -1; if (a < 0) return none(); const n = l.length ? l[l.length - 1] - a + 1 : 1; if (l.length && l.length !== n) return none('A compound clip is made from clips next to each other.'); c.compound(p.clips[a], n) }
+  const newCompound = () => { const l = p.clips.map((x, i) => (ids.has(x.id) ? i : -1)).filter((i) => i >= 0), x = pickClip(), a = l.length ? l[0] : x ? p.clips.indexOf(x) : -1; if (a < 0) return none(); if (l.length && l.length !== l[l.length - 1] - a + 1) return none('A compound clip is made from clips next to each other.'); c.compound(l.length ? [...ids] : [p.clips[a].id]) }
   const mark = (v: any, clipOnly = false) => { const l = chosen(true), n = change(cur(), l, (x, k) => (clipOnly && k !== 'clip' ? x : { ...x, ...v })); if (!l.size) return none(); c.commit(n) }
   const heard = () => all(p).some((i) => ids.has(i.x.id) && i.x.media && c.media[i.x.media]?.has_audio !== false && (i.kind === 'audio' || c.media[i.x.media]?.has_audio))
   const normalize = async (who: string | Set<string>, to: number, peak: number) => {

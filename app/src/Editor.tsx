@@ -57,7 +57,7 @@ import {
   setRowFlags, packRows, placeNew, FLAGS0, type Mode, Pages, type LTab, type ITab, type VSub, MODES, PAGE_IC, PAGE_H,
 } from './edit/model'
 import { phoneOnly, TOUCH, say, sendFile, aspectOf, isBig, PROXY } from './edit/files'
-import { starts, total, followClips } from './edit/times'
+import { over, starts, total, followClips } from './edit/times'
 import { actx, toSpeaker, startMeter, Scopes, VuMeter } from './edit/sound'
 import type { Peek } from './edit/library'
 import { Stage } from './edit/stage'
@@ -214,11 +214,11 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   }, [exportRuns, pid])
 
   /** Inside a compound clip: the timeline shows its own clips; the project around it is kept here. */
-  const inside = useRef<{ outer: Project; id: string; orig: Clip[]; past: Project[]; future: Project[]; tree: Tree } | null>(null)
+  const inside = useRef<{ outer: Project; id: string; orig: string; past: Project[]; future: Project[]; tree: Tree } | null>(null)
   const [insideOn, setInsideOn] = useState(false)
   /** What is saved: the project itself, or (inside a compound clip) the project with that clip's own clips put back. */
   const whole = (x: Project) => {
-    const n = inside.current, q = n ? { ...n.outer, clips: n.outer.clips.map((y) => (y.id === n.id ? { ...y, sub: x.clips } : y)), prod: x.prod } : x
+    const n = inside.current, q = n ? { ...n.outer, clips: n.outer.clips.map((y) => (y.id === n.id ? { ...y, sub: x.clips, subx: over(x) } : y)), prod: x.prod } : x
     return { ...q, aspect: aspectOf(q) }
   }
   /** Saves a version. When an AI app changed the project meanwhile, its change is taken in first, so neither side is lost. */
@@ -381,30 +381,28 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     commit({ ...cur, clips: cur.clips.map((y) => (!c || y.id === c.id ? put(y) : y)) })
     toast(from ? (c ? `${label} applied` : `${label} applied to ${cur.clips.length} clips`) : c ? 'Attributes pasted' : `Attributes pasted to ${cur.clips.length} clips`)
   }
-  /** Compound clip: clips next to each other rendered into one video; the originals are kept for Break apart. */
-  const compound = async (c: Clip, n: number) => {
-    const cur = pRef.current; if (!cur) return
-    const i = cur.clips.findIndex((y) => y.id === c.id), group = cur.clips.slice(i, i + n)
-    if (!group.length) return
+  /** Compound clip: clips next to each other, and the titles, sounds and overlays chosen with them, rendered into one video; what it was made of is kept for Break apart. */
+  const compound = async (list: string[]) => {
+    const cur = pRef.current; if (!cur || !list.length) return
+    const n = list.length
     setBusy(n > 1 ? 'Making the compound clip…' : 'Rendering the clip…')
     try {
       await store(cur)  // the server renders what is saved
-      const r = await post(`/api/video/studio/projects/${pid}/compound`, { ids: group.map((y) => y.id) })
+      const r = await post(`/api/video/studio/projects/${pid}/compound`, { ids: list })
       const { id, ...m } = r.media; setMedia((x) => ({ ...x, [id]: m }))
-      const now = pRef.current!, j = now.clips.findIndex((y) => y.id === c.id)
-      if (j < 0) return
-      const one: Clip = { id: uid(), media: id, in: 0, out: m.duration, speed: 1, volume: 1, fit: 'cover', trans: group[0].trans, sub: group }
-      commit({ ...now, clips: [...now.clips.slice(0, j), one, ...now.clips.slice(j + group.length)] }); setSel({ kind: 'clip', id: one.id })
-      toast(group.length > 1 ? `${group.length} clips joined into one` : 'Rendered in place. Decompose in Place brings the original back.')
+      const now = pRef.current!, same = (x: Project) => JSON.stringify([x.clips, over(x)])
+      if (same(now) !== same(cur)) return toast('The timeline was changed meanwhile, so nothing was replaced. The new clip is in the Media Pool.', false)
+      commit({ ...now, ...r.lists }); setSel({ kind: 'clip', id: r.id })
+      toast(n > 1 ? `${n} items joined into one clip` : 'Rendered in place. Decompose in Place brings the original back.')
     } catch (e) { err(e) } finally { setBusy('') }
   }
   /** Open a compound clip: its own clips on the timeline, to change them; Done renders it again. */
   const openCompound = (c: Clip) => {
     const cur = pRef.current; if (!cur || !c.sub?.length || inside.current) return
     clearTimeout(saveTimer.current)
-    inside.current = { outer: cur, id: c.id, orig: c.sub, past: past.current, future: future.current, tree: tree.current }
+    inside.current = { outer: cur, id: c.id, orig: JSON.stringify([c.sub, over(c.subx)]), past: past.current, future: future.current, tree: tree.current }
     past.current = []; future.current = []; tree.current = new Tree()
-    setP({ ...cur, clips: c.sub, texts: [], audio: [], overlays: [], adjust: [], cover: null }); setSel(null); setInsideOn(true); tRef.current = 0; setT(0)
+    setP({ ...cur, clips: c.sub, ...over(c.subx), cover: null }); setSel(null); setInsideOn(true); tRef.current = 0; setT(0)
   }
   const closeCompound = async (keep: boolean) => {
     const n = inside.current, cur = pRef.current; if (!n || !cur) return
@@ -414,7 +412,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       inside.current = null; setInsideOn(false); past.current = n.past; future.current = n.future; tree.current = n.tree
       setSel(host ? { kind: 'clip', id: host.id } : null)
     }
-    if (!keep || !host || JSON.stringify(cur.clips) === JSON.stringify(n.orig)) {  // nothing changed (or Discard): the project as it was
+    if (!keep || !host || JSON.stringify([cur.clips, over(cur)]) === n.orig) {  // nothing changed (or Discard): the project as it was
       back(); setP(n.outer); persist(n.outer); return
     }
     if (!cur.clips.length) return toast('A compound clip needs at least one clip. Add one, or choose Discard.', false)
@@ -423,15 +421,18 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       await store(cur)
       const r = await post(`/api/video/studio/projects/${pid}/compound`, { inside: n.id })
       const { id, ...m } = r.media; setMedia((x) => ({ ...x, [id]: m }))
-      const next = { ...n.outer, clips: n.outer.clips.map((y) => (y.id === n.id ? { ...y, media: id, in: 0, out: m.duration, sub: cur.clips, orig: '', ramp: null } : y)) }
+      const next = { ...n.outer, clips: n.outer.clips.map((y) => (y.id === n.id ? { ...y, media: id, in: 0, out: m.duration, sub: cur.clips, subx: over(cur), orig: '', ramp: null } : y)) }
       back(); setP(n.outer); pRef.current = n.outer; commit(next, n.outer)
       toast('Compound clip updated')
     } catch (e) { err(e) } finally { setBusy('') }
   }
   const breakApart = (c: Clip) => {
     const cur = pRef.current; if (!cur || !c.sub?.length) return
-    const j = cur.clips.findIndex((y) => y.id === c.id)
-    commit({ ...cur, clips: [...cur.clips.slice(0, j), ...c.sub.map((y, k) => (k === 0 ? { ...y, trans: c.trans } : y)), ...cur.clips.slice(j + 1)] })
+    const j = cur.clips.findIndex((y) => y.id === c.id), at = starts(cur)[j], x = over(c.subx)
+    const have = new Set(allItems(cur).map((i) => i.x.id)), own = <T extends { id: string }>(y: T): T => (have.has(y.id) ? { ...y, id: uid() } : y)  // a copy of the compound clip may be apart already
+    const put = <T extends { id: string; start: number }>(a: T[] | undefined, b: T[]): T[] => [...(a || []), ...b.map((y) => ({ ...own(y), start: Math.round((y.start + at) * 1000) / 1000 }))]
+    commit({ ...cur, clips: [...cur.clips.slice(0, j), ...c.sub.map((y, k) => own(k === 0 ? { ...y, trans: c.trans } : y)), ...cur.clips.slice(j + 1)],
+      texts: put(cur.texts, x.texts), audio: put(cur.audio, x.audio), overlays: put(cur.overlays, x.overlays), adjust: put(cur.adjust, x.adjust) })
     toast('Compound clip broken apart')
   }
   /** Replace clip: new picture or video in the same place, same length and settings (like CapCut). */
@@ -552,7 +553,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
     const it = [...p.texts, ...(p.overlays || []), ...(p.adjust || []), ...p.audio].find((y) => y.id === sel.id), row = it && lane !== 'V' ? rowOf(it) : 0
     const locked = rowFlags(flags, lane as Lane, row).lock
     const lock: MenuItem = { label: locked ? 'Unlock track' : 'Lock track', run: () => setFlags(setRowFlags(flags, lane as Lane, row, { lock: !locked })) }
-    if (sel.kind !== 'clip') return sel.kind === 'trans' ? [{ label: 'Remove transition', kbd: 'Del', run: remove }] : [...common, '-', lock]
+    const several: MenuItem[] = ids.size > 1 && p.clips.some((y) => ids.has(y.id)) ? [{ label: `Create compound clip from ${ids.size} items`, run: () => compound([...ids]), dis: !!busy || insideOn }] : []
+    if (sel.kind !== 'clip') return sel.kind === 'trans' ? [{ label: 'Remove transition', kbd: 'Del', run: remove }] : [...common, '-', ...several, lock]
     const c = p.clips.find((y) => y.id === sel.id); if (!c) return common
     const m = media[c.media], vid = m?.kind === 'video'
     return [
@@ -574,10 +576,12 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       })() },
       ...(c.sub?.length ? [{ label: 'Edit compound clip', run: () => openCompound(c), dis: !!busy || insideOn }] as MenuItem[] : []),
       c.sub?.length ? { label: 'Break apart compound clip', run: () => breakApart(c), dis: !!busy }
-        : { label: 'Create compound clip', dis: !!busy || p.clips.indexOf(c) >= p.clips.length - 1, sub: (() => {
-          const left = p.clips.length - 1 - p.clips.indexOf(c)
-          return [...[1, 2, 3, 4].filter((k) => k < left).map((k) => ({ label: `This and the next ${k === 1 ? 'clip' : `${k} clips`}`, run: () => compound(c, k + 1) })),
-            { label: `This and all ${left} clips after it`, run: () => compound(c, left + 1) }]
+        : several.length ? several[0] : { label: 'Create compound clip', dis: !!busy || insideOn, sub: (() => {
+          const i = p.clips.indexOf(c), left = p.clips.length - 1 - i, a = starts(p)[i], b = a + (c.out - c.in) / c.speed
+          const lies = allItems(p).filter((y) => y.kind !== 'clip' && y.start >= a - 0.05 && y.end <= b + 0.05).map((y) => y.x.id), next = (k: number) => p.clips.slice(i, i + k + 1).map((y) => y.id)
+          return [{ label: 'This clip and what lies over it', dis: !lies.length, run: () => compound([c.id, ...lies]) },
+            ...[1, 2, 3, 4].filter((k) => k < left).map((k) => ({ label: `This and the next ${k === 1 ? 'clip' : `${k} clips`}`, run: () => compound(next(k)) })),
+            ...(left ? [{ label: left === 1 ? 'This and the next clip' : `This and all ${left} clips after it`, run: () => compound(next(left)) }] : [])]
         })() }, '-',
       { label: 'Speed', sub: SPEEDS.map((v) => ({ label: `${v}×`, run: () => mapClip(c, (y) => ({ ...y, speed: v })), on: c.speed === v })) },
       { label: 'Freeze frame', run: freeze, dis: !vid }, { label: 'Reverse', run: reverse, dis: !vid },

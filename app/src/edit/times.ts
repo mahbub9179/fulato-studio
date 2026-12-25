@@ -2,6 +2,8 @@
 import { type Clip, type Aud, type Project, OVERLAP, clipLen } from './model'
 
 export const overlapOf = (clips: Clip[], i: number) => (i > 0 && clips[i].trans && OVERLAP.includes(clips[i].trans!.kind) ? clips[i].trans!.dur : 0)
+/** What lies over the clips: titles, sounds, overlays, adjustment layers. */
+export const over = (x?: Partial<Project>) => ({ texts: x?.texts || [], audio: x?.audio || [], overlays: x?.overlays || [], adjust: x?.adjust || [] })
 export function starts(p: Project) {
   let t = 0
   return p.clips.map((c, i) => { t -= overlapOf(p.clips, i); const s = t; t += clipLen(c); return s })
