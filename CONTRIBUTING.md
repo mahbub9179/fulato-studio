@@ -31,7 +31,8 @@ Follow the [install guide](docs/install.md). It gives you everything needed for 
 | `app/src/studio`, `app/src/Editor.tsx` | The pages of the editor |
 | `app/src/gfx` | Effect nodes and their shaders |
 | `app/src/sound` | The mixer and the audio effects |
-| `fulato_studio/studio.py` | Projects, media, the timeline and export |
+| `fulato_studio/studio.py` | Projects and the timeline. Its parts: `studio_files.py` (media), `studio_text.py`, `studio_film.py` (the film as a web page), `studio_derive.py`, `studio_nest.py`, `studio_export.py` |
+| `fulato_studio/studio_kit.py` | Creator tools. Its parts: `studio_kit_see.py`, `studio_kit_stock.py`, `studio_kit_fix.py`, `studio_kit_packs.py`, `studio_kit_auto.py` |
 | `fulato_studio/ai_tools.py`, `ai_edit.py`, `ai_more.py` | The tools for AI apps and the steps of `edit_project` |
 | `fulato_studio/engine/` | Our render engine: pages drawn frame by frame, and FFmpeg |
 | `fulato_studio/scenes.py`, `motion.js`, `lint.py` | Video from code, the motion graphics, and the check for mistakes |
