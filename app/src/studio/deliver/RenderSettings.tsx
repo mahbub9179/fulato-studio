@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { askName } from '../menu/ask'
 import { Warn } from '../prod/Check'
-import { AudioLines, ChevronDown, Film, Globe, Music2, Paperclip, Play, RotateCcw, Save, SlidersHorizontal, Smartphone, X } from 'lucide-react'
+import { AudioLines, ChevronDown, Download, Film, Globe, Music2, Paperclip, Play, RotateCcw, Save, SlidersHorizontal, Smartphone, X } from 'lucide-react'
 import { MARK_COLORS } from '../../Editor'
 import { api, toast } from '../../api'
 import type { Host } from '../host'
+import { saveCut } from '../interchange'
 import { emit } from '../menu/bus'
 import { tr } from '../menu/i18n'
 import { FolderPick } from '../menu/Settings'
@@ -122,6 +123,7 @@ export function RenderSettings({ h, j, set, replace, tab, setTab, own, setOwn, e
         <F l="Add frame handles"><Num l="Add frame handles" v={j.hnd} min={0} max={240} w={52} u="frames" set={(hnd) => set({ hnd })} /></F>
         {extra}</div>}
     </div>
+    <div className="dv-cut"><span>{tr('Timeline for other editors')}</span>{([['xml', 'FCPXML', 'Final Cut Pro, DaVinci Resolve'], ['edl', 'EDL', 'CMX 3600: nearly every editor']] as const).map(([k, l, t]) => <button type="button" className="dv-btn" key={k} disabled={!p.clips.length} title={`${l}. ${t}`} onClick={() => void saveCut(k, p, h.media).then(() => toast(tr('Saved in your Downloads folder')))}><Download size={12} />{l}</button>)}</div>
     <div className="dv-foot"><small title={tr('Calculated from the bit rate and the length')}>{h.dur ? `${tr('About')} ${bytes(size)}` : ''}</small><Warn p={p} media={h.media} ask={() => emit('ask', { k: 'check' })} />{editing ? <><button type="button" className="dv-btn" onClick={editing.stop}>{tr('Cancel')}</button><button type="button" className="dv-main" onClick={editing.done}>{tr('Update')} {tr('Job')} {editing.n}</button></> : <button type="button" className="dv-main" disabled={!h.dur || !l.length} onClick={add}>{tr('Add to Render Queue')}</button>}</div></div>
 }
 function ChCol({ v, set, off }: { v: string; set: (v: string) => void; off?: boolean }) {

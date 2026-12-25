@@ -16,6 +16,11 @@ What each release brings. The studio installs only releases, never single change
 
 - **Every export is checked before it is called finished:** pictures that are black for more than 0.3 seconds, pictures that stand still while the clip moves, captions that are cut off, and sound over -0.5 dBTP. Each place is listed with its time, and a click goes there. Fades, black clips, stills and a source that stands still itself are not reported.
 
+### Other editors and the window
+
+- **The timeline for Final Cut Pro, DaVinci Resolve and others, with one click.** The Deliver page has the buttons FCPXML and EDL below the settings. The FCPXML file now says where every clip lies on this computer, has the right size for every clip, handles pictures as stills, and is exact at 29.97 and 23.976 pictures a second. The EDL file lists clips and sounds in the order of the film. Color and effects stay in Fulato Studio.
+- **A window of its own.** `Start.bat --app` or `./start.sh --app` opens the editor without tabs and address bar, in Chrome or Edge. These browsers can also install it as an app.
+
 ### Color
 
 - **Your own looks.** The Color page has a new tab, Looks: save the grade of a clip with its color nodes, use it on any clip of any project, rename it, and share it as a `.fulato-look.json` file. Presets that you saved in the inspector before are moved there.

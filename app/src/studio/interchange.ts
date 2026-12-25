@@ -1,4 +1,5 @@
 /** The cut as a file other editors read, and back: EDL (CMX 3600), FCPXML 1.9 and OTIO. Runs in the browser, so also on a phone. */
+import { post } from '../api'
 import { clipLen, newFit, starts, total, uid } from '../Editor'
 import type { Clip, Media, Project } from './host'
 import { codeSec, drops, tcf } from './tc'
@@ -8,24 +9,29 @@ const secOf = (c: string, f: number) => { const m = c.match(/(\d+)[:;](\d+)[:;](
 export function toEdl(p: Project, media: Record<string, Media>): string {
   const f = p.fps || 30, st = starts(p), df = (p as any).set?.tcm === 'df' && drops(f), HOUR = codeSec(1, 0, 0, 0, f, df), tcOf = (t: number, r: number) => tcf(t, r, df), l = [`TITLE: ${p.name}`, `FCM: ${df ? '' : 'NON-'}DROP FRAME`, '']; let n = 1
   const ev = (reel: string, ch: string, a: number, b: number, at: number, len: number, name: string, speed = 1) => { l.push(`${String(n++).padStart(3, '0')}  ${reel.padEnd(8)} ${ch.padEnd(5)} C        ${tcOf(a, f)} ${tcOf(b, f)} ${tcOf(at + HOUR, f)} ${tcOf(at + len + HOUR, f)}`); if (speed !== 1) l.push(`M2   ${reel.padEnd(8)} ${(speed * f).toFixed(1).padStart(5, '0')}                ${tcOf(a, f)}`); l.push(`* FROM CLIP NAME: ${name}`, '') }
-  p.clips.forEach((c, i) => { const len = (st[i + 1] ?? st[i] + clipLen(c)) - st[i], m = media[c.media]; ev('AX', m?.has_audio && c.volume > 0 ? 'B' : 'V', c.in, c.in + len * c.speed, st[i], len, m?.name || c.media, c.speed) })
-  p.audio.forEach((a) => ev('AX', 'A' + ((a.row || 0) + 2), a.in, a.out, a.start, a.out - a.in, media[a.media]?.name || a.media)); return l.join('\r\n')
+  const all: { at: number; go: () => void }[] = p.clips.map((c, i) => ({ at: st[i], go: () => { const len = (st[i + 1] ?? st[i] + clipLen(c)) - st[i], m = media[c.media]; ev('AX', m?.has_audio && c.volume > 0 ? 'B' : 'V', c.in, c.in + len * c.speed, st[i], len, m?.name || c.media, c.speed) } }))
+  p.audio.forEach((a) => all.push({ at: a.start, go: () => ev('AX', 'A' + ((a.row || 0) + 2), a.in, a.out, a.start, a.out - a.in, media[a.media]?.name || a.media) }))
+  all.sort((x, y) => x.at - y.at).forEach((x) => x.go()); return l.join('\r\n') // in the order of the film, as the format asks
 }
-export function toFcpxml(p: Project, media: Record<string, Media>): string {
-  const f = p.fps || 30, st = starts(p), r = (t: number) => `${Math.round(t * f)}/${f}s`, used = [...new Set([...p.clips, ...p.overlays, ...p.audio].map((x) => x.media))].filter((m) => media[m]), id = (m: string) => 'r' + (used.indexOf(m) + 2)
-  const link = (x: any, len: number, from: number, lane: number, at: number, base: number) => `<asset-clip ref="${id(x.media)}" lane="${lane}" name="${esc(media[x.media].name)}" offset="${r(at - base)}" start="${r(from)}" duration="${r(len)}"/>`
+/** `place`: where each file lies on this computer (file:///...), so that the other editor finds it by itself. */
+export function toFcpxml(p: Project, media: Record<string, Media>, place: Record<string, string> = {}): string {
+  const f = p.fps || 30, whole = Math.abs(f - Math.round(f)) < 0.001, [num, den] = whole ? [1, Math.round(f)] : [1001, Math.round(f) * 1000] // 29.97 is 30000/1001
+  const st = starts(p), r = (t: number) => { const n = Math.round(t * f) * num; return n % den ? `${n}/${den}s` : `${n / den}s` }, used = [...new Set([...p.clips, ...p.overlays, ...p.audio].map((x) => x.media))].filter((m) => media[m]), id = (m: string) => 'r' + (used.indexOf(m) + 2)
+  const still = (m: string) => media[m].kind === 'image', shape = (m: string) => `${still(m) ? 'still' : 'film'} ${media[m].w || p.w} ${media[m].h || p.h}`, shapes = [...new Set(used.filter((m) => media[m].kind !== 'audio').map(shape))], tag = (m: string) => (still(m) ? 'video' : 'asset-clip')
+  const link = (x: any, len: number, from: number, lane: number, at: number, base: number) => `<${tag(x.media)} ref="${id(x.media)}" lane="${lane}" name="${esc(media[x.media].name)}" offset="${r(at - base)}" start="${r(from)}" duration="${r(len)}"/>`
   const spine = p.clips.map((c, i) => {
     if (!media[c.media]) return ''; const at = st[i], len = (st[i + 1] ?? at + clipLen(c)) - at, end = i === p.clips.length - 1 ? 1e9 : at + len, base = at - c.in / c.speed, on = (t: number) => (t >= at || i === 0) && t < end
     const kids = [...p.overlays.filter((o) => media[o.media] && on(o.start)).map((o) => link(o, o.dur, o.in, 1 + ((o as any).row || 0), o.start, base)), ...p.audio.filter((a) => media[a.media] && on(a.start)).map((a) => link(a, a.out - a.in, a.in, -1 - (a.row || 0), a.start, base)), ...(p.marks || []).filter((m) => on(m.t)).map((m) => `<marker start="${r(m.t - base)}" duration="${r(m.dur || 1 / f)}" value="${esc(m.name || 'Marker')}"${m.note ? ` note="${esc(m.note)}"` : ''}/>`)]
-    const speed = c.speed !== 1 ? `<timeMap><timept time="0s" value="0s" interp="linear"/><timept time="${r((media[c.media].duration || c.out) / c.speed)}" value="${r(media[c.media].duration || c.out)}" interp="linear"/></timeMap>` : ''
-    return `<asset-clip ref="${id(c.media)}" name="${esc(media[c.media].name)}" offset="${r(at)}" start="${r(c.in / c.speed)}" duration="${r(len)}">${speed}${kids.join('')}</asset-clip>`
+    const speed = c.speed !== 1 && !still(c.media) ? `<timeMap><timept time="0s" value="0s" interp="linear"/><timept time="${r((media[c.media].duration || c.out) / c.speed)}" value="${r(media[c.media].duration || c.out)}" interp="linear"/></timeMap>` : ''
+    return `<${tag(c.media)} ref="${id(c.media)}" name="${esc(media[c.media].name)}" offset="${r(at)}" start="${r(c.in / c.speed)}" duration="${r(len)}">${speed}${kids.join('')}</${tag(c.media)}>`
   }).join('\n            ')
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
 <fcpxml version="1.9">
   <resources>
-    <format id="r1" frameDuration="1/${f}s" width="${p.w}" height="${p.h}"/>
-    ${used.map((m) => { const x = media[m]; return `<asset id="${id(m)}" name="${esc(x.name)}" start="0s" duration="${r(x.duration || 3600)}" hasVideo="${x.kind === 'audio' ? 0 : 1}" hasAudio="${x.has_audio || x.kind === 'audio' ? 1 : 0}"${x.kind === 'audio' ? '' : ' format="r1"'}><media-rep kind="original-media" src="./${encodeURIComponent(x.name)}"/></asset>` }).join('\n    ')}
+    <format id="r1" frameDuration="${num}/${den}s" width="${p.w}" height="${p.h}"/>
+    ${shapes.map((s, i) => { const [k, w, h] = s.split(' '); return `<format id="f${i + 1}"${k === 'still' ? ' name="FFVideoFormatRateUndefined"' : ''} width="${w}" height="${h}"/>` }).join('\n    ')}
+    ${used.map((m) => { const x = media[m]; return `<asset id="${id(m)}" name="${esc(x.name)}" start="0s" duration="${still(m) ? '0s' : r(x.duration || 3600)}" hasVideo="${x.kind === 'audio' ? 0 : 1}" hasAudio="${x.has_audio || x.kind === 'audio' ? 1 : 0}"${x.kind === 'audio' ? '' : ` format="f${shapes.indexOf(shape(m)) + 1}"`}><media-rep kind="original-media" src="${esc(place[m] || './' + encodeURIComponent(x.name))}"/></asset>` }).join('\n    ')}
   </resources>
   <library><event name="${esc(p.name)}"><project name="${esc(p.name)}"><sequence format="r1" duration="${r(total(p))}" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k"><spine>
             ${spine}
@@ -48,7 +54,7 @@ const base = (s: string) => decodeURIComponent(s.split(/[\\/]/).pop() || s).repl
 /** Reads a cut made elsewhere. Clips are found by their file name among the files of this account. */
 /** `p`: the open project. Of two files with one name, the one this project already uses is taken, then one that is still there, then the newest. */
 export function readCut(text: string, name: string, fps: number, media: Record<string, Media>, p?: Project): { evs: Ev[]; found: Map<string, string>; missing: string[] } {
-  let evs: Ev[] = []; const f = fps || 30
+  let evs: Ev[] = []; const f = fps || 30, have = new Set(Object.values(media).map((m) => base(m.name))), known = (s: string) => have.has(base(s))
   if (/\.edl$/i.test(name) || /^\s*TITLE:/m.test(text)) {
     for (const line of text.split(/\r?\n/)) {
       const m = line.match(/^\s*(\d+)\s+(\S+)\s+(\S+)\s+([CDW]\S*)(?:\s+\d+)?\s+(\d+[:;]\d+[:;]\d+[:;]\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s*$/), q = evs[evs.length - 1]
@@ -63,7 +69,7 @@ export function readCut(text: string, name: string, fps: number, media: Record<s
     const x = new DOMParser().parseFromString(text, 'application/xml'); if (x.querySelector('parsererror')) throw new Error('This file could not be read.')
     const R = (s: string | null | undefined) => { const m = (s || '0s').match(/^([\d.]+)(?:\/([\d.]+))?s$/); return m ? +m[1] / (+m[2] || 1) : 0 }
     if (x.querySelector('fcpxml')) {
-      const names = new Map([...x.querySelectorAll('asset')].map((a) => [a.id || a.getAttribute('id')!, a.getAttribute('src') || a.querySelector('media-rep')?.getAttribute('src') || a.getAttribute('name') || '']))
+      const names = new Map([...x.querySelectorAll('asset')].map((a) => [a.id || a.getAttribute('id')!, [a.getAttribute('name'), a.getAttribute('src'), a.querySelector('media-rep')?.getAttribute('src')].filter((s): s is string => !!s).sort((s, z) => +known(z) - +known(s))[0] || '']))
       const nm = (c: Element) => names.get(c.getAttribute('ref') || c.querySelector('[ref]')?.getAttribute('ref') || '') || c.getAttribute('name') || ''
       let t = 0; for (const c of [...(x.querySelector('spine')?.children || [])]) { const d = R(c.getAttribute('duration')), at = c.hasAttribute('offset') ? R(c.getAttribute('offset')) : t, a = R(c.getAttribute('start')); t = at + d; const pts = [...c.querySelectorAll(':scope > timeMap > timept')], sp = pts.length > 1 ? (R(pts[1].getAttribute('value')) - R(pts[0].getAttribute('value'))) / (R(pts[1].getAttribute('time')) - R(pts[0].getAttribute('time')) || 1) : 1
         if (/clip|video/.test(c.tagName) && c.tagName !== 'gap') evs.push({ name: nm(c), a: a * sp, b: (a + d) * sp, at, speed: +sp.toFixed(3) || 1, kind: 'v', row: 0 })
@@ -78,6 +84,13 @@ export function readCut(text: string, name: string, fps: number, media: Record<s
   const used = new Set(p ? [...p.clips, ...p.audio, ...p.overlays].map((x) => x.media) : []), all = Object.entries(media).sort(([a, x], [b, y]) => +used.has(b) - +used.has(a) || +!!(x as any).lost - +!!(y as any).lost || ((y as any).added || 0) - ((x as any).added || 0))
   const found = new Map<string, string>(), missing = new Set<string>(); for (const e of evs) { const k = base(e.name), hit = all.find(([, m]) => base(m.name) === k) || all.find(([, m]) => k.length > 3 && base(m.name).endsWith(k)); if (hit) found.set(e.name, hit[0]); else missing.add(e.name) }
   return { evs, found, missing: [...missing] }
+}
+/** Saves the cut for another editor. On the computer of the studio the file says where the clips lie. */
+export async function saveCut(k: 'edl' | 'xml' | 'otio', p: Project, media: Record<string, Media>): Promise<void> {
+  const n = p.name.replace(/[<>:"/\\|?*]+/g, '').trim() || 'timeline'
+  if (k === 'edl') return save(toEdl(p, media), n + '.edl'); if (k === 'otio') return save(toOtio(p, media), n + '.otio')
+  const ids = [...new Set([...p.clips, ...p.overlays, ...p.audio].map((x) => x.media))]
+  save(toFcpxml(p, media, ((await post('/api/video/studio/kit/places', { ids }).catch(() => null)) as any)?.places), n + '.fcpxml')
 }
 /** The project with the cut that was read; the files that were not found are left out. */
 export function applyCut(p: Project, r: ReturnType<typeof readCut>, media: Record<string, Media>): Project {

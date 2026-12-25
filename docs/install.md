@@ -135,6 +135,7 @@ Different from Windows: the spelling check is not there, because it uses the one
 | `Install.bat --gpu`, `./install.sh --gpu` | Speech to text on an NVIDIA card, about 1.3 GB, without the large AI packages |
 | `Install.bat --voices`, `./install.sh --voices` | Loads the speaking voices now, 354 MB, for work without the internet |
 | `Start.bat --port 9000`, `./start.sh --port 9000` | Uses another port |
+| `Start.bat --app`, `./start.sh --app` | Opens the editor in a window of its own, without tabs and address bar. Needs Chrome or Edge |
 
 The AI packages are for background removal, smooth slow motion, voice and music separation, AI remove and upscaling.
 

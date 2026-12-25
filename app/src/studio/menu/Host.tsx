@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { api, desktop, isNative, post, toast } from '../../api'
 import { TF0, aspectOf, clipLen, cutAt, newFit, rowFlags, sendFile, setRowFlags, starts, tc, total, uid } from '../../Editor'
 import type { Clip, Media, Mode, Project, Sel } from '../host'
-import { applyCut, readCut, save, toEdl, toFcpxml, toOtio } from '../interchange'
+import { applyCut, readCut, save, saveCut } from '../interchange'
 import { newBin, getLib, setLib, loadLib } from '../lib'
 import { getView, setView } from '../view'
 import { emit, on, useBus } from './bus'
@@ -111,7 +111,7 @@ export default function MenuHost({ c }: { c: any }) {
   }
   const exportCut = (k: string) => {
     const n = fileName(p.name)
-    if (k === 'edl') save(toEdl(p, c.media), n + '.edl'); else if (k === 'fcpxml') save(toFcpxml(p, c.media), n + '.fcpxml'); else if (k === 'otio') save(toOtio(p, c.media), n + '.otio')
+    if (k === 'edl' || k === 'fcpxml' || k === 'otio') void saveCut(k === 'fcpxml' ? 'xml' : k, p, c.media)
     else if (k === 'project') { const q = c.whole(cur()); save(JSON.stringify({ fulato: 1, project: { ...q, export: {}, rq: undefined, owner: undefined } }), n + '.fulato') }
     else { const f = (t: number) => { const z = Math.round(t * 1000), q = (v: number, d = 2) => String(v).padStart(d, '0'); return `${q(Math.floor(z / 3600000))}:${q(Math.floor(z / 60000) % 60)}:${q(Math.floor(z / 1000) % 60)},${q(z % 1000, 3)}` }; save(p.texts.filter((x) => x.cap).sort((a, b) => a.start - b.start).map((x, i) => `${i + 1}\n${f(x.start)} --> ${f(x.start + x.dur)}\n${x.text}\n`).join('\n'), n + '.srt') }
     toast('Saved in your Downloads folder')

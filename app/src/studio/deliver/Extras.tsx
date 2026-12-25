@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Download, FileUp, GitCompareArrows, Plus, Trash2, X } from 'lucide-react'
 import { api, toast } from '../../api'
-import { applyCut, diff, readCut, save, toEdl, toFcpxml, toOtio, type Diff } from '../interchange'
+import { applyCut, diff, readCut, save, saveCut, type Diff } from '../interchange'
 import type { Host } from '../host'
 import { tr } from '../menu/i18n'
 import { prodOf, withProd } from '../prod/data'
@@ -15,7 +15,7 @@ export function Extras({ h, j, set }: { h: Host; j: Job; set: (c: Partial<Job>) 
   const { p, media, pid } = h, file = useRef<HTMLInputElement>(null), [df, setDf] = useState<Diff[] | null>(null), [vers, setVers] = useState<{ id: string; at: number; label?: string }[] | null>(null), burn = j.burn || [], cover = (p as any).cover as number | null | undefined, main = shapeOf(...sizeOf(p, j))
   const out = (k: string) => {
     const n = p.name.replace(/[<>:"/\\|?*]+/g, '') || 'timeline'
-    if (k === 'edl') return save(toEdl(p, media), n + '.edl'); if (k === 'xml') return save(toFcpxml(p, media), n + '.fcpxml'); if (k === 'otio') return save(toOtio(p, media), n + '.otio')
+    if (k === 'edl' || k === 'xml' || k === 'otio') return void saveCut(k, p, media)
     const w = p.texts.filter((x: any) => x.words?.length), l = [...(w.length ? w : p.texts)].sort((a, b) => a.start - b.start), q = (v: number, c = 2) => String(v).padStart(c, '0')
     const f = (t: number) => { const z = Math.round(t * 1000); return `${q(Math.floor(z / 3600000))}:${q(Math.floor(z / 60000) % 60)}:${q(Math.floor(z / 1000) % 60)}${k === 'srt' ? ',' : '.'}${q(z % 1000, 3)}` }
     if (!l.length) return toast(tr('There is no text on the timeline.'), false); save((k === 'vtt' ? 'WEBVTT\n\n' : '') + l.map((x, i) => `${i + 1}\n${f(x.start)} --> ${f(x.start + x.dur)}\n${x.text}\n`).join('\n'), `${n}.${k}`)

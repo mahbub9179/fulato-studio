@@ -65,6 +65,9 @@ html body .nle .dv.dv select { appearance: none; -webkit-appearance: none; paddi
 .dv-chips button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--fm-amb); color: #fff; }
 .dv-burn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .dv-burn select { flex: 1 1 84px; } .dv-burn input { flex: 1 1 100%; }
 .dv-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; min-height: 50px; padding: 0 12px; border-top: 1px solid var(--nle-line); }
+.dv-cut { display: flex; align-items: center; gap: 6px; flex: none; padding: 8px 12px; border-top: 1px solid var(--nle-line); font-size: 11.5px; color: var(--nle-t3); }
+.dv-cut span { flex: 1; min-width: 0; }
+.dv-cut .dv-btn { display: inline-flex; align-items: center; gap: 5px; }
 .dv-foot small { flex: 1; min-width: 0; font-size: 11.5px; color: var(--nle-t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dv-main { height: 30px; padding: 0 18px; border-radius: 15px; background: linear-gradient(180deg, var(--fm-amb-hi), var(--fm-amb)); color: var(--fm-ink); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
 .dv-main:hover:not(:disabled) { background: linear-gradient(180deg, #ffc974, #f7b24b); }

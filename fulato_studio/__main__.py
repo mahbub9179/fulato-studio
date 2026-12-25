@@ -1,4 +1,4 @@
-"""Starts Fulato Studio: python -m fulato_studio [--open] [--port 8770]. With a command (list, preview, lint, render, batch) it does that instead: cli.py"""
+"""Starts Fulato Studio: python -m fulato_studio [--open | --app] [--port 8770]. With a command (list, preview, lint, render, batch) it does that instead: cli.py"""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,8 @@ import os
 import sys
 import time
 import urllib.request
-import webbrowser
+
+from . import window
 
 
 def running(port: int) -> bool:
@@ -29,15 +30,16 @@ def main() -> None:
         sys.argv[1:2] = ["--open"]
     ap = argparse.ArgumentParser(prog="fulato_studio", description="Fulato Studio, the open-source AI video editor")
     ap.add_argument("--open", action="store_true", help="open the editor in the browser")
+    ap.add_argument("--app", action="store_true", help="open the editor in a window of its own, without tabs (Chrome or Edge)")
     ap.add_argument("--port", type=int, default=0)
     a = ap.parse_args()
     if a.port:
         os.environ["FULATO_STUDIO_PORT"] = str(a.port)
-    serve("/" if a.open else "")
+    serve("/" if a.open or a.app else "", a.app)
 
 
-def serve(show: str = "") -> None:
-    """Runs the studio until it is stopped. show: the address to open, or / for its first page."""
+def serve(show: str = "", own: bool = False) -> None:
+    """Runs the studio until it is stopped. show: the address to open, or / for its first page. own: in a window without tabs."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     from . import config, update
@@ -47,7 +49,7 @@ def serve(show: str = "") -> None:
     if running(port):
         print(f"Fulato Studio is already running: {url}")
         if show:
-            webbrowser.open(url if show == "/" else show)
+            window.show(url if show == "/" else show, own)
         return
     if (code := update.at_start(bool(cfg.get("updates", True)))) is not None:
         sys.exit(code)
@@ -70,7 +72,7 @@ def serve(show: str = "") -> None:
     connect.remember(port)
     print(f"Fulato Studio is ready: {url}   (Ctrl+C stops it)", flush=True)
     if show:
-        webbrowser.open(url if show == "/" else show)
+        window.show(url if show == "/" else show, own)
     try:
         while control.main and not control.main.should_exit:
             time.sleep(0.5)
@@ -87,7 +89,7 @@ def serve(show: str = "") -> None:
         except update.Bad as e:
             update.state["error"] = str(e)
             print(f"  {e}", flush=True)
-        sys.exit(update.again([x for x in sys.argv[1:] if x != "--open"]))
+        sys.exit(update.again([x for x in sys.argv[1:] if x not in ("--open", "--app")]))
 
 
 if __name__ == "__main__":

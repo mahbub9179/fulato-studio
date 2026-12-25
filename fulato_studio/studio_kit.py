@@ -1972,6 +1972,14 @@ def adapter_run(uid: str, admin: bool, k: str, v: dict) -> dict:
 
 
 # ── the one door ─────────────────────────────────────────────────────────────
+def places(ids: list, uid: str, admin: bool, local: bool) -> dict:
+    """Where files lie on this computer, for the timeline file of another editor. Only for the person who sits at it."""
+    m = studio.media()
+    if not (admin and local):
+        return {"places": {}}
+    return {"places": {i: Path(m[i].get("orig") or m[i]["path"]).as_uri() for i in ids[:5000] if i in m and studio.may_use(i, uid, admin)}}
+
+
 def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=None) -> dict:
     from . import libraries, studio_live
     s = lambda k: str(body.get(k) or "")  # noqa: E731
@@ -1992,7 +2000,7 @@ def do(what: str, body: dict, uid: str, admin: bool, local: bool = True, asst=No
         "fonts": lambda: fonts(uid), "fontadd": lambda: font_add(uid, s("name"), raw()), "fontgone": lambda: font_remove(uid, s("id")), "fontnet": lambda: font_google(uid, s("family")),
         "vfr": lambda: vfr(ids, uid, admin), "cfr": lambda: cfr(ids, n("fps", 0, 120), uid, admin), "drift": lambda: drift(s("a"), s("b"), uid, admin), "undrift": lambda: undrift(s("media"), n("ppm", -20000, 20000), uid, admin),
         "loop": lambda: loop(s("media"), n("a"), n("b"), n("over", 0.05, 10, 1), uid, admin), "small": lambda: small(body, uid, admin), "check": lambda: check(s("project"), bool(body.get("deep")), uid, admin),
-        "show": lambda: show(s("path"), admin, local), "broken": lambda: broken(uid, admin), "mend": lambda: mend(s("id"), uid, admin), "fuzzy": lambda: fuzzy(s("folder"), uid, admin), "relink": lambda: relink(body.get("pairs") if isinstance(body.get("pairs"), dict) else {}, uid, admin),
+        "places": lambda: places(ids, uid, admin, local), "show": lambda: show(s("path"), admin, local), "broken": lambda: broken(uid, admin), "mend": lambda: mend(s("id"), uid, admin), "fuzzy": lambda: fuzzy(s("folder"), uid, admin), "relink": lambda: relink(body.get("pairs") if isinstance(body.get("pairs"), dict) else {}, uid, admin),
         "bench": lambda: bench(uid), "benchlast": lambda: conf(uid).get("bench") or {}, "packs": lambda: packs(uid), "packadd": lambda: pack_add(uid, raw()), "packgone": lambda: pack_remove(uid, s("id")), "packset": lambda: pack_set(uid, s("id"), body.get("on", True), s("ver")), "ofx": lambda: {"l": ofx() if admin else []}, "packuse": lambda: pack_use(uid, s("id"), s("item")), "packmake": lambda: pack_make(uid, body),
         "after": lambda: {"after": _after_public(uid), "power": {"what": _power["what"], "secs": max(0, round(_power["at"] - time.time()))} if _power.get("what") else None},
         "afterset": lambda: after_set(uid, admin, body), "hooktest": lambda: hook_test(uid, admin, s("url")), "powerstop": lambda: _power.clear() or {"ok": True},
