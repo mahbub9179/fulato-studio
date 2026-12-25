@@ -145,8 +145,8 @@ class Update(unittest.TestCase):
             update.last_use[0] = 0
             real(0.3)
             self.assertEqual(done, [])  # a job runs
-            busy[0] = False
             with update.using():
+                busy[0] = False  # inside, so there is no moment without work
                 real(0.3)
                 self.assertEqual(done, [])  # a command runs
             for _ in range(200):
