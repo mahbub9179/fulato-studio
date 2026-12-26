@@ -43,7 +43,7 @@ async function pass() {
     // outside its time a picture is hidden: a clip with a mask must not show the last frame of the one before it
     const on = t >= it.a - 1e-4 && t < it.b - 1e-4, vis = on ? '' : 'hidden'
     if (cv.style.visibility !== vis) cv.style.visibility = vis
-    if (!on) continue
+    if (!on) { if (cv.width) cv.width = cv.height = 0; continue }  // its memory goes back
     const k = Math.min(3, window.devicePixelRatio || 1), W = Math.round(it.w * k), H = Math.round(it.h * k)  // a 4K export of a 1080p project draws 4K pixels
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H }
     const ids = [it.el, ...Object.values(it.media)]

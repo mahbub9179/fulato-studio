@@ -57,12 +57,16 @@
   F.lay = (x) => { const v = x.el, c = x.cv; c.style.left = `${v.offsetLeft}px`; c.style.top = `${v.offsetTop}px`; c.style.width = `${v.offsetWidth}px`; c.style.height = `${v.offsetHeight}px` }
   /** sizes: { video id: { key, w, h } }, where the frames of each video wait. */
   F.feed = (sizes) => { for (const x of F.videos) { const q = sizes[x.id]; if (q) { Object.assign(x, q); if (!x.cv) place(x); x.n = -1 } } }
+  /** an effect that is on right now may still show the last picture of a video that has ended */
+  const needed = (x, t) => (window.__gfxData?.items || []).some((i) => t >= i.a - EPS && t < i.b - EPS && (i.el === x.id || Object.values(i.media || {}).includes(x.id)))
   async function pull(t, n) {
     await Promise.all(F.videos.map(async (x) => {
       if (!x.cv) return
       const on = t >= x.start - EPS && t < x.start + x.dur - EPS
       follow(x, on)
+      if (!on && x.cv.width && !needed(x, t)) { x.cv.width = x.cv.height = 0; x.n = -1 } // a clip that is over gives its memory back: a long film has hundreds of them
       if (!on || x.n === n) return
+      if (!x.cv.width) { x.cv.width = x.w; x.cv.height = x.h }
       const r = await fetch(`v/${x.key}/${n}`); if (!r.ok) throw new Error(`No frame ${n} of ${x.src}`)
       const b = await r.arrayBuffer()
       if (x.clear) x.g.putImageData(new ImageData(new Uint8ClampedArray(b), x.w, x.h), 0, 0)

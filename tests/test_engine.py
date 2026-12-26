@@ -14,7 +14,7 @@ from PIL import Image
 
 from fulato_studio import studio
 from fulato_studio.engine import browser, loud, stills
-from fulato_studio.engine.render import Job, rate
+from fulato_studio.engine.render import Job, Tab, rate, serve
 from tests.page import Folder, left
 
 PAGE = """<!doctype html><html><body style="margin:0;background:%s"><div id="r" data-composition-id="main" data-width="320" data-height="180" data-duration="%s" style="position:relative;width:320px;height:180px;overflow:hidden">
@@ -144,6 +144,26 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
         r = engine(self.page(js="window.__timelines.main.totalTime=function(){}"), "-o", out, "--format", "png", "--fps", 10)  # nothing moves: every file must be there all the same
         self.assertEqual(r.returncode, 0, r.stdout[-400:])
         self.assertEqual(len(list(out.glob("*.png"))), 10)
+
+    def test_a_clip_that_is_over_gives_its_memory_back(self):
+        """A long film has hundreds of clips. Only those that are seen may hold a picture, and one that is seen again shows the same as before."""
+        f = self.d / "film"
+        f.mkdir()
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:r=10:d=3", "-pix_fmt", "yuv420p", str(f / "v.mp4")], check=True)
+        tag = '<video id="v%d" src="v.mp4" muted style="position:absolute;inset:0;width:64px;height:64px" data-start="%d" data-duration="1"></video>'
+        (f / "index.html").write_text(PAGE % ("#000000", 3, 3, "") + "".join(tag % (i, i) for i in range(3)), encoding="utf-8")
+        job = Job(f, self.d / "a.mp4", 10)
+        job.server = serve(job)
+        self.addCleanup(job.server.server_close)
+        self.addCleanup(job.server.shutdown)
+        with browser.Browser(job.gpu) as b:
+            tab = Tab(job, b, False)
+            try:
+                seen = [(tab.shot(n), tab.page.run("__fulato.videos.map((x) => x.cv.width)")) for n in (5, 15, 25, 5)]
+            finally:
+                tab.close()
+        self.assertEqual([[bool(w) for w in x[1]] for x in seen], [[True, False, False], [False, True, False], [False, False, True], [True, False, False]])
+        self.assertEqual(seen[0][0], seen[3][0])
 
     def test_a_video_in_a_scene_moves_fades_and_runs_again(self):
         """One second of film, one gray per tenth of a second: it is moved, made half clear, hidden, looped, and stays at its last picture."""
