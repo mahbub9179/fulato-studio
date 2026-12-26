@@ -72,7 +72,7 @@ jobs:
           failed=""
           for f in tests/test_*.py; do
             n=$(basename "$f" .py); t=$SECONDS
-            if "$python" -m unittest "tests.$n" > "$n.log" 2>&1; then echo "ok     $n  $((SECONDS - t)) s  $(tail -1 "$n.log")"
+            if "$python" -m unittest "tests.$n" > "$n.log" 2>&1; then echo "ok     $n  $((SECONDS - t)) s  $(tail -1 "$n.log")"; grep -E '^ *[0-9.]+(%| minutes)' "$n.log" || true
             else failed="$failed $n"; echo "WRONG  $n  $((SECONDS - t)) s"; tail -c 6000 "$n.log"
               echo "::error title=${{ matrix.name }} $n::$(grep -E '^(ERROR|FAIL|[A-Za-z.]*(Error|Problem|Exception)):' "$n.log" | head -12 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0, 1, 260)}')"; fi
           done

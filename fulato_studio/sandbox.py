@@ -111,14 +111,55 @@ _own = None  # kept open for as long as Fulato Studio runs
 
 
 _ours: "weakref.WeakSet[subprocess.Popen]" = weakref.WeakSet()  # Mac and Linux
+_guard = None  # Mac and Linux: see _GUARD
+
+# A small program of its own. It hears the number of every program we start; when we are gone, however that happened, its input ends and it ends what is left.
+# psutil knows a program by its number and its start, so another one that got the same number later is never touched.
+_GUARD = """
+import os, sys, time, psutil
+l = []
+for x in sys.stdin:
+    try:
+        l = [p for p in l if p.is_running()] + [psutil.Process(int(x))]
+    except (ValueError, psutil.Error):
+        pass
+def lives(p):
+    try:
+        return p.is_running() and p.status() != psutil.STATUS_ZOMBIE
+    except psutil.Error:
+        return False
+end = time.time() + 2  # those that are just ending by themselves
+while (l := [p for p in l if lives(p)]) and time.time() < end:
+    time.sleep(0.1)
+for p in l:
+    try:
+        os.killpg(p.pid, 9) if os.getpgid(p.pid) == p.pid else p.kill()
+    except (OSError, psutil.Error):
+        pass
+"""
 
 
 def end_with_us(p) -> bool:
-    """The program (and what it starts from now on) ends when Fulato Studio ends, on Windows also when Fulato Studio is ended by force."""
-    if os.name != "nt":
-        _ours.add(p)
-        return True
-    return _tie(int(p._handle))
+    """The program (and what it starts from now on) ends when Fulato Studio ends, also when Fulato Studio is ended by force."""
+    if os.name == "nt":
+        return _tie(int(p._handle))
+    _ours.add(p)
+    return _watch(p.pid)
+
+
+def _watch(pid: int) -> bool:
+    global _guard
+    with _tying:
+        for _ in range(2):  # the second time with a new one, when somebody ended it
+            try:
+                if _guard is None or _guard.poll() is not None:
+                    _guard = subprocess.Popen([sys.executable, "-I", "-c", _GUARD], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                _guard.stdin.write(b"%d\n" % pid)
+                _guard.stdin.flush()
+                return True
+            except OSError:
+                _guard = None
+    return False
 
 
 @atexit.register

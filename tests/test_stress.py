@@ -38,7 +38,13 @@ class Watcher(threading.Thread):
 
     def __init__(self, pid: int):
         super().__init__(daemon=True)
-        self.p, self.seen, self.use, self.most = psutil.Process(pid), {}, [], 0
+        self.p, self.seen, self.use, self.most, self.kinds = psutil.Process(pid), {}, [], 0, {}
+
+    def kind(self, x) -> str:
+        if x.pid not in self.kinds:
+            c = x.cmdline()
+            self.kinds[x.pid] = next((a[7:] for a in c if a.startswith("--type=")), Path(c[0]).stem if c else "?")
+        return self.kinds[x.pid]
 
     def run(self):
         while True:
@@ -46,14 +52,16 @@ class Watcher(threading.Thread):
                 all_ = [self.p, *self.p.children(recursive=True)]
             except psutil.NoSuchProcess:
                 return
-            n = 0
+            n, by = 0, {}
             for x in all_:
                 self.seen[x.pid] = x
                 try:
-                    n += x.memory_full_info().uss
+                    m = x.memory_full_info().uss
+                    n += m
+                    by[self.kind(x)] = by.get(self.kind(x), 0) + m
                 except (psutil.NoSuchProcess, psutil.AccessDenied):  # it is just ending
                     pass
-            self.use.append((time.time(), n))
+            self.use.append((time.time(), n, by))
             self.most = max(self.most, len(all_))
             time.sleep(1)
 
@@ -145,10 +153,13 @@ class Long(unittest.TestCase):
         self.assertLess(max(abs(x - i / FPS) for i, x in enumerate(at)), 0.002, "no gap and no picture twice")
         self.assertAlmostEqual(sound_of(out), self.secs, delta=0.3)
         n = len(w.use)
-        early, late = max(x for _, x in w.use[n // 6:n // 2]), max(x for _, x in w.use[n // 2:n * 5 // 6])
-        most = max(x for _, x in w.use)
+        early, late = max(x for _, x, _ in w.use[n // 6:n // 2]), max(x for _, x, _ in w.use[n // 2:n * 5 // 6])
+        most = max(x for _, x, _ in w.use)
         print(f"\n{self.secs / 60:.1f} minutes, {SIDE}p{FPS}, {len(at)} pictures in {took:.0f} s with {did['encoder']}: {(len(at) - did['kept']) / took:.0f} a second; "
               f"memory {early / GB:.2f} GB in the first half, {late / GB:.2f} GB in the second, {most / GB:.2f} GB at most; {w.most} programs at most", flush=True)
+        for i in range(10):  # which program has the memory, ten times on the way
+            _, x, by = max(w.use[n * i // 10:n * (i + 1) // 10] or w.use[-1:], key=lambda u: u[1])
+            print(f"  {i * 10:2}%  {x / GB:.2f} GB  " + ", ".join(f"{k} {v / GB:.2f}" for k, v in sorted(by.items(), key=lambda b: -b[1])[:6]), flush=True)
         self.assertLess(late, early * 1.35 + 0.3 * GB, "memory grows with the length of the film")
         self.assertLess(most, (10 if FULL else 6) * GB)
 
