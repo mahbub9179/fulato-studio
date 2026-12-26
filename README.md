@@ -19,9 +19,9 @@ Ask Claude Code, Codex, Cursor, Antigravity or Gemini for a video. Watch it bein
 
 [**Quick start**](#quick-start) · [Connect your AI](#connect-your-ai) · [Why](#why-fulato-studio) · [Compare](#compare) · [Catalog](#catalog) · [Docs](#documentation) · [Website](https://fulato.com/studio)
 
-<a href="https://github.com/mahbub9179/fulato-studio/raw/main/assets/intro.mp4"><img src="assets/intro.webp" width="860" alt="Fulato Studio in 90 seconds: travel clips and one request, then cuts, colors, titles, captions, a removed background and motion graphics, the same edit by hand on six pages of the studio, the finished film, and all the clips forming the Fulato flower"></a>
+https://github.com/user-attachments/assets/c384a103-f062-4b73-b835-d9815b31c31e
 
-<sub>Every picture of this film was drawn by Fulato Studio's own render engine. Click for the version with sound.</sub>
+<sub>Fulato Studio in 90 seconds. Press play, then the speaker for sound. Every picture was drawn by the studio's own render engine. Also on <a href="https://fulato.com/studio">fulato.com/studio</a>.</sub>
 
 </div>
 
