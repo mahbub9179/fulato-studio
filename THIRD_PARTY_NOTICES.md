@@ -30,7 +30,31 @@ Optional, on request:
 | [Stable Diffusion XL inpainting](https://huggingface.co/diffusers/stable-diffusion-xl-1.0-inpainting-0.1) | AI expand | CreativeML Open RAIL++-M |
 | [Wan2.1](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) | AI video | Apache-2.0 |
 
-Footage in the film and the pictures of the GitHub page, all from [Wikimedia Commons](https://commons.wikimedia.org) and free to use without conditions:
+Footage in the film of the GitHub page, all from [Mixkit](https://mixkit.co/free-stock-video/) under the [Mixkit Stock Video Free License](https://mixkit.co/license/). These clips are not covered by the MIT license of this project:
+
+| Clip |
+| --- |
+| [Stunning sunset seen from the sea](https://mixkit.co/free-stock-video/stunning-sunset-seen-from-the-sea-4119/) |
+| [Beautiful coast with motorboats and a pier](https://mixkit.co/free-stock-video/beautiful-coast-with-motorboats-and-a-pier-seen-from-the-5363/) |
+| [People walking on the snowy summit](https://mixkit.co/free-stock-video/people-walking-on-the-snowy-summit-3335/) |
+| [Fireworks illuminating the beach sky](https://mixkit.co/free-stock-video/fireworks-illuminating-the-beach-sky-4157/) |
+| [Man traveling by motorcycle on an empty road](https://mixkit.co/free-stock-video/man-traveling-by-motorcycle-on-an-empty-road-39912/) |
+| [Sea turtle feeding on the seabed](https://mixkit.co/free-stock-video/sea-turtle-feeding-on-the-seabed-4465/) |
+| [Person diving in a blue sea](https://mixkit.co/free-stock-video/person-diving-in-a-blue-sea-4092/) |
+| [View of the horizon in the sea with a sailboat](https://mixkit.co/free-stock-video/view-of-the-horizon-in-the-sea-while-a-sailboat-4477/) |
+| [Aurora borealis at dawn](https://mixkit.co/free-stock-video/aurora-borealis-at-dawn-4040/) |
+| [A man paddling on a board](https://mixkit.co/free-stock-video/a-man-paddling-on-a-board-to-get-to-a-1579/) |
+| [Turquoise blue water bay from above](https://mixkit.co/free-stock-video/turquoise-blue-water-bay-from-above-5008/) |
+| [Dunes in the Sahara desert](https://mixkit.co/free-stock-video/dunes-in-the-sahara-desert-4149/) |
+| [Panorama from the window of an airplane at dusk](https://mixkit.co/free-stock-video/panorama-from-the-window-of-an-airplane-at-dusk-40102/) |
+| [Natural landscape with a road at sunset](https://mixkit.co/free-stock-video/natural-landscape-with-a-road-at-sunset-50267/) |
+| [Curvy road on a tree covered hill](https://mixkit.co/free-stock-video/curvy-road-on-a-tree-covered-hill-41537/) |
+| [Man enjoying the wind](https://mixkit.co/free-stock-video/man-enjoying-the-wind-2385/) |
+| [Orange hot air balloon flying](https://mixkit.co/free-stock-video/orange-hot-air-balloon-flying-4056/) |
+| [New York city view at night](https://mixkit.co/free-stock-video/new-york-city-view-at-night-4087/) |
+| [Romantic couple walk along a beach at sunset](https://mixkit.co/free-stock-video/romantic-couple-walk-along-a-beach-at-sunset-44495/) |
+
+Footage in the pictures of the GitHub page, all from [Wikimedia Commons](https://commons.wikimedia.org) and free to use without conditions:
 
 | Clip | License |
 | --- | --- |
