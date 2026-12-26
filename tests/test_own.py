@@ -1,12 +1,14 @@
 """What the studio draws with is its own: motion library, blocks, the check of a scene, website capture and measuring."""
 import http.server
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fulato_studio import blocks, measure, scene_check, scenes, studio
 from fulato_studio.engine import browser, capture, stills
@@ -21,6 +23,24 @@ SITE = """<!doctype html><html><head><title>Green Tea House</title><meta name="d
 def clip(out: Path, graph: str) -> Path:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "ultrafast", str(out)], check=True, creationflags=studio.NO_WINDOW)
     return out
+
+
+class Leftovers(unittest.TestCase):
+    def test_two_exports_that_tidy_up_at_once(self):
+        """Another studio may remove an old browser folder in the very moment this one looks at it. An export once stopped because of that."""
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(browser.tempfile, "gettempdir", return_value=t), mock.patch.object(Path, "glob", return_value=[Path(t) / "fulato-browser-gone"]):
+            browser._sweep()
+
+    def test_only_old_folders_go(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(browser.tempfile, "gettempdir", return_value=t):
+            old, new = Path(t) / "fulato-browser-old", Path(t) / "fulato-browser-new"
+            for d in (old, new):
+                d.mkdir()
+                (d / "stderr.log").write_text("x")
+            for x in (old / "stderr.log", old):
+                os.utime(x, (1e9, 1e9))
+            browser._sweep()
+            self.assertEqual([x.name for x in Path(t).iterdir()], ["fulato-browser-new"])
 
 
 class Names(unittest.TestCase):

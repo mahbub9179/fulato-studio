@@ -69,7 +69,7 @@ def _sweep() -> None:
     for d in Path(tempfile.gettempdir()).glob("fulato-browser-*"):
         try:
             log = d / "stderr.log"
-            if time.time() - max(x.stat().st_mtime for x in (d, log) if x.exists()) > 3600:
+            if time.time() - max([x.stat().st_mtime for x in (d, log) if x.exists()], default=time.time()) > 3600:  # another program may have just removed it
                 log.unlink(missing_ok=True)  # refused by Windows while that browser still runs
                 shutil.rmtree(d, ignore_errors=True)
         except OSError:
