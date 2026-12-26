@@ -1,15 +1,17 @@
 """The About window, opened from the end of the menu bar: the studio, and the person who makes it."""
 import json
 import os
+import re
 import time
 import unittest
 from pathlib import Path
 
 try:
-    from .page import PageTest
+    from .page import ROOT, PageTest
 except ImportError:
-    from page import PageTest
+    from page import ROOT, PageTest
 
+NAME = re.search(r"name: '(\w+)'", (ROOT / "app/src/studio/maker.ts").read_text(encoding="utf-8"))[1]
 SEE = os.environ.get("ABOUT_PICTURES")  # a folder: the windows are kept there as pictures
 STATE = """(()=>{const w=document.querySelector('.fm-win');if(!w)return null;const i=[...w.querySelectorAll('img')],r=w.getBoundingClientRect(),b=w.querySelector('.fm-win-b');
 return {title:w.querySelector('header b').textContent,loaded:i.every(x=>x.complete&&x.naturalWidth>0),pictures:i.length,does:w.querySelectorAll('.ab-does li').length,name:w.querySelector('h3').textContent,
@@ -25,7 +27,7 @@ class AboutWindow(PageTest):
             (Path(SEE) / f"{name}.png").write_bytes(pg.shot())
 
     def right(self, s):
-        self.assertEqual((s["title"], s["name"], s["does"], s["pictures"]), ("About Fulato Studio", "Mahbub", 6, 2))
+        self.assertEqual((s["title"], s["name"], s["does"], s["pictures"]), ("About Fulato Studio", NAME, 6, 2))
         self.assertTrue(s["loaded"] and s["inside"], s)
         self.assertFalse(s["wide"] or s["cut"], s)
         self.assertEqual([x[0].split("?")[0] for x in s["links"]], ["https://fulato.com/", "https://github.com/mahbub9179/fulato-studio", "https://wa.me/8801791791236"])
@@ -35,10 +37,10 @@ class AboutWindow(PageTest):
         pg = self.page(self.film([]))
         names = pg.run("[...document.querySelectorAll('.fm-bar [role=menuitem]')].map(x=>x.textContent)")
         self.assertEqual(names[-2:], ["Help", "About"])
-        for line in ("About Fulato Studio", "About Mahbub"):
+        for line in ("About Fulato Studio", f"About {NAME}"):
             pg.run("[...document.querySelectorAll('.fm-bar [role=menuitem]')].pop().dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}))")
             self.until(pg, "!!document.querySelector('.fm-list')")
-            if line == "About Mahbub":
+            if line == f"About {NAME}":
                 self.look(pg, "menu")
             pg.run(f"[...document.querySelectorAll('.fm-list [role=menuitem]')].find(x=>x.textContent.trim()==={json.dumps(line)}).click()")
             self.until(pg, f"({STATE})?.loaded")
@@ -61,7 +63,7 @@ class AboutWindow(PageTest):
         pg.open(f"http://127.0.0.1:{self.port}/?project={pid}")
         self.until(pg, "!!document.querySelector('[data-stage]')")
         self.assertTrue(pg.run("(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^menu$/i.test(x.getAttribute('aria-label')||x.title||''));b&&b.click();return !!b})()"))
-        for line in ("About", "About Mahbub"):
+        for line in ("About", f"About {NAME}"):
             self.until(pg, f"(()=>{{const b=[...document.querySelectorAll('.fm-sheet-b button')].find(x=>x.textContent.replace('✓','').trim()==={json.dumps(line)});b&&b.click();return !!b}})()")
         self.until(pg, f"({STATE})?.loaded")
         self.look(pg, "phone-maker")
