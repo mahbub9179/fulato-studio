@@ -8,7 +8,7 @@ Everything here is in the studio. In the editor you find it in the panel on the 
 
 131 moving designs for titles and captions. They work with every script your fonts cover, and stay normal text that you can retype.
 
-![24 of the text designs](../assets/text-designs.webp)
+![Nine of the text designs over real footage](../assets/text-designs.webp)
 
 | Group | Designs |
 | --- | --- |

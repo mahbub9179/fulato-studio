@@ -48,7 +48,7 @@ They all work on the same project. Let the AI make the first cut, grade it yours
 2. **Your AI edits.** It works on the timeline with the same clips, titles and effects you would use, and looks at the result before it says it is done.
 3. **You watch and decide.** The edit appears live at `http://localhost:8770`. Press **Stop** at any moment, write a note on a frame, change it by hand, or press Undo.
 
-![The editor while an AI app works: the flower sits on the new title on the timeline, and a small bar at the top has a button to stop the AI](assets/ai.webp)
+![The editor while an AI app works: the flower sits on the clip it is changing and says what it does, and a small bar at the top has a button to stop the AI](assets/ai.webp)
 
 ## What you can make
 
@@ -214,9 +214,13 @@ Everything here is ready to use, by you in the editor or by your AI by name.
 
 Music and sound effects are composed on your computer, so there is nobody to credit. For recorded music, pictures and clips, the studio and your AI can search Openverse and Wikimedia Commons, and the license and the maker's name are kept for your description.
 
-![24 of the 131 text designs](assets/text-designs.webp)
+![Nine of the 131 text designs over real footage: a gold title beside a road, handwriting on the sea, clean white words above the clouds, a wedding title, chrome, and more](assets/text-designs.webp)
 
 Say "I don't like this caption style" and the AI writes a new one in CSS. The caption stays normal text, so you can still retype it.
+
+Titles can also belong to the scene: behind the rider, behind the dune, behind the sail. Each one below is a small see-through [scene](#video-from-code) of its own, laid over the clip.
+
+![Six titles that belong to the scene: RIDE stands behind a motorcycle rider, SAHARA goes down behind a dune, SLOW DOWN is behind a turtle, a road runs through The long way home, Set sail is behind a boat, and Together is behind a couple on a beach](assets/scene-titles.webp)
 
 ![The library of motion graphics, with moving previews](assets/motion.webp)
 
@@ -228,14 +232,16 @@ See [every name in the catalog](docs/catalog.md).
 
 The editor opens in **Creator Mode**: the picture, the timeline, and four tabs for media, text, look and sound. Undo, notes for your AI and the export are always there. One switch at the top, **Pro**, brings all eight pages, and the studio remembers your choice. It is the same project in both, so nothing is lost when you change over.
 
+![Creator Mode: four tabs on the left, a big picture, and a short row of buttons above the timeline](assets/creator.webp)
+
 ### The eight pages of Pro Mode
 
 | Media | Photo |
 | --- | --- |
-| ![Media page: bins, search and file details](assets/media.webp) | ![Photo page: light and color sliders with scopes](assets/photo.webp) |
+| ![Media page: bins, search and file details](assets/media.webp) | ![Photo page: a picture before and after, with sliders and scopes](assets/photo.webp) |
 | Sort, search and look at your files | Edit and rate photos |
 | **Cut** | **Edit** |
-| ![Cut page: the whole film as a strip above the timeline](assets/cut.webp) | ![Edit page: media, viewers, inspector and timeline](assets/editor.webp) |
+| ![Cut page: the whole film as a strip above the timeline](assets/cut.webp) | ![Edit page: media, viewer, inspector and timeline](assets/editor.webp) |
 | A fast first cut | The full timeline, titles and keyframes |
 | **Effects** | **Color** |
 | ![Effects page: nodes for glow and particles with two viewers](assets/effects.webp) | ![Color page: wheels, curves and scopes](assets/color.webp) |
