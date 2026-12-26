@@ -2,13 +2,12 @@
 import json
 import shutil
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from fulato_studio import accounts, ai_edit, beatcut, camera, studio, studio_ai
-from tests.page import QUIET, PageTest
+from tests.page import QUIET, Folder, PageTest
 
 FILES = {"song": {"kind": "audio", "name": "song.wav", "duration": 30, "path": "x"}, "vid": {"kind": "video", "name": "a.mp4", "duration": 20, "w": 1920, "h": 1080, "has_audio": True, "path": "x"},
          "short": {"kind": "video", "name": "b.mp4", "duration": 1.05, "w": 1920, "h": 1080, "path": "x"}, "pic": {"kind": "image", "name": "c.png", "duration": 0, "w": 100, "h": 100, "path": "x"}}
@@ -101,7 +100,7 @@ class OnTheBeat(unittest.TestCase):
 @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
 class RealMusic(unittest.TestCase):
     def test_clicks_are_heard_where_they_are(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(studio_ai, "BEATS", Path(d) / "beats"), mock.patch.object(studio, "media_path", lambda m: Path(d) / "c.wav"):
+        with Folder() as d, mock.patch.object(studio_ai, "BEATS", Path(d) / "beats"), mock.patch.object(studio, "media_path", lambda m: Path(d) / "c.wav"):
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "aevalsrc='if(lt(mod(t,0.5),0.03),sin(2*PI*900*t)*exp(-90*mod(t,0.5)),0)':d=16:s=22050", str(Path(d) / "c.wav")], check=True, **QUIET)
             r = studio_ai.beats_of("x")
         self.assertAlmostEqual(r["bpm"], 120, delta=4)

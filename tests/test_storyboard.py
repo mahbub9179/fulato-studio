@@ -1,12 +1,12 @@
 """Storyboards: a board from words, and the timeline that is built from it. The voice is a tone here, so no voice model is needed."""
 import subprocess
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from fulato_studio import ai_edit, ai_tools, studio, studio_prod, studio_tools
 from fulato_studio import storyboard as sb
+from tests.page import Folder
 
 SCRIPT = """The lighthouse is quiet before sunrise. Only the waves are awake.
 
@@ -69,7 +69,7 @@ class Words(unittest.TestCase):
 class Timeline(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = Folder()
         d = Path(cls.tmp.name)
         cls.saved = {k: getattr(studio, k) for k in ("PROJECTS", "MEDIA", "DERIVED", "HISTORY")}
         for k in cls.saved:

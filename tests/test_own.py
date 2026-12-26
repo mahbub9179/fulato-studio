@@ -12,6 +12,7 @@ from unittest import mock
 
 from fulato_studio import blocks, measure, scene_check, scenes, studio
 from fulato_studio.engine import browser, capture, stills
+from tests.page import Folder
 from tests.test_engine import has_browser
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,11 +29,11 @@ def clip(out: Path, graph: str) -> Path:
 class Leftovers(unittest.TestCase):
     def test_two_exports_that_tidy_up_at_once(self):
         """Another studio may remove an old browser folder in the very moment this one looks at it. An export once stopped because of that."""
-        with tempfile.TemporaryDirectory() as t, mock.patch.object(browser.tempfile, "gettempdir", return_value=t), mock.patch.object(Path, "glob", return_value=[Path(t) / "fulato-browser-gone"]):
+        with Folder() as t, mock.patch.object(browser.tempfile, "gettempdir", return_value=t), mock.patch.object(Path, "glob", return_value=[Path(t) / "fulato-browser-gone"]):
             browser._sweep()
 
     def test_only_old_folders_go(self):
-        with tempfile.TemporaryDirectory() as t, mock.patch.object(browser.tempfile, "gettempdir", return_value=t):
+        with Folder() as t, mock.patch.object(browser.tempfile, "gettempdir", return_value=t):
             old, new = Path(t) / "fulato-browser-old", Path(t) / "fulato-browser-new"
             for d in (old, new):
                 d.mkdir()
@@ -65,7 +66,7 @@ class Names(unittest.TestCase):
 class Measure(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = Folder()
         cls.f = clip(Path(cls.tmp.name) / "a.mp4", "color=red:s=320x180:r=30:d=2[a1];testsrc=s=320x180:r=30:d=2[b1];color=blue:s=320x180:r=30:d=2[c1];[a1][b1][c1]concat=n=3[v];"
                                                  "sine=f=220:d=6,volume='if(lt(mod(t,0.5),0.08),1,0.02)':eval=frame[a]")
 

@@ -10,6 +10,7 @@ import numpy as np
 
 from fulato_studio import reframe, studio, studio_ai
 from fulato_studio.engine import stills
+from tests.page import Folder
 
 DT = 0.125
 
@@ -152,7 +153,7 @@ class InTheFilm(unittest.TestCase):
         ts = [0.5, 2.5, 3.5, 5.5, 5.95, 6.05, 7.5]
         for look in (None, {"adjust": {"contrast": 0.1}}):
             pr = {"id": "p", "name": "x", "bg": "#000000", "w": 360, "h": 640, "fps": 30, "clips": [{**c, **({"look": look} if look else {})}], "texts": [], "overlays": [], "audio": [], "adjust": []}
-            with tempfile.TemporaryDirectory() as d:
+            with Folder() as d:
                 studio.composition(pr, Path(d))
                 for t, im in stills.stills(Path(d), ts, 180)[0]:
                     a = np.asarray(im.convert("RGB")).astype(int)

@@ -15,6 +15,7 @@ from unittest import mock
 import psutil
 
 from fulato_studio import studio
+from tests.page import left
 from tests.test_encoders import frames
 from tests.test_engine import has_browser
 
@@ -65,18 +66,8 @@ class Watcher(threading.Thread):
             self.most = max(self.most, len(all_))
             time.sleep(1)
 
-    def left(self) -> list:
-        def lives(x) -> bool:
-            try:
-                return x.is_running() and x.status() != psutil.STATUS_ZOMBIE
-            except psutil.NoSuchProcess:
-                return False
-            except psutil.AccessDenied:  # Windows says this about a program that is just ending
-                return psutil.pid_exists(x.pid)
-        end = time.time() + 60  # Windows needs a moment to take a browser with much graphics memory apart
-        while (alive := [x for x in list(self.seen.values()) if x.pid != self.p.pid and lives(x)]) and time.time() < end:
-            time.sleep(0.2)
-        return [x.as_dict(["pid", "name", "num_threads", "cmdline"], ad_value="?") for x in alive if lives(x)]
+    def left(self) -> list:  # Windows needs a moment to take a browser with much graphics memory apart
+        return [x.as_dict(["pid", "name", "num_threads", "cmdline"], ad_value="?") for x in left([x for x in list(self.seen.values()) if x.pid != self.p.pid], 60)]
 
 
 @unittest.skipUnless(has_browser(), "no browser here")

@@ -3,7 +3,6 @@ import io
 import json
 import os
 import subprocess
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -16,6 +15,7 @@ from PIL import Image
 from fulato_studio import studio
 from fulato_studio.engine import browser, loud, stills
 from fulato_studio.engine.render import Job, rate
+from tests.page import Folder, left
 
 PAGE = """<!doctype html><html><body style="margin:0;background:%s"><div id="r" data-composition-id="main" data-width="320" data-height="180" data-duration="%s" style="position:relative;width:320px;height:180px;overflow:hidden">
 <div id="b" style="position:absolute;left:0;top:60px;width:40px;height:40px;background:#ff0000"></div></div>
@@ -44,7 +44,7 @@ class Plain(unittest.TestCase):
         self.assertEqual(rate(25), 25)
 
     def test_loudness_and_peak(self):
-        with tempfile.TemporaryDirectory() as d:
+        with Folder() as d:
             a, b = Path(d) / "a.wav", Path(d) / "b.m4a"
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "anoisesrc=d=5:a=0.05:c=pink:r=48000:seed=3", "-ac", "2", "-c:a", "pcm_f32le", str(a)], check=True)
             for want in (-14.5, -23):
@@ -58,7 +58,7 @@ class Plain(unittest.TestCase):
 @unittest.skipUnless(has_browser(), "no browser here")
 class Engine(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = Folder()
         self.d = Path(self.tmp.name)
         self.addCleanup(self.tmp.cleanup)
 
@@ -147,7 +147,7 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
 
     def test_a_video_in_a_scene_moves_fades_and_runs_again(self):
         """One second of film, one gray per tenth of a second: it is moved, made half clear, hidden, looped, and stays at its last picture."""
-        with tempfile.TemporaryDirectory() as d:
+        with Folder() as d:
             d = Path(d)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=white:s=64x64:r=10:d=1", "-vf", "geq=lum='16+20*N':cb=128:cr=128,format=yuv420p", "-c:v", "libx264", "-qp", "0", str(d / "v.mp4")], check=True, creationflags=studio.NO_WINDOW)
             tag = '<video id="%s" src="v.mp4" muted style="position:absolute;left:%dpx;top:0;width:64px;height:64px" data-start="0" data-duration="3" %s></video>'
@@ -273,13 +273,7 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
         p.kill()  # as hard as it gets: the engine can't tidy up itself
         p.wait(10)
         p.stdout.close()
-        if os.name == "nt":
-            _, alive = psutil.wait_procs(list(kids), timeout=10)
-            self.assertEqual([k.name() for k in alive], [])
-        else:
-            for k in kids:
-                if k.is_running():
-                    k.kill()
+        self.assertEqual(left(kids), [])
 
     def test_a_page_that_fails_says_so_and_leaves_no_file(self):
         f = self.page()

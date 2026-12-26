@@ -14,6 +14,7 @@ import psutil
 from fulato_studio import studio, studio_fast, studio_render
 from fulato_studio.engine import keep
 from fulato_studio.engine.render import EncoderStopped, Job
+from tests.page import Folder
 from tests.test_engine import PAGE, engine, has_browser
 
 
@@ -73,7 +74,7 @@ class Choice(unittest.TestCase):
     def test_each_one_that_is_here(self):
         for name in studio_fast.H264:
             if name != "h264_vaapi" and studio_fast.works(name):
-                with tempfile.TemporaryDirectory() as d:
+                with Folder() as d:
                     pre, tail, q = studio_fast.H264[name]
                     self.assertTrue(studio_fast.run([*pre, "-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=1", "-vf", "format=yuv420p" + tail, "-c:v", name, *q(20, False), Path(d) / "a.mp4"]), name)
                     self.assertEqual(len(frames(Path(d) / "a.mp4")), 30)

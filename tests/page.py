@@ -12,9 +12,45 @@ import unittest
 import urllib.request
 from pathlib import Path
 
+import psutil
+
 ROOT = Path(__file__).resolve().parent.parent
 QUIET = {"creationflags": 0x08000000} if os.name == "nt" else {}
 NO_WEBGL = "(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:g.call(this,k,...a)}})()"
+
+
+def lives(x: psutil.Process) -> bool:
+    try:
+        return x.is_running() and x.status() != psutil.STATUS_ZOMBIE
+    except (psutil.NoSuchProcess, ProcessLookupError):
+        return False
+    except psutil.AccessDenied:  # Windows says this about a program that is just ending
+        return psutil.pid_exists(x.pid)
+
+
+def left(all_, seconds: float = 20) -> list:
+    """The programs of these that still run after a while."""
+    end = time.time() + seconds
+    while (l := [x for x in all_ if lives(x)]) and time.time() < end:
+        time.sleep(0.1)
+    return l
+
+
+class Folder(tempfile.TemporaryDirectory):
+    """A folder for a test. Windows keeps a file closed for a moment after its program was ended: then once more, but not for ever, so that a file somebody forgot to close is still found."""
+
+    def cleanup(self):
+        end = time.time() + 20
+        while True:
+            try:
+                return super().cleanup()
+            except PermissionError:
+                if time.time() > end:
+                    raise
+                time.sleep(0.2)
+
+    def __exit__(self, *_):
+        self.cleanup()
 
 
 @unittest.skipUnless((ROOT / "app" / "dist" / "index.html").is_file(), "the page is not built")

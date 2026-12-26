@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 from fulato_studio import ai_tools, studio, thumbs
+from tests.page import Folder
 
 
 def pic(sharp=60.0, light=1.0, face=(0.4, 0.3, 0.2, 0.3), eyes=0.9, mood=0.0):
@@ -23,7 +24,7 @@ class WhatIsGood(unittest.TestCase):
         self.assertLess(thumbs.score(pic(eyes=0.2), 60), 0.5 * best, "closed eyes are nearly out")
 
     def test_the_still_moment_of_a_moving_picture_is_found(self):
-        with tempfile.TemporaryDirectory() as d:
+        with Folder() as d:
             f = Path(d) / "a.mp4"  # it is smeared except from 2 to 3 seconds
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=6", "-vf", "gblur=sigma=9:enable='not(between(t,2,3))'", "-c:v", "libx264", "-preset", "ultrafast", str(f)], check=True)
             it = {**studio.probe(f), "kind": "video", "path": str(f), "name": "a"}
