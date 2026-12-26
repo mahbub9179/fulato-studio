@@ -92,6 +92,8 @@ class Package(unittest.TestCase):
             if Path(rel).suffix in (".png", ".cube", ".bin", ".webp", ".webm", ".mp4", ".woff2", ".jpg", ".ico", ".wav", ".mp3"):
                 continue
             t = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+            if rel == "app/src/studio/maker.ts":  # the About window says who makes the studio
+                t = re.sub(r"\bmahbub\b", "", t, flags=re.I)
             hit = bad.search(t)
             self.assertIsNone(hit, f"{rel}: {hit and hit[0]}")
             self.assertIsNone(re.search("[\u0980-\u09ff]", t), f"{rel}: the words of the package are English")

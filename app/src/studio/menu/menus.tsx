@@ -5,12 +5,14 @@ import { BEATS, oops, prodOf, swapCuts } from '../prod/data'
 import { toast } from '../../api'
 import type { Mode, Project } from '../host'
 import { ioOf, kept, stepName } from './ops'
+import { MAKER, SITE, SOURCE } from '../maker'
 import { showOf } from '../kit/data'
 import { float } from '../kit/store'
 import { tr } from './i18n'
 import { pref, layouts } from './prefs'
 import type { Item, Menu } from './MenuBar'
 
+const out = (to: string) => window.open(to, '_blank', 'noopener')
 /** Page names in one place: change them here and they change in the page bar, the menus and the shortcuts. */
 export const PAGE_NAMES: Record<Mode, string> = { media: 'Media', photo: 'Photo', cut: 'Cut', edit: 'Edit', effects: 'Effects', color: 'Color', audio: 'Audio', deliver: 'Deliver' }
 export const PAGE_ID: Record<Mode, string> = { media: 'pgMedia', photo: '', cut: 'pgCut', edit: 'pgEdit', effects: 'pgFusion', color: 'pgColor', audio: 'pgFair', deliver: 'pgDel' }
@@ -195,6 +197,10 @@ export function buildMenus(E: any): Menu[] {
     { l: 'Help', items: () => [
       K('palette', 'Command Palette...'), { l: 'Shortcut Trainer', on: E.trainer, run: () => E.setTrainer(!E.trainer) }, '-', { l: 'Reference Manual', id: 'toolbox', key: '', run: () => E.ask('manual') }, { l: 'Search Every Command...', run: () => E.ask('manual', 'search') }, { l: 'Tutorials & Documentation', run: () => E.docs() }, { l: 'Technical Support', run: () => E.docs('issues') }, '-',
       { l: 'Create Diagnostics Log on Desktop', run: () => E.diagnostics() }, { l: 'Updates', sub: () => [{ l: 'Check for Updates Now...', run: () => E.ask('update') }, { l: 'Update Now...', run: () => E.ask('update', 'now') }, '-', { l: 'How Many People Use It...', run: () => E.ask('users') }] },
+    ] },
+    { l: 'About', items: () => [
+      { l: 'About Fulato Studio', run: () => E.ask('about') }, { l: `${tr('About')} ${MAKER.name}`, raw: true, run: () => E.ask('about', 'maker') }, '-',
+      { l: 'Website', run: () => out(SITE) }, { l: 'Source Code on GitHub', run: () => out(SOURCE) },
     ] },
   ]
 }

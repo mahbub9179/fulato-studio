@@ -103,7 +103,6 @@ html body .nle .fm-win input[type=range] { flex: 1; min-width: 90px; height: 20p
 .fm-checks { display: grid; gap: 2px; }
 
 /* the windows' own parts */
-.fm-about { display: grid; gap: 6px; padding: 6px 0; } .fm-about b { font-size: 21px; font-weight: 700; letter-spacing: -.01em; } .fm-about span { color: var(--fm-amb); font-size: 12px; } .fm-about p { margin: 4px 0 0; line-height: 1.5; color: var(--nle-t2); }
 .fm-hist { display: grid; gap: 1px; } .fm-hist button { display: flex; align-items: center; gap: 12px; height: 30px; padding: 0 10px; border-radius: 7px; text-align: left; font-size: 12px; }
 .fm-hist i { width: 26px; font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--nle-t3); } .fm-hist span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fm-hist button:hover { background: rgba(255, 255, 255, .05); } .fm-hist button[aria-current] { background: rgba(255, 255, 255, .09); } .fm-hist button[aria-current] svg { color: var(--fm-amb); } .fm-hist .is-later { color: var(--nle-t3); }

@@ -4,7 +4,7 @@ import { spoken } from '../langs'
 import { Check as Tick, Copy, Plus, Search, Trash2 } from 'lucide-react'
 import { api, post, toast } from '../../api'
 import { MARK_COLORS, rowFlags, setRowFlags, tc, total, TRANS, uid } from '../../Editor'
-import { APP_VERSION } from '../../updater'
+import { About } from '../About'
 import { UpdateText, UserNumbers, useUpdate, useUsers } from '../Updates'
 import type { Project } from '../host'
 import { all, find, lenOf, stepName } from './ops'
@@ -23,10 +23,6 @@ const ASPECTS: [string, string][] = [['16:9', '16:9'], ['9:16', '9:16'], ['1:1',
 const err = (e: any) => toast(String(e?.message || e), false)
 const Num = ({ v, set, min, max, step = 1, label, u }: { v: number; set: (n: number) => void; min: number; max: number; step?: number; label: string; u?: string }) => <span className="fm-num"><input type="number" onFocus={(e) => e.target.select()} aria-label={tr(label)} value={Number.isFinite(v) ? v : ''} min={min} max={max} step={step} onChange={(e) => set(e.target.value === '' ? NaN : +e.target.value)} />{u && <i>{tr(u)}</i>}</span>
 
-function About({ close }: P) {
-  return <Win title="About Fulato Studio" close={close} size="is-s" foot={<Btn l="Close" main on={close} />}>
-    <div className="fm-about"><b>Fulato Studio</b><span>{tr('Version')} {APP_VERSION}</span><p>{tr('A free video editor that works on your own PC. No account, no watermark, no upload.')}</p><p>{tr('Free Edition, MIT license.')}</p></div></Win>
-}
 function Update({ arg, close }: P) {
   const u = useUpdate(true), once = useRef(false) // Update Now: what is found goes in without another question
   useEffect(() => { if (arg === 'now' && u.r?.ready && !u.now && !once.current) { once.current = true; void u.put('install') } }, [u.r])

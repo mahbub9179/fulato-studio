@@ -1,0 +1,21 @@
+/* The About window: the studio, then its maker. */
+.ab-app { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 4px 18px; padding: 4px 2px 18px; }
+.ab-app h2 { font-size: 21px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; } .ab-app small { font-size: 12px; color: var(--fm-amb); } .ab-app p { margin: 6px 0 0; line-height: 1.5; color: var(--nle-t2); }
+.ab-app nav { display: grid; gap: 8px; } .ab-app a, .ab-hire { display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; }
+.ab-me { display: grid; grid-template-columns: 300px minmax(0, 1fr); border-radius: 14px; overflow: hidden; background: #101116; border: 1px solid var(--fm-hair); }
+.ab-pic { position: relative; display: flex; align-items: flex-end; overflow: hidden; background: #101116; }
+.ab-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; -webkit-user-drag: none; }
+.ab-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #101116 2%, #10111600 46%), linear-gradient(to left, #101116, #10111600 26%); }
+.ab-pic > div { position: relative; z-index: 1; padding: 0 20px 20px; } .ab-pic small, .ab-does > small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: #d3d6de; }
+.ab-pic h3 { margin: 3px 0 2px; font-size: 38px; font-weight: 900; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; color: #fff; } .ab-pic span { font-size: 13px; color: #d3d6de; }
+.ab-does { padding: 20px 22px 20px 14px; } .ab-does > small { color: var(--fm-amb); }
+.ab-big { margin: 6px 0 10px; font-size: 32px; font-weight: 900; line-height: 1.1; letter-spacing: -.03em; color: #fff; } .ab-big > :last-child { color: var(--fm-amb); }
+.ab-does ol { margin: 0; padding: 0; list-style: none; counter-reset: n; border-top: 1px solid var(--fm-hair); }
+.ab-does li { counter-increment: n; display: grid; grid-template-columns: 30px minmax(0, 1fr); padding: 7px 0; border-bottom: 1px solid var(--fm-hair); line-height: 1.35; }
+.ab-does li::before { content: counter(n, decimal-leading-zero); grid-row: span 2; padding-top: 1px; font-size: 12px; font-weight: 700; color: var(--fm-amb); }
+.ab-does li b { font-size: 14px; font-weight: 600; color: #fff; } .ab-does li span { grid-column: 2; font-size: 12px; color: var(--nle-t2); }
+.ab-hire { float: right; height: 36px; margin-top: 14px; padding: 0 20px; font-size: 14px; font-weight: 700; }
+@media (max-width: 767px) {
+  .ab-app { grid-template-columns: 60px minmax(0, 1fr); gap: 4px 14px; } .ab-app > img { width: 60px; height: 60px; } .ab-app nav { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding-top: 10px; } .ab-app nav a { height: 44px; }
+  .ab-me { grid-template-columns: 1fr; } .ab-pic { aspect-ratio: 1; } .ab-pic::after { background: linear-gradient(to top, #101116 2%, #10111600 46%); } .ab-does { padding: 16px 18px 20px; } .ab-hire { float: none; width: 100%; height: 46px; }
+}

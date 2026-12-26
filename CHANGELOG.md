@@ -25,6 +25,7 @@ What each release brings. The studio installs only releases, never single change
 - **A reloaded page** opens your project again.
 - **"Also open in another window"** goes away as soon as the other window is closed.
 - **Quit ends the program.** Fulato Studio > Quit used to close only the project. It now stops the studio, and asks first when something is still being made.
+- **About** at the end of the menu bar: the studio, its version and source code, and the person who makes it.
 - **Update from anywhere:** Help > Updates, or `fulato update` in a terminal.
 - **The editor opens faster:** the page loads a third of what it loaded before; the rest comes when it is needed.
 - **Exact frames:** a clip that starts between two frames of its file, and a film that is drawn in parts, show the very same frame everywhere: in the export, in a part of it and in a single picture.
