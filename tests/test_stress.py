@@ -146,9 +146,10 @@ class Long(unittest.TestCase):
         n = len(w.use)
         early, late = max(x for _, x, _ in w.use[n // 6:n // 2]), max(x for _, x, _ in w.use[n // 2:n * 5 // 6])
         most = max(x for _, x, _ in w.use)
+        memory = f"memory {early / GB:.2f} GB in the first half, {late / GB:.2f} GB in the second, {most / GB:.2f} GB at most" if most else "memory: this system does not tell"  # macOS says it only to an administrator
         print(f"\n{self.secs / 60:.1f} minutes, {SIDE}p{FPS}, {len(at)} pictures in {took:.0f} s with {did['encoder']}: {(len(at) - did['kept']) / took:.0f} a second; "
-              f"memory {early / GB:.2f} GB in the first half, {late / GB:.2f} GB in the second, {most / GB:.2f} GB at most; {w.most} programs at most", flush=True)
-        for i in range(10):  # which program has the memory, ten times on the way
+              f"{memory}; {w.most} programs at most", flush=True)
+        for i in range(10 if most else 0):  # which program has the memory, ten times on the way
             _, x, by = max(w.use[n * i // 10:n * (i + 1) // 10] or w.use[-1:], key=lambda u: u[1])
             print(f"  {i * 10:2}%  {x / GB:.2f} GB  " + ", ".join(f"{k} {v / GB:.2f}" for k, v in sorted(by.items(), key=lambda b: -b[1])[:6]), flush=True)
         self.assertLess(late, early * 1.35 + 0.3 * GB, "memory grows with the length of the film")

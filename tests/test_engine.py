@@ -30,7 +30,7 @@ def has_browser() -> bool:
 
 
 def engine(*args, **kw):
-    return subprocess.run(studio.engine_cmd("render", *args), capture_output=True, text=True, encoding="utf-8", errors="replace", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=120, **kw)
+    return subprocess.run(studio.engine_cmd("render", *args), capture_output=True, text=True, encoding="utf-8", errors="replace", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=400, **kw)  # a slow Mac draws seven pictures a second
 
 
 def pictures(f: Path, w: int, h: int, pix: str = "rgb24") -> np.ndarray:
