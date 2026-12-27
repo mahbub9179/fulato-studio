@@ -69,7 +69,7 @@ def spec(v) -> dict:
          "nits": int(_num(v.get("nits"), 400, 4000, 1000)) if v.get("nits") else 0, "white": int(_num(v.get("white"), 100, 400, 203)) if v.get("white") else 0,
          "mb": round(_num(v.get("mb"), 0.2, 20000, 16), 1) if v.get("mb") and on and codec in LOSSY and fmt != "gif" else 0, "chunk": pick("chunk", (15, 30, 60, 120, 300), 0),
          "fill": {str(k).strip()[:60]: str(x)[:1000] for k, x in list(v["fill"].items())[:60]} if isinstance(v.get("fill"), dict) else {},
-         "swap": {str(k): str(x) for k, x in list(v["swap"].items())[:60] if re.fullmatch(r"[\w-]{1,40}", str(k)) and re.fullmatch(r"[0-9a-f]{8,40}", str(x))} if isinstance(v.get("swap"), dict) else {}}
+         "swap": {str(k): str(x) for k, x in list(v["swap"].items())[:60] if re.fullmatch(r"[\w-]{1,40}", str(k)) and re.fullmatch(r"[0-9a-f]{8,40}", str(x))} if isinstance(v.get("swap"), dict) else {}, "same": bool(v.get("same"))}
     if s["srt"] == "embed" and not (on and c["subs"]):
         s["srt"] = "srt"
     if bool(s["w"]) != bool(s["h"]):
@@ -109,6 +109,9 @@ def filled(pr: dict, s: dict, uid: str, admin: bool) -> dict:
         new = m.get(s["swap"].get(c["id"], ""))
         if new and (admin or new.get("owner") == uid) and new["kind"] != "audio":
             long = c["dur"] if "dur" in c else (c["out"] - c["in"]) / c["speed"]  # the place on the timeline stays as long as it is
+            old = m.get(c["media"]) or {}
+            if s["same"] and new.get("duration", 0) > (old.get("duration") or 0) - 0.1:  # another film of the same scene: the clip stays cut as it is
+                return {**c, "media": s["swap"][c["id"]]}
             c = {**c, "media": s["swap"][c["id"]], "in": 0}
             if "dur" not in c:
                 got = long if new["kind"] == "image" else min(long, new.get("duration") or long)

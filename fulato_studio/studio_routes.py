@@ -60,7 +60,7 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
             return fail(Problem(wsp.safe_error(e)))
 
     # ── Video Studio editor (edit by hand, and export) ──────────
-    from . import rescue, studio
+    from . import renders, rescue, studio
 
     def _who(request: Request):
         u = request.state.user
@@ -261,6 +261,37 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
             do()
             return {"queue": R.queue(pid, *who), "busy": R.busy(pid), "now": time.time()}
         return _sp(go)
+
+    @app.get("/api/video/studio/renders")
+    async def studio_renders(request: Request, project: str = ""):
+        """The exports made so far, newest first."""
+        return await asyncio.to_thread(_sp, lambda: renders.every(*_who(request), project))
+
+    @app.get("/api/video/studio/renders/{rid}/{what}")
+    async def studio_render_file(rid: str, what: str, request: Request):
+        if what not in ("file", "thumb"):
+            raise HTTPException(404)
+        who = _who(request)
+        return await asyncio.to_thread(_sp, lambda: FileResponse(renders.path(rid, *who) if what == "file" else renders.thumb(rid, *who)))
+
+    @app.post("/api/video/studio/renders/{what}")
+    async def studio_renders_do(what: str, body: dict, request: Request):
+        """reveal, media (use it in a film), again, remove (files: the films too)."""
+        who, rid = _who(request), str(body.get("id") or "")
+        if what == "reveal" and not who[1]:
+            return fail(Problem("Only the owner of this computer can open folders."), 403)
+
+        def go():
+            if what == "reveal":
+                return renders.reveal(rid, *who) or {"ok": True}
+            if what == "media":
+                return {"media": renders.take(rid, *who)}
+            if what == "again":
+                return renders.again(rid, *who) or {"ok": True}
+            if what == "remove":
+                return {"gone": renders.remove([str(x) for x in body.get("ids") or []], *who, bool(body.get("files")))}
+            raise studio.Problem("Unknown.")
+        return await asyncio.to_thread(_sp, go)
 
     @app.post("/api/video/studio/projects/{pid}/reveal")
     def studio_reveal(pid: str, request: Request):

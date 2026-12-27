@@ -18,7 +18,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ai_edit, ai_more, beatcut, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
+from . import ai_edit, ai_more, beatcut, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scene_batch, scene_link, scenes, studio, studio_ai, studio_kit, work
 from .accounts import Problem
 from .studio_text import NAMED_FONTS
 
@@ -187,8 +187,8 @@ TOOLS = [
            "start": {"type": "number", "description": "Seconds on the timeline; a clip without it goes to the end"}, "x": _N, "y": _N, "width": {"type": "number", "description": "Overlay: share of the frame's width, for a scene that should not fill it"},
            "track": {"type": "string", "description": "Overlay: the name of its track, such as Cards or Logo. A new name makes a new track"},
            "again": {"type": "boolean", "description": "Put it in one more time although it is there already"}, "quality": {"type": "string", "enum": ["draft", "looks", "delivery"]}}, ("scene", "project")),
-    _tool("make_versions", "Many versions of a scene", "Renders one scene several times with other values, for example one film per name, language or price. Each version is added to Media.",
-          {"scene": _SC, "versions": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"type": "object", "properties": {"name": _S, "values": {"type": "object"}}, "required": ["name", "values"]}}}, ("scene", "versions")),
+    _tool("make_versions", "Many versions of a scene", "Renders one scene several times with other values, for example one film per name, language or price. Each version is added to Media. Give `values` for the blocks of a scene (as in edit_scene), or `fields` for any word, color or picture in it: their ids are in the fields that read_scene shows.",
+          {"scene": _SC, "versions": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"type": "object", "properties": {"name": _S, "values": {"type": "object"}, "fields": {"type": "object", "description": "{field id: new value}. seconds sets the length; a picture or sound takes a media id"}}, "required": ["name"]}}}, ("scene", "versions")),
     _tool("capture_website", "Capture a website", "Opens a web page and brings back its look: pictures of it, colors, fonts, words, logos and images, to make a video about it. Use its id as site in make_scene.",
           {"url": _S}, ("url",)),
     _tool("measure_media", "Measure a video", "Exact facts about a video or sound file: cuts, moments when something changes, brightness and color, faces, sound (hits, loudness, silence), or how alike two videos move. Use it to rebuild or match a video the person shows you.",
@@ -678,6 +678,14 @@ def _here(who: dict, what: str) -> None:
         raise Problem(f"Only an AI app on this computer can {what}.")
 
 
+def _read_scene(a: dict) -> dict:
+    sid = str(a["scene"])
+    r = scenes.read(sid, str(a.get("path") or ""))
+    if not a.get("path"):
+        r["fields"] = {x["id"]: x["value"][:80] if isinstance(x["value"], str) else x["value"] for x in scene_link.listed(scenes._folder(sid))}
+    return r
+
+
 def _view_scene(a: dict) -> list:
     m = scenes.get(str(a["scene"]))
     ts = sorted({round(max(0.0, min(float(t), m["seconds"] - 0.04)), 2) for t in (a.get("times") or [])[:12]}) or _spread(m["seconds"], max(1, min(12, int(a.get("count") or 6))))
@@ -738,7 +746,7 @@ def _versions(a: dict) -> dict:
     sid, out, bad = str(a["scene"]), [], []
     for v in a["versions"][:50]:
         try:
-            it = scenes.version(sid, str(v.get("name") or ""), v.get("values") or {})
+            it = scene_batch.one(sid, str(v.get("name") or ""), v["fields"]) if v.get("fields") else scenes.version(sid, str(v.get("name") or ""), v.get("values") or {})
             out.append(_media(it["id"], it))
         except (Problem, studio.Problem) as e:
             bad.append({"name": v.get("name"), "why": str(e)})
@@ -947,7 +955,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         "save_look": lambda: _save_look(a),
         "scene_guide": lambda: scenes.guide(str(a.get("topic") or "")),
         "list_scenes": lambda: {"scenes": [{"scene": m["id"], **{k: m.get(k) for k in ("name", "w", "h", "seconds", "see_through", "media")}} for m in scenes.every()][:100]},
-        "read_scene": lambda: scenes.read(str(a["scene"]), str(a.get("path") or "")),
+        "read_scene": lambda: _read_scene(a),
         "scene_layers": lambda: _scene_layers(a),
     }
     if name == "make_scene" and a.get("folder"):

@@ -446,7 +446,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             return wsfail(e)
 
     # ── the Scenes page ──────────────────────────────────────────────────────
-    from . import lint, scene_layers, scene_link, scenes
+    from . import lint, scene_batch, scene_layers, scene_link, scenes
 
     async def scene_do(fn, *args):
         try:
@@ -490,6 +490,24 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     @app.post("/api/scenes/{sid}/fields")
     async def scene_put(sid: str, body: dict):
         return await scene_do(lambda: scene_link.change(sid, body.get("put") or {}, body.get("was") or {}))
+
+    @app.get("/api/scenes/{sid}/films")
+    async def scene_films(sid: str):
+        """The films that a table is making from this scene, and what became of each row."""
+        return await scene_do(lambda: {"job": scene_batch.state(sid)})
+
+    @app.post("/api/scenes/{sid}/films")
+    async def scene_films_start(sid: str, body: dict, request: Request):
+        u = request.state.user
+        return await scene_do(lambda: {"job": scene_batch.start(sid, body.get("rows"), u["id"], u.get("role") == "admin", body.get("whole"), body.get("quality") or "looks", studio_app.hub.emit)})
+
+    @app.post("/api/scenes/{sid}/films/look")
+    async def scene_films_look(sid: str, body: dict):
+        return await scene_do(lambda: scene_batch.look(sid, body.get("put") or {}, float(body.get("at", -1))))
+
+    @app.delete("/api/scenes/{sid}/films")
+    async def scene_films_stop(sid: str):
+        return await scene_do(lambda: {"job": scene_batch.stop(sid)})
 
     @app.post("/api/scenes/{sid}/watch")
     async def scene_watch(sid: str, body: dict | None = None):

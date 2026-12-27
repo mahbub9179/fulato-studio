@@ -434,7 +434,7 @@ export const FLAGS0: Flags = { T: { lock: false, mute: false, hide: false }, O: 
 export type Mode = 'media' | 'photo' | 'cut' | 'edit' | 'effects' | 'color' | 'audio' | 'deliver'
 /** The studio's pages load together the first time one of them opens, so a simple edit stays light. */
 export const Pages = lazy(() => import('../studio/Pages'))
-export type LTab = 'media' | 'audio' | 'text' | 'captions' | 'effects' | 'trans' | 'filters' | 'stickers' | 'cutout' | 'templates' | 'smart' | 'layers' | 'code'
+export type LTab = 'media' | 'audio' | 'text' | 'captions' | 'effects' | 'trans' | 'filters' | 'stickers' | 'cutout' | 'templates' | 'smart' | 'layers' | 'code' | 'vars' | 'renders'
 export type ITab = 'scene' | 'video' | 'audio' | 'text' | 'color' | 'speed' | 'anim'
 export type VSub = 'basic' | 'cutout' | 'mask' | 'enhance'
 export const MODES: [Mode, string][] = [['media', 'Bins, details, syncing and copies of your files'], ['photo', 'Edit and sort photos'], ['cut', 'Fast first cut'], ['edit', 'The full timeline'],

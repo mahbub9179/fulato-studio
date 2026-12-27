@@ -21,9 +21,9 @@ export async function pickLayer(stage: HTMLElement, X: number, Y: number): Promi
     const q = new DOMPoint(X, Y).matrixTransform(m.inverse())
     if (q.x < 0 || q.y < 0 || q.x > W || q.y > H) continue
     try {
-      const l = flat((await api<{ layers: SceneLayer[] }>(`/api/scenes/${sid}/layers`)).layers).filter((x) => x.sure && !x.off && x.kind !== 'sound')
-      const got = await asked<{ path: string }>(sid, { hit: [q.x, q.y], among: l.map((x) => x.id) }, 'hit'), x = l.find((y) => y.id === got?.path)
-      if (x) { setMark({ scene: sid, box: x.box || [0, 0, 0, 0], layer: x }); return true }
+      const l = flat((await api<{ layers: SceneLayer[] }>(`/api/scenes/${sid}/layers`)).layers).filter((x) => !x.off && x.kind !== 'sound'), own = (x: SceneLayer) => x.id.replace(/@\d+$/, '')
+      const got = await asked<{ path: string; t: number }>(sid, { hit: [q.x, q.y], among: [...new Set(l.map(own))] }, 'hit'), same = l.filter((y) => own(y) === got?.path), x = same.find((y) => got!.t >= y.from - 0.02 && got!.t < y.to) || same[0]
+      if (x) { setMark({ scene: sid, box: x.box || [0, 0, 0, 0], layer: x }); if (!x.sure) toast('This one comes and goes with its code, so it is moved there. Open the code to move it.', false); return true }
     } catch (e: any) { toast(String(e.message || e), false); return false }
   }
   return false
@@ -107,9 +107,9 @@ export function Grip({ stage }: { stage: React.RefObject<HTMLElement | null> }) 
     {m && ready && k4 && up && <><line className="gr-s" x1={mid![0]} y1={mid![1]} x2={up[0]} y2={up[1]} /><circle className="gr-t" cx={up[0]} cy={up[1]} r={6} onPointerDown={(e) => drag(e, 'turn')}><title>Turn. With Shift in steps of 15°</title></circle>
       {k4.map((q, i) => <rect key={i} className="gr-c" data-i={i % 2} x={q[0] - 5} y={q[1] - 5} width={10} height={10} rx={2} onPointerDown={(e) => drag(e, 'size')}><title>Size</title></rect>)}</>}
   </svg>
-    {m && ready && k4 && <div className="gr-bar" style={{ left: Math.max(70, Math.min(wide - 70, cx)), top: Math.min(tall - 34, low + 12) }} onPointerDown={(e) => e.stopPropagation()}>
-      <button className="nle-icon" disabled={!canBack || busy} aria-label="Take the last move back" title="Take the last move back (Ctrl+Z)" onClick={back}><Undo2 size={14} /></button>
-      <button className="nle-icon" disabled={busy} aria-label="Back to its own place" title="Back to its own place" onClick={() => { still.current = (v) => void write(null, v.was, undefined); tell({ grab: 1 }); tell({ drop: 1 }) }}><RotateCcw size={14} /></button>
+    {m && k4 && (ready || (!!x && !x.sure && !!x.file)) && <div className="gr-bar" style={{ left: Math.max(70, Math.min(wide - 70, cx)), top: Math.min(tall - 34, low + 12) }} onPointerDown={(e) => e.stopPropagation()}>
+      {ready && <><button className="nle-icon" disabled={!canBack || busy} aria-label="Take the last move back" title="Take the last move back (Ctrl+Z)" onClick={back}><Undo2 size={14} /></button>
+      <button className="nle-icon" disabled={busy} aria-label="Back to its own place" title="Back to its own place" onClick={() => { still.current = (v) => void write(null, v.was, undefined); tell({ grab: 1 }); tell({ drop: 1 }) }}><RotateCcw size={14} /></button></>}
       {x?.file && <button className="nle-icon" aria-label="Its code" title="Its code" onClick={() => openCode(sid, x.file, x.line)}><Code2 size={14} /></button>}
     </div>}</>
 }

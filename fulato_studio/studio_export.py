@@ -194,7 +194,7 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         if x.get("burn"):
             names = [[round(a, 4), round(a + (c["out"] - c["in"]) / c["speed"], 4), (studio.media().get(c["media"]) or {}).get("name", "")] for a, c in zip(studio.clip_starts(pr["clips"]), pr["clips"])]
             studio_deliver.burn(folder / "index.html", x, view, o["fps"], names, time.strftime("%Y-%m-%d"))
-        info = {"status": "running", "pct": 0, "step": "Starting", "output": str(out), "started": time.time(), "opts": o, **({"range": rng} if rng else {}),
+        info = {"status": "running", "pct": 0, "step": "Starting", "output": str(out), "started": time.time(), "opts": o, "how": {"quality": q, "part": part, "opts": opts, "aspect": aspect, "deliver": deliver, "dir": str(out_dir or "")}, **({"range": rng} if rng else {}),
                 **({"batch": {**batch, "aspect": aspect}} if batch else {})}
         if studio_deliver.is_sound(x):  # nothing to draw: the sound is mixed straight from the files
             studio._renders[pid] = _NoProc()
@@ -444,6 +444,9 @@ def _update(pid: str, **kw) -> None:
             x.pop("use", None)
         studio._write(studio._pp(pid), pr)
     studio._emit(pr, project=pid, export=pr["export"])
+    if kw.get("status") in ("done", "error"):
+        from . import renders
+        renders.note(pid)
 
 
 def show_file(p: Path) -> None:
