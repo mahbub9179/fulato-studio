@@ -59,8 +59,10 @@ class EveryBrowser(unittest.TestCase):
             (f / "index.html").write_text("""<html><body style="margin:0"><div data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080" data-fps="30">
 <style>@keyframes m{to{transform:translateX(900px)}}h1{position:absolute;top:400px;font-size:200px;animation:m 3s linear both}</style><h1>Film</h1><img src="logo.png">
 <video id="v0" src="v.mp4" data-start="0" data-duration="3" data-media-start="0" style="width:640px;height:360px" muted></video></div></body></html>""", encoding="utf-8")
-            for i, (name, exe) in enumerate(installed().items()):
-                with self.subTest(name), mock.patch.dict(os.environ, {"FULATO_BROWSER": exe}), mock.patch.object(render, "FIRST", 8):
+            page = (f / "index.html").read_text(encoding="utf-8")
+            for i, (name, exe, w, h) in enumerate((*b, *s) for b in installed().items() for s in ((1920, 1080), (384, 72))):
+                (f / "index.html").write_text(page.replace("1920", str(w)).replace("1080", str(h)), encoding="utf-8")
+                with self.subTest(name, size=(w, h)), mock.patch.dict(os.environ, {"FULATO_BROWSER": exe}), mock.patch.object(render, "FIRST", 8):
                     job = render.Job(f, f / f"{i}.mp4", fps=30)
                     job.run()
                     n = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", str(f / f"{i}.mp4")], capture_output=True, text=True, creationflags=browser.NO_WINDOW).stdout
