@@ -87,7 +87,7 @@
     for (const f of document.fonts) if (!own.includes(f.family.replace(/["']/g, ''))) f.load().catch(() => 0)
     const until = real.now() + 20000
     await Promise.race([document.fonts.ready, wait(8000)])
-    await Promise.all([...document.images].map((i) => (i.complete ? i.decode().catch(() => 0) : new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); real.st(r, 15000) }))))
+    await Promise.all([...document.images].map((i) => (i.complete ? Promise.race([i.decode().catch(() => 0), wait(15000)]) : new Promise((r) => { i.addEventListener('load', r); i.addEventListener('error', r); real.st(r, 15000) }))))
     const t0 = real.now()
     while (window.__fulatoWait && real.now() < until) { await wait(20); due(real.now() - t0); frame() } // a page can say that it still loads something: what it waits for goes on
     F.timed = [...document.querySelectorAll('[data-start]')].filter((e) => !e.hasAttribute('data-composition-id') || e.hasAttribute('data-composition-src') || e.parentElement?.closest('[data-composition-id]')).filter((e) => e.tagName !== 'AUDIO')

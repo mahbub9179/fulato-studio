@@ -218,7 +218,7 @@ class Page:
     def __init__(self, browser: Browser, w: int, h: int, scale: float = 1, clear: bool = False, scripts: tuple = (), first: float = 60):
         self.b, self.w, self.h, self.errors = browser, w, h, []
         self.wait = first  # seconds for the first picture
-        self.target = browser.call("Target.createTarget", {"url": "about:blank"})["targetId"]  # without a size: Chrome and Edge 159 refuse one for a tab, and a window of its own soon gets no pictures any more
+        self.target = browser.call("Target.createTarget", {"url": "about:blank", "width": w, "height": h, "newWindow": True})["targetId"]  # a window of its own: a tab behind another one is hidden for Chrome and Edge, and a hidden page never finishes its pictures
         self.s = browser.call("Target.attachToTarget", {"targetId": self.target, "flatten": True})["sessionId"]
         browser.on(self.s, "Runtime.exceptionThrown", lambda p: self.errors.append(_said(p.get("exceptionDetails") or {})))
         browser.on(self.s, "Runtime.consoleAPICalled", lambda p: self.errors.append(" ".join(str(a.get("value", a.get("description", ""))) for a in p.get("args", []))[:500]) if p.get("type") == "error" else None)

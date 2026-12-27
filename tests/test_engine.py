@@ -22,6 +22,14 @@ PAGE = """<!doctype html><html><body style="margin:0;background:%s"><div id="r" 
 <script>window.__timelines={main:{totalTime:function(t){document.getElementById('b').style.transform='translateX('+Math.round(t*100)+'px)';this.t=t},duration:()=>%s,pause(){},paused(){return true}}};%s</script></body></html>"""
 
 
+def drawing(p) -> bool:
+    """Is this program a browser?"""
+    try:
+        return any(x in p.name().lower() for x in ("chrom", "edge"))
+    except (psutil.NoSuchProcess, ProcessLookupError):  # it was only there for a moment
+        return False
+
+
 def has_browser() -> bool:
     try:
         return bool(browser.find())
@@ -285,10 +293,10 @@ gsap.to('#f', {{ x: 30, duration: 1, ease: 'none', onComplete: () => gsap.to('#f
     def test_nothing_is_left_after_a_stop(self):
         p = subprocess.Popen(studio.engine_cmd("render", self.page(secs=600), "-o", self.d / "a.mp4"), stdout=subprocess.PIPE, env=studio.engine_env(), creationflags=studio.NO_WINDOW)
         me, end, kids = psutil.Process(p.pid), time.time() + 40, []
-        while time.time() < end and not any("chrome" in k.name().lower() for k in kids):
+        while time.time() < end and not any(drawing(k) for k in kids):
             time.sleep(0.2)
             kids = me.children(recursive=True)
-        self.assertTrue(any("chrome" in k.name().lower() for k in kids))
+        self.assertTrue(any(drawing(k) for k in kids))
         kids = {k.pid: k for k in [*kids, *me.children(recursive=True)]}.values()
         p.kill()  # as hard as it gets: the engine can't tidy up itself
         p.wait(10)
