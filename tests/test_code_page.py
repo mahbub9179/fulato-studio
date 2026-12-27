@@ -77,6 +77,25 @@ class Tools(Asks):
         self.assertEqual(e.exception.code, 400)
         self.assertIn("Line ", e.exception.read().decode())
 
+    def test_only_the_film_of_the_ai_is_locked(self):
+        mine, its = self.film([{"media": self.clip()}]), self.film([{"media": self.clip()}])
+        locked = "!!document.querySelector('.ai-lock')"
+        r, bad = self.tool("create_project", name="Its first", aspect="16:9")  # from here on it is known which film it works on
+        self.assertFalse(bad, r)
+        pg = self.page(mine)
+        self.until(pg, "!document.querySelector('.ai-lock')&&!document.querySelector('[inert]')")
+        r, bad = self.tool("edit_project", project=its, summary="Louder", steps=[{"op": "set", "ids": ["c0"], "volume": 0.5}])
+        self.assertFalse(bad, r)
+        self.assertEqual(self.api("/api/status")["work"]["films"], [its])
+        pg.run("new Promise(r=>setTimeout(r,1200))")
+        self.assertFalse(pg.run(locked), "another film stays free")
+        r, bad = self.tool("edit_project", project=mine, summary="Louder", steps=[{"op": "set", "ids": ["c0"], "volume": 0.5}])
+        self.assertFalse(bad, r)
+        self.until(pg, locked)
+        self.tool("read_notes", project=mine)  # it waits for the person
+        self.until(pg, "!document.querySelector('.ai-lock')&&!document.querySelector('[inert]')")
+        self.assertEqual(pg.errors, [])
+
 
 class Hand(Asks):
     def test_typed_by_hand(self):

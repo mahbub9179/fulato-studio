@@ -1,11 +1,17 @@
 /** Editing together with an AI app: its changes come in live, are joined with what the person did meanwhile, and can be undone. */
 import { AiMouse } from './AiMouse'
 import { Bot, Loader2, Play, Undo2, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Project } from '../Editor'
 
 export type LiveMsg = { type: string; project?: string; by?: string; label?: string; ids?: string[]; at?: number; text?: string; tool?: string; on?: boolean; name?: string; note?: string; finished?: boolean }
 export const onLive = (f: (m: LiveMsg) => void) => { const g = (e: Event) => f((e as CustomEvent).detail); window.addEventListener('fulato-live', g); return () => window.removeEventListener('fulato-live', g) }
+
+/** Whether an AI app works on this film. Unknown on either side counts as yes. */
+export const worksOn = (w: { on?: boolean; films?: string[] }, film: string) => !!w.on && (!film || !w.films?.length || w.films.includes('') || w.films.includes(film))
+/** The film that is open in the editor, '' for none. */
+let shown = ''
+export const useShown = () => useSyncExternalStore((f) => { window.addEventListener('fulato-shown', f); return () => window.removeEventListener('fulato-shown', f) }, () => shown)
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b)
 const isRows = (v: any): v is { id: string }[] => Array.isArray(v) && v.length > 0 && v.every((x) => x && typeof x === 'object' && typeof x.id === 'string')
@@ -49,6 +55,7 @@ export function glow(ids: string[]) {
 /** One quiet line at the top: which AI app is at work, what it just did, and Undo. */
 export function AiBar({ open, onOpen }: { open: string; onOpen: (id: string) => void }) {
   const [busy, setBusy] = useState<LiveMsg | null>(null), [did, setDid] = useState<LiveMsg | null>(null), [ask, setAsk] = useState<LiveMsg | null>(null), now = useRef(open); now.current = open
+  useLayoutEffect(() => { shown = open; window.dispatchEvent(new Event('fulato-shown')); return () => { shown = '' } }, [open])
   useEffect(() => { let hide = 0
     const say = (m: LiveMsg) => { setDid(m); clearTimeout(hide); hide = window.setTimeout(() => setDid(null), 9000) }
     const off = onLive((m) => {

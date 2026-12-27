@@ -313,7 +313,7 @@ fulato pack install github.com/someone/their-looks
 - The AI can't delete or overwrite your original files. It can read only media you imported or named, and the folders you put in My Libraries.
 - Every AI change is one step of Undo.
 - Updates come only from finished releases, are compared with their checksum, and go in when nobody works with the studio. You can go back to the version before, or switch them off.
-- While an AI works, the page is locked so that you don't get in each other's way. The flower shows where it works, and **Stop** at the top opens the page at once.
+- While an AI works on the open film, the page is locked so that you don't get in each other's way. Open another film and you can go on there. The flower shows where it works, and **Stop** at the top opens the page at once.
 
 ## Questions
 

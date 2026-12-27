@@ -955,7 +955,7 @@ def call(app, who: dict, name: str, a: dict) -> list:
             work.free(who["app"])
     text = str(a.get("summary") or "") if isinstance(a, dict) and name in ("edit_project", "create_project") else ""
     ok = not safety.halted() and connect.allowed(app.cfg, who["app"])
-    on = ok and name in NAMES and work.begin(app.hub, who["app"], " ".join(text.split())[:120] or BUSY.get(name, ""), str(a.get("project") or "")[:20] if isinstance(a, dict) else "", name not in READ and name != "answer_note")
+    on = ok and name in NAMES and work.begin(app.hub, who["app"], " ".join(text.split())[:120] or BUSY.get(name, ""), str(a.get("project") or ("new" if name == "create_project" else ""))[:20] if isinstance(a, dict) else "", name not in READ and name != "answer_note")
     try:
         return _call(app, who, name, a)
     finally:
@@ -1060,6 +1060,7 @@ def _create(app, who, a: dict) -> dict:
     mids = [ai_edit.media_id(x) for x in a.get("media") or []]
     pr = studio.create(UID, str(a.get("name") or ""), ai_edit.pick(a.get("aspect"), studio.SIZES, "shape"), mids)
     connect.seen(who["app"], who["where"], f"{pr['name']}: Created")
+    work.on_film(who["app"], pr["id"])
     app.hub.emit("studio_new", project=pr["id"], by=who["app"])
     return {"link": _link(pr["id"]), "timeline": ai_edit.view(pr), **_rules(app)}
 

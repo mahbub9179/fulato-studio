@@ -1,5 +1,7 @@
 """Which AI app is working right now. While one is, the studio's page is locked: the person watches the work and can stop it.
 
+Only the film the app works on is locked: the person can go on with another one. As long as it is not known which film it is, every page is.
+
 The lock starts with the first thing an AI app changes and ends when the app says it is done (show_to_user), waits for the
 person (read_notes), closes, is stopped, or has been silent for a while."""
 from __future__ import annotations
@@ -28,7 +30,8 @@ def state() -> dict:
         if not _now:
             return {"on": False}
         name, x = max(_now.items(), key=lambda q: (q[1]["calls"] > 0, q[1]["at"]))
-        return {"on": True, "by": name, "text": x["text"], "project": x["project"], "since": round(x["since"], 1), "steps": x["steps"], "active": x["calls"] > 0, "at": round(x["at"], 1)}
+        return {"on": True, "by": name, "text": x["text"], "project": x["project"], "since": round(x["since"], 1), "steps": x["steps"], "active": x["calls"] > 0, "at": round(x["at"], 1),
+                "films": sorted({v["project"] for v in _now.values()})}  # "" = not known yet
 
 
 def tell() -> None:
@@ -61,12 +64,22 @@ def begin(hub, name: str, text: str, project: str = "", starts: bool = True) -> 
         x["calls"] += 1
         x["at"] = time.time()
         x["steps"] += 1
-        x["text"], x["project"] = text or x["text"], project or x["project"]
+        x["text"] = text or x["text"]
+        if starts and project:  # looking at another film is not working on it
+            x["project"] = project
         if not _watch[0]:
             _watch[0] = threading.Thread(target=_look, daemon=True)
             _watch[0].start()
     tell()
     return True
+
+
+def on_film(name: str, project: str) -> None:
+    """The app works on this film from now on: it has just made it."""
+    with _lock:
+        if name in _now:
+            _now[name]["project"] = project
+    tell()
 
 
 def end(name: str) -> None:

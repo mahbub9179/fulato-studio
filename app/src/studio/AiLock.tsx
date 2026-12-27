@@ -3,13 +3,15 @@ import { Flower } from './Flower'
 import { OctagonX, Play, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, post, useStore } from '../api'
+import { useShown, worksOn } from './together'
 
-type Work = { on: boolean; by?: string; text?: string; project?: string; since?: number; steps?: number; active?: boolean; at?: number }
+type Work = { on: boolean; by?: string; text?: string; project?: string; since?: number; steps?: number; active?: boolean; at?: number; films?: string[] }
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-/** While an AI app works, the whole page is locked: nothing can be pressed, typed or played until all of its work is done.
+/** While an AI app works on the open film, the whole page is locked: nothing can be pressed, typed or played until all of its work is done.
  *  The flower works on the timeline (AiMouse.tsx); a small bar at the top says who works and for how long, or how far
- *  an export is. The one thing that always works is stopping the AI. */
+ *  an export is. The one thing that always works is stopping the AI.
+ *  When it works on another film, this page stays free, and the line of AiBar (together.tsx) says what it does. */
 export default function AiLock({ children }: { children: ReactNode }) {
   const [w, setW] = useState<Work>({ on: false }), [paused, setPaused] = useState(false), [pct, setPct] = useState<number | null>(null), [use, setUse] = useState<Use>(), [now, setNow] = useState(Date.now() / 1000), [busy, setBusy] = useState(false), [sure, setSure] = useState(false), [more, setMore] = useState(false)
   const page = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null), was = useRef<Element | null>(null)
@@ -25,7 +27,7 @@ export default function AiLock({ children }: { children: ReactNode }) {
     window.addEventListener('fulato-live', live)
     return () => window.removeEventListener('fulato-live', live)
   }, [])
-  const on = w.on
+  const film = useShown(), on = worksOn(w, film)
   useEffect(() => {
     if (!on) return
     was.current = document.activeElement

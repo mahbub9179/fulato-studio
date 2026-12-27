@@ -111,7 +111,7 @@ class PageTest(unittest.TestCase):
         return pg
 
     def until(self, pg, js, seconds=12):
-        end = time.time() + seconds
+        end = time.time() + seconds * (4 if os.environ.get("CI") else 1)  # the computers of GitHub are slow
         while time.time() < end:
             if v := pg.run(js):
                 return v
@@ -124,7 +124,7 @@ class PageTest(unittest.TestCase):
     def light(self, pg, atleast=None, seconds=8):
         """How bright the viewer is on the screen, 0 to 255; waits until it is `atleast` that bright."""
         from PIL import Image, ImageStat
-        end = time.time() + seconds
+        end = time.time() + seconds * (4 if os.environ.get("CI") else 1)  # the computers of GitHub are slow
         while True:
             box = pg.run("(()=>{const r=document.querySelector('[data-stage]').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
             v = ImageStat.Stat(Image.open(io.BytesIO(pg.shot(box=tuple(box)))).convert("L")).mean[0] if box[2] > 4 else 0

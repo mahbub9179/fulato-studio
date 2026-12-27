@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Flower } from './Flower'
-import { onLive } from './together'
+import { onLive, worksOn } from './together'
 
 const KEY = 'fulato-ai-mouse'
 export const mouseOn = () => { try { return localStorage.getItem(KEY) !== '0' } catch { return true } }
@@ -64,9 +64,9 @@ export function AiMouse({ pid }: { pid: string }) {
     }
     const off = onLive((e) => {
       if (e.type === 'studio_work') {  // while the page is locked the flower stays where it worked last, and sways when the AI thinks
-        const w = e as typeof e & { active?: boolean }
-        work.current = !!w.on; clearTimeout(idle.current)
-        if (!w.on) return rest()
+        const w = e as typeof e & { active?: boolean; films?: string[] }
+        work.current = worksOn(w, pid); clearTimeout(idle.current)
+        if (!work.current) return rest()
         if (w.active) setM((o) => ({ ...o, think: false })); else idle.current = window.setTimeout(() => setM((o) => ({ ...o, think: true })), 6000)
         return
       }

@@ -165,6 +165,16 @@ class Lock(unittest.TestCase):
         with mock.patch.object(safety, "halted", return_value=True):
             self.assertFalse(work.state()["on"])
 
+    def test_only_the_film_it_works_on(self):
+        work.begin(self.hub, "Codex", "x")
+        self.assertEqual(work.state()["films"], [""])  # not known yet: every page is locked
+        work.begin(self.hub, "Codex", "x", "one")
+        work.begin(self.hub, "Codex", "looks", "two", starts=False)
+        self.assertEqual(work.state()["films"], ["one"])
+        work.begin(self.hub, "Cursor", "x", "new")
+        work.on_film("Cursor", "three")
+        self.assertEqual(work.state()["films"], ["one", "three"])
+
     def test_two_apps(self):
         for n in ("Codex", "Cursor"):
             work.begin(self.hub, n, "x")
