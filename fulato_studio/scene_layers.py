@@ -1,5 +1,6 @@
 """What a scene is made of: its texts, pictures, shapes and groups as a tree, each with the time it is seen, its place in the picture and its line in
-the code. A layer can be switched off; that is one style rule in index.html, so the code of the scene stays as it is."""
+the code. A layer can be switched off, or moved, sized and turned on top of what the code does with it; both are style rules in index.html, so the
+code of the scene stays as it is."""
 from __future__ import annotations
 
 import hashlib
@@ -15,6 +16,8 @@ from .accounts import Problem
 MOST = 700  # layers of one scene
 OFF = re.compile(r'\s*<style id="fulato-off">.*?</style>', re.S)
 PATH = re.compile(r"(?:#[A-Za-z_][\w-]*|body)(?: > [a-z][a-z0-9-]*:nth-child\(\d{1,4}\))*")
+MOVED = re.compile(r'\s*<style id="fulato-moved">(.*?)</style>', re.S)
+RULE = re.compile(r"([^{}]+)\{translate:(-?[\d.]+)px (-?[\d.]+)px!important;rotate:(-?[\d.]+)deg!important;scale:([\d.]+)!important(;display:inline-block!important)?\}")
 HIDE = "{visibility:hidden!important;opacity:0!important}"
 _kept: dict[str, tuple[str, dict]] = {}
 _guard = threading.Lock()
@@ -84,9 +87,63 @@ def _put_off(page: str, l: list[str]) -> str:
     page = OFF.sub("", page)
     if not l:
         return page
-    tag = f'<style id="fulato-off">{", ".join(l)}{HIDE}</style>'
+    return _in_head(page, f'<style id="fulato-off">{", ".join(l)}{HIDE}</style>')
+
+
+def _in_head(page: str, tag: str) -> str:
     at = re.search(r"</head\s*>", page, re.I)
     return page[:at.start()] + tag + page[at.start():] if at else re.sub(r"<body[^>]*>", lambda m: m[0] + tag, page, count=1, flags=re.I)
+
+
+def moved_of(page: str) -> dict[str, dict]:
+    """The layers that were moved by hand: {layer: how}. Pixels of the scene from its own place, times its own size, degrees."""
+    m, out = MOVED.search(page), {}
+    for r in RULE.finditer(html.unescape(m[1])) if m else ():
+        if PATH.fullmatch(p := r[1].strip()):
+            out[p] = {"x": float(r[2]), "y": float(r[3]), "rotate": float(r[4]), "scale": float(r[5]), **({"inline": True} if r[6] else {})}
+    return out
+
+
+def _put_moved(page: str, d: dict[str, dict]) -> str:
+    page = MOVED.sub("", page)
+    if not d:
+        return page
+    return _in_head(page, '<style id="fulato-moved">' + "".join(f"{k}{{translate:{v['x']:.10g}px {v['y']:.10g}px!important;rotate:{v['rotate']:.10g}deg!important;scale:{v['scale']:.10g}!important{';display:inline-block!important' if v.get('inline') else ''}}}" for k, v in d.items()) + "</style>")
+
+
+def move(sid: str, layer: str, how: dict | None, box: list | None = None, who: str = "You") -> dict:
+    """Moves, sizes and turns a layer on top of what its code does; None: back to its own place. What is not named stays as it was."""
+    if not PATH.fullmatch(str(layer)):
+        raise Problem("That is no layer of this scene, or one that shares its place with others: change its code.")
+    page = (scenes._folder(sid) / "index.html").read_text(encoding="utf-8")
+    all_ = moved_of(page)
+    was = all_.pop(layer, None)
+    if how is not None:
+        v = {"x": 0.0, "y": 0.0, "rotate": 0.0, "scale": 1.0, **(was or {})}
+        for k, lo, hi in (("x", -20000, 20000), ("y", -20000, 20000), ("rotate", -3600, 3600), ("scale", 0.01, 50)):
+            try:
+                n = float(how.get(k, v[k]))
+            except (TypeError, ValueError):
+                raise Problem(f"{k} is a number.") from None
+            if not lo <= n <= hi:  # not a number is outside too
+                raise Problem(f"{k} is between {lo} and {hi}.")
+            v[k] = round(n, 3)
+        if how.get("inline"):
+            v["inline"] = True
+        if (v["x"], v["y"], v["rotate"], v["scale"]) != (0, 0, 0, 1):
+            all_[layer] = v
+    if len(all_) > 200:
+        raise Problem("More than 200 layers of this scene were moved by hand. Change their places in the code.")
+    scenes.write({"files": {"index.html": _put_moved(page, all_)}}, who, sid, look=False)
+    with _guard:  # the page has told where the layer is now: the rest of the tree is the same
+        if sid in _kept and isinstance(box, list) and len(box) == 4 and all(isinstance(n, (int, float)) and abs(n) < 1000 for n in box):
+            for x in flat(_kept[sid][1]["layers"]):
+                if x["id"] == layer:
+                    x["box"] = [round(n, 4) for n in box]
+                    x.pop("moved", None)
+                    x.update({"moved": all_[layer]} if layer in all_ else {})
+            _kept[sid] = (_sign(sid), _kept[sid][1])
+    return {"scene": sid, "layer": layer, "moved": all_.get(layer)}
 
 
 def switch(sid: str, layer: str, off: bool) -> dict:
@@ -226,6 +283,10 @@ def layers(sid: str) -> dict:
         l = look(folder, float(m["seconds"]))
     except (RuntimeError, OSError) as e:
         raise Problem("The layers could not be read: " + str(e)[-300:]) from None
+    for p, v in moved_of((folder / "index.html").read_text(encoding="utf-8")).items():
+        for x in flat(l):
+            if x["id"] == p:
+                x["moved"] = v
     out = {"scene": sid, "name": m["name"], "seconds": m["seconds"], "count": sum(1 for _ in flat(l)), "layers": l}
     with _guard:
         _kept[sid] = (now, out)

@@ -889,8 +889,20 @@ def root_of(page: str) -> dict:
 
 
 # A scene inside the editor (scene_link.py): the editor says the time, the page answers when its picture is there.
-LIVE = """(()=>{let up=false,busy=false,want=null;const say=(k,x)=>parent.postMessage({fulato:k,...x},'*')
-const show=async()=>{if(busy||!up)return;busy=true;while(want!==null){const t=want;want=null;try{await window.__fulatoSeek(t,Math.round(t*30))}catch(e){say('bad',{why:String(e).slice(0,300)})}}busy=false;say('at')}
+LIVE = """(()=>{let sel='',held=null
+const at=(p)=>{try{return p&&document.querySelector(p)}catch(e){return null}},mid=(e)=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},rect=(e)=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}
+const read=(e)=>{const g=getComputedStyle(e),t=g.translate==='none'?[]:g.translate.split(' '),n=(v,i)=>!v?0:v.endsWith('%')?parseFloat(v)/100*([e.offsetWidth,e.offsetHeight][i]||0):+v.replace(/px$/,'')
+  const v={x:n(t[0],0),y:n(t[1],1),scale:g.scale==='none'?1:+g.scale,rotate:g.rotate==='none'?0:+g.rotate.replace(/deg$/,''),inline:g.display==='inline'};return t.length<3&&[v.x,v.y,v.scale,v.rotate].every(Number.isFinite)?v:null}
+const put=(e,v)=>{const s=(k,x)=>e.style.setProperty(k,x,'important');s('transition','none');if(v.inline)s('display','inline-block');s('translate',v.x+'px '+v.y+'px');s('rotate',v.rotate+'deg');s('scale',String(v.scale))}
+const where=()=>{const e=at(sel);if(e)say('box',{path:sel,box:rect(e)})}
+const grab=()=>{const e=at(sel);held=null;if(!e)return;const was=read(e);if(!was)return say('no',{path:sel});put(e,was);const c=mid(e);put(e,{...was,x:was.x+100});const a=mid(e);put(e,{...was,y:was.y+100});const b=mid(e);put(e,was)
+  const m=[(a[0]-c[0])/100,(a[1]-c[1])/100,(b[0]-c[0])/100,(b[1]-c[1])/100],d=m[0]*m[3]-m[1]*m[2];if(!d)return say('no',{path:sel});held={e,was,now:was,c,m,d}}
+const move=([dx,dy,k,r])=>{const h=held;if(!h)return;const n={...h.was,scale:h.was.scale*k,rotate:h.was.rotate+r};put(h.e,n);const c=mid(h.e),x=h.c[0]+dx-c[0],y=h.c[1]+dy-c[1],m=h.m,f=(v,q)=>Math.round(v*q)/q
+  h.now={...n,x:f(n.x+(m[3]*x-m[2]*y)/h.d,10),y:f(n.y+(-m[1]*x+m[0]*y)/h.d,10),scale:f(n.scale,1000),rotate:f(n.rotate,10)};put(h.e,h.now);where()}
+const hit=([x,y],l)=>{let best='',most=Infinity;for(const p of l){const e=at(p);if(!e||e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true,checkOpacity:true,checkVisibilityCSS:true}))continue;const r=rect(e),a=r[2]*r[3];if(a>0&&a<most&&x>=r[0]&&y>=r[1]&&x<=r[0]+r[2]&&y<=r[1]+r[3]){best=p;most=a}}say('hit',{path:best})}
+addEventListener('message',(e)=>{const d=e.data;if(e.source!==parent||!d)return;if(typeof d.sel==='string'){sel=d.sel;held=null;where()}if(d.hit)hit(d.hit,d.among);if(d.grab)grab();if(d.move)move(d.move);if(d.drop&&held)say('put',{path:sel,was:held.was,now:held.now,box:rect(held.e)})})
+let up=false,busy=false,want=null;const say=(k,x)=>parent.postMessage({fulato:k,...x},'*')
+const show=async()=>{if(busy||!up)return;busy=true;while(want!==null){const t=want;want=null;try{await window.__fulatoSeek(t,Math.round(t*30))}catch(e){say('bad',{why:String(e).slice(0,300)})}}busy=false;where();say('at')}
 addEventListener('message',(e)=>{if(e.source===parent&&e.data&&Number.isFinite(e.data.t)){want=Math.max(0,e.data.t);show()}})
 addEventListener('error',(e)=>say('bad',{why:String(e.message||'').slice(0,300)}))
 addEventListener('load',async()=>{try{const g=await window.__fulato.ready();window.__fulato.feed(await(await fetch('open?'+encodeURIComponent(JSON.stringify(g.videos)))).json());up=true;if(want===null)want=0;await show();say('ready')}catch(e){say('bad',{why:String(e).slice(0,300)})}})})()"""

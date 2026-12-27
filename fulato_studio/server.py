@@ -507,7 +507,9 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
 
     @app.post("/api/scenes/{sid}/layers")
     async def scene_switch(sid: str, body: dict):
-        """A layer of the scene is hidden, or shown again."""
+        """A layer of the scene is hidden or shown again, or gets another place, size and turn."""
+        if "move" in body:
+            return await scene_do(lambda: scene_layers.move(sid, str(body.get("layer") or ""), body["move"] if isinstance(body["move"], dict) else None, body.get("box")))
         return await scene_do(lambda: scene_layers.switch(sid, str(body.get("layer") or ""), bool(body.get("off"))))
 
     @app.post("/api/scenes/{sid}/fresh")

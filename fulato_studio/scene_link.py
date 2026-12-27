@@ -204,7 +204,7 @@ def watch(sid: str, emit, show: bool = False) -> dict:
     if new:
         threading.Thread(target=_look, args=(sid, x), daemon=True).start()
     if show:  # it has no film yet: the editor draws it from its code
-        emit("studio_scene", scene=sid, rev=x["rev"], **_open(sid, x))
+        emit("studio_scene", scene=sid, rev=x["rev"], shown=True, **_open(sid, x))
     return {"rev": x["rev"]}
 
 

@@ -75,7 +75,7 @@ function Inside({ sid, mid, here, now, pick }: { sid: string; mid: string; here:
     const h = setTimeout(() => api<Tree>(`/api/scenes/${sid}/layers`).then((r) => { if (on) { setD(r); setErr('') } }).catch((e) => on && setErr(String(e.message || e))), rev ? 700 : 0)
     return () => { on = false; clearTimeout(h) }
   }, [sid, rev])
-  const go = (x: SceneLayer, key: string, t = x.at) => { pick(); setCur(key); if (now < x.from || now > x.to || t !== x.at) here(t); setMark(x.box ? { scene: sid, box: x.box } : null) }
+  const go = (x: SceneLayer, key: string, t = x.at) => { pick(); setCur(key); if (now < x.from || now > x.to || t !== x.at) here(t); setMark(x.box ? { scene: sid, box: x.box, layer: x } : null) }
   const flip = async (x: SceneLayer) => { const off = !x.off, put = (l: SceneLayer[]): SceneLayer[] => l.map((y) => (y.id === x.id ? { ...y, off } : y.layers ? { ...y, layers: put(y.layers) } : y)); setD((o) => o && { ...o, layers: put(o.layers) }); try { await post(`/api/scenes/${sid}/layers`, { layer: x.id, off }) } catch (e: any) { setD((o) => o && { ...o, layers: put(o.layers).map((y) => y) }); toast(String(e.message || e), false) } }
   if (err) return <p className="ca-note is-bad" role="alert">{err}</p>
   if (!d) return <p className="ca-note ly-wait" role="status"><Loader2 size={13} className="animate-spin" /> Reading the scene…</p>

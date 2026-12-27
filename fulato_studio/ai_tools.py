@@ -176,8 +176,10 @@ TOOLS = [
           {"scene": _SC, "edits": {"type": "array", "items": {"type": "object", "properties": {"path": _S, "old": _S, "new": _S}, "required": ["old", "new"]}, "description": "Text to replace; old must be in the file once. path is index.html when left out"},
            **_SCENE, "remove": {"type": "array", "items": _S}, "name": _S, "see_through": {"type": "boolean"}}, ("scene",)),
     _tool("read_scene", "Read a scene", "The files, values and index.html of a scene, or one other file of it.", {"scene": _SC, "path": _S}, ("scene",), True),
-    _tool("scene_layers", "The layers of a scene", "What lies inside a scene as a tree: every text, picture, shape and group with its id, its time, its place in the frame, and the file and line of its code. hide and show switch layers off and on without touching their code.",
-          {"scene": _SC, "hide": {"type": "array", "items": _S, "maxItems": 100, "description": "Ids of layers"}, "show": {"type": "array", "items": _S, "maxItems": 100}}, ("scene",)),
+    _tool("scene_layers", "The layers of a scene", "What lies inside a scene as a tree: every text, picture, shape and group with its id, its time, its place in the frame, and the file and line of its code. hide and show switch layers off and on, move gives them another place, size and turn on top of what their code does, both without touching their code.",
+          {"scene": _SC, "hide": {"type": "array", "items": _S, "maxItems": 100, "description": "Ids of layers"}, "show": {"type": "array", "items": _S, "maxItems": 100},
+           "move": {"type": "array", "maxItems": 100, "description": "x and y in pixels of the scene from its own place, scale 1 is its own size, rotate in degrees. What is left out stays; reset puts it back.",
+                    "items": {"type": "object", "properties": {"layer": _S, "x": _N, "y": _N, "scale": _N, "rotate": _N, "reset": {"type": "boolean"}}, "required": ["layer"], "additionalProperties": False}}}, ("scene",)),
     _tool("view_scene", "Look at a scene", "Real frames of a scene, before it is on the timeline.",
           {"scene": _SC, "times": {"type": "array", "items": _N, "maxItems": 12}, "count": {"type": "integer", "minimum": 1, "maximum": 12}}, ("scene",), True),
     _tool("place_scene", "Put a scene in the film", "Puts the scene on the timeline at once; the editor shows it from its code while its video is made in the background. If the project already shows it, the new version takes its place there. It is also in Media afterwards.",
@@ -727,6 +729,8 @@ def _scene_layers(a: dict) -> dict:
     for off, ids in ((True, a.get("hide")), (False, a.get("show"))):
         for x in ids or []:
             scene_layers.switch(sid, str(x), off)
+    for x in a.get("move") or []:
+        scene_layers.move(sid, str(x.get("layer")), None if x.get("reset") else x, who="AI")
     return scene_layers.layers(sid)
 
 

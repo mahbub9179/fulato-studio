@@ -66,6 +66,28 @@ class Files(unittest.TestCase):
         scene_layers.switch(sid, l["Big title"]["id"], False)
         self.assertEqual((scenes.SCENES / sid / "index.html").read_text(encoding="utf-8"), was)
 
+    def test_moving_one(self):
+        sid = self.make({"index.html": PAGE})
+        f = scenes.SCENES / sid / "index.html"
+        find = lambda: next(x for x in flat(scene_layers.layers(sid)["layers"]) if x["name"] == "Big title")  # noqa: E731
+        was, x = f.read_text(encoding="utf-8"), find()
+        scene_layers.switch(sid, x["id"], True)
+        scene_layers.move(sid, x["id"], {"x": 64, "y": 36})
+        scene_layers.switch(sid, x["id"], False)
+        scene_layers.move(sid, x["id"], {"rotate": 90, "scale": 0.5})  # what is not named stays
+        y = find()
+        self.assertEqual(y["moved"], {"x": 64, "y": 36, "rotate": 90, "scale": 0.5})
+        self.assertAlmostEqual(y["box"][0] + y["box"][2] / 2, x["box"][0] + x["box"][2] / 2 + 0.1, delta=0.01)
+        self.assertAlmostEqual(y["box"][1] + y["box"][3] / 2, x["box"][1] + x["box"][3] / 2 + 0.1, delta=0.01)
+        self.assertAlmostEqual(y["box"][3] * 360, x["box"][2] * 640 / 2, delta=3)
+        for bad in ({"x": "a"}, {"x": float("nan")}, {"scale": 0}):
+            with self.assertRaises(Problem):
+                scene_layers.move(sid, x["id"], bad)
+        with self.assertRaises(Problem):
+            scene_layers.move(sid, "h1{}</style>", {"x": 1})
+        scene_layers.move(sid, x["id"], None)
+        self.assertEqual(f.read_text(encoding="utf-8"), was)
+
     def test_a_file_is_taken_out_but_never_the_scene_itself(self):
         sid = self.make({"index.html": PAGE, "extra.css": "p { color: red }"})
         scenes.write({"files": {"more.css": "p { color: blue }"}, "remove": ["extra.css"]}, "T", sid, look=False)
@@ -129,6 +151,53 @@ class Places(PageTest):
         while not (done := "New words" in self.api(f"/api/scenes/{sid}")["index.html"]) and time.time() < end:
             time.sleep(0.1)
         self.assertTrue(done)
+        self.assertEqual(pg.errors, [])
+
+    def test_a_layer_is_held_and_moved_in_the_viewer(self):
+        sid, pid = self.scene(), self.film([{"media": self.clip()}])
+        self.api(f"/api/scenes/{sid}/place", {"project": pid, "start": 0})
+        pg = self.page(pid)
+        self.until(pg, "document.querySelector('svg[data-spot]')?.getBoundingClientRect().width > 300 && !!document.querySelector('[data-stage] iframe')")
+        # on the red card; the place is asked for in the same breath, as the page may still be finding its size
+        pg.run("(()=>{const m=document.querySelector('svg[data-spot]').getScreenCTM(),x=m.a*300+m.e,y=m.d*260+m.f;document.elementFromPoint(x,y).dispatchEvent(new MouseEvent('dblclick',{bubbles:true,clientX:x,clientY:y}))})()")
+        self.until(pg, "!!document.querySelector('.gr[data-grip]')", 25)
+        box = lambda: pg.run("(()=>{const r=document.querySelector('.gr-b').getBBox();return [r.x,r.y,r.width,r.height]})()")  # noqa: E731
+        drag = """(async(sel,dx,dy)=>{const e=document.querySelector(sel),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,o=(t,x,y)=>new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0,pointerId:1,ctrlKey:true});
+          e.dispatchEvent(o('pointerdown',x,y));for(let i=1;i<=5;i++){window.dispatchEvent(o('pointermove',x+dx*i/5,y+dy*i/5));await new Promise(r=>setTimeout(r,30))}window.dispatchEvent(o('pointerup',x+dx,y+dy))})"""
+        code = lambda: self.api(f"/api/scenes/{sid}")["index.html"]  # noqa: E731
+
+        def put(want, seconds=10):
+            end = time.time() + seconds
+            while time.time() < end:
+                m = scene_layers.moved_of(code())
+                if want(m):
+                    return m
+                time.sleep(0.1)
+            self.fail(f"Not written: {m}")
+        a = box()
+        pg.run(drag + "('.gr-b',60,-30)")
+        m = put(lambda m: len(m) == 1)
+        b, k = box(), pg.run("document.querySelector('svg[data-spot]').getScreenCTM().a")
+        self.assertAlmostEqual(b[0] - a[0], 60, delta=2)
+        self.assertAlmostEqual(b[1] - a[1], -30, delta=2)
+        name, v = next(iter(m.items()))
+        self.assertAlmostEqual(v["x"], 60 / k, delta=1)
+        self.until(pg, "!!document.querySelector('.gr[data-grip]')")
+        time.sleep(1)  # the page with the new code takes over
+        self.assertAlmostEqual(box()[0], b[0], delta=2)
+        pg.run(drag + f"('.gr-c:last-of-type',{-b[2] / 4},{b[3] / 4})")  # the lower left corner, half as much again
+        m = put(lambda m: m[name]["scale"] > 1.2)
+        self.assertAlmostEqual(m[name]["scale"], 1.5, delta=0.05)
+        self.until(pg, "!document.querySelector('[aria-label=\"Take the last move back\"]').disabled")
+        pg.run("document.querySelector('.gr-b').dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true,cancelable:true}))")
+        put(lambda m: m[name]["scale"] == 1)
+        self.until(pg, "!!document.querySelector('.gr[data-grip]') && !document.querySelector('[aria-label=\"Back to its own place\"]').disabled")
+        time.sleep(1)
+        pg.run("document.querySelector('[aria-label=\"Back to its own place\"]').click()")
+        put(lambda m: not m)
+        self.assertEqual(code(), PAGE)
+        pg.run("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
+        self.until(pg, "!document.querySelector('.gr')")
         self.assertEqual(pg.errors, [])
 
     def test_its_film_takes_the_place_of_the_empty_one(self):

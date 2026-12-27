@@ -5,7 +5,8 @@ import { api, mediaUrl } from '../api'
 import { fontCss } from '../fonts'
 import { Designed, DESIGNS } from '../textkit/Designed'
 import { Scan } from '../Working'
-import { LiveScene } from '../studio/scenes'
+import { Grip, pickLayer } from '../studio/Grip'
+import { LiveScene, setMark, useMark } from '../studio/scenes'
 import { Grader, gradeOf, type Grade } from '../grade'
 import { alive as gfxAlive, type Graph } from '../gfx/graph'
 import { useView } from '../studio/view'
@@ -278,7 +279,7 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
         {m?.kind === 'video'
           ? <video ref={v} key={src} src={src} playsInline preload="auto" className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />
           : <img ref={im} src={src} alt="" draggable={false} className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />}
-        <LiveScene mid={o.media} at={o.in + Math.max(0, t - o.start)} on={show} />
+        <LiveScene mid={o.media} at={o.in + Math.max(0, t - o.start)} on={show} over />
         {nodes && <GfxCanvas on={show} css={lookCss(o.look, sc)} style={{ borderRadius: r }} src={() => (m?.kind === 'video' ? v.current : im.current)} opts={{ ...ovlOpts(proj, media, o, t, playing && show), view: view.node?.pic === o.id && view.node.m !== 'out' ? view.node : undefined }} />}
         {!!view.tool && show && (view.node ? view.node.pic === o.id : view.tool === 'pick') && <svg data-pic={o.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
         {o.key && phoneOnly() && <KeyedView color={o.key} strength={o.keyStrength} on={show} r={r} />}
@@ -307,7 +308,7 @@ export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, g
     ro.observe(el)
     return () => ro.disconnect()
   }, [p.w, p.h, pz, tight])
-  const sc = size.w / p.w
+  const sc = size.w / p.w, held = !!useMark() && !out && !second
 
   // the clips under the playhead (two during a crossfade); each parity has its own layer
   const st = useMemo(() => starts(p), [p.clips])
@@ -355,7 +356,7 @@ export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, g
 
   // drag a text or an overlay on the picture
   const drag = (e: React.PointerEvent, kind: 'text' | 'overlay', id: string, x0: number, y0: number) => {
-    e.stopPropagation(); setSel({ kind, id })
+    e.stopPropagation(); setMark(null); setSel({ kind, id })
     const before = p, r = box.current!.querySelector('[data-stage]')!.getBoundingClientRect()
     const ox = e.clientX, oy = e.clientY
     let last = p
@@ -422,7 +423,8 @@ export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, g
 
 
   return (
-    <div ref={box} className={`flex-1 min-w-0 min-h-0 bg-[color:#0a0b0f] scroll-thin ${pz === 'fit' ? 'overflow-hidden grid place-items-center' : 'overflow-auto ' + 'grid place-items-center p-10'}`} onPointerDown={() => setSel(null)}>
+    <div ref={box} className={`flex-1 min-w-0 min-h-0 bg-[color:#0a0b0f] scroll-thin ${pz === 'fit' ? 'overflow-hidden grid place-items-center' : 'overflow-auto ' + 'grid place-items-center p-10'}`} onPointerDown={() => { setSel(null); if (held) setMark(null) }}
+      onDoubleClick={out || second ? undefined : (e) => { if (!(e.target as HTMLElement).closest('[data-txt], .gr, button')) void pickLayer(box.current!, e.clientX, e.clientY) }}>
       <div className="relative" style={{ width: size.w, height: size.h }}>
       <div data-stage className="relative overflow-hidden shadow-2xl ring-1 ring-[color:rgba(255,255,255,0.1)]" style={{ width: size.w, height: size.h, background: p.bg }}>
         {out && act.map((k) => { const c = p.clips[k], m = media[c.media]
@@ -459,7 +461,8 @@ export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, g
         </div>}
         {!out && !p.clips.length && !p.texts.length && !p.overlays?.length && <div className="absolute inset-0 grid place-items-center text-sm text-slate-500 p-6 text-center">{say('Import a video, then double-click it or drag it to the timeline.', 'Open Media, import a video, then tap + on it.')}</div>}
       </div>
-      {vw && !out && size.w > 0 && <ViewOver p={p} media={media} t={t} playing={playing} sel={sel} vw={vw} W={size.w} H={size.h} setP={setP} commit={commit} />}
+      {held && <Grip stage={box} />}
+      {vw && !out && !held && size.w > 0 && <ViewOver p={p} media={media} t={t} playing={playing} sel={sel} vw={vw} W={size.w} H={size.h} setP={setP} commit={commit} />}
       </div>
       {!out && !second && p.audio.map((a) => <audio key={a.id} ref={(el) => { auds.current[a.id] = el }} src={soundUrl(a.media, a.denoise, a.voice)} preload="auto" />)}
     </div>

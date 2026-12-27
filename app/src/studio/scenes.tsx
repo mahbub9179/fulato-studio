@@ -2,6 +2,7 @@ import { Code2, ListChecks, Loader2, RefreshCw } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api, post, toast } from '../api'
 import { Field, type Value } from '../Field'
+import type { SceneLayer } from '../edit/Layers'
 import { onLive } from './together'
 
 type Info = { scene: string; name: string; seconds: number; w?: number; h?: number; see: boolean; newest: boolean; stale: boolean; blank?: boolean }
@@ -13,13 +14,34 @@ type Fields = { scene: string; name: string; seconds: number; size: string; reac
 /** What the open editor knows about its scenes. One picture of it for all parts of the page. */
 let S: { of: Record<string, Info>; live: Record<string, Live>; bad: Record<string, string>; busy: Record<string, boolean>
   /** how often each scene changed, the layer shown with a frame around it, and the file the Code tab should open */
-  revs: Record<string, number>; mark: { scene: string; box: number[] } | null; goal: { scene: string; file?: string; line?: number; n: number } | null } = { of: {}, live: {}, bad: {}, busy: {}, revs: {}, mark: null, goal: null }
+  revs: Record<string, number>; mark: { scene: string; box: number[]; layer?: SceneLayer } | null; goal: { scene: string; file?: string; line?: number; n: number } | null } = { of: {}, live: {}, bad: {}, busy: {}, revs: {}, mark: null, goal: null }
 const ears = new Set<() => void>(), set = (x: Partial<typeof S>) => { S = { ...S, ...x }; ears.forEach((f) => f()) }
 const hear = (f: () => void) => { ears.add(f); return () => { ears.delete(f) } }
 const useAll = () => useSyncExternalStore(hear, () => S)
 export const sceneOf = (mid?: string): Info | undefined => (mid ? S.of[mid] : undefined)
 export const useSceneOf = (mid?: string) => { const s = useAll(), i = mid ? s.of[mid] : undefined; return i && { ...i, rev: s.revs[i.scene] || 0 } }
-export const setMark = (mark: typeof S.mark) => { if (S.mark !== mark) set({ mark }) }
+export const useMark = () => useAll().mark
+/** The layer that is held in the viewer. While one is, its scene is drawn from its code, and the page of it says where the layer is. */
+export const setMark = (mark: typeof S.mark) => {
+  const was = S.mark?.scene
+  if (S.mark === mark) return
+  set({ mark })
+  if (was && was !== mark?.scene && S.live[was] && !waits[was] && !S.busy[was] && !Object.values(S.of).some((x) => x.scene === was && x.blank)) set({ live: drop(S.live, was) })
+  if (mark?.layer && !S.live[mark.scene] && here()) void post(`/api/scenes/${mark.scene}/watch`, { show: true }).catch(() => {})
+}
+/** The pages of scenes that are drawn in the viewer now. */
+const frames = new Map<string, { win: Window; origin: string; url: string }>()
+export const framesOf = (sid: string) => frames.get(sid)
+/** Asks the page of a scene something; opens it when it is not there. */
+export async function asked<T>(sid: string, q: object, what: string): Promise<T | null> {
+  if (!here()) return null
+  if (!frames.has(sid)) {
+    if (!S.live[sid]) await post(`/api/scenes/${sid}/watch`, { show: true })
+    for (let i = 0; i < 100 && !frames.has(sid); i++) await new Promise((r) => setTimeout(r, 50))
+  }
+  const f = frames.get(sid); if (!f) return null
+  return new Promise((ok) => { const end = (v: T | null) => { clearTimeout(h); removeEventListener('message', on); ok(v) }, h = setTimeout(() => end(null), 3000), on = (e: MessageEvent) => { if (e.source === f.win && e.data?.fulato === what) end(e.data) }; addEventListener('message', on); f.win.postMessage(q, f.origin) })
+}
 export const useCodeGoal = () => useAll().goal
 /** Shows a file of a scene in the Code tab. */
 export const openCode = (scene: string, file?: string, line?: number) => { set({ goal: { scene, file, line, n: Date.now() } }); window.dispatchEvent(new CustomEvent('fulato-code')) }
@@ -41,7 +63,7 @@ const settle = (sid: string): Promise<void> => {
     set({ busy: { ...S.busy, [sid]: true } })
     try {
       await post(`/api/scenes/${sid}/fresh`, { project: pid })
-      setTimeout(() => { if (S.live[sid]?.rev === rev) set({ live: drop(S.live, sid) }) }, 1400)  // the new video has been loaded behind it by then
+      setTimeout(() => { if (S.live[sid]?.rev === rev && S.mark?.scene !== sid) set({ live: drop(S.live, sid) }) }, 1400)  // the new video has been loaded behind it by then
     } catch (e: any) { set({ bad: { ...S.bad, [sid]: String(e.message || e) } }) } finally { set({ busy: drop(S.busy, sid) }) }
   }))
 }
@@ -73,6 +95,7 @@ export function useSceneLinks(pid: string, p: { clips: Item[]; overlays?: Item[]
       if (m.media) return set({ of: { ...S.of, [m.media]: { ...S.of[m.was], newest: true, stale: false, blank: false } } })  // its new file is about to take the old one's place
       if (m.bad) return set({ bad: { ...S.bad, [m.scene]: m.bad } })
       if (!Object.values(S.of).some((x) => x.scene === m.scene && x.newest)) return
+      if (m.shown && !Object.values(S.of).some((x) => x.scene === m.scene && x.blank)) { set({ live: { ...S.live, [m.scene]: m } }); setTimeout(() => { if (S.live[m.scene] === m && S.mark?.scene !== m.scene && !waits[m.scene]) set({ live: drop(S.live, m.scene) }) }, 8000); return }  // only to look into it: nothing has changed
       set({ live: { ...S.live, [m.scene]: m }, revs: bump(m.scene), bad: drop(S.bad, m.scene) }); clearTimeout(waits[m.scene]); waits[m.scene] = window.setTimeout(() => void settle(m.scene), 1500)
     })
     return () => { on = false; clearInterval(beat); off() }
@@ -92,29 +115,29 @@ export function useSceneLinks(pid: string, p: { clips: Item[]; overlays?: Item[]
 const changeScene = (sid: string, put: Record<string, any>, was: Record<string, any>) => post(`/api/scenes/${sid}/fields`, { put, was }).then((r) => { dirty.add(sid); return r as Fields })
 
 /** The scene as its code draws it now, over the clip's older file. Hides what lies beside it (connect.css). */
-export function LiveScene(q: { mid?: string; at: number; fit?: string; on: boolean }) { return <><Drawn {...q} /><Mark {...q} /></> }
-/** A frame around the layer that was chosen in the list. */
-function Mark({ mid, fit = 'cover', on }: { mid?: string; fit?: string; on: boolean }) {
-  const s = useAll(), i = mid ? s.of[mid] : undefined, m = on && i && s.mark?.scene === i.scene ? s.mark : null, box = useRef<HTMLDivElement>(null), [b, setB] = useState([0, 0])
-  useLayoutEffect(() => { const e = box.current; if (!e) return; const o = new ResizeObserver(() => setB([e.clientWidth, e.clientHeight])); o.observe(e); return () => o.disconnect() }, [!!m])
+export function LiveScene(q: { mid?: string; at: number; fit?: string; on: boolean; over?: boolean }) { return <><Drawn {...q} /><Spot {...q} /></> }
+/** Unseen: tells where the picture of the scene lies in the viewer, turned and scaled as it may be (Grip.tsx). */
+function Spot({ mid, fit = 'cover', on, over }: { mid?: string; fit?: string; on: boolean; over?: boolean }) {
+  const s = useAll(), i = mid ? s.of[mid] : undefined, m = on && !!i?.newest, box = useRef<HTMLDivElement>(null), [b, setB] = useState([0, 0])
+  useLayoutEffect(() => { const e = box.current; if (!e) return; const o = new ResizeObserver(() => setB([e.clientWidth, e.clientHeight])); o.observe(e); return () => o.disconnect() }, [m])
   if (!m) return null
-  const W = i!.w || b[0] || 1, H = i!.h || b[1] || 1, k = (fit === 'contain' ? Math.min : Math.max)(b[0] / W, b[1] / H), [x, y, w, h] = m.box
-  return <div ref={box} aria-hidden className="absolute inset-0 pointer-events-none"><i className="ly-mark" style={{ left: (b[0] - W * k) / 2 + x * W * k, top: (b[1] - H * k) / 2 + y * H * k, width: w * W * k, height: h * H * k }} /></div>
+  const W = i!.w || b[0] || 1, H = i!.h || b[1] || 1, k = (fit === 'contain' ? Math.min : Math.max)(b[0] / W, b[1] / H)
+  return <div ref={box} aria-hidden className="absolute inset-0 pointer-events-none"><svg data-spot={i!.scene} data-over={over ? 1 : undefined} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: (b[0] - W * k) / 2, top: (b[1] - H * k) / 2, width: W * k || 1, height: H * k || 1, maxWidth: 'none' }} /></div>
 }
 function Drawn({ mid, at, fit = 'cover', on }: { mid?: string; at: number; fit?: string; on: boolean }) {
   const s = useAll(), i = mid ? s.of[mid] : undefined, l = i ? s.live[i.scene] : undefined, [up, setUp] = useState<Live | null>(null), box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { const e = box.current?.parentElement; if (e && up && l) e.dataset.live = ''; return () => { if (e) delete e.dataset.live } }, [up, !!l])
   useEffect(() => { if (!l) setUp(null) }, [!l])
   if (!l || !on) return null
-  return <div ref={box} aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">{(up && up.url !== l.url ? [up, l] : [l]).map((x) => <Page key={x.url} x={x} at={at} fit={fit} shown={x.url === up?.url} ready={() => setUp(x)} />)}</div>
+  return <div ref={box} aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">{(up && up.url !== l.url ? [up, l] : [l]).map((x) => <Page key={x.url} x={x} at={at} fit={fit} shown={x.url === up?.url} ready={(win) => { frames.set(i!.scene, { win, origin: new URL(x.url).origin, url: x.url }); setUp(x); set({}) }} gone={() => { if (frames.get(i!.scene)?.url === x.url) { frames.delete(i!.scene); set({}) } }} />)}</div>
 }
-function Page({ x, at, fit, shown, ready }: { x: Live; at: number; fit: string; shown: boolean; ready: () => void }) {
-  const f = useRef<HTMLIFrameElement>(null), [b, setB] = useState([0, 0]), ok = useRef(ready), now = useRef(at); ok.current = ready; now.current = at
+function Page({ x, at, fit, shown, ready, gone }: { x: Live; at: number; fit: string; shown: boolean; ready: (w: Window) => void; gone: () => void }) {
+  const f = useRef<HTMLIFrameElement>(null), [b, setB] = useState([0, 0]), ok = useRef(ready), off = useRef(gone), now = useRef(at); ok.current = ready; off.current = gone; now.current = at
   useLayoutEffect(() => { const e = f.current!.parentElement!, o = new ResizeObserver(() => setB([e.clientWidth, e.clientHeight])); o.observe(e); return () => o.disconnect() }, [])
   const say = () => f.current?.contentWindow?.postMessage({ t: now.current }, new URL(x.url).origin)
   useEffect(() => {
-    const h = (e: MessageEvent) => { if (e.source !== f.current?.contentWindow || !e.data?.fulato) return; if (e.data.fulato === 'ready') { say(); ok.current() } }
-    addEventListener('message', h); return () => removeEventListener('message', h)
+    const h = (e: MessageEvent) => { if (e.source !== f.current?.contentWindow || !e.data?.fulato) return; if (e.data.fulato === 'ready') { say(); ok.current(f.current!.contentWindow!) } }
+    addEventListener('message', h); return () => { removeEventListener('message', h); off.current() }
   }, [])
   useEffect(say, [at])
   const k = (fit === 'contain' ? Math.min : Math.max)(b[0] / x.w, b[1] / x.h)
