@@ -271,6 +271,7 @@ def _line(code: list, x: dict, said: list) -> tuple[str, int] | None:
     return None
 
 
+@scenes.steady
 def layers(sid: str) -> dict:
     """The layers of a scene. Looked at once for every state of its code."""
     m, now = scenes.get(sid), _sign(sid)

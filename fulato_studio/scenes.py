@@ -6,6 +6,7 @@ or a whole film with the person's own footage in it.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import html
 import json
@@ -42,8 +43,35 @@ _guard = threading.Lock()
 _gate = threading.Lock()
 
 
+_turns: dict[str, int] = {}  # goes up when new code begins to take the place of the old, and when it has: odd in between
+
+
+def _settled(sid: str) -> int:
+    """Between the old folder and the new one a scene is not there for a moment. That moment is waited for."""
+    end = time.time() + 6
+    while _turns.get(sid, 0) % 2 and time.time() < end:
+        time.sleep(0.01)
+    return _turns.get(sid, 0)
+
+
+def steady(look):
+    """For everything that reads a scene: is its code replaced meanwhile, it is read once more."""
+    @functools.wraps(look)
+    def go(sid, *a, **k):
+        for _ in range(20):
+            n = _settled(str(sid))
+            try:
+                return look(sid, *a, **k)
+            except (OSError, Problem):
+                if _turns.get(str(sid), 0) == n:
+                    raise
+        return look(sid, *a, **k)
+    return go
+
+
 def _folder(sid: str) -> Path:
     f = SCENES / str(sid or "")
+    _settled(str(sid))
     if not ID.fullmatch(str(sid or "")) or not (f / "scene.json").is_file():
         raise Problem("That is not a scene id. Use list_scenes.")
     return f
@@ -54,6 +82,7 @@ def _lock(sid: str) -> threading.Lock:
         return _locks.setdefault(sid, threading.Lock())
 
 
+@steady
 def get(sid: str) -> dict:
     return json.loads((_folder(sid) / "scene.json").read_text(encoding="utf-8"))
 
@@ -366,14 +395,18 @@ def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
             changed = {} if new else scene_code.diff(was, scene_code.texts(work))
             back = SCENES / f".{sid}-old"
             shutil.rmtree(back, ignore_errors=True)
+            _turns[sid] = _turns.get(sid, 0) + 1
             try:
-                if not new:
-                    _move(folder, back, 4)
-            except Problem:
-                _fill(work, folder)  # a program sits in the folder: its files can still be changed one by one
-            else:
-                _move(work, folder)
-                shutil.rmtree(back, ignore_errors=True)
+                try:
+                    if not new:
+                        _move(folder, back, 4)
+                except Problem:
+                    _fill(work, folder)  # a program sits in the folder: its files can still be changed one by one
+                else:
+                    _move(work, folder)
+            finally:
+                _turns[sid] += 1
+            shutil.rmtree(back, ignore_errors=True)
         finally:
             shutil.rmtree(work, ignore_errors=True)
     return {"scene": sid, "name": m["name"], "size": f"{m['w']}x{m['h']}", "seconds": m["seconds"], **({"blocks": blocks} if blocks else {}), **({"media_files": used} if used else {}), **({"site_files": site} if site else {}), **({"changed": changed} if changed else {}), **(check(sid) if look else {})}
@@ -463,6 +496,7 @@ def check(sid: str) -> dict:
     return {**({"errors": errors[:12]} if errors else {}), **({"warnings": warnings[:8]} if warnings else {}), "next": "Repair the errors with edit_scene." if errors else "Look at it with view_scene, then place_scene."}
 
 
+@steady
 def read(sid: str, path: str = "") -> dict:
     folder = _folder(sid)
     m = get(sid)
@@ -479,6 +513,7 @@ def read(sid: str, path: str = "") -> dict:
             "index.html": re.sub(r"<meta[^>]+Content-Security-Policy[^>]*>\s*", "", (folder / "index.html").read_text(encoding="utf-8"), flags=re.I)[:60_000]}
 
 
+@steady
 def for_page(sid: str) -> dict:
     """What the Scenes page shows: the code, and the values each block takes with what they are now."""
     return {**read(sid), **takes(_folder(sid))}

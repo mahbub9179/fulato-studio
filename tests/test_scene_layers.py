@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import threading
 import time
 import unittest
 import urllib.request
@@ -103,6 +104,31 @@ class Files(unittest.TestCase):
             "parts/Card.tsx": 'export default function Card({ words }: { words: string }) { return <h1 id="one" style={{ color: "#fff" }}>{words}</h1> }\n'}}, "T", look=False)["scene"]
         l = {x["name"]: x for x in flat(scene_layers.layers(sid)["layers"])}
         self.assertIn("From the other file", l)
+
+    def test_who_reads_while_new_code_goes_in_never_finds_the_scene_gone(self):
+        sid, on, wrong, seen = self.make({"index.html": PAGE}), [True], [], [0]
+
+        def look():
+            while on:
+                try:
+                    self.assertIn("data-composition-id", scenes.for_page(sid)["index.html"])
+                    seen[0] += 1
+                except Exception as e:
+                    wrong.append(repr(e))
+        l = [threading.Thread(target=look) for _ in range(3)]
+        for t in l:
+            t.start()
+        try:
+            for i in range(25):
+                scenes.write({"files": {"index.html": PAGE.replace("Big title", f"Title {i}")}}, "T", sid, look=False)
+        finally:
+            on.clear()
+            for t in l:
+                t.join()
+        self.assertEqual(wrong, [])
+        self.assertGreater(seen[0], 5)
+        with self.assertRaises(Problem):  # one that is really not there is said at once
+            scenes.for_page("nothere1")
 
     def test_a_copy_that_is_being_drawn_is_no_second_scene(self):
         sid = self.make({"index.html": PAGE})

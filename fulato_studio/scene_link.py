@@ -80,6 +80,7 @@ def _files_used(folder: Path, t: str) -> dict[str, list[tuple[int, int]]]:
     return out
 
 
+@scenes.steady
 def fields(sid: str) -> dict:
     """Everything of a scene that can be changed without reading code."""
     folder, m = scenes._folder(sid), scenes.get(sid)
