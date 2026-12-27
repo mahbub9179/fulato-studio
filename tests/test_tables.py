@@ -60,6 +60,11 @@ class Tables(PageTest):
         spot = f"iw*{(40 + 150) / 640}:ih*{(160 + 100) / 360}"
         a, b = (color(x["out"], 0.2, spot) for x in l)
         self.assertTrue(a[1] > 180 > 90 > a[2] and b[2] > 180 > 90 > b[1], (a, b, p["w"], p["h"]))
+        # a studio that was updated knows its earlier exports
+        listed = next(self.dir.rglob("renders.json"))
+        listed.unlink()
+        l = self.api(f"/api/video/studio/renders?project={pid}")["renders"]
+        self.assertEqual([x["name"] for x in l], ["Film green.mp4", "Film blue.mp4"])
         # once more, into Media, off the list, and with its file
         one, two = l
         got = self.api("/api/video/studio/renders/media", {"id": one["id"]})["media"]

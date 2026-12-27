@@ -9,6 +9,14 @@ What each release brings. The studio installs only releases, never single change
 - **A scene is on the timeline at once.** Before, a see-through scene of a minute was drawn for three minutes before you saw it. Now the viewer shows it from its code right away, its video is made in the background, and an export waits for it by itself.
 - **The studio's fonts by name.** Baloo Da 2, Noto Serif, Noto Serif Bengali, Noto Sans Bengali, Galada and Inter are in the font list of texts and captions, and they work inside every scene without a file or a link. So do the fonts you added yourself.
 - **AI apps build in layers.** They are told to make captions as texts and every card or logo as a scene of its own on a named track, and get a hint when everything sits in one long scene. The new tool `scene_layers` shows what lies inside a scene, and hides or shows a part.
+- **Hold it in the viewer.** Drag a word, a picture or a shape inside a scene to its place, pull a corner for its size, turn it with the handle above it. The arrow keys work too. What you change is written into the code as plain CSS.
+- **Keyframes in rows.** Open the keyframes of a clip, a text or an overlay under its track: one row for each thing that changes. Drag the diamonds, choose how it gets from one to the next, add and delete them there. Texts and overlays have keyframes for place, size, turn and opacity now.
+- **Many videos from a table.** The new tab **Variables** fills a scene from a CSV or JSON file, or from a table you type: a video for each row, of the scene alone or of the whole film.
+- **Every export in one list.** The new tab **Renders** shows what was made, when, and how long it took. Watch it, find its file, use it in another film, export it again or delete it. An export that failed says why.
+- **Exports are much faster when scenes lie over the film.** Their see-through videos are laid over the picture without a browser. On our test computer, a reel of 68 seconds with captions and cards that took over six minutes takes one now.
+- **Tracks in the order you like.** Drag a track by its name, or press `Alt+Up` and `Alt+Down`. **Solo** shows only the tracks you choose, or lets you hear only them, in the viewer and in the export. A right-click on a track has it all.
+- **Safe Zone** is in Creator mode too, and on a phone the new tabs are in the bar at the bottom.
+- **For AI apps:** the step `track` (name, order, solo, mute, hide, lock), `fields` in `make_versions` for any word, color or picture of a scene, and `options` with `exports` for the films made so far.
 - **A film made only of scenes or overlays can be exported.** It asked for a clip before.
 
 ## 1.4.1

@@ -99,8 +99,8 @@ _SCENE = {"files": {"type": "object", "additionalProperties": _S, "description":
 TOOLS = [
     _tool("guide", "Read the guide", "How to edit video with Fulato Studio, and how a good film of each kind is made. Read it before the first edit, with the kind of film you are making.",
           {"film": {"type": "string", "enum": list(recipes.FILMS)}}, read=True),
-    _tool("options", "Look up names", "Names you can use: transitions, effects, filters, grades, text effects, animations, caption styles, voices, music moods and sound effects. Give a search word to shorten the list.",
-          {"kind": {"type": "string", "enum": ["transitions", "effects", "filters", "grades", "text_designs", "text_effects", "animations", "caption_styles", "voices", "music", "sounds", "fonts", "nodes", "settings"]}, "search": _S}, ("kind",), True),
+    _tool("options", "Look up names", "Names you can use: transitions, effects, filters, grades, text effects, animations, caption styles, voices, music moods and sound effects. exports: the films made so far, with their files. Give a search word to shorten the list.",
+          {"kind": {"type": "string", "enum": ["transitions", "effects", "filters", "grades", "text_designs", "text_effects", "animations", "caption_styles", "voices", "music", "sounds", "fonts", "nodes", "settings", "exports"]}, "search": _S}, ("kind",), True),
     _tool("list_projects", "List projects", "The video projects on this computer, newest first.", {}, read=True),
     _tool("create_project", "Create a project", "Start a new video project, with files from Media placed one after another if given.",
           {"name": _S, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "9:16 for Reels, Shorts and TikTok; 16:9 for YouTube"},
@@ -362,6 +362,11 @@ def _options(a: dict) -> dict:
         got = {**{k: v[0] for k, v in VOICES.items() if k != "clone"}, **{v["id"]: f"{v['name']}, {v['who']} (the person's own account pays for it)" for v in cloud_voices.voices(UID, ai=True)}}
     elif kind == "nodes":
         return ai_more.nodes(q)
+    elif kind == "exports":
+        from . import renders
+        l = [r for r in renders.every(UID, ADMIN)["renders"] if not q or q in f"{r['name']} {r['title']}".lower()]
+        return {"exports": [{"file": r["out"], "project": r["project"], "title": r["title"], "made": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["at"])),
+                             **({"seconds": r.get("secs"), "size": f"{r['w']}x{r['h']}" if r.get("w") else "", "still_there": r["there"]} if r["status"] == "done" else {"failed": r.get("why")})} for r in l[:50]]}
     elif kind == "settings":
         return {"settings": ai_more.deep()}
     elif kind == "music":

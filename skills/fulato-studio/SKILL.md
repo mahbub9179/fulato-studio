@@ -40,7 +40,8 @@ For scenes:
 3. Decide one look for the whole film first: two or three colors, one or two fonts, one kind of movement. Use the user's own brand when there is one: `capture_website` brings its colors, fonts and pictures.
 4. `make_scene`, repair what it lists as errors, look with `view_scene` at the start, middle and end, and only then `place_scene`.
 5. Build in layers, never one long scene with everything in it. Captions and titles are texts on the timeline (`add_captions`, `add_text`). Every card, logo, chart and label is a short see-through scene of its own, on a track with a name (`place_scene` with `track`). Then the user can move, hide, retype or replace each one alone. `scene_layers` shows and hides what lies inside a scene.
-6. To change a placed scene: `edit_scene`, `view_scene`, `place_scene` again. It takes the place of the old one.
+6. One video for each name, price or language: `read_scene` gives the ids of its fields, `make_versions` with `fields` makes them all.
+7. To change a placed scene: `edit_scene`, `view_scene`, `place_scene` again. It takes the place of the old one.
 
 ## Words on the picture
 

@@ -87,6 +87,18 @@ Open **Layers** in the editor and then the scene: every text, picture, shape and
 
 Build a film from many small scenes instead of one long one. Captions and titles are best as texts on the timeline, and every card, logo and chart as a scene of its own. Then each can be moved, hidden or changed alone.
 
+Hold a part in the viewer to change its place by hand: drag it to move it, a corner for its size, the handle above it to turn it. The arrow keys move it by one pixel, with `Shift` by ten. What you change is written into the scene as a few plain lines of CSS, so the code stays yours. A part that comes and goes with a script is moved in its code; the button beside it goes there.
+
+### Many videos from one
+
+Open **Variables** beside the code. Every row of the table is a video, and every column fills a word, a color, a number, a picture or the length of the scene.
+
+1. *Open CSV or JSON*, or *Start a table* with what the scene says now. A column whose name is that of a field finds it by itself; for the others, choose above the column what it fills. A column called `Name` names the files.
+2. *Look at row* shows the scene with the values of that row. A value that does not fit, such as a color that is none, is marked in red.
+3. *Only the scene* makes a video of the scene for each row and puts them into Media. *The whole film* exports your film once for each row.
+
+An empty cell leaves the scene as it is. Your scene itself does not change.
+
 ### Code
 
 The **Code** tab shows the files of a scene. *New file* takes a name such as `parts/Card.tsx`; `import Card from "./parts/Card"` then works in `scene.tsx`. Pictures and other files of the scene are listed too: click one to put its name into your code. Changes are saved while you type, mistakes are marked at their line, and `Tab` indents (press `Esc` first to leave the field with it).
@@ -98,7 +110,7 @@ These work by name in every scene, without a file or a link: Inter, Noto Serif, 
 - **As a clip or as a layer.** A scene without a background can lie see-through over your footage.
 - **Change the words.** The **Scenes** page shows the values of a scene: words, colors, numbers.
 - **Replace.** Change the scene and place it again. The new version takes the place of the old one in that project.
-- **Many versions.** Ask for one version for each name, language or price from a list, or use a CSV file with the [command line](command.md).
+- **Many versions.** Ask for one version for each name, language or price from a list, open **Variables** in the editor, or use a CSV file with the [command line](command.md).
 - **Check it.** **Check the scene** finds missing files, fonts and ids, text outside the safe area or over a face, and errors in the code, each with its file and line.
 - **A website.** Ask your AI to capture a page. It brings the colors, fonts, logo and pictures of that page for your scene.
 

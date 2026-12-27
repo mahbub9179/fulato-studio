@@ -30,11 +30,13 @@ export const RAIL: [LTab, string, React.ReactNode][] = [
 ]
 /** What both modes have. */
 const BOTH = RAIL.filter(([k]) => ['layers', 'code', 'vars', 'renders'].includes(k))
+/** The ones that are of use now: code and variables need a scene. */
+export const useBoth = (tab: LTab) => { const scenes = useScenes().length > 0; return BOTH.filter(([k]) => k === 'layers' || k === 'renders' || scenes || tab === k) }
 export function LeftPanel(props: LeftProps & { bare?: boolean; save: () => Promise<void> }) {
   const { tab, setTab } = props
   useEffect(() => { if (props.ai?.status === 'running' && tab !== 'captions' && tab !== 'cutout') setTab(props.ai?.tool === 'captions' ? 'captions' : 'cutout') }, [props.ai?.status])
   const active = tab === 'templates' ? 'filters' : tab === 'smart' ? 'cutout' : tab
-  const scenes = useScenes().length > 0, wide = tab === 'code' || tab === 'vars' ? 'w-[430px] xl:w-[560px]' : 'w-[300px] xl:w-[340px]'
+  const both = useBoth(tab), wide = tab === 'code' || tab === 'vars' ? 'w-[430px] xl:w-[560px]' : 'w-[300px] xl:w-[340px]'
   const extra = tab === 'layers' ? <LayersPane p={props.p} media={props.media} sel={props.sel} setSel={props.setSel} at={props.at} seek={props.seek} commit={props.commit} /> : tab === 'code' ? <CodeTab pid={props.pid || ''} w={props.p.w} h={props.p.h} at={props.at} />
     : tab === 'vars' ? <Variables pid={props.pid || ''} p={props.p} media={props.media} setMedia={props.setMedia!} save={props.save} show={setTab} /> : tab === 'renders' ? <Renders pid={props.pid || ''} setMedia={props.setMedia!} save={props.save} /> : null
   if (props.creator) {
@@ -42,7 +44,7 @@ export function LeftPanel(props: LeftProps & { bare?: boolean; save: () => Promi
     return <div data-library className={props.bare ? 'flex-1 min-h-0 flex' : 'flex gap-2 shrink-0 min-h-0'}>
       {!props.bare && <nav className="nle-rail nle-panel w-[80px] shrink-0 flex flex-col py-1.5 gap-0.5" aria-label="Creator Mode">
         {CREATOR_TABS.map(([k, l, ic, to]) => <button key={k} aria-current={!extra && on === k ? 'page' : undefined} onClick={() => setTab(to)}>{ic}<span>{l}</span></button>)}
-        {BOTH.filter(([k]) => k === 'layers' || k === 'renders' || scenes || tab === k).map(([k, l, ic]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{ic}<span>{l}</span></button>)}</nav>}
+        {both.map(([k, l, ic]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => setTab(k)}>{ic}<span>{l}</span></button>)}</nav>}
       <aside className={`flex flex-col min-h-0 overflow-hidden ${props.bare ? 'flex-1 w-full' : `nle-panel ${wide} shrink-0`}`} aria-label={extra ? BOTH.find(([k]) => k === tab)![1] : CREATOR_TABS.find(([k]) => k === on)![1]}>
         {extra ? <div className="nle-lp-body flex-1 min-h-0 overflow-y-auto scroll-thin p-3">{extra}</div> : <>
         {on === 'text' && <div className="cr-seg p-2.5 pb-0"><button className="nle-seg" aria-pressed={tab !== 'captions'} onClick={() => setTab('text')}>Titles</button><button className="nle-seg" aria-pressed={tab === 'captions'} onClick={() => setTab('captions')}>Captions</button></div>}

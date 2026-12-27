@@ -67,7 +67,7 @@ import { type AiState, capStyle, snapToBeats, beatMarks } from './edit/capstyles
 import { isCut, isStab, isUp, needClip } from './edit/effects'
 import { MediaBin } from './edit/MediaBin'
 import type { AiOp } from './edit/AiTools'
-import { RAIL, LeftPanel } from './edit/LeftPanel'
+import { RAIL, LeftPanel, useBoth } from './edit/LeftPanel'
 import { ATTR_GROUPS, type MenuItem, CtxMenu, Inspector } from './edit/Inspector'
 import { type ExpOpts, HistoryMenu, ExportMenu } from './edit/ExportMenu'
 import { useMq, MobSheet, newFit, type BoxItem, holdPlace, ToolBox, splitAll } from './edit/tools'
@@ -185,7 +185,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const recRef = useRef<{ r: MediaRecorder; chunks: Blob[]; at: number } | null>(null)
   const stageBox = useRef<HTMLElement>(null)
   const acts = useRef<{ trim?: (s: 'l' | 'r') => void }>({})
-  const [ltab, setLtab] = useState<LTab>(startTab)
+  const [ltab, setLtab] = useState<LTab>(startTab), both = useBoth(ltab)
   const mob = useMq('(max-width: 899px)'), [winH, setWinH] = useState(innerHeight)
   useEffect(() => { const f = () => setWinH(innerHeight); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   const [sheet, setSheet] = useState<'' | 'left' | 'insp'>('')
@@ -1146,7 +1146,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       <div className={`flex-1 min-h-0 flex ${mob ? 'flex-col p-1.5' : 'flex-row gap-2 p-2'}`}>
         {!mob && (mode === 'effects' || mode === 'color' || mode === 'media' || mode === 'deliver') && <div ref={slotRef.L} className="st-side" hidden={hide.L} data-page={mode} />}
         {mode === 'photo' && <div ref={slotRef.F} className="flex-1 min-w-0 min-h-0" />}
-        {(classic || mode === 'audio') && (mob || !hide.L) && <MobSheet mob={mob} open={sheet === 'left'} close={() => setSheet('')} title={(creator && CREATOR_TABS.find(([k]) => k === creatorTab(ltab))?.[1]) || (RAIL.find(([k]) => k === ltab)?.[1] as string) || 'AI Tools'}>
+        {(classic || mode === 'audio') && (mob || !hide.L) && <MobSheet mob={mob} open={sheet === 'left'} close={() => setSheet('')} title={(creator && !both.some(([x]) => x === ltab) && CREATOR_TABS.find(([k]) => k === creatorTab(ltab))?.[1]) || (RAIL.find(([k]) => k === ltab)?.[1] as string) || 'AI Tools'}>
         <LeftPanel creator={creator} save={saveNow} setP={setP} onAuto={autoColor} bare={mob} tab={ltab} setTab={setLtab} sel={sel} setSel={setSel} at={t} busy={busy} onCut={cutBg} onOpenCut={openCut} onAi={aiTool} onFix={fixClip} onMatch={matchColor} media={media} setMedia={setMedia} onAdd={addMedia} onOverlay={addOverlay} onSource={(id) => openSource(id)} onText={addText} pid={pid} onNest={nestProject} onMulticam={makeMulticam} setPeek={setPeek}
           p={p} ai={ai} run={runAi} commit={commit} beats={beats} latest={() => pRef.current!} seek={(v) => { setPlaying(false); seek(v) }} />
         </MobSheet>}
@@ -1183,7 +1183,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
       {mob && (busy || ai?.status === 'running') && <div role="status" className="nle-mobbusy"><Loader2 size={15} className="animate-spin shrink-0" /><span className="truncate">{busy || ai?.step || 'Working…'}</span></div>}
       {mob && (classic || mode === 'audio') && <nav className="nle-mobbar" aria-label="Tools">
         <button aria-current={sheet === 'insp' ? 'page' : undefined} disabled={!sel} onClick={() => setSheet('insp')} className={sel ? 'nle-mob-on' : ''}><SlidersHorizontal size={20} /><span>Edit</span></button>
-        {creator && CREATOR_TABS.map(([k, l, ic, to]) => <button key={k} aria-current={sheet === 'left' && creatorTab(ltab) === k ? 'page' : undefined} onClick={() => { setLtab(to); setSheet('left') }}>{ic}<span>{l}</span></button>)}
+        {creator && CREATOR_TABS.map(([k, l, ic, to]) => <button key={k} aria-current={sheet === 'left' && !both.some(([x]) => x === ltab) && creatorTab(ltab) === k ? 'page' : undefined} onClick={() => { setLtab(to); setSheet('left') }}>{ic}<span>{l}</span></button>)}
+        {creator && both.map(([k, l, ic]) => <button key={k} aria-current={sheet === 'left' && ltab === k ? 'page' : undefined} onClick={() => { setLtab(k); setSheet('left') }}>{ic}<span>{l}</span></button>)}
         {pro && RAIL.map(([k, l, ic]) => <button key={k} aria-current={sheet === 'left' && ltab === k ? 'page' : undefined} onClick={() => { setLtab(k); setSheet('left') }}>{ic}<span>{l}</span></button>)}
       </nav>}
     </motion.div>

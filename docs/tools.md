@@ -7,7 +7,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | Tool | What it does |
 | --- | --- |
 | `guide` | How to edit here, and how a good film of each kind is made |
-| `options` | Looks up names: transitions, effects, designs, voices, music, sounds |
+| `options` | Looks up names: transitions, effects, designs, voices, music, sounds, and the films exported so far |
 | `list_projects` | Your projects, newest first |
 | `create_project` | A new project, with files placed one after another |
 | `get_project` | The timeline with every clip, text, sound and marker, your notes, and what you have selected |
@@ -66,11 +66,11 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `list_scenes` | The scenes made so far |
 | `make_scene` | A new scene from code, from ready graphics, or both |
 | `edit_scene` | Changes the code or the words of a scene |
-| `read_scene` | The files of a scene |
+| `read_scene` | The files of a scene, and its fields: every word, color, number and picture that can be changed |
 | `scene_layers` | Shows what lies inside a scene as a tree: every text, picture, shape and group with its time, its place and the line of its code. Hides parts and shows them again |
 | `view_scene` | Frames of a scene before it is in the film |
 | `place_scene` | Renders the scene and puts it on the timeline |
-| `make_versions` | One scene several times, for example for each name or language |
+| `make_versions` | One scene several times, for example for each name or language, with other words, colors, pictures or lengths |
 | `capture_website` | The colors, fonts, words and pictures of a web page, to make a film about it |
 
 ### Work with you
