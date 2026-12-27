@@ -45,12 +45,18 @@ export function Grip({ stage }: { stage: React.RefObject<HTMLElement | null> }) 
     return () => { removeEventListener('message', h); f.win.postMessage({ sel: '' }, f.origin) }
   }, [url, sid, x?.id, free])
   useEffect(() => { if (!sid) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMark(null) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [sid])
-  useLayoutEffect(() => {
+  const place = () => {
     const s = sid && stage.current ? spotOf(sid, stage.current) : null, q = s?.getScreenCTM(), o = svg.current?.getBoundingClientRect()
     if (!q || !o) { if (m) setM(null); return }
     const n = { a: q.a, b: q.b, c: q.c, d: q.d, e: q.e - o.left, f: q.f - o.top }
     if (!m || (Object.keys(n) as (keyof M)[]).some((i) => Math.abs(m[i] - n[i]) > 0.01)) setM(n)
-  })
+  }, follow = useRef(place)
+  useLayoutEffect(() => { follow.current = place; place() })
+  useEffect(() => {  // the picture can move without anything here being drawn anew, such as when a panel beside it gets wider
+    if (!x) return
+    let h = requestAnimationFrame(function on() { follow.current(); h = requestAnimationFrame(on) })
+    return () => cancelAnimationFrame(h)
+  }, [x?.id, sid])
   const of = Object.assign({ w: 1, h: 1 }, stageSize(sid, stage.current))
   if (!mark) return null
   const b = box || (mark.box[2] ? [mark.box[0] * of.w, mark.box[1] * of.h, mark.box[2] * of.w, mark.box[3] * of.h] : null)
