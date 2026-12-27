@@ -75,6 +75,13 @@ class Files(unittest.TestCase):
             scenes.write({"remove": ["index.html"]}, "T", sid, look=False)
         self.assertTrue((there / "index.html").is_file())
 
+    def test_a_react_scene_in_two_files(self):
+        sid = scenes.write({"name": "T", "seconds": 1, "aspect": "16:9", "files": {
+            "scene.tsx": 'import { AbsoluteFill } from "fulato"\nimport Card from "./parts/Card"\nexport default function Scene() { return <AbsoluteFill><Card words="From the other file" /></AbsoluteFill> }\n',
+            "parts/Card.tsx": 'export default function Card({ words }: { words: string }) { return <h1 id="one" style={{ color: "#fff" }}>{words}</h1> }\n'}}, "T", look=False)["scene"]
+        l = {x["name"]: x for x in flat(scene_layers.layers(sid)["layers"])}
+        self.assertIn("From the other file", l)
+
     def test_a_copy_that_is_being_drawn_is_no_second_scene(self):
         sid = self.make({"index.html": PAGE})
         copy = scenes.SCENES / f".{sid}-film-abc123"

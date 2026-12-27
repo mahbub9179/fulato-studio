@@ -2,6 +2,15 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
+## 1.5.0
+
+- **Layers.** The new tab beside your media lists everything the film is made of: every track with its texts, overlays, clips and sounds. Open a scene and you see what lies inside it, down to a single word or shape. Click one and the viewer frames it and goes to its moment. The eye hides it; the code button opens the line where it is written.
+- **Code.** The scenes of your film have a tab of their own in the editor: files with new, rename and delete, colors for HTML, CSS and TypeScript, and every mistake marked at its line. What you type shows in the viewer in a moment. *New page* and *New React scene* start one from nothing.
+- **A scene is on the timeline at once.** Before, a see-through scene of a minute was drawn for three minutes before you saw it. Now the viewer shows it from its code right away, its video is made in the background, and an export waits for it by itself.
+- **The studio's fonts by name.** Baloo Da 2, Noto Serif, Noto Serif Bengali, Noto Sans Bengali, Galada and Inter are in the font list of texts and captions, and they work inside every scene without a file or a link. So do the fonts you added yourself.
+- **AI apps build in layers.** They are told to make captions as texts and every card or logo as a scene of its own on a named track, and get a hint when everything sits in one long scene. The new tool `scene_layers` shows what lies inside a scene, and hides or shows a part.
+- **A film made only of scenes or overlays can be exported.** It asked for a clip before.
+
 ## 1.4.1
 
 - **Exports work again with the newest Chrome and Edge (159).** A computer where the studio draws with one of these could not make films any more.

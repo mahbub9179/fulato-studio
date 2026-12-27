@@ -77,7 +77,23 @@ The studio checks a scene and says what is wrong before it is rendered.
 
 Click the clip of a scene and open **Scene** in the inspector. The words, colors, length and pictures of the code are fields there. Change one and the viewer shows it at once; a moment later the clip has its new file. Only the letters of that field change in the code, so everything you wrote by hand stays. If the code was changed meanwhile, nothing is overwritten and the fields show the new state.
 
-It works the other way too: change the code in the box **Edit the code**, in your own code editor, or let your AI app do it. The open viewer follows in under a second for most scenes. Pull the end of the clip to make the whole scene longer.
+It works the other way too: change the code in the **Code** tab of the editor, in your own code editor, or let your AI app do it. The open viewer follows in under a second for most scenes. Pull the end of the clip to make the whole scene longer.
+
+A new scene is on the timeline at once. Until its video is made, the viewer draws it from its code. An export waits for the video by itself.
+
+### Layers
+
+Open **Layers** in the editor and then the scene: every text, picture, shape and group in it, with its time. Click one to see where it is. The eye hides it, the code button goes to its line. A part that stands in for different things one after another has no eye, because hiding it would hide all of them.
+
+Build a film from many small scenes instead of one long one. Captions and titles are best as texts on the timeline, and every card, logo and chart as a scene of its own. Then each can be moved, hidden or changed alone.
+
+### Code
+
+The **Code** tab shows the files of a scene. *New file* takes a name such as `parts/Card.tsx`; `import Card from "./parts/Card"` then works in `scene.tsx`. Pictures and other files of the scene are listed too: click one to put its name into your code. Changes are saved while you type, mistakes are marked at their line, and `Tab` indents (press `Esc` first to leave the field with it).
+
+### Fonts
+
+These work by name in every scene, without a file or a link: Inter, Noto Serif, Noto Serif Bengali, Noto Sans Bengali, Baloo Da 2 and Galada. So do the fonts you added to the studio, and the fonts of your computer.
 
 - **As a clip or as a layer.** A scene without a background can lie see-through over your footage.
 - **Change the words.** The **Scenes** page shows the values of a scene: words, colors, numbers.

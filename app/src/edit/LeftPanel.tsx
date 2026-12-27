@@ -18,10 +18,11 @@ const SmartTools = later<React.ComponentProps<typeof ST>>(() => import('./SmartT
 const CodeTab = later<React.ComponentProps<typeof CodeTabType>>(() => import('../studio/CodeTab'), 'default')
 
 export const RAIL: [LTab, string, React.ReactNode][] = [
-  ['media', 'Media', <Film size={19} key="m" />], ['audio', 'Audio', <Music size={19} key="a" />], ['text', 'Text', <Type size={19} key="t" />],
+  ['media', 'Media', <Film size={19} key="m" />],
+  ['layers', 'Layers', <Layers size={19} key="y" />], ['code', 'Code', <Code2 size={19} key="d" />],
+  ['audio', 'Audio', <Music size={19} key="a" />], ['text', 'Text', <Type size={19} key="t" />],
   ['captions', 'Captions', <Captions size={19} key="c" />], ['effects', 'Effects', <Sparkles size={19} key="e" />], ['trans', 'Transitions', <Blend size={19} key="r" />],
   ['filters', 'Filters', <SlidersHorizontal size={19} key="f" />], ['stickers', 'Stickers', <Smile size={19} key="s" />], ['cutout', 'AI Tools', <Wand2 size={19} key="x" />],
-  ['layers', 'Layers', <Layers size={19} key="y" />], ['code', 'Code', <Code2 size={19} key="d" />],
 ]
 /** The two lists that both modes have. */
 const BOTH = RAIL.filter(([k]) => k === 'layers' || k === 'code')
