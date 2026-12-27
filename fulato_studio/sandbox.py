@@ -171,13 +171,38 @@ def end_with_us(p) -> bool:
     return _watch(p.pid)
 
 
+def begin(args: list, **how) -> subprocess.Popen:
+    """Starts a program without input that ends with Fulato Studio, without a gap: on Mac and Linux it gives the guard its number before it
+    becomes the program. So none stays when Fulato Studio is ended by force in just that moment."""
+    if os.name != "nt":
+        with _tying:
+            try:
+                p = subprocess.Popen(["/bin/sh", "-c", 'echo $$ >&0; exec "$@" </dev/null', "sh", *args], stdin=_keeper().stdin, start_new_session=True, **how)
+                _ours.add(p)
+                return p
+            except OSError:
+                pass
+    p = subprocess.Popen(args, stdin=subprocess.DEVNULL, **how, **({} if os.name == "nt" else {"start_new_session": True}))
+    try:
+        end_with_us(p)
+    except Exception:
+        pass
+    return p
+
+
+def _keeper() -> subprocess.Popen:
+    global _guard
+    if _guard is None or _guard.poll() is not None:
+        _guard = subprocess.Popen([sys.executable, "-I", "-c", _GUARD], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return _guard
+
+
 def _watch(pid: int) -> bool:
     global _guard
     with _tying:
         for _ in range(2):  # the second time with a new one, when somebody ended it
             try:
-                if _guard is None or _guard.poll() is not None:
-                    _guard = subprocess.Popen([sys.executable, "-I", "-c", _GUARD], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                _keeper()
                 _guard.stdin.write(b"%d\n" % pid)
                 _guard.stdin.flush()
                 return True

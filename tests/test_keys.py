@@ -51,7 +51,7 @@ class Keys(PageTest):
         self.assertGreater(words[1], 300)  # held until the next keyframe
         self.assertEqual(words[2], 0)
         pg = self.page(pid)
-        self.until(pg, "!!document.querySelector('[data-stage] img')")
+        self.until(pg, "document.querySelector('[data-stage] img')?.getBoundingClientRect().width>0")
         r = pg.run("(()=>{const s=document.querySelector('[data-stage]').getBoundingClientRect(),i=document.querySelector('[data-stage] img').getBoundingClientRect();return [(i.x+i.width/2-s.x)/s.width*640,i.width/s.width*640]})()")
         self.assertAlmostEqual(r[0], 160, delta=2)
         self.assertAlmostEqual(r[1], 64, delta=2)

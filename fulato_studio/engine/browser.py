@@ -97,12 +97,8 @@ class Browser:
         if sys.platform.startswith("linux") and hasattr(os, "geteuid") and os.geteuid() == 0:
             args.append("--no-sandbox")  # Chrome refuses to start for root with it
         self._err = open(self.dir / "stderr.log", "w", encoding="utf-8", errors="ignore")
-        self.proc = subprocess.Popen([*args, "about:blank"], stdout=subprocess.DEVNULL, stderr=self._err, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, **({} if os.name == "nt" else {"start_new_session": True}))
-        try:
-            from .. import sandbox
-            sandbox.end_with_us(self.proc)
-        except Exception:
-            pass
+        from .. import sandbox
+        self.proc = sandbox.begin([*args, "about:blank"], stdout=subprocess.DEVNULL, stderr=self._err, creationflags=NO_WINDOW)
         self._ids, self._wait, self._events, self._send = itertools.count(1), {}, {}, threading.Lock()
         self.dead = self.stuck = False  # stuck: one of its pages gave no picture, so no new work goes to it
         self.users = 0  # of the browser that stays open (stills.py)
