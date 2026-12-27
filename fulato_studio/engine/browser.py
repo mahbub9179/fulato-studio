@@ -85,7 +85,8 @@ class Browser:
         args = [exe, "--remote-debugging-port=0", f"--user-data-dir={self.dir}", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-sync",
                 "--disable-component-update", "--disable-default-apps", "--mute-audio", "--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--disable-background-timer-throttling",
                 "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-features=Translate,MediaRouter,OptimizationHints,PaintHolding,CalculateNativeWinOcclusion",
-                "--autoplay-policy=no-user-gesture-required", "--ignore-gpu-blocklist", "--run-all-compositor-stages-before-draw", "--disable-ipc-flooding-protection"]
+                "--autoplay-policy=no-user-gesture-required", "--ignore-gpu-blocklist", "--disable-ipc-flooding-protection"]
+        # never --run-all-compositor-stages-before-draw: with it all pages of a Chrome or Edge stand still now and then
         if "headless-shell" not in exe:
             args.append("--headless=new")
         args += (["--use-angle=d3d11"] if os.name == "nt" else ["--use-angle=metal"] if sys.platform == "darwin" else ["--use-angle=gl-egl"]) if gpu else ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]

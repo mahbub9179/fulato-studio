@@ -52,7 +52,8 @@ class EveryBrowser(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=3", "-c:v", "libx264", "-preset", "ultrafast", str(f / "v.mp4")], check=True, creationflags=browser.NO_WINDOW)
-            (f / "index.html").write_text("""<html><body style="margin:0"><div data-composition-id="main" data-start="0" data-duration="3" data-width="640" data-height="360" data-fps="30">
+            (f / "index.html").write_text("""<html><body style="margin:0"><div data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080" data-fps="30">
+<style>@keyframes m{to{transform:translateX(900px)}}h1{position:absolute;top:400px;font-size:200px;animation:m 3s linear both}</style><h1>Film</h1>
 <video id="v0" src="v.mp4" data-start="0" data-duration="3" data-media-start="0" style="width:640px;height:360px" muted></video></div></body></html>""", encoding="utf-8")
             for i, (name, exe) in enumerate(installed().items()):
                 with self.subTest(name), mock.patch.dict(os.environ, {"FULATO_BROWSER": exe}), mock.patch.object(render, "FIRST", 8):
