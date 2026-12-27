@@ -18,7 +18,7 @@ from pathlib import Path
 from socketserver import TCPServer
 from urllib.parse import parse_qs, urlsplit
 
-from . import studio, studio_media, studio_prod
+from . import sandbox, studio, studio_media, studio_prod
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 Problem, _num = studio.Problem, studio._num
@@ -73,7 +73,6 @@ def live_start(uid: str, kind: str, v: dict) -> dict:
     if bridge:
         time.sleep(0.5)
         b = subprocess.Popen(bridge, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
-    from . import sandbox
     for q in (p, b):  # nothing records on when Fulato Studio is closed or ended by force; the .mkv written so far can be played
         if q:
             sandbox.end_with_us(q)
@@ -128,7 +127,7 @@ def live_stop(uid: str) -> dict:
             s["p"].stdin.flush()
             s["p"].wait(8)
         except (OSError, subprocess.TimeoutExpired):
-            s["p"].kill()
+            sandbox.kill(s["p"])
             s["p"].wait(5)
     _live.pop(uid, None)
     _gone(s["pic"])

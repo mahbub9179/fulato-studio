@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import studio_fast
+from .. import sandbox, studio_fast
 from .browser import NO_WINDOW, Browser, BrowserError, NoAnswer, Page, kill
 
 CLOCK = "\n;".join(Path(__file__).with_name(f"{n}.js").read_text(encoding="utf-8") for n in ("clock", "mount", "kit"))  # the clock, pages inside a page, and what blocks are made with
@@ -37,6 +37,7 @@ MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "
 MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
 CHUNK, CHUNK_VIDEO = 12, 30  # pictures one worker makes in a row: few, so that all end at nearly the same time; more where a video has to be opened again for each part
 FIRST = 15  # seconds until a page that gives no first picture is opened again in another browser
+ENC_STILL, ALL_STILL = 180, 600  # seconds: an encoder that takes no picture for so long, or a film that gets none, is stopped. Nothing waits for ever
 SHARE = 3  # workers that share one browser: each has its own page, and while one waits for its picture the others draw
 
 
@@ -241,7 +242,6 @@ class Job:
             raise Stopped
         p = subprocess.Popen(args, creationflags=NO_WINDOW, **{"stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL, **kw})
         try:
-            from .. import sandbox
             sandbox.end_with_us(p)
         except Exception:
             pass
@@ -253,9 +253,9 @@ class Job:
         with self.lock:
             self.procs.discard(p)
         try:
-            p.kill()
+            sandbox.kill(p)
             p.wait(10)
-        except OSError:
+        except (OSError, subprocess.TimeoutExpired):
             pass
         for s in (p.stdout, p.stdin):
             try:
@@ -420,7 +420,10 @@ class Job:
             order.put(held)
             order.put(None)
             p.stdin.close()
-            th.join(120)
+            while th.is_alive():  # as long as it takes: it may be waiting for a page that is slow, and a picture given up here would be missed for ever
+                if self.halt.is_set():
+                    raise Stopped
+                th.join(0.5)
             if bad:
                 raise bad[0]
         except OSError as e:
@@ -479,6 +482,7 @@ class Job:
                     if self.halt.is_set():
                         raise Stopped
                     where[n] = (f, shared)
+                    self.moved = time.time()
                     room.notify_all()
             return put
         todo, bases = deque(drawn), deque(x for x in parts if x[0] == "base")
@@ -489,6 +493,24 @@ class Job:
             self.halt.set()
             with room:
                 room.notify_all()
+
+        self.moved, self.handing = time.time(), 0.0  # when the last picture came; since when the encoder has been taking one
+        over_now = threading.Event()
+
+        def watch():
+            """Ends what stands still, so that an export always ends: with a film, or with a reason."""
+            while not over_now.wait(1):
+                now, since = time.time(), self.handing
+                if since and now - since > ENC_STILL:
+                    e = EncoderStopped(f"The encoder took no picture for {ENC_STILL} seconds. {self._why()}")
+                elif not since and now - self.moved > ALL_STILL:
+                    e = RuntimeError(f"No picture was finished for {ALL_STILL // 60} minutes, so the export was stopped. Try it again.")
+                else:
+                    continue
+                fail(e)
+                for p in list(self.procs):
+                    self.end(p)
+                return
 
         browsers: dict = {}  # number of the group: [browser, workers that still use it]
         starts = [threading.Lock() for _ in range(-(-min(self.tabs, len(drawn)) // SHARE))]
@@ -547,7 +569,7 @@ class Job:
         self.out.parent.mkdir(parents=True, exist_ok=True)
         enc, pics = None, self.out if self.fmt == "png" else None
         try:
-            for t in threads:
+            for t in (*threads, threading.Thread(target=watch, daemon=True)):
                 t.start()
             if pics:
                 pics.mkdir(parents=True, exist_ok=True)
@@ -572,7 +594,9 @@ class Job:
                         if shared:
                             f = f.copy()
                         lay.over(self.pix.planes(f))
+                    self.handing = time.time()
                     enc.stdin.write(f)
+                    self.moved, self.handing = time.time(), 0.0
                 if safe and n + 1 in safe:  # this part is complete: it is closed beside the work, and only then gets its name
                     if closing:
                         closing.join()
@@ -582,6 +606,7 @@ class Job:
                 if time.time() - said > 0.4:
                     said = time.time()
                     self.tell("capture", 95 * (n + 1) / self.count)
+            over_now.set()
             if self.halt.is_set():
                 raise self.errors[0] if self.errors else Stopped()
             if enc or safe:
@@ -599,6 +624,7 @@ class Job:
         except OSError as e:
             raise self.errors[0] if self.errors else EncoderStopped(f"The encoder stopped. {self._why() or e}") from None
         finally:
+            over_now.set()
             self.halt.set()
             with room:
                 room.notify_all()

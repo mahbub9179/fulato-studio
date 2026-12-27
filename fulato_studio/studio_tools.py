@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from .config import DATA, ROOT
-from . import say_lang, studio, voices
+from . import sandbox, say_lang, studio, voices
 
 log = logging.getLogger(__name__)
 MODELS = ROOT / "data" / "models"
@@ -287,8 +287,8 @@ def upscale(mid: str, uid: str, admin: bool) -> dict:
                 raise studio.Problem("Could not save the upscaled video: " + err[-200:])
             os.replace(tmp, out)
         finally:
-            dec.kill()
-            enc.kill()
+            sandbox.kill(dec)
+            sandbox.kill(enc)
             tmp.unlink(missing_ok=True)
     return studio.by_ai(studio.add_media(out, uid), "upscale")
 
@@ -682,8 +682,8 @@ def remove(mid: str, mask_png: bytes, a: float, b: float, uid: str, admin: bool)
                 raise studio.Problem("Could not save the video: " + err[-200:])
             os.replace(tmp, out)
         finally:
-            dec.kill()
-            enc.kill()
+            sandbox.kill(dec)
+            sandbox.kill(enc)
             tmp.unlink(missing_ok=True)
     return studio.by_ai(studio.add_media(out, uid), "remove")
 

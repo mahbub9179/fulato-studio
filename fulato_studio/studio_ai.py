@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from .config import ROOT
-from . import luts_made, studio
+from . import luts_made, sandbox, studio
 from .studio import Problem, NO_WINDOW
 
 WORDS = studio.DATA / "words"
@@ -75,12 +75,11 @@ def words_of(mid: str, lang: str = "auto", engine: str = "auto") -> list[dict]:
     p = subprocess.Popen([str(py if py.exists() else sys.executable), "-m", "fulato_studio.studio_ai", "transcribe",
                           str(studio.media_path(mid)), lang, str(out)], cwd=ROOT, env={**os.environ, "FULATO_STT": engine}, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
                          encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
-    from . import sandbox
     sandbox.end_with_us(p)
     try:
         err = p.communicate(timeout=3600)[1]
     except subprocess.TimeoutExpired:
-        p.kill()
+        sandbox.kill(p)
         raise Problem("Could not make captions: it took longer than an hour.")
     if p.returncode or not out.exists():
         raise Problem("Could not make captions: " + (err.strip().splitlines() or ["speech model failed"])[-1][:200])

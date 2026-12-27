@@ -12,6 +12,7 @@ import threading
 import urllib.request
 from pathlib import Path
 
+from . import sandbox
 from .config import ROOT
 
 RAFT_URL = "https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.pth"
@@ -146,7 +147,7 @@ def slow(src: Path, out: Path, a: float, b: float, k: int, fps: int, audio: bool
         tmp.replace(out)
     finally:
         try:
-            rd.kill()
+            sandbox.kill(rd)
         except OSError:
             pass
         if wr.poll() is None:
@@ -154,6 +155,6 @@ def slow(src: Path, out: Path, a: float, b: float, k: int, fps: int, audio: bool
                 wr.stdin.close()
             except OSError:
                 pass
-            wr.kill()
+            sandbox.kill(wr)
         tmp.unlink(missing_ok=True)
         torch.cuda.empty_cache()

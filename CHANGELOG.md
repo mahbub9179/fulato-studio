@@ -5,6 +5,7 @@ What each release brings. The studio installs only releases, never single change
 ## 1.4.1
 
 - **Exports work again with the newest Chrome and Edge (159).** A computer where the studio draws with one of these could not make films any more.
+- **An export no longer stands still for ever.** This happened with the FFmpeg of Chocolatey or Scoop, and when one part of a film took much longer than the others. An export that really gets no further now ends by itself and says why.
 
 ## 1.4.0
 

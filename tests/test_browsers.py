@@ -22,9 +22,9 @@ def installed() -> dict[str, str]:
         for name, x in (("Chrome", r"Google\Chrome\Application\chrome.exe"), ("Edge", r"Microsoft\Edge\Application\msedge.exe")):
             if (p := Path(os.environ.get(e) or "none") / x).is_file():
                 got.setdefault(name, str(p))
-    for name, app, cmd in (("Chrome", "Google Chrome", "google-chrome"), ("Edge", "Microsoft Edge", "microsoft-edge")):
+    for name, app, cmd in (("Chrome", "Google Chrome", "google-chrome"), ("Edge", "Microsoft Edge", "")):
         mac = Path(f"/Applications/{app}.app/Contents/MacOS/{app}")
-        if os.name != "nt" and (p := str(mac) if mac.is_file() else shutil.which(cmd)):
+        if os.name != "nt" and (p := str(mac) if mac.is_file() else cmd and shutil.which(cmd)):
             got.setdefault(name, p)
     return got
 

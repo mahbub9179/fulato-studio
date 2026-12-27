@@ -12,6 +12,7 @@ import subprocess
 import threading
 from pathlib import Path
 
+from . import sandbox
 from .config import ROOT
 
 MODEL_DIR = ROOT / "data" / "models" / "birefnet-lite"
@@ -454,10 +455,10 @@ def cut_video(src: Path, out: Path, duration: float, has_audio: bool, only_main:
             if enc.wait() or not tmp.exists():
                 raise RuntimeError("Could not save the cut-out video: " + err.strip()[-200:])
         except Exception:
-            enc.kill()
+            sandbox.kill(enc)
             tmp.unlink(missing_ok=True)
             raise
         finally:
-            dec.kill()
+            sandbox.kill(dec)
         os.replace(tmp, out)
     return out

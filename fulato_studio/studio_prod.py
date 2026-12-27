@@ -18,7 +18,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import studio, studio_ai, studio_deliver, studio_media
+from . import sandbox, studio, studio_ai, studio_deliver, studio_media
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 Problem, _num = studio.Problem, studio._num
@@ -241,7 +241,7 @@ def _ff(j: dict, args: list, secs: float = 0, a: float = 0, b: float = 100, cwd=
     t.start()
     for line in p.stdout:
         if j.get("stop"):
-            p.kill()
+            sandbox.kill(p)
             break
         if secs and line.startswith("out_time_us=") and line[12:].strip().isdigit():
             j["pct"] = round(a + (b - a) * min(1, int(line[12:]) / 1e6 / secs), 1)
@@ -699,7 +699,7 @@ def _other(j: dict, cmd: list) -> None:
     t.start()
     while p.poll() is None:
         if j["stop"]:
-            p.kill()
+            sandbox.kill(p)
         time.sleep(0.2)
     t.join(2)
     if j["stop"]:
