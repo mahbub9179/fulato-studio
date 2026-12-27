@@ -1,0 +1,34 @@
+name: Measure
+# For a short time only: where does the export test stand still on Windows?
+on:
+  push:
+    branches: [measure]
+permissions:
+  contents: read
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [1, 2, 3, 4, 5, 6]
+    name: Lane ${{ matrix.lane }}
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          choco install -y --no-progress ffmpeg
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+          echo "$USERPROFILE\\.local\\bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: uv run --no-project --python 3.11 install.py
+      - run: ffmpeg -version | head -1; cp .github/standing.py .venv/Lib/site-packages/sitecustomize.py; ./.venv/Scripts/python .github/measure.py ${{ matrix.lane }}
+        env:
+          PYTHONUTF8: 1
