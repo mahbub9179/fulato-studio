@@ -10,7 +10,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `options` | Looks up names: transitions, effects, designs, voices, music, sounds, and the films exported so far |
 | `list_projects` | Your projects, newest first |
 | `create_project` | A new project, with files placed one after another |
-| `get_project` | The timeline with every clip, text, sound and marker, your notes, and what you have selected |
+| `get_project` | The timeline with every clip, text, sound and marker, your notes, and what you have selected. `detail: code` gives the whole film as one file |
 
 ### Look and listen
 
@@ -30,7 +30,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | Tool | What it does |
 | --- | --- |
 | `plan_film` | A film as a storyboard: for every scene its length, picture, headline, spoken words and camera move. You see and change it in the editor (Production > Storyboard). With `build` it becomes a timeline with voice, pictures, titles, captions and music |
-| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions, camera moves. Also `cut_to_beats` (cuts on the beat of the music), `compound` (several items as one clip), `break_apart` and `track` (name, order, solo, mute, hide and lock of a whole track) |
+| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions, camera moves. Also `cut_to_beats` (cuts on the beat of the music), `compound` (several items as one clip), `break_apart` and `track` (name, order, solo, mute, hide and lock of a whole track) and `code` (exact changes in the film as a file) |
 | `remove_silence` | Cuts the pauses between words |
 | `add_captions` | Listens to the film and writes captions on it |
 | `keep_subject_in_frame` | Another shape for the film (`aspect`), with the person kept in the picture: the frame follows softly and starts afresh at every cut. `ids` for some clips only, `follow: false` for a frame that stands still |
@@ -65,8 +65,8 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `find_blocks` | Searches the ready motion graphics |
 | `list_scenes` | The scenes made so far |
 | `make_scene` | A new scene from code, from ready graphics, or both |
-| `edit_scene` | Changes the code or the words of a scene |
-| `read_scene` | The files of a scene, and its fields: every word, color, number and picture that can be changed |
+| `edit_scene` | Changes the code of a scene (by text, by line numbers or with a patch), only some of its words, colors and numbers, or brings an earlier version back. Answers with the difference |
+| `read_scene` | The files of a scene, and its fields: every word, color, number and picture that can be changed. Also some lines of a file, a search in all files, and the earlier versions |
 | `scene_layers` | Shows what lies inside a scene as a tree: every text, picture, shape and group with its time, its place and the line of its code. Hides parts and shows them again |
 | `view_scene` | Frames of a scene before it is in the film |
 | `place_scene` | Renders the scene and puts it on the timeline |

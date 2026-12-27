@@ -446,7 +446,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
             return wsfail(e)
 
     # ── the Scenes page ──────────────────────────────────────────────────────
-    from . import lint, scene_batch, scene_layers, scene_link, scenes
+    from . import lint, scene_batch, scene_code, scene_layers, scene_link, scenes
 
     async def scene_do(fn, *args):
         try:
@@ -513,6 +513,34 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
     async def scene_watch(sid: str, body: dict | None = None):
         return await scene_do(lambda: scene_link.watch(sid, studio_app.hub.emit, bool((body or {}).get("show"))))
 
+    @app.get("/api/scenes/{sid}/code")
+    async def scene_search(sid: str, search: str = "", regex: int = 0, case: int = 0, word: int = 0):
+        """Every text file of the scene, or the places where something stands in them."""
+        def go():
+            t = scene_code.texts(scenes._folder(sid))
+            return {"found": scene_code.search(t, search, bool(regex), bool(case), bool(word))} if search else {"files": t}
+        return await scene_do(go)
+
+    @app.post("/api/scenes/{sid}/code")
+    async def scene_replace(sid: str, body: dict):
+        """Replaces a text in all files of the scene, or in those named in `only`."""
+        return await scene_do(lambda: scene_code.replace(sid, str(body.get("search") or ""), str(body.get("new") or ""), "You", bool(body.get("regex")), bool(body.get("case")), bool(body.get("word")), body.get("only")))
+
+    @app.get("/api/scenes/{sid}/versions")
+    async def scene_versions(sid: str, compare: str = ""):
+        return await scene_do(lambda: scene_code.compare(sid, compare) if compare else {"versions": scene_code.versions(sid)})
+
+    @app.post("/api/scenes/{sid}/versions")
+    async def scene_back(sid: str, body: dict):
+        """The code of an earlier version, whole or one file of it."""
+        return await scene_do(lambda: scene_code.back(sid, str(body.get("id") or ""), "You", str(body.get("file") or "")))
+
+    @app.post("/api/scenes/{sid}/reveal")
+    async def scene_reveal(sid: str, request: Request):
+        """Shows the folder of the scene, to work on its files in another editor."""
+        need_admin(request)
+        return await scene_do(lambda: studio.show_file(scenes._folder(sid) / "index.html") or {"ok": True})
+
     @app.get("/api/scenes/{sid}/lint")
     async def scene_lint(sid: str, quick: int = 0):
         """Mistakes in a scene, with file and line. quick: from the code alone."""
@@ -552,7 +580,7 @@ def create_app(hub: Hub, studio_app, control=None) -> FastAPI:
 
     @app.post("/api/scenes/{sid}")
     async def scene_edit(sid: str, body: dict):
-        return await scene_do(lambda: scenes.write({k: body[k] for k in ("name", "files", "values", "see_through", "remove") if k in body}, "You", sid, look=not body.get("quick")))
+        return await scene_do(lambda: scenes.write({k: body[k] for k in ("name", "files", "values", "see_through", "remove", "edits") if k in body}, "You", sid, look=not body.get("quick")))
 
     @app.delete("/api/scenes/{sid}")
     async def scene_drop(sid: str):

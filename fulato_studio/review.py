@@ -15,6 +15,7 @@ from . import ai_edit, config, studio, studio_ai
 from .accounts import Problem
 
 _lock = threading.RLock()
+CODES: dict[str, dict] = {}  # the same for the Code tab
 EYES: dict[str, dict] = {}  # what the person has in front of them: project -> {t, ids, at}
 MOST = 300
 
@@ -158,16 +159,25 @@ def answer(pr: dict, nid: str, did: str, done: bool = True) -> dict:
 # ── the person's eyes, rules and OK ───────────────────────────────────────────
 def eye(pid: str, body: dict) -> None:
     _file(pid)
+    if "code" in body:  # the Code tab: the file and the lines the person is at
+        if len(CODES) > 50:
+            CODES.clear()
+        c = body["code"] if isinstance(body["code"], dict) else None
+        CODES.pop(pid, None)
+        if c:
+            CODES[pid] = {"at": time.time(), "is": {k: str(c[k])[:n] for k, n in (("scene", 12), ("file", 200), ("selected", 2000)) if c.get(k)} | {k: int(c[k]) for k in ("line", "to_line") if str(c.get(k) or "").isdigit()}}
+        return
     if len(EYES) > 50:
         EYES.clear()
     EYES[pid] = {"t": round(max(0.0, float(body.get("t") or 0)), 2), "ids": [str(x)[:24] for x in (body.get("ids") or [])[:20]], "at": time.time()}
 
 
 def sees(pr: dict) -> dict:
-    e = EYES.get(pr["id"])
+    e, c = EYES.get(pr["id"]), CODES.get(pr["id"])
+    code = {"code_open": c["is"]} if c and time.time() - c["at"] < 900 else {}
     if not e or time.time() - e["at"] > 900:
-        return {}
-    return {"playhead": e["t"], "clock": clock(e["t"]), **({"chosen": [x for x in there(pr, e["t"]) if x["id"] in e["ids"]] or e["ids"]} if e["ids"] else {})}
+        return code
+    return {**code, "playhead": e["t"], "clock": clock(e["t"]), **({"chosen": [x for x in there(pr, e["t"]) if x["id"] in e["ids"]] or e["ids"]} if e["ids"] else {})}
 
 
 def _sig(pr: dict) -> str:

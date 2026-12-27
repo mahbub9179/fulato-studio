@@ -9,12 +9,14 @@ type Info = { scene: string; name: string; seconds: number; w?: number; h?: numb
 type Live = { rev: number; url: string; w: number; h: number; seconds: number; see: boolean }
 type Fld = Value & { group: string; uses?: number; kind?: string }
 export type Found = { level: 'error' | 'warning' | 'note'; rule: string; what: string; fix?: string; file?: string; line?: number; at?: number }
+/** What the page of a scene said while it was drawn. */
+export type Log = { kind: string; text: string; t: number; file?: string; line?: number; times: number }
 type Fields = { scene: string; name: string; seconds: number; size: string; react: boolean; fields: Fld[] }
 
 /** What the open editor knows about its scenes. One picture of it for all parts of the page. */
 let S: { of: Record<string, Info>; live: Record<string, Live>; bad: Record<string, string>; busy: Record<string, boolean>
   /** how often each scene changed, the layer shown with a frame around it, and the file the Code tab should open */
-  revs: Record<string, number>; mark: { scene: string; box: number[]; layer?: SceneLayer } | null; goal: { scene: string; file?: string; line?: number; n: number } | null } = { of: {}, live: {}, bad: {}, busy: {}, revs: {}, mark: null, goal: null }
+  revs: Record<string, number>; logs: Record<string, Log[]>; mark: { scene: string; box: number[]; layer?: SceneLayer } | null; goal: { scene: string; file?: string; line?: number; n: number } | null } = { of: {}, live: {}, bad: {}, busy: {}, revs: {}, logs: {}, mark: null, goal: null }
 const ears = new Set<() => void>(), set = (x: Partial<typeof S>) => { S = { ...S, ...x }; ears.forEach((f) => f()) }
 const hear = (f: () => void) => { ears.add(f); return () => { ears.delete(f) } }
 const useAll = () => useSyncExternalStore(hear, () => S)
@@ -42,21 +44,27 @@ export async function asked<T>(sid: string, q: object, what: string): Promise<T 
   const f = frames.get(sid); if (!f) return null
   return new Promise((ok) => { const end = (v: T | null) => { clearTimeout(h); removeEventListener('message', on); ok(v) }, h = setTimeout(() => end(null), 3000), on = (e: MessageEvent) => { if (e.source === f.win && e.data?.fulato === what) end(e.data) }; addEventListener('message', on); f.win.postMessage(q, f.origin) })
 }
+export const useLogs = (sid: string) => useAll().logs[sid] || NOLOGS
+const NOLOGS: Log[] = []
+export const clearLogs = (sid: string) => set({ logs: drop(S.logs, sid) })
+const hears = (sid: string, x: any) => { const l = S.logs[sid] || [], y = l.at(-1), n: Log = { kind: String(x.kind), text: String(x.text), t: +x.t || 0, file: x.file, line: x.line, times: 1 }; set({ logs: { ...S.logs, [sid]: y && y.text === n.text && y.kind === n.kind ? [...l.slice(0, -1), { ...y, t: n.t, times: y.times + 1 }] : [...l, n].slice(-200) } }) }
+/** Draws the scene from its code now, so that its console says something. */
+export const showLive = (sid: string) => { if (here()) void post(`/api/scenes/${sid}/watch`, { show: true }).catch(() => {}) }
 export const useCodeGoal = () => useAll().goal
 /** Shows a file of a scene in the Code tab. */
 export const openCode = (scene: string, file?: string, line?: number) => { set({ goal: { scene, file, line, n: Date.now() } }); window.dispatchEvent(new CustomEvent('fulato-code')) }
 /** The scenes in the open film, each once, in its newest state. */
-export const useScenes = () => { const s = useAll(), m = new Map<string, { scene: string; name: string; rev: number; bad: string; busy: boolean }>(); for (const i of Object.values(s.of)) if (!m.has(i.scene)) m.set(i.scene, { scene: i.scene, name: i.name, rev: s.revs[i.scene] || 0, bad: s.bad[i.scene] || '', busy: !!s.busy[i.scene] }); return [...m.values()] }
+export const useScenes = () => { const s = useAll(), m = new Map<string, { scene: string; name: string; rev: number; bad: string; busy: boolean; old: boolean }>(); for (const i of Object.values(s.of)) if (i.newest || !m.has(i.scene)) m.set(i.scene, { scene: i.scene, name: i.name, rev: s.revs[i.scene] || 0, bad: s.bad[i.scene] || '', busy: !!s.busy[i.scene], old: i.stale && !s.live[i.scene] }); return [...m.values()] }
 const bump = (sid: string) => ({ ...S.revs, [sid]: (S.revs[sid] || 0) + 1 })
 /** The code of a scene was changed here. */
 export const noteScene = (sid: string) => { dirty.add(sid); if (!here()) set({ revs: bump(sid) }) }
 /** The code can be shown live only on the computer the studio runs on: the page has an address of its own there. */
-const here = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+export const here = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 
 let film = '', waits: Record<string, number> = {}, runs: Record<string, Promise<void>> = {}
 const drop = (o: Record<string, any>, k: string) => { const n = { ...o }; delete n[k]; return n }
 /** The new file of a scene takes the place of the old one, once the change rests. */
-const settle = (sid: string): Promise<void> => {
+export const settle = (sid: string): Promise<void> => {
   clearTimeout(waits[sid]); delete waits[sid]; dirty.delete(sid)
   const pid = film, rev = S.live[sid]?.rev
   return (runs[sid] = (runs[sid] || Promise.resolve()).then(async () => {
@@ -82,7 +90,7 @@ type Item = { id: string; media: string; in: number; out?: number | string; dur?
 /** Keeps the scenes of this project and their clips together. */
 export function useSceneLinks(pid: string, p: { clips: Item[]; overlays?: Item[] } | null, lens: (mid: string) => number) {
   const key = p ? [...new Set([...p.clips, ...(p.overlays || [])].map((x) => x.media).filter(Boolean))].sort().join(',') : ''
-  useEffect(() => { film = pid; return () => { Object.values(waits).forEach(clearTimeout); waits = {}; runs = {}; set({ of: {}, live: {}, bad: {}, busy: {}, revs: {}, mark: null, goal: null }) } }, [pid])
+  useEffect(() => { film = pid; return () => { Object.values(waits).forEach(clearTimeout); waits = {}; runs = {}; set({ of: {}, live: {}, bad: {}, busy: {}, revs: {}, logs: {}, mark: null, goal: null }) } }, [pid])
   useEffect(() => {
     if (!key) return
     let on = true
@@ -96,7 +104,7 @@ export function useSceneLinks(pid: string, p: { clips: Item[]; overlays?: Item[]
       if (m.bad) return set({ bad: { ...S.bad, [m.scene]: m.bad } })
       if (!Object.values(S.of).some((x) => x.scene === m.scene && x.newest)) return
       if (m.shown && !Object.values(S.of).some((x) => x.scene === m.scene && x.blank)) { set({ live: { ...S.live, [m.scene]: m } }); setTimeout(() => { if (S.live[m.scene] === m && S.mark?.scene !== m.scene && !waits[m.scene]) set({ live: drop(S.live, m.scene) }) }, 8000); return }  // only to look into it: nothing has changed
-      set({ live: { ...S.live, [m.scene]: m }, revs: bump(m.scene), bad: drop(S.bad, m.scene) }); clearTimeout(waits[m.scene]); waits[m.scene] = window.setTimeout(() => void settle(m.scene), 1500)
+      set({ live: { ...S.live, [m.scene]: m }, revs: bump(m.scene), bad: drop(S.bad, m.scene), logs: drop(S.logs, m.scene) }); clearTimeout(waits[m.scene]); waits[m.scene] = window.setTimeout(() => void settle(m.scene), 1500)
     })
     return () => { on = false; clearInterval(beat); off() }
   }, [key])
@@ -129,14 +137,14 @@ function Drawn({ mid, at, fit = 'cover', on }: { mid?: string; at: number; fit?:
   useLayoutEffect(() => { const e = box.current?.parentElement; if (e && up && l) e.dataset.live = ''; return () => { if (e) delete e.dataset.live } }, [up, !!l])
   useEffect(() => { if (!l) setUp(null) }, [!l])
   if (!l || !on) return null
-  return <div ref={box} aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">{(up && up.url !== l.url ? [up, l] : [l]).map((x) => <Page key={x.url} x={x} at={at} fit={fit} shown={x.url === up?.url} ready={(win) => { frames.set(i!.scene, { win, origin: new URL(x.url).origin, url: x.url }); setUp(x); set({}) }} gone={() => { if (frames.get(i!.scene)?.url === x.url) { frames.delete(i!.scene); set({}) } }} />)}</div>
+  return <div ref={box} aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">{(up && up.url !== l.url ? [up, l] : [l]).map((x) => <Page key={x.url} x={x} at={at} fit={fit} shown={x.url === up?.url} log={(x) => hears(i!.scene, x)} ready={(win) => { frames.set(i!.scene, { win, origin: new URL(x.url).origin, url: x.url }); setUp(x); set({}) }} gone={() => { if (frames.get(i!.scene)?.url === x.url) { frames.delete(i!.scene); set({}) } }} />)}</div>
 }
-function Page({ x, at, fit, shown, ready, gone }: { x: Live; at: number; fit: string; shown: boolean; ready: (w: Window) => void; gone: () => void }) {
-  const f = useRef<HTMLIFrameElement>(null), [b, setB] = useState([0, 0]), ok = useRef(ready), off = useRef(gone), now = useRef(at); ok.current = ready; off.current = gone; now.current = at
+function Page({ x, at, fit, shown, ready, gone, log }: { x: Live; at: number; fit: string; shown: boolean; ready: (w: Window) => void; gone: () => void; log: (x: any) => void }) {
+  const f = useRef<HTMLIFrameElement>(null), [b, setB] = useState([0, 0]), ok = useRef(ready), told = useRef(log), off = useRef(gone), now = useRef(at); ok.current = ready; told.current = log; off.current = gone; now.current = at
   useLayoutEffect(() => { const e = f.current!.parentElement!, o = new ResizeObserver(() => setB([e.clientWidth, e.clientHeight])); o.observe(e); return () => o.disconnect() }, [])
   const say = () => f.current?.contentWindow?.postMessage({ t: now.current }, new URL(x.url).origin)
   useEffect(() => {
-    const h = (e: MessageEvent) => { if (e.source !== f.current?.contentWindow || !e.data?.fulato) return; if (e.data.fulato === 'ready') { say(); ok.current(f.current!.contentWindow!) } }
+    const h = (e: MessageEvent) => { if (e.source !== f.current?.contentWindow || !e.data?.fulato) return; if (e.data.fulato === 'log') told.current(e.data); if (e.data.fulato === 'ready') { say(); ok.current(f.current!.contentWindow!) } }
     addEventListener('message', h); return () => { removeEventListener('message', h); off.current() }
   }, [])
   useEffect(say, [at])

@@ -101,7 +101,35 @@ An empty cell leaves the scene as it is. Your scene itself does not change.
 
 ### Code
 
-The **Code** tab shows the files of a scene. *New file* takes a name such as `parts/Card.tsx`; `import Card from "./parts/Card"` then works in `scene.tsx`. Pictures and other files of the scene are listed too: click one to put its name into your code. Changes are saved while you type, mistakes are marked at their line, and `Tab` indents (press `Esc` first to leave the field with it).
+The **Code** tab shows the files of a scene. *New file* takes a name such as `parts/Card.tsx`; `import Card from "./parts/Card"` then works in `scene.tsx`. Pictures and other files of the scene are listed too: click one to put its name into your code. Changes are saved while you type, and mistakes are marked at their line.
+
+- **Suggestions** come while you type, or with `Ctrl+Space`: the studio's functions, CSS, tags, file names, fonts and ready pieces such as *fade in* or *letters one by one*. `Tab` takes one and goes on to its next place. A missing import is added.
+- **By hand.** Put the cursor on a color, a number or the name of an ease. A color field, a slider or a list appears below the code, and the viewer follows.
+- **Find** with `Ctrl+F`, replace with `Ctrl+H`, search all files with `Ctrl+Shift+F`. All three take regular expressions, and `$1` in the replacement.
+- **Go anywhere** with `Ctrl+P`: a file by its name, a part of this file with `@`, a line with `:`, a command with `>`.
+- **Earlier versions** (the clock) keep the code from before every change, with the difference to now. *Bring this version back* restores it; the code from just now becomes a version too. Changes within 45 seconds are one version, and the last 80 are kept.
+- **The Console** shows `console.log` and the mistakes of the running scene.
+- **Your own editor.** The folder button opens the files of the scene. The viewer follows whatever you save there.
+
+The keyboard button lists all shortcuts. `Esc`, then `Tab`, leaves the field.
+
+### The whole film as code
+
+Choose *The whole film* at the top of the Code tab. `film.json` holds every clip, text, overlay, sound, adjustment layer, marker and track:
+
+```json
+{
+  "name": "Beach day",
+  "clips": [
+    { "id": "c1", "media": "a1b2c3", "file": "Beach.mp4", "in": 2, "out": 6, "speed": 2 }
+  ],
+  "texts": [
+    { "text": "Day one", "start": 0.5, "dur": 2, "size": 90 }
+  ]
+}
+```
+
+Only what differs from the normal value is written. A new item needs no `id`, and a file can be named by its name in Media. *Put into the film* (`Ctrl+S`) uses your changes, and Undo takes them back. A value that is too large or not known is reported below the code. *Show on the timeline* selects the item your cursor is in.
 
 ### Fonts
 

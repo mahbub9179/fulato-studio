@@ -54,6 +54,21 @@ class Store(unittest.TestCase):
         self.assertIn(b["media"], c["was"])  # projects that show the version before get the new one
         self.assertFalse(scene_link.of([c["media"]])[c["media"]]["stale"])
 
+    def test_a_film_that_never_came_into_the_project_does_not_cut_the_scene_off(self):
+        """The page was closed while a new film was made: the clip still shows the one before, and must go on following the scene."""
+        sid = self.make()
+        a = scenes.render(sid)["media"]
+        for x in ("Two", "Three"):
+            self.change(sid, "<h1>", f"<h1>{x} ")
+            m = scenes.render(sid)
+        i = scene_link.of([a])[a]
+        self.assertEqual((i["newest"], i["stale"]), (True, True))
+        self.assertFalse(scene_link.of([a, m["media"]])[a]["newest"])
+        pr, app = {"overlays": [{"id": "o1", "media": a, "in": 0, "dur": 2.0}]}, mock.Mock()
+        with mock.patch.object(studio, "get", lambda *_: pr), mock.patch("fulato_studio.ai_tools._change", lambda app, who, pid, name, f: (pr, f(pr))):
+            self.assertEqual(scene_link.fresh(app, {}, sid, "p")["ids"], ["o1"])
+        self.assertEqual(pr["overlays"][0]["media"], m["media"])
+
     def test_what_the_picture_depends_on(self):
         sid = self.make()
         scenes.render(sid)

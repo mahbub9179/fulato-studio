@@ -140,6 +140,21 @@ def attach(app: FastAPI, asst, fail, wsfail, need_admin) -> None:
                 return {"project": studio.save(pid, body, uid, adm)}
         return _sp(store)
 
+    @app.post("/api/video/studio/projects/{pid}/code")
+    def studio_code(pid: str, body: dict, request: Request):
+        """The open film as one text, or that text as a film again. Nothing is saved here: the editor does that, with its own undo."""
+        def go():
+            from . import film_code
+            uid, adm = _who(request)
+            pr = studio.get(pid, uid, adm)
+            cut = {**pr, **{k: v for k, v in (body.get("cut") or {}).items() if k in film_code.HEAD}}
+            if "text" not in body:
+                return {"text": film_code.write(cut)}
+            m = {k: v for k, v in studio.media().items() if adm or v.get("owner") == uid or k in studio._used(pr)}
+            ids, said = film_code.read(cut, str(body["text"])[:5_000_000], m)
+            return {"cut": {k: cut[k] for k in film_code.HEAD if k in cut}, "ids": ids, "said": said, "text": film_code.write(cut)}
+        return _sp(go)
+
     @app.delete("/api/video/studio/projects/{pid}")
     def studio_delete(pid: str, request: Request):
         return _sp(lambda: studio.delete(pid, *_who(request)) or {"ok": True})

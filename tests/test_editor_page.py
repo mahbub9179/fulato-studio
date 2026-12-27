@@ -39,8 +39,8 @@ class EditorPage(PageTest):
             self.until(pg, f"document.querySelector('footer [role=tab][aria-selected=true]').textContent.trim()==={json.dumps(n)}")
             time.sleep(0.4)
         rail = pg.run("[...document.querySelectorAll('.nle-rail button')].map(x=>x.textContent.trim())")
-        self.assertEqual(rail[:11], ["Media", "Layers", "Code", "Audio", "Text", "Captions", "Effects", "Transitions", "Filters", "Stickers", "AI Tools"])
-        for i in range(9):
+        self.assertEqual(rail[:13], ["Media", "Layers", "Code", "Variables", "Renders", "Audio", "Text", "Captions", "Effects", "Transitions", "Filters", "Stickers", "AI Tools"])
+        for i in range(11):
             self.press(pg, f"document.querySelectorAll('.nle-rail button')[{i}]")
             self.assertGreater(pg.run("document.querySelector('[data-library]').innerText.length"), 60, rail[i])
         for it, want in (("c0", "Speed"), ("x0", "Animation"), ("m0", "Audio")):

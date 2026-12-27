@@ -18,7 +18,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ai_edit, ai_more, beatcut, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scene_batch, scene_link, scenes, studio, studio_ai, studio_kit, work
+from . import ai_edit, ai_more, beatcut, connect, film_code, free_media, libraries, looks, music_gen, recipes, review, safety, scene_batch, scene_code, scene_link, scenes, studio, studio_ai, studio_kit, work
 from .accounts import Problem
 from .studio_text import NAMED_FONTS
 
@@ -84,6 +84,7 @@ STEPS = """Steps, applied in order. Each is an object with "op":
 - cut_to_beats {media? (the music on the timeline; without it the longest sound), every? (1, 2, 4 or 8 beats, 1), punch? (0 to 0.2, 0)}: moves every cut, and the middle of every transition, onto the beat of the music, inside what each file has. Titles, captions and sounds go along with their clip. punch 0.05 lets each clip start a little closer and settle, for a lively film
 - compound {ids, name?}: clips that sit next to each other, with the texts, sounds and overlays over them that you name too, become one clip: a finished video that can be moved, sped up and graded as one. What sticks out on either side is split off and stays. It is rendered first, so it takes a moment
 - break_apart {id}: a compound clip becomes what it was made of again
+- code {edits: [{old, new, all?} or {lines: [first, last], new} or {after: line, new}], or patch, or text}: the film as a file, as get_project detail=code shows it. Best for many equal changes, for keyframes, and for a whole timeline at once. A list that is left out stays; an item without id is new; a key that is left out has its normal value
 - track {track: "T1", "O2", "A1", "V" or its name; name?, mute?, hide?, lock?, solo? (true: only this one is shown or heard), to? (its new place, 1 is the lowest picture track or the first sound track)}
 - clear_captions {}   - project {name?, aspect? (9:16, 16:9, 1:1, 4:5), background?, loudness? (LUFS, -14 for social)}
 Tracks: every text, sound and overlay sits on a named track, as many as you need (up to 1000 of each kind). They are named for you (Captions, Titles, Music, Sounds, Overlays); give track: "Memes", "Scoreboard", "Voice" to sort things onto tracks of your own, so that the person can hide, mute, lock or move each kind at once.
@@ -106,7 +107,8 @@ TOOLS = [
           {"name": _S, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "9:16 for Reels, Shorts and TikTok; 16:9 for YouTube"},
            "media": {"type": "array", "items": _S, "description": "Media ids or file names, in order"}}, ("name", "aspect")),
     _tool("get_project", "Read a project", "The timeline: every clip, text, sound, overlay and marker with its id and time. Also the person's open notes, and what they have in front of them (playhead and chosen items), so you know what “this one” means.",
-          {"project": _P, "detail": {"type": "string", "enum": ["short", "full"], "description": "full also lists every caption and keyframe"}}, ("project",), True),
+          {"project": _P, "detail": {"type": "string", "enum": ["short", "full", "code"], "description": "full also lists every caption and keyframe. code is the whole film as one file (film.json) with line numbers, to change with the step code of edit_project"},
+           "search": {"type": "string", "description": "With detail code: only the lines with this text"}, "lines": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 2, "description": "With detail code: [first, last]"}}, ("project",), True),
     _tool("list_media", "List media", "Files already in Media: id, name, kind, length and size.", {"search": _S}, read=True),
     _tool("import_media", "Import files", "Add video, sound or picture files from this computer to Media. The files stay where they are and are never changed.",
           {"paths": {"type": "array", "items": _S, "description": "Absolute paths of files, or a folder to take all its media from"}}, ("paths",)),
@@ -173,10 +175,15 @@ TOOLS = [
     _tool("make_scene", "Make a scene", "A new scene from code (HTML in index.html, or React in scene.tsx), from ready blocks, or both. Answers with what is wrong in it. Nothing is on the timeline yet: view_scene, then place_scene.",
           {"name": _S, **_SCENE, "see_through": {"type": "boolean", "description": "For an overlay: the scene has no background of its own"}, "seconds": {"type": "number", "description": "Whole length, when blocks or scene.tsx become the scene"}, "aspect": {"type": "string", "enum": list(studio.SIZES), "description": "Shape, for scene.tsx and for blocks that fit any size (16:9)"}, "fps": {"type": "integer", "minimum": 1, "maximum": 120, "description": "For scene.tsx (30)"},
            "folder": {"type": "string", "description": "Absolute path of a scene folder on this computer (with an index.html) to start from; it is copied"}}, ("name",)),
-    _tool("edit_scene", "Change a scene", "Changes the code or the values of a scene. Nothing is kept if one part does not fit.",
-          {"scene": _SC, "edits": {"type": "array", "items": {"type": "object", "properties": {"path": _S, "old": _S, "new": _S}, "required": ["old", "new"]}, "description": "Text to replace; old must be in the file once. path is index.html when left out"},
+    _tool("edit_scene", "Change a scene", "Changes the code, the fields or the values of a scene, or brings an earlier version back. Nothing is kept if one part does not fit. Answers with the difference and with what is wrong now. The open editor shows it at once.",
+          {"scene": _SC, "edits": {"type": "array", "items": {"type": "object", "properties": {"path": _S, "old": _S, "new": _S, "all": {"type": "boolean"}, "lines": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 2}, "after": {"type": "integer"}}, "required": ["new"]}, "description": "Each one: old and new (old is there once, or all: true for every place), or lines: [first, last] and new, or after: line and new to put lines in. Line numbers are those read_scene showed. path is index.html when left out"},
+           "patch": {"type": "string", "description": "A unified diff instead of edits, for several files at once. Its line numbers need not be right"},
+           "fields": {"type": "object", "description": "{field id: new value}: the shortest way to another word, color, number, length (seconds) or picture. The ids are in read_scene. Used alone"},
+           "restore": {"type": "string", "description": "Id of a version from read_scene: the code as it was then. Used alone"},
            **_SCENE, "remove": {"type": "array", "items": _S}, "name": _S, "see_through": {"type": "boolean"}}, ("scene",)),
-    _tool("read_scene", "Read a scene", "The files, values and index.html of a scene, or one other file of it.", {"scene": _SC, "path": _S}, ("scene",), True),
+    _tool("read_scene", "Read a scene", "The files, fields and index.html of a scene; other files of it; a search in all its files; or its earlier versions.",
+          {"scene": _SC, "path": _S, "paths": {"type": "array", "items": _S, "maxItems": 20, "description": "Several files at once"}, "lines": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 2, "description": "[first, last] of path, with line numbers"}, "numbers": {"type": "boolean", "description": "Line numbers before each line, for edits with lines"},
+           "search": {"type": "string", "description": "Finds this in every file and answers with file, line and text"}, "regex": {"type": "boolean"}, "versions": {"type": "boolean", "description": "The versions from before each change, newest first"}, "compare": {"type": "string", "description": "Id of a version: what is different now, as a diff"}}, ("scene",), True),
     _tool("scene_layers", "The layers of a scene", "What lies inside a scene as a tree: every text, picture, shape and group with its id, its time, its place in the frame, and the file and line of its code. hide and show switch layers off and on, move gives them another place, size and turn on top of what their code does, both without touching their code.",
           {"scene": _SC, "hide": {"type": "array", "items": _S, "maxItems": 100, "description": "Ids of layers"}, "show": {"type": "array", "items": _S, "maxItems": 100},
            "move": {"type": "array", "maxItems": 100, "description": "x and y in pixels of the scene from its own place, scale 1 is its own size, rotate in degrees. What is left out stays; reset puts it back.",
@@ -686,10 +693,35 @@ def _here(who: dict, what: str) -> None:
 
 def _read_scene(a: dict) -> dict:
     sid = str(a["scene"])
+    if a.get("versions"):
+        return {"scene": sid, "versions": scene_code.versions(sid), "next": "compare: id shows the difference to now; edit_scene with restore: id brings it back."}
+    if a.get("compare"):
+        return {"scene": sid, **scene_code.compare(sid, str(a["compare"]))}
+    if a.get("search"):
+        l = scene_code.search(scene_code.texts(scenes._folder(sid)), str(a["search"]), bool(a.get("regex")))
+        return {"scene": sid, "found": [f"{x['file']}:{x['line']}: {x['text'].strip()}" for x in l]}
+    if a.get("paths") or a.get("lines") or a.get("numbers"):
+        got = {p: scenes.read(sid, p)["text"] for p in map(str, a.get("paths") or [a.get("path") or "index.html"])}
+        return {"scene": sid, "files": {p: scene_code.numbered(t, a.get("lines")) if a.get("lines") or a.get("numbers") else t for p, t in got.items()}}
     r = scenes.read(sid, str(a.get("path") or ""))
     if not a.get("path"):
         r["fields"] = {x["id"]: x["value"][:80] if isinstance(x["value"], str) else x["value"] for x in scene_link.listed(scenes._folder(sid))}
     return r
+
+
+def _edit_scene(who: dict, a: dict) -> dict:
+    sid = str(a["scene"])
+    if a.get("restore"):
+        r = scene_code.back(sid, str(a["restore"]), who["app"], str(a.get("path") or ""))
+    elif a.get("fields"):
+        was = scene_code.texts(scenes._folder(sid))
+        scene_link.change(sid, a["fields"], {}, who["app"])
+        r = {"scene": sid, "changed": scene_code.diff(was, scene_code.texts(scenes._folder(sid)))}
+    else:
+        r = scenes.write(a, who["app"], sid)
+    if len(r.get("changed") or "") > 4000:
+        r["changed"] = r["changed"][:4000] + "\n… (more: read_scene)"
+    return r if "next" in r else {**r, **scenes.check(sid)}
 
 
 def _view_scene(a: dict) -> list:
@@ -835,6 +867,11 @@ def _check(a: dict) -> list:
 def _timeline(app, a: dict) -> dict:
     """The timeline, with what the person has in front of them, their open notes and their rules."""
     pr = _project(a)
+    if a.get("detail") == "code":
+        t = film_code.write(pr)
+        if a.get("search"):
+            return {"found": [f"{x['line']}: {x['text'].strip()}" for x in scene_code.search({"film.json": t}, str(a["search"]))]}
+        return scene_code.numbered(t, a.get("lines"))
     todo = [n for n in review.page(pr)["notes"] if not n.get("done")]
     return {**ai_edit.view(pr, a.get("detail") == "full"), **({"person_sees": s} if (s := review.sees(pr)) else {}), **({"open_notes": f"{len(todo)}: read_notes"} if todo else {}), **_rules(app)}
 
@@ -979,7 +1016,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         "read_notes": lambda: review.read(_project(a), who["app"], a.get("wait") or 0), "check_film": lambda: _check(a),
         "match_color": lambda: _match(app, who, a), "edit_media": lambda: ai_more.work(a), "follow": lambda: _deep(app, who, a, "Made it follow", ai_more.follow(_project(a), a)), "cut_cameras": lambda: _deep(app, who, a, "Cut the cameras", ai_more.cameras(_project(a), a)),
         "dub_captions": lambda: _deep(app, who, a, f"Dubbed into {a['language']}", ai_more.dub(getattr(app, "assistant", None), _project(a), a)),
-        "find_blocks": lambda: scenes.find(a.get("search"), int(a.get("count") or 12)), "make_scene": lambda: scenes.write(a, who["app"]), "edit_scene": lambda: scenes.write(a, who["app"], str(a["scene"])),
+        "find_blocks": lambda: scenes.find(a.get("search"), int(a.get("count") or 12)), "make_scene": lambda: scenes.write(a, who["app"]), "edit_scene": lambda: _edit_scene(who, a),
         "view_scene": lambda: _view_scene(a), "place_scene": lambda: _place_scene(app, who, a), "make_versions": lambda: _versions(a), "capture_website": lambda: _site(a), "measure_media": lambda: scenes.measure(ai_edit.media_id(a["media"]), {**a, **({"against": ai_edit.media_id(a["against"])} if a.get("against") else {})}),
     }
 
@@ -1035,6 +1072,7 @@ def _edit(app, who, a: dict) -> dict:
     for s in steps:  # listening takes a moment: it is done before the project is held
         if isinstance(s, dict):
             s.pop("_made", None)
+            s.pop("_said", None)
         if isinstance(s, dict) and s.get("op") == "cut_to_beats":
             now = _project(a)
             if now.get("audio"):
@@ -1064,7 +1102,7 @@ def _edit(app, who, a: dict) -> dict:
     for s in steps:
         if isinstance(s, dict):
             s.pop("_made", None)
-    lost = ai_more.unused(pr, steps)
+    lost = [*ai_more.unused(pr, steps), *(x for s in steps if isinstance(s, dict) for x in s.pop("_said", []))]
     return {"ok": True, "ids_by_step": log, **({"texts_kept_apart": fixed} if fixed else {}), **({"outside_the_range": far, "why_changed": "These values do not exist on the slider, so the nearest end was used. Tell the person, or set a value inside the range."} if (far := ai_edit.outside(steps)) else {}), **({"not_used": lost, "why": "These settings are not known there or were outside their limits: options kind=settings."} if lost else {}), "timeline": ai_edit.view(pr)}
 
 

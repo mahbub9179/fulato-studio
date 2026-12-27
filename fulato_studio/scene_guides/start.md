@@ -16,6 +16,7 @@ How to work:
 2. Or write your own: make_scene with files {"index.html": "..."}. media: [ids] copies files from Media into assets/ and answers with their names.
 3. The answer lists what is wrong in the code and the layout. Repair it with edit_scene, look with view_scene, and only then place_scene. It is on the timeline at once; its video is made in the background.
 4. After place_scene, a later edit_scene and place_scene of the same scene replaces it everywhere in that project.
+5. Never send a whole file again to change a part of it. edit_scene takes fields (a word, a color, a number, seconds), edits with old and new, edits with lines: [first, last] as read_scene with numbers shows them, or a patch. read_scene with search finds the place. The answer has the difference. console.log and mistakes show in the Console of the Code tab; versions and restore bring earlier code back.
 
 A page to start from:
 <!doctype html>

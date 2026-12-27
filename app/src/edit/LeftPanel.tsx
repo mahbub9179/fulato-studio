@@ -31,13 +31,13 @@ export const RAIL: [LTab, string, React.ReactNode][] = [
 /** What both modes have. */
 const BOTH = RAIL.filter(([k]) => ['layers', 'code', 'vars', 'renders'].includes(k))
 /** The ones that are of use now: code and variables need a scene. */
-export const useBoth = (tab: LTab) => { const scenes = useScenes().length > 0; return BOTH.filter(([k]) => k === 'layers' || k === 'renders' || scenes || tab === k) }
+export const useBoth = (tab: LTab) => { const scenes = useScenes().length > 0; return BOTH.filter(([k]) => k !== 'vars' && k !== 'code' || scenes || tab === k) }
 export function LeftPanel(props: LeftProps & { bare?: boolean; save: () => Promise<void> }) {
   const { tab, setTab } = props
   useEffect(() => { if (props.ai?.status === 'running' && tab !== 'captions' && tab !== 'cutout') setTab(props.ai?.tool === 'captions' ? 'captions' : 'cutout') }, [props.ai?.status])
   const active = tab === 'templates' ? 'filters' : tab === 'smart' ? 'cutout' : tab
-  const both = useBoth(tab), wide = tab === 'code' || tab === 'vars' ? 'w-[430px] xl:w-[560px]' : 'w-[300px] xl:w-[340px]'
-  const extra = tab === 'layers' ? <LayersPane p={props.p} media={props.media} sel={props.sel} setSel={props.setSel} at={props.at} seek={props.seek} commit={props.commit} /> : tab === 'code' ? <CodeTab pid={props.pid || ''} w={props.p.w} h={props.p.h} at={props.at} />
+  const both = useBoth(tab), wide = tab === 'code' || tab === 'vars' ? 'w-[430px] xl:w-[560px] cd-aside' : 'w-[300px] xl:w-[340px]'
+  const extra = tab === 'layers' ? <LayersPane p={props.p} media={props.media} sel={props.sel} setSel={props.setSel} at={props.at} seek={props.seek} commit={props.commit} /> : tab === 'code' ? <CodeTab pid={props.pid || ''} p={props.p} commit={props.commit} sel={props.sel} setSel={props.setSel} seek={props.seek} at={props.at} />
     : tab === 'vars' ? <Variables pid={props.pid || ''} p={props.p} media={props.media} setMedia={props.setMedia!} save={props.save} show={setTab} /> : tab === 'renders' ? <Renders pid={props.pid || ''} setMedia={props.setMedia!} save={props.save} /> : null
   if (props.creator) {
     const on = creatorTab(tab), q = { p: props.p, media: props.media, sel: props.sel, at: props.at, setP: props.setP, commit: props.commit }

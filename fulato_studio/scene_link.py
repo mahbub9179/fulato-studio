@@ -19,14 +19,20 @@ _guard = threading.Lock()
 
 
 def of(mids: list[str]) -> dict:
-    """Which of these files come from a scene, and whether the scene has changed since."""
+    """Which of these files come from a scene, and whether the scene has changed since. The latest one of them stands for the scene, also when a newer
+    film of it never came into this project (the page was closed at that moment)."""
     want, out, files = set(mids), {}, studio.media()
     for m in scenes.every():
         for mid in want & {m.get("media"), *m.get("was", [])}:
-            now = mid == m.get("media")
+            now = mid == lead(m, want)
             out[mid] = {"scene": m["id"], "name": m["name"], "w": m["w"], "h": m["h"], "seconds": m["seconds"], "see": bool(m.get("see_through")), "newest": now, "blank": bool((files.get(mid) or {}).get("blank")),
-                        "stale": not now or not scenes.same(scenes._folder(m["id"]), m)}
+                        "stale": mid != m.get("media") or not scenes.same(scenes._folder(m["id"]), m)}
     return out
+
+
+def lead(m: dict, mids: set[str]) -> str | None:
+    """The latest file of this scene among these."""
+    return next((x for x in (m.get("media"), *reversed(m.get("was", []))) if x and x in mids), None)
 
 
 # ── fields ──────────────────────────────────────────────────────────────────
@@ -274,10 +280,10 @@ def _shut(job) -> None:
 def fresh(app, who: dict, sid: str, pid: str) -> dict:
     """The scene as a new file, in the places of this project that showed the one before."""
     from . import ai_tools
-    was = scenes.get(sid).get("media")
     m = scenes.render(sid)
-    old = ({was} | scenes.blanks(m)) - {m["media"], None}
     pr = studio.get(pid, ai_tools.UID, ai_tools.ADMIN)
+    was = lead(m, {x.get("media") for k in ("clips", "overlays", "audio") for x in pr.get(k) or []})
+    old = ({was} | scenes.blanks(m)) - {m["media"], None}
     here = [x["media"] for k in ("clips", "overlays", "audio") for x in pr.get(k) or [] if x.get("media") in old]
     if not here:
         return {"media": m["media"], "ids": []}

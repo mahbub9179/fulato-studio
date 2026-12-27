@@ -6,6 +6,9 @@ What each release brings. The studio installs only releases, never single change
 
 - **Layers.** The new tab beside your media lists everything the film is made of: every track with its texts, overlays, clips and sounds. Open a scene and you see what lies inside it, down to a single word or shape. Click one and the viewer frames it and goes to its moment. The eye hides it; the code button opens the line where it is written.
 - **Code.** The scenes of your film have a tab of their own in the editor: files with new, rename and delete, colors for HTML, CSS and TypeScript, and every mistake marked at its line. What you type shows in the viewer in a moment. *New page* and *New React scene* start one from nothing.
+- **A real code editor.** Suggestions while you type, with the missing import added for you; find and replace in one file or in all; a field that jumps to any file, part, line or command (`Ctrl+P`); brackets and tags that close themselves; lines moved, copied and commented with the usual keys. Put the cursor on a color, a number or an ease and change it with a color field, a slider or a list while the viewer follows. The **Console** shows what the scene writes and where it breaks.
+- **Earlier versions of your code.** Before every change, yours or an AI app's, the code is kept. See the difference and bring it back in one press.
+- **The whole film as code.** Choose *The whole film* in the Code tab: every clip, text, overlay, sound and track in one short file. Change it, press *Put into the film*, and Undo takes it back like any other step.
 - **A scene is on the timeline at once.** Before, a see-through scene of a minute was drawn for three minutes before you saw it. Now the viewer shows it from its code right away, its video is made in the background, and an export waits for it by itself.
 - **The studio's fonts by name.** Baloo Da 2, Noto Serif, Noto Serif Bengali, Noto Sans Bengali, Galada and Inter are in the font list of texts and captions, and they work inside every scene without a file or a link. So do the fonts you added yourself.
 - **AI apps build in layers.** They are told to make captions as texts and every card or logo as a scene of its own on a named track, and get a hint when everything sits in one long scene. The new tool `scene_layers` shows what lies inside a scene, and hides or shows a part.
@@ -17,6 +20,8 @@ What each release brings. The studio installs only releases, never single change
 - **Tracks in the order you like.** Drag a track by its name, or press `Alt+Up` and `Alt+Down`. **Solo** shows only the tracks you choose, or lets you hear only them, in the viewer and in the export. A right-click on a track has it all.
 - **Safe Zone** is in Creator mode too, and on a phone the new tabs are in the bar at the bottom.
 - **For AI apps:** the step `track` (name, order, solo, mute, hide, lock), `fields` in `make_versions` for any word, color or picture of a scene, and `options` with `exports` for the films made so far.
+- **AI apps edit code exactly.** `edit_scene` takes line numbers, a patch, or only the fields to change, shows the most similar lines when something does not fit, answers with the difference, and restores earlier versions. `read_scene` searches all files. `get_project` with `detail: code` and the step `code` do the same for the whole film. Ask an AI about "this line": it knows what is open and marked in the Code tab.
+- **A clip no longer loses its scene** when the page was closed while the scene's new video was being made.
 - **A film made only of scenes or overlays can be exported.** It asked for a clip before.
 
 ## 1.4.1

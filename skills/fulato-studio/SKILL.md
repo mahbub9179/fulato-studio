@@ -42,6 +42,9 @@ For scenes:
 5. Build in layers, never one long scene with everything in it. Captions and titles are texts on the timeline (`add_captions`, `add_text`). Every card, logo, chart and label is a short see-through scene of its own, on a track with a name (`place_scene` with `track`). Then the user can move, hide, retype or replace each one alone. `scene_layers` shows and hides what lies inside a scene.
 6. One video for each name, price or language: `read_scene` gives the ids of its fields, `make_versions` with `fields` makes them all.
 7. To change a placed scene: `edit_scene`, `view_scene`, `place_scene` again. It takes the place of the old one.
+8. Change only what has to change. A word, color, number or length: `edit_scene` with `fields`. Code: `read_scene` with `search` or `lines`, then `edit_scene` with `edits` or `patch`; read the `changed` it answers with. `read_scene` with `versions` and `edit_scene` with `restore` take a change back.
+
+Many equal changes on the timeline (fifty captions, all keyframes, a new order): `get_project` with `detail: code` shows the film as a file, and the step `code` of `edit_project` changes it.
 
 ## Words on the picture
 

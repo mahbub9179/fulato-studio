@@ -904,7 +904,10 @@ addEventListener('message',(e)=>{const d=e.data;if(e.source!==parent||!d)return;
 let up=false,busy=false,want=null;const say=(k,x)=>parent.postMessage({fulato:k,...x},'*')
 const show=async()=>{if(busy||!up)return;busy=true;while(want!==null){const t=want;want=null;shown=t;try{await window.__fulatoSeek(t,Math.round(t*30))}catch(e){say('bad',{why:String(e).slice(0,300)})}}busy=false;where();say('at')}
 addEventListener('message',(e)=>{if(e.source===parent&&e.data&&Number.isFinite(e.data.t)){want=Math.max(0,e.data.t);show()}})
-addEventListener('error',(e)=>say('bad',{why:String(e.message||'').slice(0,300)}))
+const said=(v)=>{try{return typeof v==='string'?v:v instanceof Error?String(v):typeof v==='object'&&v?JSON.stringify(v):String(v)}catch{return String(v)}};let many=0;const log=(k,l,x)=>{if(many++<400)say('log',{kind:k,text:l.map(said).join(' ').slice(0,600),t:shown,...x})}
+for(const k of ['log','info','warn','error']){const was=console[k];console[k]=(...l)=>{was.apply(console,l);log(k,l)}}
+const why=(e)=>{const m=String(e.message||e.reason||'').slice(0,300),f=String(e.filename||'').split('?')[0].split('/').slice(4).join('/');log('error',[m],{file:f,line:e.lineno||0});return m}
+addEventListener('unhandledrejection',why);addEventListener('error',(e)=>{if(e.message)say('bad',{why:why(e)})})
 addEventListener('load',async()=>{try{const g=await window.__fulato.ready();window.__fulato.feed(await(await fetch('open?'+encodeURIComponent(JSON.stringify(g.videos)))).json());up=true;if(want===null)want=0;await show();say('ready')}catch(e){say('bad',{why:String(e).slice(0,300)})}})})()"""
 
 

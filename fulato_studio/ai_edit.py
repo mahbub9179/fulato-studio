@@ -28,7 +28,7 @@ CAPTIONS = {  # the caption looks of the editor
     **{k: {"color": "#ffffff", "bg": "", "font": "bold", "stroke": False, "anim": "none", "size": 76, "dz": k} for k, d in studio.DESIGNS.items() if d["cat"] == "caption"},  # designed captions
 }
 OPS = ("add_clip", "add_text", "add_audio", "add_overlay", "add_adjustment", "add_marker", "split", "cut", "delete", "move", "set", "transition",
-       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats", "compound", "break_apart", "track")
+       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats", "compound", "break_apart", "track", "code")
 
 
 
@@ -588,6 +588,10 @@ def step(pr: dict, o: dict) -> list[str]:
         return _add_clip(pr, o)
     if op in ("add_text", "add_audio", "add_overlay", "add_adjustment"):
         return _add_free(pr, {"add_text": "texts", "add_audio": "audio", "add_overlay": "overlays", "add_adjustment": "adjust"}[op], o)
+    if op == "code":
+        from . import film_code
+        ids, o["_said"] = film_code.change(pr, o)
+        return ids
     if op == "add_marker":
         x = {"id": new_id(), "t": num(o, "t", o.get("at", o.get("start"))), "name": str(o.get("name") or "")[:60], "note": str(o.get("note") or "")[:300], **({"color": o["color"]} if o.get("color") else {})}
         pr.setdefault("marks", []).append(x)

@@ -315,6 +315,7 @@ def _use_site(work: Path, site: str) -> list:
 
 def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
     """Makes a scene, or changes one. Nothing is kept when a part of the change is wrong. Without `look` the check of its pictures is left out: the open editor shows them anyway."""
+    from . import scene_code
     new = not sid
     sid = sid or secrets.token_hex(4)
     folder = SCENES / sid
@@ -338,15 +339,10 @@ def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
                     raise Problem(f"“{rel}” can't be written. A scene takes text files ({', '.join(sorted(TEXT))}); pictures, video and sound come from Media.")
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text(text, encoding="utf-8", newline="\n")
-            for e in (a.get("edits") or [])[:200]:
-                f = _place(work, e.get("path") or "index.html")
-                old_t, new_t = str(e.get("old") or ""), str(e.get("new") or "")
-                t = f.read_text(encoding="utf-8") if f.is_file() else ""
-                if not old_t or t.count(old_t) != 1:
-                    raise Problem(f"In {e.get('path') or 'index.html'} the text to replace is there {t.count(old_t) if old_t else 0} times, it must be there once: “{old_t[:80]}”. Read the file with read_scene.")
-                f.write_text(t.replace(old_t, new_t), encoding="utf-8", newline="\n")
+            if a.get("edits") or a.get("patch"):
+                scene_code.apply(work, [*(a.get("edits") or []), *(scene_code.patch(str(a["patch"])) if a.get("patch") else [])])
             for rel in a.get("remove") or []:
-                if rel in (REACT, "index.html") and rel not in files:
+                if rel in (REACT, "index.html") and rel not in files and not a.get("whole"):
                     raise Problem(f"{rel} is the scene itself. Change it, or delete the whole scene.")
                 _place(work, rel).unlink(missing_ok=True)
             used = _use_media(work, a.get("media") or [])
@@ -364,6 +360,10 @@ def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
             m = {**(old or {"id": sid, "made": time.time(), "by": who}), "name": " ".join(str(a.get("name") or (old or {}).get("name") or "Scene").split())[:60], **root,
                  "see_through": bool(a.get("see_through", (old or {}).get("see_through", False))), "updated": time.time()}
             (work / "scene.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+            was = {} if new else scene_code.texts(folder)
+            if not new:
+                scene_code.keep(sid, folder, work, who)
+            changed = {} if new else scene_code.diff(was, scene_code.texts(work))
             back = SCENES / f".{sid}-old"
             shutil.rmtree(back, ignore_errors=True)
             try:
@@ -376,7 +376,7 @@ def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
                 shutil.rmtree(back, ignore_errors=True)
         finally:
             shutil.rmtree(work, ignore_errors=True)
-    return {"scene": sid, "name": m["name"], "size": f"{m['w']}x{m['h']}", "seconds": m["seconds"], **({"blocks": blocks} if blocks else {}), **({"media_files": used} if used else {}), **({"site_files": site} if site else {}), **(check(sid) if look else {})}
+    return {"scene": sid, "name": m["name"], "size": f"{m['w']}x{m['h']}", "seconds": m["seconds"], **({"blocks": blocks} if blocks else {}), **({"media_files": used} if used else {}), **({"site_files": site} if site else {}), **({"changed": changed} if changed else {}), **(check(sid) if look else {})}
 
 
 def _fill(work: Path, folder: Path) -> None:
@@ -514,12 +514,14 @@ def look(sid: str, ts: list) -> dict:
 
 def remove(sid: str) -> dict:
     """The code goes; the rendered videos stay in Media, so no project loses a picture."""
+    from . import scene_code
     folder = _folder(sid)
     with _lock(sid):
         gone = SCENES / f".{sid}-gone"
         shutil.rmtree(gone, ignore_errors=True)
         _move(folder, gone)
         shutil.rmtree(gone, ignore_errors=True)
+        scene_code.forget(sid)
     return {"ok": True}
 
 
