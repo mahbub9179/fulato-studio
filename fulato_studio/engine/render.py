@@ -274,6 +274,10 @@ class Job:
                 self.info[src] = got
         return got
 
+    def steady(self, look):
+        """Runs `look`, which reads files of this page. A page whose files can be replaced meanwhile has its own (scene_link)."""
+        return look()
+
     def file(self, rel: str) -> Path | None:
         """A file of this page and nothing else on the computer."""
         p = self.folder / urllib.parse.unquote(rel.split("?")[0].split("#")[0]).lstrip("/")
@@ -980,7 +984,7 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
                     self.end_headers()
                     self.wfile.write(raw[a:b + 1])
             else:
-                page = (job.folder / "index.html").read_text(encoding="utf-8")
+                page = job.steady(lambda: (job.folder / "index.html").read_text(encoding="utf-8"))
                 tag = f"<script>{CLOCK}</script>" + (f"<script>{LIVE}</script>" if more == "live" else "")
                 self.answer(200, (re.sub(r"<head[^>]*>", lambda m: m[0] + tag, page, count=1, flags=re.I) if re.search(r"<head[\s>]", page, re.I) else tag + page).encode(), MIME[".html"])
             return True
@@ -998,10 +1002,17 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
                 if rest[0] == "_fonts":
                     got = _font(rest)
                     return self.answer(200, got, MIME.get(Path(rest[-1]).suffix.lower(), "application/octet-stream")) if got is not None else self.answer(404)
-                p = job.file("/".join(rest))
-                if not p or p.suffix.lower() in MEDIA:
-                    return self.answer(404)
-                self.answer(200, p.read_bytes(), MIME.get(p.suffix.lower(), "application/octet-stream"))
+                kind = Path(urllib.parse.unquote("/".join(rest).split("?")[0].split("#")[0])).suffix.lower()
+
+                def raw() -> bytes:
+                    if not (p := job.file("/".join(rest))):
+                        raise FileNotFoundError
+                    return p.read_bytes()
+                try:
+                    got = None if kind in MEDIA else job.steady(raw)
+                except FileNotFoundError:
+                    got = None
+                self.answer(404) if got is None else self.answer(200, got, MIME.get(kind, "application/octet-stream"))
             except (ConnectionError, Stopped):
                 self.close_connection = True
             except Exception as e:

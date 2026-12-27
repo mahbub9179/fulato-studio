@@ -5,11 +5,12 @@ import subprocess
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from fulato_studio import scene_layers, scenes, studio
+from fulato_studio import scene_layers, scene_link, scenes, studio
 from fulato_studio.accounts import Problem
 from tests.page import QUIET, Folder, PageTest
 
@@ -129,6 +130,38 @@ class Files(unittest.TestCase):
         self.assertGreater(seen[0], 5)
         with self.assertRaises(Problem):  # one that is really not there is said at once
             scenes.for_page("nothere1")
+
+    def test_the_viewer_gets_every_file_while_new_code_goes_in(self):
+        sid, on, wrong, seen = self.make({"index.html": PAGE}), [True], [], [0]
+        x = {"job": None}
+        at = scene_link._open(sid, x)["url"].rsplit("/", 1)[0]
+        self.addCleanup(lambda: scene_link._shut(x["job"]))
+
+        def look():
+            while on:
+                for name in ("assets/lib/motion.js", "index.html?live"):
+                    try:
+                        with urllib.request.urlopen(f"{at}/{name}", timeout=20) as r:
+                            self.assertGreater(len(r.read()), 300)
+                        seen[0] += 1
+                    except Exception as e:
+                        wrong.append(f"{name}: {e!r}")
+        l = [threading.Thread(target=look) for _ in range(3)]
+        for t in l:
+            t.start()
+        try:
+            for i in range(25):
+                scenes.write({"files": {"index.html": PAGE.replace("Big title", f"Title {i}")}}, "T", sid, look=False)
+        finally:
+            on.clear()
+            for t in l:
+                t.join()
+        self.assertEqual(wrong, [])
+        self.assertGreater(seen[0], 5)
+        with self.assertRaises(urllib.error.HTTPError) as no:  # what is not there is said at once
+            urllib.request.urlopen(f"{at}/assets/none.js", timeout=5)
+        self.assertEqual(no.exception.code, 404)
+        no.exception.close()
 
     def test_a_copy_that_is_being_drawn_is_no_second_scene(self):
         sid = self.make({"index.html": PAGE})

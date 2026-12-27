@@ -25,6 +25,7 @@ What each release brings. The studio installs only releases, never single change
 - **Mac and Linux: no browser stays behind** when Fulato Studio is ended by force just as an export begins.
 - **Linux: the administrator (root) can save films in the own home folder.**
 - **The frame around a held layer stays on it** when the viewer moves, such as when a panel beside it gets wider.
+- **The viewer gets every file of a scene**, also in the moment its new code goes in.
 - **You can edit one film while an AI works on another.** Only the film the AI is working on is locked. Before, the whole studio was.
 - **A clip no longer loses its scene** when the page was closed while the scene's new video was being made.
 - **A film made only of scenes or overlays can be exported.** It asked for a clip before.

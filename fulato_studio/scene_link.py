@@ -263,6 +263,7 @@ def _open(sid: str, x: dict) -> dict:
     folder, m = scenes._folder(sid), scenes.get(sid)
     job = Job(folder, folder / "still", fps=m.get("fps") or 30, fmt="png", scale=1)
     job.play, job.used = "", time.time()
+    job.steady = lambda look: scenes.steady(lambda _: look())(sid)  # new code can take the place of the old while the page loads
     job.server = serve(job)
     old, x["job"] = x["job"], job
     if old:
