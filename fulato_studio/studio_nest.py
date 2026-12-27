@@ -74,7 +74,7 @@ def _film(pr: dict, clips: list, rest: dict, uid: str, name: str = "") -> dict:
     clips[0]["trans"] = studio._trans(None)
     mix, trk = pr.get("mix") or {}, pr.get("tracks") or {}
     mix = {"s": {k: {x: y for x, y in v.items() if x != "solo"} for k, v in (mix.get("s") or {}).items() if k != "V"}, **({"b": mix["b"]} if mix.get("b") else {})}
-    sub = {**pr, "clips": clips, **{k: rest.get(k) or [] for k in REST}, "gtl": None, "mix": mix, "tracks": {**trk, "V": {}}}
+    sub = {**pr, "clips": clips, **{k: rest.get(k) or [] for k in REST}, "gtl": None, "mix": mix, "tracks": {**{k: {a: b for a, b in v.items() if a != "solo"} if k in ("T", "O") else {r: {a: b for a, b in x.items() if a != "solo"} for r, x in v.items()} if k == "rows" else v for k, v in trk.items()}, "V": {}}}
     tag = secrets.token_hex(4)
     folder = studio.RENDERS / f"compound-{tag}"
     shutil.rmtree(folder, ignore_errors=True)

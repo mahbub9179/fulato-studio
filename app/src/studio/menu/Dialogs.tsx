@@ -1,9 +1,11 @@
 /** The small windows that the menus open. Big ones (settings, Quick Export) have their own files. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { spoken } from '../langs'
-import { Check as Tick, Copy, Plus, Search, Trash2 } from 'lucide-react'
+import { Check as Tick, ChevronDown, ChevronUp, Copy, Plus, Search, Trash2 } from 'lucide-react'
 import { api, post, toast } from '../../api'
 import { MARK_COLORS, rowFlags, setRowFlags, tc, total, TRANS, uid } from '../../Editor'
+import { rowCount } from '../../edit/model'
+import { moveRow, setSolo, soloOf } from '../../edit/tracks'
 import { About } from '../About'
 import { UpdateText, UserNumbers, useUpdate, useUsers } from '../Updates'
 import type { Project } from '../host'
@@ -124,12 +126,13 @@ function Burn({ E, close }: P) {
 }
 function Tracks({ E, close }: P) {
   const p = E.p as Project, F = E.flags, rows = E.trackRows() as [string, number, string][], set = (l: any, r: number, x: any) => E.setFlags(setRowFlags(E.flags, l, r, x))
-  const T = ({ l, r, k, n }: { l: string; r: number; k: 'lock' | 'mute' | 'hide'; n: string }) => { const f: any = rowFlags(F, l as any, r), no = (k === 'mute' && l === 'T') || (k === 'hide' && l === 'A'); return <td>{no ? <span className="fm-no">–</span> : <button type="button" className="fm-tog" aria-pressed={!!f[k]} aria-label={`${tr(n)}: ${l}${r + 1}`} onClick={() => set(l, r, { [k]: !f[k] })}>{tr(f[k] ? 'On' : 'Off')}</button>}</td> }
+  const T = ({ l, r, k, n }: { l: string; r: number; k: 'lock' | 'mute' | 'hide' | 'solo'; n: string }) => { const f: any = { ...rowFlags(F, l as any, r), solo: soloOf(p, F, l as any, r) }, no = (k === 'mute' && l === 'T') || (k === 'hide' && l === 'A'); return <td>{no ? <span className="fm-no">–</span> : <button type="button" className="fm-tog" aria-pressed={!!f[k]} aria-label={`${tr(n)}: ${l}${r + 1}`} onClick={() => (k === 'solo' ? E.commit(setSolo(p, l as any, r, !f.solo)) : set(l, r, { [k]: !f[k] }))}>{tr(f[k] ? 'On' : 'Off')}</button>}</td> }
   return <Win title="Track Management" close={close} foot={<><Btn l="Remove Empty Tracks" on={() => E.cleanTracks()} /><span className="flex-1" /><Btn l="Done" main on={close} /></>}>
-    <table className="fm-table"><thead><tr>{['Track', 'Name', 'Color', 'Lock', 'Mute', 'Hide', 'Items'].map((x) => <th key={x}>{tr(x)}</th>)}</tr></thead><tbody>{rows.map(([l, r, n]) => { const f: any = rowFlags(F, l as any, r); return <tr key={l + r}><td>{l}{r + 1} <small>{tr(n)}</small></td>
+    <table className="fm-table"><thead><tr>{['Track', 'Name', 'Color', 'Solo', 'Lock', 'Mute', 'Hide', 'Items', 'Order'].map((x) => <th key={x}>{tr(x)}</th>)}</tr></thead><tbody>{rows.map(([l, r, n]) => { const f: any = rowFlags(F, l as any, r); return <tr key={l + r}><td>{l}{r + 1} <small>{tr(n)}</small></td>
       <td><input type="text" maxLength={24} key={f.name} defaultValue={f.name} placeholder={`${l}${r + 1}`} aria-label={`${tr('Name')} ${l}${r + 1}`} onBlur={(e) => e.target.value.trim() !== (f.name || '') && set(l, r, { name: e.target.value.trim() })} /></td>
       <td><input type="color" aria-label={`${tr('Color')} ${l}${r + 1}`} value={/^#[0-9a-f]{6}$/i.test(f.color || '') ? f.color : '#5b6070'} onChange={(e) => set(l, r, { color: e.target.value })} /></td>
-      <T l={l} r={r} k="lock" n="Lock" /><T l={l} r={r} k="mute" n="Mute" /><T l={l} r={r} k="hide" n="Hide" /><td>{l === 'V' ? p.clips.length : all(p).filter((i) => ({ text: 'T', overlay: 'O', adjust: 'O', clip: 'V', audio: 'A' }[i.kind]) === l && i.row === r).length}</td></tr> })}</tbody></table>
+      <T l={l} r={r} k="solo" n="Solo" /><T l={l} r={r} k="lock" n="Lock" /><T l={l} r={r} k="mute" n="Mute" /><T l={l} r={r} k="hide" n="Hide" /><td>{l === 'V' ? p.clips.length : all(p).filter((i) => ({ text: 'T', overlay: 'O', adjust: 'O', clip: 'V', audio: 'A' }[i.kind]) === l && i.row === r).length}</td>
+      <td>{l === 'V' ? <span className="fm-no">–</span> : ([['up', 'Move up', l === 'A' ? r - 1 : r + 1], ['down', 'Move down', l === 'A' ? r + 1 : r - 1]] as const).map(([d, w, to]) => <button key={d} type="button" className="nle-icon" aria-label={`${tr(w)}: ${l}${r + 1}`} title={tr(w)} disabled={to < 0 || to >= rowCount(p, l as any)} onClick={() => E.commit(moveRow(p, l as any, r, to))}>{d === 'up' ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</button>)}</td></tr> })}</tbody></table>
     <p className="fm-p">{tr('A new track appears by itself when you drag an item below or above the last one.')}</p></Win>
 }
 function Buses({ E, arg, close }: P) {

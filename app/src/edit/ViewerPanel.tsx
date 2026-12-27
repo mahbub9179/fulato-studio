@@ -35,10 +35,10 @@ export function ViewerPanel({ c }: { c: ViewerPanelValues }) {
         {pro && !mob && (mode === 'edit' || mode === 'effects') && <button className="nle-icon shrink-0" aria-pressed={dualOn} title={mode === 'edit' ? 'Two viewers: the source beside the timeline' : 'Two viewers: the chosen node beside the finished picture'} aria-label="Two viewers" onClick={() => setPanel('DV', !dualOn)}><Columns2 size={15} /></button>}
         <span className="text-[13px] font-medium whitespace-nowrap">{mode === 'effects' ? 'MediaOut' : mode === 'edit' && dualOn ? 'Timeline' : 'Program'} <span className="nle-tbl text-[var(--nle-t3)] font-normal">· {aspect}</span></span>
         <div className="flex-1" />
-        {pro && <><button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Rule-of-thirds grid and centre lines" aria-label="Grid">
-          <Grid3x3 size={13} /><span className="nle-tbl">Grid</span></button>
+        {pro && <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Rule-of-thirds grid and centre lines" aria-label="Grid">
+          <Grid3x3 size={13} /><span className="nle-tbl">Grid</span></button>}
         <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={safe} onClick={() => setSafe(!safe)} title="Show safe areas: titles inside the yellow line; on phones keep clear of the red app-button area" aria-label="Safe zone">
-          <ScanIcon size={13} /><span className="nle-tbl">Safe Zone</span></button></>}
+          <ScanIcon size={13} /><span className="nle-tbl">Safe Zone</span></button>
         <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={compare} onClick={() => setCompare(!compare)} title="Before / after the color grade, split down the middle (\\)" aria-label="Before and after">
           <Blend size={13} /><span className="nle-tbl">Before/After</span></button>
         {pro && <button className="hud-btn !h-7 whitespace-nowrap" aria-pressed={scopes} onClick={() => { localStorage.setItem('nle.scopes', scopes ? '0' : '1'); setScopes(!scopes) }}

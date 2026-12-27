@@ -373,22 +373,22 @@ export const TOOLS: [ToolKind, string, string, string][] = [
   ['zoom', 'Zoom', 'Z', 'Click to zoom in, Alt+click to zoom out'],
 ]
 export type Lane = 'T' | 'O' | 'V' | 'A'
-export type Flags = Record<Lane, { lock: boolean; mute: boolean; hide: boolean }> & { rows?: Record<string, RowMeta> }
+export type Flags = Record<Lane, { lock: boolean; mute: boolean; hide: boolean; solo?: boolean }> & { rows?: Record<string, RowMeta> }
 /** One track of text, overlays or sound: its name, color, collapse and (from the second track on) its own switches. */
-type RowMeta = { name?: string; color?: string; lock?: boolean; hide?: boolean; mute?: boolean; collapse?: boolean }
+type RowMeta = { name?: string; color?: string; lock?: boolean; hide?: boolean; mute?: boolean; solo?: boolean; collapse?: boolean }
 export type RowLane = 'T' | 'O' | 'A'
 export const MAX_ROWS = 1000
 export const rowOf = (x: { row?: number }) => x.row || 0
 /** A track's switches: the first track of a kind uses the lane switches (as before), the others their own. */
 export const rowFlags = (f: Flags, lane: Lane, row: number) => {
   const m = f.rows?.[lane + (row + 1)] || {}
-  const sw = row === 0 ? f[lane] : { lock: !!m.lock, hide: !!m.hide, mute: !!m.mute }
-  return { name: m.name || '', color: m.color || '', collapse: !!m.collapse, lock: sw.lock, hide: sw.hide, mute: sw.mute }
+  const sw = row === 0 ? f[lane] : { lock: !!m.lock, hide: !!m.hide, mute: !!m.mute, solo: !!m.solo }
+  return { name: m.name || '', color: m.color || '', collapse: !!m.collapse, lock: sw.lock, hide: sw.hide, mute: sw.mute, solo: !!sw.solo }
 }
 export const setRowFlags = (f: Flags, lane: Lane, row: number, patch: RowMeta): Flags => {
   const key = lane + (row + 1), rows = { ...(f.rows || {}) }
-  const { lock, hide, mute, ...meta } = patch
-  const sw = { ...(lock !== undefined ? { lock } : {}), ...(hide !== undefined ? { hide } : {}), ...(mute !== undefined ? { mute } : {}) }
+  const { lock, hide, mute, solo, ...meta } = patch
+  const sw = { ...(lock !== undefined ? { lock } : {}), ...(hide !== undefined ? { hide } : {}), ...(mute !== undefined ? { mute } : {}), ...(solo !== undefined ? { solo } : {}) }
   if (row === 0) { rows[key] = { ...rows[key], ...meta }; return { ...f, [lane]: { ...f[lane], ...sw }, rows } }
   rows[key] = { ...rows[key], ...meta, ...sw }
   return { ...f, rows }

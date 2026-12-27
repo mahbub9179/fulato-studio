@@ -19,6 +19,8 @@ import {
 import { say, live } from './files'
 import { overlapOf, starts, total } from './times'
 import { Waveform } from './sound'
+import { CtxMenu, type MenuItem } from './Inspector'
+import { moveRow, setSolo, soloOf, working } from './tracks'
 import { KeyBtn, KeyHeads, KeyLanes, keyItem, keysHeight } from './KeyRows'
 
 export const FREE_KEY = { text: 'texts', overlay: 'overlays', adjust: 'adjust', audio: 'audio' } as const
@@ -216,7 +218,31 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
     onDrop: (e: React.DragEvent) => { const mid = e.dataTransfer.getData(MEDIA_DND), st = e.dataTransfer.getData(STOCK_DND); if (st) { e.preventDefault(); emit('stock', [st, lane, snapTo(toTime(e.clientX))]) } if (mid) { e.preventDefault(); onDrop(mid, lane, snapTo(toTime(e.clientX))) } },
   })
   const flip = (lane: Lane, row: number, k: 'lock' | 'mute' | 'hide' | 'collapse') => setFlags(setRowFlags(flags, lane, row, { [k]: !rowFlags(flags, lane, row)[k] }))
-  const dim = (lane: Lane, row = 0) => (rowFlags(flags, lane, row).hide ? 'opacity-40' : '')
+  const real = working(p, flags), quiet = Object.entries(p.mix?.s || {}).some(([k, s]) => s?.solo && !p.mix?.b?.some((b) => b.id === k))
+  const dim = (lane: Lane, row = 0) => (rowFlags(real, lane, row).hide ? 'opacity-40' : '')
+  // a whole track moves among its kind: drag its name, Alt+Up / Alt+Down, or its menu
+  const [going, setGoing] = useState<{ k: Lane; from: number; to: number } | null>(null), [menu, setMenu] = useState<{ x: number; y: number; k: Lane; r: number } | null>(null)
+  const shift = (k: Lane, from: number, to: number) => { const n = k === 'V' ? p : moveRow(p, k, from, to); if (n !== p) commit(n) }
+  const upOf = (k: Lane, r: number) => (k === 'A' ? r - 1 : r + 1), downOf = (k: Lane, r: number) => (k === 'A' ? r + 1 : r - 1), can = (k: Lane, to: number) => k !== 'V' && to >= 0 && to < rowCount(p, k as RowLane)
+  const grabRow = (e: React.PointerEvent, k: Lane, r: number) => {
+    if (e.button || k === 'V') return
+    const y0 = e.clientY; let to = r, on = false
+    const mv = (ev: PointerEvent) => {
+      if (!on && Math.abs(ev.clientY - y0) < 6) return
+      on = true; ev.preventDefault(); let near = Infinity
+      heads.current?.querySelectorAll<HTMLElement>(`[data-head^="${k}:"]`).forEach((el) => { const b = el.getBoundingClientRect(), d = Math.abs(ev.clientY - (b.top + b.height / 2)); if (d < near) { near = d; to = +el.dataset.head!.split(':')[1] } })
+      setGoing({ k, from: r, to })
+    }
+    const end = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', end); removeEventListener('keydown', esc, true); setGoing(null) }
+    const up = () => { end(); if (on) shift(k, r, to) }, esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ev.stopPropagation(); end() } }
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', end); addEventListener('keydown', esc, true)
+  }
+  const solo = (k: Lane, r: number) => commit(setSolo(p, k, r, !soloOf(p, flags, k, r)))
+  const trackMenu = (k: Lane, r: number): MenuItem[] => {
+    const f = rowFlags(flags, k, r)
+    return [{ label: 'Rename', run: () => setNaming(`${k}${r + 1}`) }, ...(k === 'V' ? [] : [{ label: 'Move up', kbd: 'Alt+Up', dis: !can(k, upOf(k, r)), run: () => shift(k, r, upOf(k, r)) }, { label: 'Move down', kbd: 'Alt+Down', dis: !can(k, downOf(k, r)), run: () => shift(k, r, downOf(k, r)) }] as MenuItem[]), '-',
+      { label: k === 'A' ? 'Solo: hear only this track' : 'Solo: show only this track', on: soloOf(p, flags, k, r), run: () => solo(k, r) }, ...(k === 'A' ? [] : [{ label: 'Hide', on: f.hide, run: () => flip(k, r, 'hide') }]), ...(k === 'T' ? [] : [{ label: 'Mute', on: f.mute, run: () => flip(k, r, 'mute') }]), { label: 'Lock', on: f.lock, run: () => flip(k, r, 'lock') }]
+  }
   const [naming, setNaming] = useState('')
   // the rows of one item's keyframes, under its track; choosing another item while they are open shows that one's
   const [keysId, setKeys] = useState(''), shown = keysId ? keyItem(p, keysId) : null, keyLane = shown && laneOf[shown.kind], keyRow = shown && keyLane !== 'V' ? rowOfSel({ kind: shown.kind, id: shown.id }) : 0
@@ -299,17 +325,20 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
           const label = f.name || id
           const it = keysOf(k, r)
           return (<Fragment key={id}>
-            <div className={`nle-track !gap-0.5 ${k === 'V' ? 'is-main' : ''}`} data-kind={k} style={{ height: rowH(k, r), marginTop: 4, ...(f.color ? { '--trk': f.color } as React.CSSProperties : {}) }} title={`${kind} track ${id}${f.name ? ': ' + f.name : ''}`}>
+            <div className={`nle-track !gap-0.5 ${k === 'V' ? 'is-main' : ''}`} data-kind={k} data-head={`${k}:${r}`} data-moving={(going?.k === k && going.from === r) || undefined} data-drop={going?.k === k && going.to === r && going.from !== r ? (upOf(k, going.from) > going.from === r > going.from ? 'up' : 'down') : undefined}
+              onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, k, r }) }} style={{ height: rowH(k, r), marginTop: 4, ...(f.color ? { '--trk': f.color } as React.CSSProperties : {}) }} title={`${kind} track ${id}${f.name ? ': ' + f.name : ''}`}>
               {k !== 'V' ? <button className="nle-icon !w-4 !h-4 shrink-0" aria-label={f.collapse ? `Expand ${label}` : `Collapse ${label}`} aria-expanded={!f.collapse} onClick={() => flip(k, r, 'collapse')}>
                 <ChevronRight size={11} className={f.collapse ? '' : 'rotate-90'} /></button> : <Film size={12} className="w-4 shrink-0 text-[var(--k-v)]" aria-label="Main video" />}
               {naming === id
                 ? <input autoFocus className="field !h-5 !px-1 !text-[11px] w-[52px] shrink-0" aria-label={`Name of track ${id}`} maxLength={24} defaultValue={f.name}
                     onBlur={(e) => { setNaming(''); if (e.target.value.trim() !== f.name) setFlags(setRowFlags(flags, k, r, { name: e.target.value.trim() })) }}
                     onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setNaming('') }} />
-                : <button className="nle-tname" title={`${label}: double-click to rename`} onDoubleClick={() => setNaming(id)}>{label}</button>}
+                : <button className="nle-tname" title={`${label}: ${k === 'V' ? '' : 'drag to move the track, '}double-click to rename, right-click for more`} onDoubleClick={() => setNaming(id)} onPointerDown={(e) => grabRow(e, k, r)}
+                    onKeyDown={(e) => { if (e.key === 'F2') setNaming(id); else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); e.stopPropagation(); const to = (e.key === 'ArrowUp' ? upOf : downOf)(k, r); if (can(k, to)) { shift(k, r, to); requestAnimationFrame(() => heads.current?.querySelector<HTMLElement>(`[data-head="${k}:${to}"] .nle-tname`)?.focus()) } } }}>{label}</button>}
               <button className="nle-tcol" aria-label={`Color of ${label}`} title="Track color (click for the next one)" data-set={!!f.color || undefined}
                 onClick={() => { const cs = ['', ...MARK_COLORS.map((c) => c[0])]; setFlags(setRowFlags(flags, k, r, { color: cs[(cs.indexOf(f.color) + 1) % cs.length] })) }} />
               {!f.collapse && <>
+                <button className="nle-icon nle-solo !w-5 !h-5 shrink-0" aria-pressed={soloOf(p, flags, k, r)} aria-label={`Solo ${label}`} title={k === 'A' ? `Solo: hear only ${label} (preview and export)` : `Solo: show only ${label} (preview and export)`} onClick={() => solo(k, r)}>S</button>
                 <button className="nle-icon !w-5 !h-5 shrink-0" aria-pressed={f.lock} title={f.lock ? `Unlock ${label}` : `Lock ${label} (no edits)`} onClick={() => flip(k, r, 'lock')}>{f.lock ? <Lock size={12} /> : <Unlock size={12} />}</button>
                 {k !== 'T' && <button className="nle-icon !w-5 !h-5 shrink-0" aria-pressed={f.mute} title={f.mute ? `Unmute ${label}` : `Mute ${label} (preview and export)`} onClick={() => flip(k, r, 'mute')}>{f.mute ? <VolumeX size={12} /> : <Volume2 size={12} />}</button>}
                 {k !== 'A' && <button className="nle-icon !w-5 !h-5 shrink-0" aria-pressed={f.hide} title={f.hide ? `Show ${label}` : `Hide ${label} (preview and export)`} onClick={() => flip(k, r, 'hide')}>{f.hide ? <EyeOff size={12} /> : <Eye size={12} />}</button>}
@@ -456,7 +485,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
           </div>{keyLanes('V', 0)}
           {/* sound tracks */}
           {rowsList.filter(([k]) => k === 'A').map(([, r]) => (
-          <div key={r} data-row={`A:${r}`} className={`nle-lane ${rowFlags(flags, 'A', r).mute ? 'opacity-50' : ''} ${spare('A', r) ? 'is-spare' : ''}`} style={{ height: rowH('A', r) }} {...laneProps('A')}>
+          <div key={r} data-row={`A:${r}`} className={`nle-lane ${rowFlags(flags, 'A', r).mute || (quiet && !soloOf(p, flags, 'A', r)) ? 'opacity-50' : ''} ${spare('A', r) ? 'is-spare' : ''}`} style={{ height: rowH('A', r) }} {...laneProps('A')}>
             {r === 0 && marks.map((m, k) => <span key={k} className="absolute top-0 bottom-0 w-px bg-amber-300/70 pointer-events-none z-10" style={{ left: 8 + m * zoom }} />)}
             {r === 0 && !p.audio.length && !rowFlags(flags, 'A', 0).collapse && <span className="nle-lane-hint">Drag music or a sound here</span>}
             {p.audio.filter((a) => rowOf(a) === r).map((a) => {
@@ -482,6 +511,6 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
         </div>
       </div>
     </div></div>
-  ), [p, media, zoom, sel, flags, snap, tool, height, roomW, marks.join(','), naming, keysId, playing ? -1 : t, ids, vw, band])  // eslint-disable-line react-hooks/exhaustive-deps
-  return view
+  ), [p, media, zoom, sel, flags, snap, tool, height, roomW, marks.join(','), naming, keysId, playing ? -1 : t, ids, vw, band, going])  // eslint-disable-line react-hooks/exhaustive-deps
+  return <>{view}{menu && <CtxMenu x={menu.x} y={menu.y} close={() => setMenu(null)} items={trackMenu(menu.k, menu.r)} />}</>
 }

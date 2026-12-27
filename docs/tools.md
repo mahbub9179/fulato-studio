@@ -30,7 +30,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | Tool | What it does |
 | --- | --- |
 | `plan_film` | A film as a storyboard: for every scene its length, picture, headline, spoken words and camera move. You see and change it in the editor (Production > Storyboard). With `build` it becomes a timeline with voice, pictures, titles, captions and music |
-| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions, camera moves. Also `cut_to_beats` (cuts on the beat of the music), `compound` (several items as one clip) and `break_apart` |
+| `edit_project` | Clips, texts, sounds, overlays, splits, speed, color, effects, keyframes, transitions, camera moves. Also `cut_to_beats` (cuts on the beat of the music), `compound` (several items as one clip), `break_apart` and `track` (name, order, solo, mute, hide and lock of a whole track) |
 | `remove_silence` | Cuts the pauses between words |
 | `add_captions` | Listens to the film and writes captions on it |
 | `keep_subject_in_frame` | Another shape for the film (`aspect`), with the person kept in the picture: the frame follows softly and starts afresh at every cut. `ids` for some clips only, `follow: false` for a frame that stands still |

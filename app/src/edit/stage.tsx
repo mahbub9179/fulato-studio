@@ -1,4 +1,5 @@
 /** The viewer: the film drawn as the export draws it, and everything that can be moved in it with the mouse. */
+import { working } from './tracks'
 import { Loader2 } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api, mediaUrl } from '../api'
@@ -288,11 +289,12 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
     </div>
   )
 }
-export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, grid, pz, flags, vw, compare, peek, out, second, tight }: {
+export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, grid, pz, flags: switches, vw, compare, peek, out, second, tight }: {
   out?: { w: number; h: number }; second?: boolean; tight?: boolean
   p: Project; media: Record<string, Media>; t: number; playing: boolean; sel: Sel; setSel: (s: Sel) => void
   setP: (p: Project) => void; commit: (p: Project, before?: Project) => void; scan?: string; grid?: boolean; pz: 'fit' | number; flags: Flags; vw?: Vw; compare?: boolean; peek?: Peek
 }) {
+  const flags = working(p, switches)
   const box = useRef<HTMLDivElement>(null)
   const auds = useRef<Record<string, HTMLAudioElement | null>>({})
   const [size, setSize] = useState(out || { w: 0, h: 0 })

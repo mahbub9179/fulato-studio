@@ -28,7 +28,7 @@ CAPTIONS = {  # the caption looks of the editor
     **{k: {"color": "#ffffff", "bg": "", "font": "bold", "stroke": False, "anim": "none", "size": 76, "dz": k} for k, d in studio.DESIGNS.items() if d["cat"] == "caption"},  # designed captions
 }
 OPS = ("add_clip", "add_text", "add_audio", "add_overlay", "add_adjustment", "add_marker", "split", "cut", "delete", "move", "set", "transition",
-       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats", "compound", "break_apart")
+       "zoom", "camera_move", "clear_captions", "project", "effect", "cut_to_beats", "compound", "break_apart", "track")
 
 
 
@@ -511,6 +511,66 @@ def _add_free(pr: dict, kind: str, o: dict) -> list[str]:
     return [x["id"]]
 
 
+def track(pr: dict, o: dict) -> list[str]:
+    """A whole track: its name, its switches and its place among the tracks of its kind. T1 is the first text track, O1 of overlays, A1 of sound, V the main video."""
+    want = str(o.get("track") or "").strip()
+    trk = pr["tracks"] = pr.get("tracks") or {}
+    rows = trk.setdefault("rows", {})
+    kinds = {"T": ["texts"], "O": ["overlays", "adjust"], "A": ["audio"]}
+    n = {k: 1 + max([int(x.get("row") or 0) for q in l for x in pr.get(q) or []], default=0) for k, l in kinds.items()}
+    m = re.fullmatch(r"([TOA])([1-9]\d*)|(V)1?", want.upper())
+    key = (m[3] or m[1] + m[2]) if m else next((k for k, x in rows.items() if want and str(x.get("name") or "").lower() == want.lower() and k[0] in n and int(k[1:]) <= n[k[0]]), "")
+    if not key or (key != "V" and int(key[1:]) > n[key[0]]):
+        raise Problem("There is no such track. This project has " + ", ".join([f"{k}{i + 1}" + (f" ({rows[f'{k}{i + 1}']['name']})" if (rows.get(f"{k}{i + 1}") or {}).get("name") else "") for k in n for i in range(n[k])] + ["V"]) + ".")
+    lane, r = key[0], int(key[1:] or 1) - 1
+    own = lambda i: trk.setdefault(lane, {}) if i == 0 else rows.setdefault(f"{lane}{i + 1}", {})  # noqa: E731
+    if o.get("name") is not None and lane != "V":
+        rows.setdefault(key, {})["name"] = " ".join(str(o["name"]).split())[:24]
+    for k in ("mute", "hide", "lock"):
+        if o.get(k) is not None:
+            own(r)[k] = bool(o[k])
+    strips = pr.setdefault("mix", {}).setdefault("s", {}) if lane == "A" and (o.get("solo") is not None or o.get("to") is not None) else {}
+    if o.get("solo") is not None:
+        if lane == "A":
+            s = strips.setdefault(f"A{r}", {})
+            s["solo"] = True
+            if not o["solo"]:
+                s.pop("solo")
+        else:
+            own(r)["solo"] = bool(o["solo"])
+        if o["solo"]:
+            own(r)["mute" if lane == "A" else "hide"] = False
+    if o.get("to") is not None:
+        if lane == "V":
+            raise Problem("The main video track has no other place.")
+        to = int(num(o, "to")) - 1
+        if not 0 <= to < n[lane]:
+            raise Problem(f"to is a place from 1 to {n[lane]}.")
+        order = list(range(n[lane]))
+        order.insert(to, order.pop(r))
+        at = {old: i for i, old in enumerate(order)}
+        for q in kinds[lane]:
+            for x in pr.get(q) or []:
+                x["row"] = at[int(x.get("row") or 0)]
+            if pr.get(q):
+                pr[q].sort(key=lambda x: x["row"])
+        flags = ("lock", "mute", "hide", "solo")
+        was = [({k: v for k, v in (rows.get(f"{lane}{i + 1}") or {}).items() if k not in flags}, {k: v for k, v in own(i).items() if k in flags}) for i in order]
+        for i, (look, sw) in enumerate(was):
+            rows[f"{lane}{i + 1}"] = look if i == 0 else {**look, **sw}
+            if i == 0:
+                trk[lane] = sw
+        if lane == "A":
+            new = lambda d: {f"A{at[int(k[1:])]}" if re.fullmatch(r"A\d+", k) and int(k[1:]) in at else k: v for k, v in d.items()}  # noqa: E731
+            pr["mix"]["s"] = new(strips)
+            prod = pr.get("prod") or {}
+            if prod.get("roles"):
+                prod["roles"] = new(prod["roles"])
+            if (prod.get("lang") or {}).get("a"):
+                prod["lang"]["a"] = new(prod["lang"]["a"])
+    return []
+
+
 def _ids(o: dict) -> list[str]:
     v = o.get("ids", o.get("id"))
     v = v if isinstance(v, list) else [v] if v else []
@@ -637,6 +697,8 @@ def step(pr: dict, o: dict) -> list[str]:
     if op == "clear_captions":
         pr["texts"] = [x for x in pr["texts"] if not x.get("cap")]
         return []
+    if op == "track":
+        return track(pr, o)
     # project
     if o.get("name"):
         pr["name"] = str(o["name"])
@@ -695,6 +757,13 @@ def view(pr: dict, full: bool = False) -> dict:
            "audio": row("audio", AUDIO - {"voice"}), "overlays": row("overlays", OVER), "adjustments": row("adjust", ADJ), "markers": row("marks", MARK)}
     if caps and not full:
         out["captions"] = {"count": len(caps), "first": caps[0]["text"], "last_ends": _short(max(x["start"] + x["dur"] for x in caps)), "note": "Ask for detail=full to see each one."}
+    trk = pr.get("tracks") or {}
+    sw = {**{f"{k}1" if k != "V" else k: {**((trk.get("rows") or {}).get(f"{k}1") or {}), **(trk.get(k) or {})} for k in "TOVA"}, **{k: v for k, v in (trk.get("rows") or {}).items() if k[1:] != "1"}}
+    for k, s in ((pr.get("mix") or {}).get("s") or {}).items():
+        if s.get("solo") and re.fullmatch(r"A\d+", k):
+            sw.setdefault(f"A{int(k[1:]) + 1}", {})["solo"] = True
+    if said := {k: x for k, v in sw.items() if (x := {a: b for a, b in v.items() if a in ("name", "mute", "hide", "solo", "lock") and b})}:
+        out["tracks"] = said
     film = _film(pr)
     if film and out["duration"] - film > 0.25:
         out["warning"] = f"The last clip ends at {film:.2f} s but the project goes on to {out['duration']:.2f} s, so the end is black."

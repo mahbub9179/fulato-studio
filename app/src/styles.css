@@ -1946,7 +1946,7 @@ html body .nle .nle-tgroup .nle-icon[aria-checked=true] { color: var(--nle-acc-h
 .nle .nle-tl { position: relative; isolation: isolate; overflow: auto; background: var(--nle-tl); overscroll-behavior: contain; }
 .nle .nle-tl-in { display: flex; width: max-content; min-width: 100%; min-height: 100%; }
 .nle .nle-tracks { position: relative; flex: none; padding-bottom: 6px; }
-.nle .nle-heads { position: sticky; left: 0; z-index: 650; width: 150px; flex: none; padding-bottom: 6px; background: var(--nle-panel); border-right: 1px solid var(--nle-line); }
+.nle .nle-heads { position: sticky; left: 0; z-index: 650; width: 172px; flex: none; padding-bottom: 6px; background: var(--nle-panel); border-right: 1px solid var(--nle-line); }
 .nle .nle-corner, .nle .nle-ruler { position: sticky; top: 0; height: 28px; border-bottom: 1px solid var(--nle-line); }
 .nle .nle-corner { z-index: 3; background: var(--nle-panel); }
 .nle .nle-ruler { z-index: 590; background-color: var(--nle-tl); }
@@ -1965,6 +1965,8 @@ html body .nle .nle-tgroup .nle-icon[aria-checked=true] { color: var(--nle-acc-h
 .nle .nle-tcol::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--trk); }
 .nle .nle-tcol[data-set]::before { background: var(--trk); }
 .nle .nle-heads .nle-icon { border-radius: 5px !important; color: #7f8492; }
+.nle .nle-heads .nle-solo { font-size: 11px; font-weight: 700; } .nle .nle-heads .nle-track:not(.is-main) .nle-tname { cursor: grab; touch-action: none; }
+.nle .nle-heads .nle-track[data-moving] { opacity: .45; } .nle .nle-heads .nle-track[data-drop=up] { box-shadow: 0 -3px 0 var(--nle-acc-hi); } .nle .nle-heads .nle-track[data-drop=down] { box-shadow: 0 3px 0 var(--nle-acc-hi); }
 html body .nle .nle-heads .nle-icon[aria-pressed=true] { color: #ffb86b; background: rgba(255,184,107,.13); }
 .nle .nle-spare-h { padding: 0 8px 0 24px; font-size: 11px; line-height: 14px; color: #7f8492; }
 .nle .nle-item { display: flex; align-items: center; padding: 0 10px; border-radius: 7px; font-size: 12px; font-weight: 500; color: #fff; cursor: grab; overflow: hidden; white-space: nowrap; border: 1px solid transparent; }
@@ -1980,7 +1982,7 @@ html body .nle .nle-heads .nle-icon[aria-pressed=true] { color: #ffb86b; backgro
 html body .nle .nle-clip-sel { box-shadow: 0 0 0 2px #fff, 0 4px 14px #0009; }
 @media (max-width: 767px) {
   .nle .nle-tbar { height: 54px; }
-  .nle .nle-heads { width: 128px; } .nle .nle-tname { width: 34px; } .nle .nle-tcol { display: none; }
+  .nle .nle-heads { width: 148px; } .nle .nle-tname { width: 34px; } .nle .nle-tcol { display: none; }
   .nle .nle-tbar .nle-icon, .nle .nle-tgroup .nle-icon { width: 40px !important; height: 40px !important; }
   .nle :is(.nle-split, .nle-alltools) { height: 40px; padding: 0 14px; }
   .nle-sheet .nle-fold-h, .nle-sheet .nle-import { height: 46px; font-size: 13px; }

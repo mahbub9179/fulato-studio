@@ -340,15 +340,30 @@ def _tracks(v) -> dict:
     for the second track on, its own lock / mute / hide (keys like "T2", "O3", "A2")."""
     v = v if isinstance(v, dict) else {}
     out = {k: {f: bool((v.get(k) or {}).get(f)) for f in ("lock", "mute", "hide")} for k in ("T", "O", "V", "A")}
+    for k in ("T", "O", "V"):  # only this one is shown; for sound this is in the mixer
+        if (v.get(k) or {}).get("solo"):
+            out[k]["solo"] = True
     rows = {}
     for k, x in (list(v["rows"].items())[:4 * MAX_ROWS] if isinstance(v.get("rows"), dict) else []):
         if isinstance(x, dict) and re.fullmatch(r"[TOA]([1-9]\d{0,2}|1000)", str(k)):
             rows[k] = {"name": str(x.get("name") or "").strip()[:24],
                        "color": x.get("color") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(x.get("color", ""))) else "",
-                       **{f: bool(x.get(f)) for f in ("lock", "mute", "hide", "collapse")}}
+                       **{f: bool(x.get(f)) for f in ("lock", "mute", "hide", "collapse")}, **({"solo": True} if x.get("solo") and k[0] != "A" else {})}
     if rows:
         out["rows"] = rows
     return out
+
+
+def _working(pr: dict) -> dict:
+    """The switches as they work: while a picture track has solo, the others are hidden. A solo on a track without items does nothing."""
+    trk = _tracks(pr.get("tracks"))
+    there = {("T", int(x.get("row") or 0)) for x in pr.get("texts") or []} | {("O", int(x.get("row") or 0)) for k in ("overlays", "adjust") for x in pr.get(k) or []} | ({("V", 0)} if pr.get("clips") else set())
+    own = lambda k, r: trk[k] if r == 0 else trk.setdefault("rows", {}).setdefault(f"{k}{r + 1}", {})  # noqa: E731
+    if any(own(k, r).get("solo") for k, r in there):
+        for k, r in there:
+            if not own(k, r).get("solo"):
+                own(k, r)["hide"] = True
+    return trk
 
 
 def _off(trk: dict, kind: str, it: dict, flag: str) -> bool:
@@ -426,7 +441,7 @@ def _under(pr: dict, m: dict) -> set[int]:
 
 def composition(pr: dict, folder: Path, side: float = 0) -> Path:
     """Write the project as a web page in `folder`; returns index.html. `side`: lines on the short side of the export, when it is larger than the project."""
-    trk = _tracks(pr.get("tracks"))
+    trk = _working(pr)
     pr = json.loads(json.dumps(pr))  # hidden / muted tracks change this copy only
     if trk["V"]["mute"]:
         for c in pr["clips"]:
