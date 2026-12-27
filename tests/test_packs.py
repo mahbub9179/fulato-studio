@@ -56,6 +56,14 @@ class Packs(unittest.TestCase):
         self.assertRaises(studio_kit.Problem, studio_kit.pack_add, "me", data, "film-looks", "nowhere")
         self.assertRaises(studio_kit.Problem, studio_kit.pack_add, "me", zipped({"readme.md": "x"}), "empty")
 
+    def test_the_newest_is_first(self):
+        """Also when a fast computer adds them all in the same moment."""
+        with mock.patch.object(studio_kit.time, "time", lambda: 1.8e9):
+            for i in range(8):
+                self.assertEqual(studio_kit.pack_add("me", LOOK.encode(), f"look {i}.fulato-look.json")["l"][0]["name"], studio_kit.packs("me")["l"][0]["name"])
+                self.assertEqual(len(studio_kit.packs("me")["l"]), i + 1)
+                self.assertIn(str(i), studio_kit.packs("me")["l"][0]["name"])
+
     def test_one_file_is_a_pack_too(self):
         for name, body, kind in (("late sun.fulato-look.json", LOOK, "look"), ("warm.cube", CUBE, "lut"), ("Loud.fulato-text.json", TEXT, "text")):
             self.assertEqual([x["type"] for x in studio_kit.pack_add("me", body.encode(), name)["l"][0]["items"]], [kind])

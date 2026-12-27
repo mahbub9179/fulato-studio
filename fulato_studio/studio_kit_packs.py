@@ -122,12 +122,14 @@ def packs(uid: str) -> dict:
 
 def pack_add(uid: str, data: bytes, name: str = "", sub: str = "", url: str = "") -> dict:
     p, files = _pack_read(data, name, sub)
-    old = next((x for x in packs(uid)["l"] if x["name"] == p["name"]), None)
+    mine = packs(uid)["l"]
+    old = next((x for x in mine if x["name"] == p["name"]), None)
+    at = max([round(time.time(), 3), *(round(x.get("at", 0) + 0.001, 3) for x in mine[:1])])  # always later than the newest one, also when both come in the same moment
     d = studio_kit.PACKS / (old["id"] if old else secrets.token_hex(5))
     (d / "v").mkdir(parents=True, exist_ok=True)
     f = secrets.token_hex(4)
     (d / "v" / f"{f}.zip").write_bytes(data)
-    vers = [{"f": f, "ver": p["ver"], "at": round(time.time(), 3), **({"name": name[:120]} if name else {}), **({"sub": sub} if sub else {})}]
+    vers = [{"f": f, "ver": p["ver"], "at": at, **({"name": name[:120]} if name else {}), **({"sub": sub} if sub else {})}]
     for v in (old or {}).get("vers", []):  # the last five versions stay, one file for each number
         if v["ver"] != p["ver"] and len(vers) < 5:
             vers.append(v)

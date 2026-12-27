@@ -49,7 +49,7 @@ def _show(k: str, v: dict) -> dict:
 
 def items(kind: str, uid: str) -> list[dict]:
     kind = _check(kind)
-    return sorted((_show(k, v) for k, v in _index(kind).items() if v.get("owner") == uid), key=lambda x: -x["at"])
+    return sorted((_show(k, v) for k, v in reversed(_index(kind).items()) if v.get("owner") == uid), key=lambda x: -x["at"])  # the newest first, also of two from the same moment
 
 
 def add(kind: str, name: str, data: bytes, uid: str) -> dict:
