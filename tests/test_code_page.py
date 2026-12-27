@@ -19,7 +19,7 @@ export default function Scene() {
 """
 
 
-class Code(PageTest):
+class Asks(PageTest):
     def tool(self, tool, **a):
         key = (self.dir / "data" / "ai" / "local.key").read_text(encoding="utf-8")
         r = urllib.request.Request(f"http://127.0.0.1:{self.port}/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": a}}).encode(),
@@ -28,6 +28,10 @@ class Code(PageTest):
             r = json.loads(x.read())["result"]
         s = r["content"][0]["text"]
         return (s if r.get("isError") else json.loads(s) if s[:1] in "{[" else s), bool(r.get("isError"))
+
+
+class Tools(Asks):
+    """In a studio of its own: the page is locked while an AI app works."""
 
     def test_a_scene_and_a_film_are_changed_through_their_code(self):
         page = '<!doctype html><html><head><style>h1{color:#ff0000}</style></head>\n<body><div id="r" data-composition-id="main" data-width="640" data-height="360" data-duration="2" data-fps="30">\n<h1 id="big">Hello</h1>\n</div></body></html>\n'
@@ -73,6 +77,8 @@ class Code(PageTest):
         self.assertEqual(e.exception.code, 400)
         self.assertIn("Line ", e.exception.read().decode())
 
+
+class Hand(Asks):
     def test_typed_by_hand(self):
         sid, pid = self.api("/api/scenes", {"name": "Card", "files": {"scene.tsx": TSX}, "aspect": "16:9"})["scene"], self.film([], w=640, h=360)
         self.api(f"/api/scenes/{sid}/place", {"project": pid, "start": 0})
