@@ -125,6 +125,7 @@ def out_folder(path) -> Path:
         raise studio.Problem("That folder can't be used.") from None
     env = [os.environ.get(k) for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData", "APPDATA", "LOCALAPPDATA")]
     never = [Path(x).resolve() for x in env if x] + [HOME, ROOT] + ([] if os.name == "nt" else [Path(x) for x in ("/bin", "/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/root", "/run", "/sbin", "/sys", "/usr", "/var", "/System", "/Library", "/Applications", "/private/etc", "/private/var")])
+    never = [x for x in never if x != Path.home().resolve()]  # the administrator of a Linux computer lives in /root
     hidden = any(x.startswith((".", "$")) or x.lower() in ("system volume information", "recovery") for x in p.parts[1:])
     if p == Path(p.anchor) or hidden or any(p == x or x in p.parents for x in never):
         raise studio.Problem("Videos can't be saved in a folder of the system or of a program. Choose a folder of your own, such as Videos or Desktop.")
