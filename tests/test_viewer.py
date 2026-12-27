@@ -8,6 +8,7 @@ GLOW = {"n": [{"id": "a0", "k": "glow", "x": 240, "y": 0, "p": {}}], "l": [["in"
 HIDDEN = """(()=>{let h=true;const r=window.requestAnimationFrame.bind(window),q=[];window.requestAnimationFrame=f=>h?(q.push(f),1e9+q.length):r(f);window.show_=()=>{h=false;q.splice(0).forEach(f=>r(f))}})()"""
 # a film that takes three seconds until it starts to load
 SLOW = "(()=>{const s=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');Object.defineProperty(HTMLMediaElement.prototype,'src',{get(){return s.get.call(this)},set(v){setTimeout(()=>s.set.call(this,v),3000)}})})()"
+HELD = "(()=>{const s=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src'),l=[];let go=false;window.letGo=()=>{go=true;l.splice(0).forEach(f=>f())};Object.defineProperty(HTMLMediaElement.prototype,'src',{get(){return s.get.call(this)},set(v){const f=()=>s.set.call(this,v);go?f():l.push(f)}})})()"  # no film until letGo()
 KEEP = """(()=>{window.gl_=[];const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){const c=g.call(this,k,...a);if(c&&/webgl/.test(k)&&!gl_.includes(c))gl_.push(c);return c}})()"""
 
 
@@ -60,9 +61,10 @@ class Viewer(PageTest):
     def test_the_playhead_stays_and_the_first_picture_is_the_right_one(self):
         two = self.clip("two.mp4", "color=black:s=640x360:r=30,drawbox=c=white:t=fill:enable='gte(t,2)'")
         pid = self.film([{"media": two}])
-        pg = self.page(pid, f"localStorage.setItem('nle.at',JSON.stringify([['{pid}',2.5]]))", SLOW)
+        pg = self.page(pid, f"localStorage.setItem('nle.at',JSON.stringify([['{pid}',2.5]]))", HELD)
         self.assertGreater(self.light(pg, 200, 2.5), 200)  # white: the picture at 2.5 s, from the studio
         self.assertTrue(pg.run("!!document.querySelector('[data-first]')"))
+        pg.run("letGo()")
         self.until(pg, "!document.querySelector('[data-first]')")
         for t in ("Color", "Deliver", "Edit"):
             self.tab(pg, t)
