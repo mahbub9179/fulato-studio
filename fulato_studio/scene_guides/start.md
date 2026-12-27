@@ -26,7 +26,7 @@ Rules:
 - The picture depends on the time only: no fetch, no endless repeat, and chance only from a fixed list of numbers. The clock, timers and requestAnimationFrame of the page follow the film's time, so other animation code usually works too.
 - An element with class clip, data-start and data-duration is seen only in that time. Move what is inside of it, not the element itself. Animate transforms and opacity; left, top and width are slower and less smooth.
 - Video: <video id muted playsinline data-start data-duration src="assets/…">, with data-has-audio="true" instead of muted to keep its sound. Sound: <audio id data-start data-volume src>.
-- The studio's fonts work by name: Inter, Noto Serif, Baloo Da 2, Galada. So does every font of this computer.
+- The studio's fonts work by name, without a link or a file: Inter, Noto Serif, Noto Serif Bengali, Noto Sans Bengali, Baloo Da 2, Galada. So does every font the person added and every font of this computer.
 - For an overlay give see_through: true and no background.
 
 React instead of a timeline: write scene.tsx (index.html is made for you from aspect and seconds). It is one component that is drawn for every picture. See the topic react.

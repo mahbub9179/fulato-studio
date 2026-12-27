@@ -394,7 +394,10 @@ def font_css(pr: dict, folder: Path) -> str:
         shutil.copy2(f, folder / "assets" / f"font_{f.name}")
         have.add(v["family"])
         out += f"@font-face{{font-family:\"{v['family']}\";font-weight:{'100 900' if v.get('var') else v['weight']};font-style:{'italic' if v['italic'] else 'normal'};src:url('assets/font_{f.name}')}}"
-    for fam in fonts_of(pr) - have:
+    from .studio_text import NAMED_FONTS, named_font
+    ours = (fonts_of(pr) - have) & set(NAMED_FONTS)
+    out += "".join(named_font(fam, folder) for fam in sorted(ours))
+    for fam in sorted(fonts_of(pr) - have - ours):
         for w, name in ((400, ""), (700, " Bold")):
             out += f"@font-face{{font-family:\"{fam}\";font-weight:{w};src:local('{fam}{name}')" + (f",local('{fam}')" if name else "") + "}"
     return out

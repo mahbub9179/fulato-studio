@@ -80,7 +80,7 @@
 
   /** everything the page needs before the first picture: fonts, pictures, 3D models */
   F.ready = async () => {
-    const own = window.__gfxData || document.querySelector('.wr') ? [] : window.fulatoScene?.fonts?.('_fonts') || [] // a film brings its fonts itself
+    const own = window.__gfxData || document.querySelector('.wr') ? [] : window.fulatoScene?.fonts?.('_fonts', await fetch('_fonts/mine.json').then((r) => r.json()).catch(() => [])) || [] // a film brings its fonts itself
     if (own.length && document.querySelector('[data-composition-src]')) await Promise.all([...document.fonts].filter((f) => f.unicodeRange.startsWith('U+0-FF') || f.unicodeRange.startsWith('U+0000-00FF')).map((f) => f.load().catch(() => 0))) // blocks measure their words
     await F.mount?.()
     takeVideos()

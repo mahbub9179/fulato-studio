@@ -3,6 +3,8 @@ import { create } from 'zustand'
 import { api, isStandaloneConn, mediaUrl, useStore } from './api'
 
 export const FONTS: [string, string][] = [['sans', 'Clean'], ['bold', 'Heavy'], ['serif', 'Serif'], ['mono', 'Mono'], ['bangla', 'Indic scripts']]
+/** Fonts that come with the studio, by the name people know. They are the same on every computer (textkit/fonts.css, studio_text.NAMED_FONTS). */
+export const STUDIO_FONTS = ['Baloo Da 2', 'Galada', 'Inter', 'Noto Sans Bengali', 'Noto Serif Bengali']
 export const FONT_CSS: Record<string, string> = {
   sans: "'Segoe UI', 'Nirmala UI', 'FS Inter', 'FS Sans Bengali', Arial, sans-serif", bold: "'Arial Black', 'Segoe UI', 'Nirmala UI', 'FS Inter', 'FS Sans Bengali', sans-serif",
   serif: "Georgia, 'Times New Roman', 'Nirmala UI', 'FS Serif', serif", mono: "Consolas, 'Courier New', monospace", bangla: "'Nirmala UI', Vrinda, 'Segoe UI', 'FS Sans Bengali', 'FS Inter', sans-serif",
@@ -37,4 +39,4 @@ export const loadFonts = (again = false) => {
   return asked
 }
 /** A family that a project asks for and that is neither built in, added here, nor on this PC. */
-export const missing = (fams: Iterable<string>, d: Fonts) => { const have = new Set([...d.mine.map((f) => f.family.toLowerCase()), ...d.pc.map((f) => f.toLowerCase())]); return [...new Set(fams)].filter((f) => f && !FONT_CSS[f] && !have.has(f.toLowerCase())) }
+export const missing = (fams: Iterable<string>, d: Fonts) => { const have = new Set([...d.mine.map((f) => f.family.toLowerCase()), ...d.pc.map((f) => f.toLowerCase())]); return [...new Set(fams)].filter((f) => f && !FONT_CSS[f] && !STUDIO_FONTS.includes(f) && !have.has(f.toLowerCase())) }

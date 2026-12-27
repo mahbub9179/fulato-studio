@@ -123,6 +123,22 @@ DESIGN_FONTS = (("FS Baloo", "baloo-latin", ""), ("FS Baloo", "baloo-bengali", _
                 ("FS Serif", "notoserif-latin", ""), ("FS Serif", "notoserif-bengali", _BN), ("FS Inter", "inter-latin", ""), ("FS Inter", "inter-cyrillic", "unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"),
                 ("FS Inter", "inter-greek", "unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF"), ("FS Sans Bengali", "notosans-bengali", _BN))
 
+# the same files under the names people know, for texts, graphics and scenes (engine/kit.js and app/src/textkit/fonts.css have the same list)
+_LAT = "unicode-range:U+0000-024F,U+02BB-02DC,U+2000-206F,U+20A0-20B8,U+20BA-20CF,U+2122,U+2190-2215,U+FEFF,U+FFFD"
+NAMED_FONTS = {"Baloo Da 2": ("400 800", (("baloo-latin", _LAT), ("baloo-bengali", _BN))), "Galada": ("400", (("galada-latin", _LAT), ("galada-bengali", _BN))),
+               "Inter": ("100 900", (("inter-latin", _LAT), *((f, r) for n, f, r in DESIGN_FONTS if f in ("inter-cyrillic", "inter-greek")))),
+               "Noto Sans Bengali": ("100 900", (("inter-latin", _LAT), ("notosans-bengali", _BN))),
+               "Noto Serif Bengali": ("100 900", (("notoserif-latin", _LAT), ("notoserif-bengali", _BN)))}
+
+
+def named_font(fam: str, folder: Path) -> str:
+    """@font-face rules of a font that comes with the studio; its files are put beside the page."""
+    weight, files = NAMED_FONTS[fam]
+    (folder / "assets").mkdir(parents=True, exist_ok=True)
+    for f, _ in files:
+        shutil.copy2(Path(__file__).parent / "fonts" / f"{f}.woff2", folder / "assets" / f"{f}.woff2")
+    return "".join(f"@font-face{{font-family:\"{fam}\";font-weight:{weight};src:url('assets/{f}.woff2') format('woff2');{r}}}" for f, r in files)
+
 
 def _own_fonts(folder: Path) -> str:
     """Copies the fonts of the studio next to the page and returns their CSS."""

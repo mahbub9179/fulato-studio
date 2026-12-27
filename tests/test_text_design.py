@@ -1,4 +1,6 @@
 """Designed text, and the promise that no text is ever written over another one."""
+import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -77,6 +79,44 @@ class Designs(unittest.TestCase):
             for _, f, _r in studio.DESIGN_FONTS:
                 self.assertTrue((Path(d) / "assets" / f"{f}.woff2").is_file(), f)
             self.assertTrue((Path(d) / "assets" / "textdesign.js").is_file())
+
+
+class StudioFonts(unittest.TestCase):
+    """The fonts that come with the studio, and the person's own, by the name people know."""
+    def test_the_list_is_the_same_everywhere_and_its_files_are_there(self):
+        from fulato_studio import ai_tools
+        from fulato_studio.studio_text import NAMED_FONTS
+        here = Path(studio.__file__).parent
+        css, ts, kit = (f.read_text(encoding="utf-8") for f in (here.parent / "app/src/textkit/fonts.css", here.parent / "app/src/fonts.ts", here / "engine/kit.js"))
+        told = ai_tools._options({"kind": "fonts"})
+        for fam, (_, files) in NAMED_FONTS.items():
+            self.assertIn(f"font-family: '{fam}'", css)
+            self.assertIn(f"'{fam}'", ts.split("STUDIO_FONTS")[1].split("]")[0])
+            self.assertIn(f"['{fam}', ", kit)
+            self.assertIn(fam, told["fonts"])
+            for f, _r in files:
+                self.assertTrue((here / "fonts" / f"{f}.woff2").is_file(), f)
+
+    def test_a_text_brings_its_font_into_the_export(self):
+        p = film({"font": "Noto Serif Bengali"})
+        with tempfile.TemporaryDirectory() as d:
+            page = studio.composition(p, Path(d)).read_text(encoding="utf-8")
+            self.assertIn("@font-face{font-family:\"Noto Serif Bengali\";font-weight:100 900;src:url('assets/notoserif-bengali.woff2')", page)
+            self.assertTrue((Path(d) / "assets/notoserif-bengali.woff2").is_file())
+
+    def test_a_scene_can_name_them_and_the_persons_own(self):
+        from unittest import mock
+        from fulato_studio import studio_kit_stock
+        from fulato_studio.engine import stills
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as mine:
+            shutil.copy2(Path(studio.__file__).parent / "fonts/galada-latin.woff2", Path(mine) / "k1.woff2")
+            (Path(mine) / "index.json").write_text(json.dumps({"k1": {"family": "My Own Letters", "weight": 400, "ext": ".woff2", "owner": "x"}}), encoding="utf-8")
+            (Path(d) / "index.html").write_text("""<!doctype html><html><body><div data-composition-id="main" data-width="320" data-height="180" data-duration="1">
+                <p style="font-family:'My Own Letters'">Letters</p><p style="font-family:'Noto Serif Bengali'">\u0986\u09ae\u09b0\u09be</p><p style="font-family:'Baloo Da 2'">Words</p></div></body></html>""", encoding="utf-8")
+            with mock.patch.object(studio_kit_stock, "FONTS", Path(mine)):
+                got, said = stills.ask(Path(d), "[...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/[\"']/g, ''))")
+        self.assertEqual(said, [])
+        self.assertEqual(set(got), {"My Own Letters", "Noto Serif Bengali", "Baloo Da 2"})
 
 
 if __name__ == "__main__":

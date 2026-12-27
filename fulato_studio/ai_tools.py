@@ -20,6 +20,7 @@ from pathlib import Path
 
 from . import ai_edit, ai_more, beatcut, connect, free_media, libraries, looks, music_gen, recipes, review, safety, scenes, studio, studio_ai, studio_kit, work
 from .accounts import Problem
+from .studio_text import NAMED_FONTS
 
 UID, ADMIN = "owner", True
 KNOWN = (Problem, studio.Problem, ValueError)  # their text is meant to be read; anything else is a fault of ours
@@ -68,7 +69,7 @@ def _tool(name: str, title: str, text: str, props: dict, need: tuple = (), read:
 STEPS = """Steps, applied in order. Each is an object with "op":
 - add_clip {media, in?, out?, duration? (pictures), at? | index?, ...clip values}: on the main track, at the end when no place is given
 - add_text {text, start, duration, x, y, design, big_word, accent}: the good-looking way to put words on a film, in any language. A design brings its own letters, shapes and movement and makes the big_word larger and colorful (options text_designs lists them: power, brush, slab, blast, sticker, stack, circle, glass, cinema, neon, and cap-pop, cap-pill, cap-fill, cap-big and others for captions). Keep a title to 2 to 6 words. size 110 to 150 for titles on a phone film, 70 to 85 for captions. Plain text without a design looks unfinished: use one, or design your own look with css or a scene
-- add_text {text, start, duration, x, y, size, color, bg, font (sans, bold, serif, mono or an installed font), anim, animation_out, loop, text_effect, highlight, style?, css?}. css is a style you design yourself, in place of text_effect: {"color": "#fff", "background": "linear-gradient(...)", "background-clip": "text", "text-shadow": "0 .04em .2em #000a", "letter-spacing": "-.02em"}, sizes in em, $c is the text color
+- add_text {text, start, duration, x, y, size, color, bg, font (sans, bold, serif, mono, one that comes with the studio: Baloo Da 2, Galada, Inter, Noto Sans Bengali, Noto Serif Bengali, or an installed font), anim, animation_out, loop, text_effect, highlight, style?, css?}. css is a style you design yourself, in place of text_effect: {"color": "#fff", "background": "linear-gradient(...)", "background-clip": "text", "text-shadow": "0 .04em .2em #000a", "letter-spacing": "-.02em"}, sizes in em, $c is the text color
 - add_audio {media, start, in?, out?, volume, fade_in, fade_out, duck}: without out it ends with the last clip, so add clips first
 - add_overlay {media, start, duration, x, y, width (share of the frame), opacity, round, anim}: picture-in-picture, logo. For B-roll over the whole frame give fill: true instead of x, y and width
 - add_adjustment {start, duration, b brightness 0-2, c contrast 0-2, s saturation 0-3, h hue, w warmth 0-1, g gray 0-1, bl blur 0-40}
@@ -376,7 +377,7 @@ def _options(a: dict) -> dict:
         return {"text and overlay in": list(studio.ANIMS), "text out (animation_out)": list(studio.OUTS), "repeating (loop)": list(studio.LOOPS), "word moves (captions, word_move)": list(studio.WORD_MOVES),
                 "clip animation": {k: list(v) for k, v in studio.MOTION.items() if k in ("in", "out", "loop")}, "camera moves (motion)": list(studio.MOTIONS)}
     else:
-        got = {"transitions": studio.TRANS, "effects": studio.EFX, "filters": studio.FILTERS, "grades": [*studio.PRESETS, *looks.names()], "text_effects": studio.TEXTFX, "caption_styles": ai_edit.CAPTIONS, "fonts": studio.FONTS}.get(kind)
+        got = {"transitions": studio.TRANS, "effects": studio.EFX, "filters": studio.FILTERS, "grades": [*studio.PRESETS, *looks.names()], "text_effects": studio.TEXTFX, "caption_styles": ai_edit.CAPTIONS, "fonts": [*studio.FONTS, *NAMED_FONTS]}.get(kind)
         if got is None:
             raise Problem("Unknown kind.")
         names = [k for k in got if not q or q in k.lower()]

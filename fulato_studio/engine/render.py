@@ -828,6 +828,26 @@ addEventListener('error',(e)=>say('bad',{why:String(e.message||'').slice(0,300)}
 addEventListener('load',async()=>{try{const g=await window.__fulato.ready();window.__fulato.feed(await(await fetch('open?'+encodeURIComponent(JSON.stringify(g.videos)))).json());up=true;if(want===null)want=0;await show();say('ready')}catch(e){say('bad',{why:String(e).slice(0,300)})}})})()"""
 
 
+def _my_fonts() -> tuple[list, Path]:
+    """The font files the person added in the studio: any scene can name them."""
+    from ..studio_kit_stock import FONTS as own
+    try:
+        idx = json.loads((own / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [], own
+    return [{"family": v["family"], "file": k + v["ext"], "weight": "100 900" if v.get("var") else v.get("weight", 400), "style": "italic" if v.get("italic") else "normal"} for k, v in idx.items() if (own / (k + v["ext"])).is_file()], own
+
+
+def _font(rest: list) -> bytes | None:
+    name = Path(rest[-1]).name
+    if rest == ["_fonts", "mine.json"]:
+        return json.dumps(_my_fonts()[0]).encode()
+    if rest[1:2] == ["mine"]:
+        l, own = _my_fonts()
+        return (own / name).read_bytes() if any(x["file"] == name for x in l) else None
+    return (FONTS / name).read_bytes() if (FONTS / name).is_file() else None
+
+
 def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
     """The page's files and the frames of its videos, for our own browser only: nobody else knows the address."""
     try:  # what a scene may load is written in its page; said here as well, so that no part of the page can come before it
@@ -892,7 +912,10 @@ def serve(job: Job, port: int = 0) -> ThreadingHTTPServer:
                     return self.answer(200, frame(job, f, int(rest[2])), "application/octet-stream") if f else self.answer(404)
                 if hasattr(job, "play") and (got := self.player(rest)):
                     return got
-                p = job.file("/".join(rest)) if rest[0] != "_fonts" else f if (f := FONTS / Path(rest[-1]).name).is_file() else None
+                if rest[0] == "_fonts":
+                    got = _font(rest)
+                    return self.answer(200, got, MIME.get(Path(rest[-1]).suffix.lower(), "application/octet-stream")) if got is not None else self.answer(404)
+                p = job.file("/".join(rest))
                 if not p or p.suffix.lower() in MEDIA:
                     return self.answer(404)
                 self.answer(200, p.read_bytes(), MIME.get(p.suffix.lower(), "application/octet-stream"))

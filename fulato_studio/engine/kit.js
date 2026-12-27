@@ -3,15 +3,18 @@
   const api = window.fulatoScene; if (!api || api.block) return
   const NS = 'http://www.w3.org/2000/svg', clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
   /** the studio's own fonts, for scenes that name them */
-  api.fonts = (dir) => {
+  api.fonts = (dir, mine = []) => {
     const own = new Set([...document.fonts].map((f) => f.family.replace(/["']/g, '')))
     const L = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD', B = 'U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC'
     const l = [['Inter', 'inter-latin', L, '100 900'], ['Inter', 'inter-cyrillic', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116', '100 900'], ['Inter', 'inter-greek', 'U+0370-03FF', '100 900'], ['Inter', 'notosans-bengali', B, '100 900'],
-      ['Baloo Da 2', 'baloo-latin', L, '400 800'], ['Baloo Da 2', 'baloo-bengali', B, '400 800'], ['Noto Serif', 'notoserif-latin', L, '100 900'], ['Noto Serif', 'notoserif-bengali', B, '100 900'], ['Galada', 'galada-latin', L, '400'], ['Galada', 'galada-bengali', B, '400']]
+      ['Baloo Da 2', 'baloo-latin', L, '400 800'], ['Baloo Da 2', 'baloo-bengali', B, '400 800'], ['Noto Serif', 'notoserif-latin', L, '100 900'], ['Noto Serif', 'notoserif-bengali', B, '100 900'], ['Noto Serif Bengali', 'notoserif-latin', L, '100 900'], ['Noto Serif Bengali', 'notoserif-bengali', B, '100 900'], ['Noto Sans Bengali', 'inter-latin', L, '100 900'], ['Noto Sans Bengali', 'notosans-bengali', B, '100 900'],
+      ['Galada', 'galada-latin', L, '400'], ['Galada', 'galada-bengali', B, '400']]
     const s = document.createElement('style')
+    const has = new Set([...own, ...l.map((x) => x[0])]), more = mine.filter((x) => !has.has(x.family)) // fonts the person added
     s.textContent = l.filter((x) => !own.has(x[0])).map(([f, u, r, w]) => `@font-face{font-family:'${f}';src:url('${dir}/${u}.woff2') format('woff2');font-weight:${w};font-display:block;unicode-range:${r}}`).join('')
+      + more.map((x) => `@font-face{font-family:"${x.family}";src:url('${dir}/mine/${x.file}');font-weight:${x.weight};font-style:${x.style};font-display:block}`).join('')
     document.head.prepend(s)
-    return [...new Set(l.map((x) => x[0]))].filter((f) => !own.has(f))
+    return [...new Set([...l.map((x) => x[0]), ...more.map((x) => x.family)])].filter((f) => !own.has(f))
   }
   const SHADER = `precision highp float;varying vec2 p;uniform float t,wide;uniform vec3 a,b,c,d;
 float hash(vec2 x){x=fract(x*vec2(127.34,456.21));x+=dot(x,x+45.32);return fract(x.x*x.y);}
