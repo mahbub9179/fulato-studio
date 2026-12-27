@@ -175,11 +175,14 @@ TOOLS = [
           {"scene": _SC, "edits": {"type": "array", "items": {"type": "object", "properties": {"path": _S, "old": _S, "new": _S}, "required": ["old", "new"]}, "description": "Text to replace; old must be in the file once. path is index.html when left out"},
            **_SCENE, "remove": {"type": "array", "items": _S}, "name": _S, "see_through": {"type": "boolean"}}, ("scene",)),
     _tool("read_scene", "Read a scene", "The files, values and index.html of a scene, or one other file of it.", {"scene": _SC, "path": _S}, ("scene",), True),
+    _tool("scene_layers", "The layers of a scene", "What lies inside a scene as a tree: every text, picture, shape and group with its id, its time, its place in the frame, and the file and line of its code. hide and show switch layers off and on without touching their code.",
+          {"scene": _SC, "hide": {"type": "array", "items": _S, "maxItems": 100, "description": "Ids of layers"}, "show": {"type": "array", "items": _S, "maxItems": 100}}, ("scene",)),
     _tool("view_scene", "Look at a scene", "Real frames of a scene, before it is on the timeline.",
           {"scene": _SC, "times": {"type": "array", "items": _N, "maxItems": 12}, "count": {"type": "integer", "minimum": 1, "maximum": 12}}, ("scene",), True),
     _tool("place_scene", "Put a scene in the film", "Puts the scene on the timeline at once; the editor shows it from its code while its video is made in the background. If the project already shows it, the new version takes its place there. It is also in Media afterwards.",
           {"scene": _SC, "project": _P, "as": {"type": "string", "enum": ["clip", "overlay"], "description": "clip: on the main track (default). overlay: on top of the film, over the whole frame (default for see-through scenes)"},
            "start": {"type": "number", "description": "Seconds on the timeline; a clip without it goes to the end"}, "x": _N, "y": _N, "width": {"type": "number", "description": "Overlay: share of the frame's width, for a scene that should not fill it"},
+           "track": {"type": "string", "description": "Overlay: the name of its track, such as Cards or Logo. A new name makes a new track"},
            "again": {"type": "boolean", "description": "Put it in one more time although it is there already"}, "quality": {"type": "string", "enum": ["draft", "looks", "delivery"]}}, ("scene", "project")),
     _tool("make_versions", "Many versions of a scene", "Renders one scene several times with other values, for example one film per name, language or price. Each version is added to Media.",
           {"scene": _SC, "versions": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"type": "object", "properties": {"name": _S, "values": {"type": "object"}}, "required": ["name", "values"]}}}, ("scene", "versions")),
@@ -693,13 +696,37 @@ def _place_scene(app, who, a: dict) -> dict:
         if how == "clip":
             s = {"op": "add_clip", "media": m["media"], **({"at": a["start"]} if a.get("start") is not None else {})}
         else:
-            s = {"op": "add_overlay", "media": m["media"], "start": a.get("start") or 0, "duration": m["seconds"], "anim": "none", **({"width": a["width"], "x": a.get("x", 0.5), "y": a.get("y", 0.5)} if a.get("width") else {"fill": True})}
+            s = {"op": "add_overlay", "media": m["media"], "start": a.get("start") or 0, "duration": m["seconds"], "anim": "none", **({"track": a["track"]} if a.get("track") else {}), **({"width": a["width"], "x": a.get("x", 0.5), "y": a.get("y", 0.5)} if a.get("width") else {"fill": True})}
         return ai_edit.step(q, s)
     pr, ids = _change(app, who, pr["id"], f"Scene: {m['name']}", go)
     if not drawn:
         from . import scene_link
         scene_link.later(app, who, m["id"], pr["id"])
-    return {"ok": True, "ids": ids, "media": m["media"], **({} if drawn else {"note": "It is on the timeline and shows in the editor now. Its video is made in the background; go on with the next step. view_project, check_film and export_video wait for it."}), "timeline": ai_edit.view(pr)}
+    return {"ok": True, "ids": ids, "media": m["media"], **({} if drawn else {"note": "It is on the timeline and shows in the editor now. Its video is made in the background; go on with the next step. view_project, check_film and export_video wait for it."}), **_one_piece(m, how), "timeline": ai_edit.view(pr)}
+
+
+def _one_piece(m: dict, how: str) -> dict:
+    """A long overlay with all the words of the film in it: the person can't move or retype one of them on the timeline."""
+    if how != "overlay" or m["seconds"] < 15:
+        return {}
+    from . import scene_layers
+    try:
+        words = {x["name"] for x in scene_layers.flat(scene_layers.layers(m["id"])["layers"]) if x["kind"] == "text"}
+        said = sum(len(x.get("says") or []) for x in scene_layers.flat(scene_layers.layers(m["id"])["layers"]))
+    except (Problem, RuntimeError, OSError):
+        return {}
+    if len(words) + said < 6:
+        return {}
+    return {"tip": f"This one scene holds {len(words) + said} different texts, so the person sees one long bar on the timeline. Better: captions with add_captions or add_text, and every card, logo and title as a scene of its own, each on a track with a name (track)."}
+
+
+def _scene_layers(a: dict) -> dict:
+    from . import scene_layers
+    sid = str(a["scene"])
+    for off, ids in ((True, a.get("hide")), (False, a.get("show"))):
+        for x in ids or []:
+            scene_layers.switch(sid, str(x), off)
+    return scene_layers.layers(sid)
 
 
 def _versions(a: dict) -> dict:
@@ -916,6 +943,7 @@ def _call(app, who: dict, name: str, a: dict) -> list:
         "scene_guide": lambda: scenes.guide(str(a.get("topic") or "")),
         "list_scenes": lambda: {"scenes": [{"scene": m["id"], **{k: m.get(k) for k in ("name", "w", "h", "seconds", "see_through", "media")}} for m in scenes.every()][:100]},
         "read_scene": lambda: scenes.read(str(a["scene"]), str(a.get("path") or "")),
+        "scene_layers": lambda: _scene_layers(a),
     }
     if name == "make_scene" and a.get("folder"):
         _here(who, "open folders here")

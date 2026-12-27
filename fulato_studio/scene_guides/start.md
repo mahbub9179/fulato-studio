@@ -5,10 +5,16 @@ Which tool for what:
 - Drawn or animated pictures: a scene. place_scene puts it on the timeline beside the footage, as a clip or as a see-through overlay on top.
 - Most films use both: footage on the timeline, scenes for the title, the graphics and the end card.
 
+Build a film in layers, never as one long scene with everything in it. Only what is its own item on the timeline can be moved, hidden, retyped or replaced alone:
+- Captions and plain titles: add_captions or add_text in edit_project. The person can retype them.
+- Every card, logo, chart, label or end card: a short scene of its own, see_through: true, placed at its moment on a track with a name (place_scene, track: "Cards").
+- Background: the main track. Voice, music and sounds: audio tracks with names.
+- scene_layers shows what lies inside a scene, where its code is, and hides a part of it.
+
 How to work:
 1. find_blocks first: there are {blocks} ready blocks (titles, names, captions, charts, maps, phones, transitions, backgrounds, 3D). They fit any shape and need no internet. make_scene with one block and its values is a finished scene.
 2. Or write your own: make_scene with files {"index.html": "..."}. media: [ids] copies files from Media into assets/ and answers with their names.
-3. The answer lists what is wrong in the code and the layout. Repair it with edit_scene, look with view_scene, and only then place_scene.
+3. The answer lists what is wrong in the code and the layout. Repair it with edit_scene, look with view_scene, and only then place_scene. It is on the timeline at once; its video is made in the background.
 4. After place_scene, a later edit_scene and place_scene of the same scene replaces it everywhere in that project.
 
 A page to start from:

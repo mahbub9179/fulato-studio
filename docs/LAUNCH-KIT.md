@@ -35,7 +35,7 @@ Texts for telling people about Fulato Studio 1.4.0. Change them to your own word
 >
 > I wanted the result to stay editable. Many AI video tools give you a finished file. Here you get clips, titles, keyframes and a color grade that you can change, and every step of the AI is one step of undo.
 >
-> How it works: the server is Python, the editor is React. Films are drawn frame by frame in several headless Chrome tabs with a fixed clock, so a frame is the same in the preview, in a part of the film and in the export. FFmpeg decodes and encodes. Scenes can be written in HTML or React and lie on the timeline beside real footage. The AI has 47 tools. It sees real frames and transcripts and has to check its work, for example for text over faces, before it exports.
+> How it works: the server is Python, the editor is React. Films are drawn frame by frame in several headless Chrome tabs with a fixed clock, so a frame is the same in the preview, in a part of the film and in the export. FFmpeg decodes and encodes. Scenes can be written in HTML or React and lie on the timeline beside real footage. The AI has 48 tools. It sees real frames and transcripts and has to check its work, for example for text over faces, before it exports.
 >
 > Numbers from my computer (i5-12600K, RTX 3090 Ti): a stress film of 20 minutes with 120 clips, 400 captions and 70 sounds is exported in full HD in 19 minutes and takes 5.3 GB of memory at most, no more at the end than at the start.
 >
@@ -94,7 +94,7 @@ Read the rules of each community first. Some allow your own project only on cert
 
 > I made this, it is open source (MIT) and free.
 >
-> Claude Code or the Claude desktop app connects to an editor on your computer. It has 47 tools: cut, caption, color, mix, motion graphics, export. You see each change on the timeline, can press Stop, and undo it step by step.
+> Claude Code or the Claude desktop app connects to an editor on your computer. It has 48 tools: cut, caption, color, mix, motion graphics, export. You see each change on the timeline, can press Stop, and undo it step by step.
 >
 > What helped most to get good edits:
 >
@@ -117,7 +117,7 @@ Read the rules of each community first. Some allow your own project only on cert
 >
 > The editor, Whisper captions, Kokoro voices, face tracking, background removal and rendering run on your computer. The language model is yours to choose: any app that speaks MCP can drive it, so a local model works when your app can call tools.
 >
-> To be honest about it: 47 tools with long timelines are hard for small models. If you try one, please tell me the model, the context length, and where it lost track. I would like to make a smaller set of tools for that.
+> To be honest about it: 48 tools with long timelines are hard for small models. If you try one, please tell me the model, the context length, and where it lost track. I would like to make a smaller set of tools for that.
 >
 > No account and no usage statistics. The privacy page lists every time it goes online, mostly to load models once.
 >

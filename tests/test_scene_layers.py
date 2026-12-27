@@ -1,8 +1,10 @@
 """What lies inside a scene: its layers, hiding them, and a scene that is on the timeline before its film is made."""
 import json
+import os
 import subprocess
 import time
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -150,6 +152,49 @@ class Places(PageTest):
         with Image.open(shot) as im:
             r, g, b = im.convert("RGB").getpixel((im.width * 200 // 640, im.height * 260 // 360))
         self.assertTrue(r > 180 and g < 70 and b < 70, (r, g, b))
+
+
+class Reel(PageTest):
+    """A minute, upright, in many layers and with letters of another script: it opens at once and its pictures are right."""
+
+    def ai(self, tool, **a):
+        key = (self.dir / "data" / "ai" / "local.key").read_text(encoding="utf-8")
+        r = urllib.request.Request(f"http://127.0.0.1:{self.port}/mcp", json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": a}}).encode(),
+                                   {"Content-Type": "application/json", "Authorization": f"Bearer {key}", "X-AI-App": "claude-code"})
+        with urllib.request.urlopen(r, timeout=60) as x:
+            r = json.loads(x.read())["result"]
+        self.assertFalse(r.get("isError"), r)
+        return json.loads(r["content"][0]["text"])
+
+    def test_a_minute_in_twelve_tracks(self):
+        said = "\u0986\u09ae\u09be\u09b0 \u09b8\u09cb\u09a8\u09be\u09b0"
+        card = PAGE.replace("Big title", said).replace("font: 900 60px Inter", "font: 700 60px 'Noto Serif Bengali'").replace('data-duration="2"', 'data-duration="60"').replace('data-width="640" data-height="360"', 'data-width="1080" data-height="1920"')
+        sid = self.ai("make_scene", name="Card", files={"index.html": card}, see_through=True)["scene"]
+        pid = self.api("/api/video/studio/projects", {"name": "Reel", "w": 1080, "h": 1920})["project"]["id"]
+        at = time.time()
+        r = self.ai("place_scene", scene=sid, project=pid, start=0, track="Cards")
+        self.assertLess(time.time() - at, 8)
+        self.assertNotIn("tip", r)
+        steps = [{"op": "add_text", "text": f"{said} {i}", "start": i, "duration": 58, "x": 0.5, "y": 0.3 + i * 0.05, "size": 60, "font": ("Baloo Da 2", "Noto Serif Bengali")[i % 2], "track": f"Line {i + 1}"} for i in range(11)]
+        self.ai("edit_project", project=pid, summary="Eleven lines", steps=steps)
+        p = self.api(f"/api/video/studio/projects/{pid}")["project"]
+        self.assertEqual(len({x.get("row", 0) for x in p["texts"]}), 11)
+        self.assertIn("Cards", [v.get("name") for v in p["tracks"]["rows"].values()])
+        from fulato_studio.engine.browser import Page
+        pg = Page(self.b, 1500, 860, scripts=("localStorage.setItem('fulato.pro','1')",))
+        self.addCleanup(pg.close)
+        at = time.time()
+        pg.open(f"http://127.0.0.1:{self.port}/?project={pid}")
+        self.until(pg, "(()=>{const s=document.querySelector('[data-stage]');return !!s&&[...s.querySelectorAll('*')].some(e=>e.children.length===0&&e.textContent.includes(' 0'))})()")
+        opened = time.time() - at
+        self.until(pg, "!!document.querySelector('[data-stage] iframe[title=Scene]')")  # the scene has no film yet and shows all the same
+        print(f"\nopened in {opened:.2f} s")
+        self.assertLess(opened, 2 if os.environ.get("CI") is None else 10)
+        l = self.ai("scene_layers", scene=sid)["layers"]
+        mine = next(x for x in flat(l) if x["name"] == said)
+        self.assertTrue(next(x for x in flat(self.ai("scene_layers", scene=sid, hide=[mine["id"]])["layers"]) if x["id"] == mine["id"])["off"])
+        self.assertFalse(next(x for x in flat(self.ai("scene_layers", scene=sid, show=[mine["id"]])["layers"]) if x["id"] == mine["id"])["off"])
+        self.assertEqual(pg.errors, [])
 
 
 if __name__ == "__main__":

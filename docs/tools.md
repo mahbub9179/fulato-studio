@@ -1,4 +1,4 @@
-# The 47 tools
+# The 48 tools
 
 What an AI app can do in Fulato Studio. You never need to type these names. Ask in your own words, and the AI chooses.
 
@@ -67,6 +67,7 @@ What an AI app can do in Fulato Studio. You never need to type these names. Ask 
 | `make_scene` | A new scene from code, from ready graphics, or both |
 | `edit_scene` | Changes the code or the words of a scene |
 | `read_scene` | The files of a scene |
+| `scene_layers` | Shows what lies inside a scene as a tree: every text, picture, shape and group with its time, its place and the line of its code. Hides parts and shows them again |
 | `view_scene` | Frames of a scene before it is in the film |
 | `place_scene` | Renders the scene and puts it on the timeline |
 | `make_versions` | One scene several times, for example for each name or language |

@@ -98,17 +98,17 @@ def switch(sid: str, layer: str, off: bool) -> dict:
     scenes.write({"files": {"index.html": _put_off(page, l[-200:])}}, "You", sid, look=False)
     with _guard:  # the tree is the same, only this layer has changed
         if sid in _kept:
-            for x in _flat(_kept[sid][1]["layers"]):
+            for x in flat(_kept[sid][1]["layers"]):
                 if x["id"] == layer:
                     x["off"] = off
             _kept[sid] = (_sign(sid), _kept[sid][1])
     return {"scene": sid, "layer": layer, "off": off}
 
 
-def _flat(l: list[dict]):
+def flat(l: list[dict]):
     for x in l:
         yield x
-        yield from _flat(x.get("layers") or [])
+        yield from flat(x.get("layers") or [])
 
 
 def _sign(sid: str) -> str:
@@ -226,7 +226,7 @@ def layers(sid: str) -> dict:
         l = look(folder, float(m["seconds"]))
     except (RuntimeError, OSError) as e:
         raise Problem("The layers could not be read: " + str(e)[-300:]) from None
-    out = {"scene": sid, "name": m["name"], "seconds": m["seconds"], "count": sum(1 for _ in _flat(l)), "layers": l}
+    out = {"scene": sid, "name": m["name"], "seconds": m["seconds"], "count": sum(1 for _ in flat(l)), "layers": l}
     with _guard:
         _kept[sid] = (now, out)
         while len(_kept) > 40:
