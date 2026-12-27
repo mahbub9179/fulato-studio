@@ -11,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import studio, studio_fast, studio_gfx
+from . import sandbox, studio, studio_fast, studio_gfx
 
 
 # ── media ────────────────────────────────────────────────────────────────────
@@ -60,7 +60,6 @@ def _patient(args: list, wait=None) -> int:
     import psutil
     p = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=studio.NO_WINDOW)
     try:
-        from . import sandbox
         sandbox.end_with_us(p)
     except Exception:
         pass
@@ -70,7 +69,8 @@ def _patient(args: list, wait=None) -> int:
             if wait and bool(wait()) != still:
                 still = not still
                 try:
-                    (psutil.Process(p.pid).suspend if still else psutil.Process(p.pid).resume)()
+                    for q in (me := psutil.Process(p.pid), *me.children(recursive=True)):  # the real FFmpeg may be a child of the one we started
+                        (q.suspend if still else q.resume)()
                 except psutil.Error:
                     pass
             try:
@@ -79,7 +79,7 @@ def _patient(args: list, wait=None) -> int:
                 pass
     finally:
         if p.poll() is None:
-            p.kill()
+            sandbox.kill(p)
             p.wait(10)
     return p.returncode
 

@@ -13,11 +13,11 @@ if lane % 2 == 0:  # every other lane with the Chrome of the computer
 n = 0
 while time.time() < end and bad < 2:
     n += 1
-    for t in ("test_a_card_that_gives_up", "test_goes_on_where_it_was"):
+    for t in ("Long.test_a_card_that_gives_up", "Long.test_goes_on_where_it_was", "NothingWaitsForEver"):
         d = Path(tempfile.mkdtemp())
         s = time.time()
         with open(d / "out.log", "w") as o:
-            p = subprocess.Popen([sys.executable, "-m", "unittest", "-v", f"tests.test_encoders.Long.{t}"], stdout=o, stderr=o, env={**os.environ, "STAND": str(d)})
+            p = subprocess.Popen([sys.executable, "-m", "unittest", "-v", f"tests.test_encoders.{t}"], stdout=o, stderr=o, env={**os.environ, "STAND": str(d)})
             try:
                 code = p.wait(330)
             except subprocess.TimeoutExpired:

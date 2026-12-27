@@ -139,6 +139,30 @@ for p in l:
 """
 
 
+def kill(p) -> None:
+    """Ends a program that we started, with everything it started itself. The `ffmpeg` of Chocolatey and Scoop is a small program that starts
+    the real one: when only the small one is ended, the real one stays, and whoever reads from it or writes to it waits for ever."""
+    if p.poll() is not None:
+        return
+    kids: list = []
+    try:
+        import psutil
+        me = psutil.Process(p.pid)
+        try:
+            if os.name == "nt":
+                me.suspend()  # so that it starts nothing more in this moment
+            kids = me.children(recursive=True)
+        except psutil.Error:
+            pass
+    except Exception:
+        pass
+    for x in (p, *kids):
+        try:
+            x.kill()
+        except Exception:  # it has just ended by itself
+            pass
+
+
 def end_with_us(p) -> bool:
     """The program (and what it starts from now on) ends when Fulato Studio ends, also when Fulato Studio is ended by force."""
     if os.name == "nt":

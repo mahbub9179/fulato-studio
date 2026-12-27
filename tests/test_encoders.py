@@ -1,18 +1,22 @@
 """Encoders of graphics cards, the way back to the processor, and long films that go on where they were stopped."""
+import io
 import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
 import psutil
+from PIL import Image
 
 from fulato_studio import studio, studio_fast, studio_render
-from fulato_studio.engine import keep
+from fulato_studio.engine import keep, render
 from fulato_studio.engine.render import EncoderStopped, Job
 from tests.page import Folder
 from tests.test_engine import PAGE, engine, has_browser
@@ -135,11 +139,82 @@ class Long(unittest.TestCase):
                 "f.encoder = lambda *a, **k: 'h264_nvenc'\nfrom fulato_studio.engine import render\nstart = render.Job.start\n"
                 "render.Job.start = lambda self, args, **k: start(self, ['libx264' if x == 'h264_nvenc' else x for x in args], **k)\n"
                 "from fulato_studio.engine.__main__ import main\nsys.exit(main())")
-        r = subprocess.run([studio.sys.executable, "-c", code, "render", *map(str, self.args("--end", "20"))], capture_output=True, text=True, env=studio.engine_env(), creationflags=studio.NO_WINDOW, cwd=studio.ROOT)
+        r = subprocess.run([studio.sys.executable, "-c", code, "render", *map(str, self.args("--end", "20"))], capture_output=True, text=True, env=studio.engine_env(), creationflags=studio.NO_WINDOW, cwd=studio.ROOT, timeout=400)
         self.assertEqual(r.returncode, 0, r.stdout[-800:] + r.stderr[-800:])
         self.assertIn("so the processor makes this film", r.stdout)
         self.assertEqual(json.loads(r.stdout.split("@done ")[1].splitlines()[0])["encoder"], "libx264")
         self.assertEqual(len(frames(self.tmp / "a.mp4")), 200)
+
+
+class NothingWaitsForEver(unittest.TestCase):
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.d, True)
+        (self.d / "index.html").write_text(PAGE % ("#224466", 4, 4, ""), encoding="utf-8")
+
+    def job(self, name="a.mp4"):
+        return Job(self.d, self.d / name, 10, 0, 4, gpu=False)
+
+    def test_an_ffmpeg_behind_a_small_program(self):
+        """The ffmpeg.exe of Chocolatey and Scoop only starts the real one. Both have to end, or whoever reads from it waits for ever."""
+        j = self.job()
+        small = "import subprocess, sys; subprocess.run(['ffmpeg', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', 'pipe:0', '-f', 'rawvideo', 'pipe:1'], stdin=sys.stdin, stdout=sys.stdout)"
+        p = j.start([sys.executable, "-c", small], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        me, end = psutil.Process(p.pid), time.time() + 30
+        while not (real := [x for x in me.children(recursive=True) if "ffmpeg" in x.name().lower()]) and time.time() < end:
+            time.sleep(0.05)
+        self.assertTrue(real)
+        self.addCleanup(lambda: [x.kill() for x in real if x.is_running()])
+        read = threading.Thread(target=lambda: p.stdout.read(10), daemon=True)
+        read.start()
+        ending = threading.Thread(target=j.end, args=(p,), daemon=True)
+        ending.start()
+        ending.join(15)
+        read.join(5)
+        self.assertFalse(ending.is_alive() or read.is_alive(), "it stands still")
+        psutil.wait_procs(real, 5)
+        self.assertFalse([x for x in real if x.is_running()])
+
+    def test_a_picture_that_has_to_wait_is_not_lost(self):
+        """The film waits for another page. The pictures of this one stay in line until they are wanted, however long that takes."""
+        j, got = self.job(), []
+        b = io.BytesIO()
+        Image.new("RGB", (j.w, j.h), "red").save(b, "JPEG")
+
+        class Page:
+            shot = staticmethod(lambda *a, **k: b.getvalue())
+
+        def put(n, f, shared):
+            if n == 3:
+                time.sleep(3)
+            got.append(n)
+        real = render.threading.Thread.join
+        with mock.patch.object(render.threading.Thread, "join", lambda self, timeout=None: real(self, None if timeout is None else timeout / 100)):  # two minutes are about a second here
+            j.page(Page(), 0, 12, put)
+        self.assertEqual(got, list(range(12)))
+
+    @unittest.skipUnless(has_browser(), "no browser here")
+    def test_an_encoder_that_stands_still(self):
+        """It takes no pictures and does not end either. The export ends by itself, with a reason."""
+        j, start = self.job(), Job.start
+        big = "import time; time.sleep(600)"
+        with mock.patch.object(Job, "start", lambda self, a, **k: start(self, [sys.executable, "-c", big] if "libx264" in a else a, **k)), mock.patch.object(render, "ENC_STILL", 4):
+            t = time.time()
+            with self.assertRaises(EncoderStopped) as e:
+                j.run()
+        self.assertIn("took no picture", str(e.exception))
+        self.assertLess(time.time() - t, 90)
+        self.assertFalse([p for p in j.procs if p.poll() is None])
+
+    @unittest.skipUnless(has_browser(), "no browser here")
+    def test_a_page_that_never_gives_a_picture(self):
+        j = self.job()
+        with mock.patch.object(render.Tab, "shot", lambda self, *a, **k: self.job.halt.wait(600) and None), mock.patch.object(render, "ALL_STILL", 6):
+            t = time.time()
+            with self.assertRaises(RuntimeError) as e:
+                j.run()
+        self.assertIn("so the export was stopped", str(e.exception))
+        self.assertLess(time.time() - t, 90)
 
 
 if __name__ == "__main__":

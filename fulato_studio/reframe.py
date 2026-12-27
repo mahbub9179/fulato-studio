@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+from . import sandbox
+
 W = 640  # the faces are looked for in pictures this wide
 MOST = 180  # keyframes of one clip
 REST = 0.13  # how far from the middle the subject may go before the frame follows, as a share of the frame
@@ -167,7 +169,7 @@ def _pictures(src: Path, a: float, b: float, rate: float, w: int, h: int):
                 yield np.frombuffer(buf, np.uint8).reshape(h, w, 3)
         finally:
             p.stdout.close()
-            p.kill()
+            sandbox.kill(p)
             p.wait()
         if n:
             return

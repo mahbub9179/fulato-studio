@@ -116,7 +116,7 @@ class Button(PageTest):
         pg = self.page(pid)
         self.until(pg, "!!document.querySelector('[data-beat]')")
         pg.run("document.querySelector('[data-beat]').click()")
-        self.until(pg, "/cut(s)? (is|are) on the beat/.test(document.body.innerText)", 40)
+        self.until(pg, "/cut(s)? (is|are) on the beat/.test(document.body.innerText)", 180)  # the first time, the beat finder gets itself ready
         self.until(pg, f"fetch('/api/video/studio/projects/{pid}').then(r=>r.json()).then(r=>r.project.clips[0].out!==1.8)", 10)
         pr = self.api(f"/api/video/studio/projects/{pid}")["project"]
         for t in studio.clip_starts(pr["clips"])[1:]:

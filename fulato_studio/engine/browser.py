@@ -56,8 +56,8 @@ def find() -> str:
         places = [Path(e) / x for x in (r"Google\Chrome\Application\chrome.exe", r"Microsoft\Edge\Application\msedge.exe") for e in env if e]
     elif sys.platform == "darwin":
         places = [Path(f"/Applications/{n}.app/Contents/MacOS/{n}") for n in ("Google Chrome", "Microsoft Edge", "Chromium")]
-    else:
-        places = [Path(x) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge") if (x := shutil.which(n))]
+    else:  # Edge for Linux does not start this way
+        places = [Path(x) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser") if (x := shutil.which(n))]
     hit = next((str(p) for p in places if p.is_file()), "")
     if not hit:
         raise BrowserError("No browser to draw with was found. Run the setup again, or install Google Chrome.")
