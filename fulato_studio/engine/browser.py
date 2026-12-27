@@ -76,8 +76,12 @@ def _sweep() -> None:
             pass
 
 
+_card: list = [None]  # Linux: whether the browser can draw with the graphics card; None = not looked yet
+
+
 class Browser:
     def __init__(self, gpu: bool = True):
+        gpu = gpu and _card[0] is not False
         if not _all and os.name == "nt":
             _sweep()
         self.dir = Path(tempfile.mkdtemp(prefix="fulato-browser-"))
@@ -109,6 +113,16 @@ class Browser:
             self.close()
             raise
         threading.Thread(target=self._read, daemon=True, name="browser").start()
+        if gpu and _card[0] is None and sys.platform.startswith("linux"):
+            # some drivers give the browser no WebGL at all, and pictures with a look would stay empty: then the processor draws
+            pg = Page(self, 64, 64)
+            try:
+                _card[0] = bool(pg.run("!!document.createElement('canvas').getContext('webgl2')"))
+            finally:
+                pg.close()
+            if not _card[0]:
+                self.close()
+                self.__init__(False)
 
     def _connect(self):
         from websockets.sync.client import connect
