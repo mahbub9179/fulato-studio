@@ -4,19 +4,30 @@ import { api, post, toast } from '../api'
 import { Field, type Value } from '../Field'
 import { onLive } from './together'
 
-type Info = { scene: string; name: string; seconds: number; see: boolean; newest: boolean; stale: boolean }
+type Info = { scene: string; name: string; seconds: number; w?: number; h?: number; see: boolean; newest: boolean; stale: boolean; blank?: boolean }
 type Live = { rev: number; url: string; w: number; h: number; seconds: number; see: boolean }
 type Fld = Value & { group: string; uses?: number; kind?: string }
-type Found = { level: 'error' | 'warning' | 'note'; rule: string; what: string; fix?: string; file?: string; line?: number; at?: number }
+export type Found = { level: 'error' | 'warning' | 'note'; rule: string; what: string; fix?: string; file?: string; line?: number; at?: number }
 type Fields = { scene: string; name: string; seconds: number; size: string; react: boolean; fields: Fld[] }
 
 /** What the open editor knows about its scenes. One picture of it for all parts of the page. */
-let S: { of: Record<string, Info>; live: Record<string, Live>; bad: Record<string, string>; busy: Record<string, boolean> } = { of: {}, live: {}, bad: {}, busy: {} }
+let S: { of: Record<string, Info>; live: Record<string, Live>; bad: Record<string, string>; busy: Record<string, boolean>
+  /** how often each scene changed, the layer shown with a frame around it, and the file the Code tab should open */
+  revs: Record<string, number>; mark: { scene: string; box: number[] } | null; goal: { scene: string; file?: string; line?: number; n: number } | null } = { of: {}, live: {}, bad: {}, busy: {}, revs: {}, mark: null, goal: null }
 const ears = new Set<() => void>(), set = (x: Partial<typeof S>) => { S = { ...S, ...x }; ears.forEach((f) => f()) }
 const hear = (f: () => void) => { ears.add(f); return () => { ears.delete(f) } }
 const useAll = () => useSyncExternalStore(hear, () => S)
 export const sceneOf = (mid?: string): Info | undefined => (mid ? S.of[mid] : undefined)
-export const useSceneOf = (mid?: string) => { const s = useAll(); return mid ? s.of[mid] : undefined }
+export const useSceneOf = (mid?: string) => { const s = useAll(), i = mid ? s.of[mid] : undefined; return i && { ...i, rev: s.revs[i.scene] || 0 } }
+export const setMark = (mark: typeof S.mark) => { if (S.mark !== mark) set({ mark }) }
+export const useCodeGoal = () => useAll().goal
+/** Shows a file of a scene in the Code tab. */
+export const openCode = (scene: string, file?: string, line?: number) => { set({ goal: { scene, file, line, n: Date.now() } }); window.dispatchEvent(new CustomEvent('fulato-code')) }
+/** The scenes in the open film, each once, in its newest state. */
+export const useScenes = () => { const s = useAll(), m = new Map<string, { scene: string; name: string; rev: number; bad: string; busy: boolean }>(); for (const i of Object.values(s.of)) if (!m.has(i.scene)) m.set(i.scene, { scene: i.scene, name: i.name, rev: s.revs[i.scene] || 0, bad: s.bad[i.scene] || '', busy: !!s.busy[i.scene] }); return [...m.values()] }
+const bump = (sid: string) => ({ ...S.revs, [sid]: (S.revs[sid] || 0) + 1 })
+/** The code of a scene was changed here. */
+export const noteScene = (sid: string) => { dirty.add(sid); if (!here()) set({ revs: bump(sid) }) }
 /** The code can be shown live only on the computer the studio runs on: the page has an address of its own there. */
 const here = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 
@@ -43,26 +54,26 @@ export const scenesReady = async () => {
 }
 const flush = new Set<() => Promise<void>>(), dirty = new Set<string>()  // dirty: scenes changed here, whose clips have not followed yet
 /** Something here may still be waiting to be written: `write` does it now. */
-const useFlush = (write: () => Promise<void>) => { const w = useRef(write); w.current = write; useEffect(() => { const f = () => w.current(); flush.add(f); return () => { flush.delete(f) } }, []) }
+export const useFlush = (write: () => Promise<void>) => { const w = useRef(write); w.current = write; useEffect(() => { const f = () => w.current(); flush.add(f); return () => { flush.delete(f) } }, []) }
 
 type Item = { id: string; media: string; in: number; out?: number | string; dur?: number }  // out: the end of a clip, or how an overlay leaves
 /** Keeps the scenes of this project and their clips together. */
 export function useSceneLinks(pid: string, p: { clips: Item[]; overlays?: Item[] } | null, lens: (mid: string) => number) {
   const key = p ? [...new Set([...p.clips, ...(p.overlays || [])].map((x) => x.media).filter(Boolean))].sort().join(',') : ''
-  useEffect(() => { film = pid; return () => { Object.values(waits).forEach(clearTimeout); waits = {}; runs = {}; set({ of: {}, live: {}, bad: {}, busy: {} }) } }, [pid])
+  useEffect(() => { film = pid; return () => { Object.values(waits).forEach(clearTimeout); waits = {}; runs = {}; set({ of: {}, live: {}, bad: {}, busy: {}, revs: {}, mark: null, goal: null }) } }, [pid])
   useEffect(() => {
     if (!key) return
     let on = true
-    const tell = () => { for (const x of new Set(Object.values(S.of).filter((y) => y.newest).map((y) => y.scene))) if (here()) void post(`/api/scenes/${x}/watch`, {}).catch(() => {}) }
+    const tell = () => { for (const x of new Set(Object.values(S.of).filter((y) => y.newest).map((y) => y.scene))) if (here()) void post(`/api/scenes/${x}/watch`, Object.values(S.of).some((y) => y.scene === x && y.blank) && !S.live[x] ? { show: true } : {}).catch(() => {}) }
     const ask = () => api<{ media: Record<string, Info> }>(`/api/scenes/for?media=${key}`).then((r) => { if (on) { set({ of: { ...S.of, ...r.media } }); tell() } }).catch(() => {})
     void ask()
     const beat = setInterval(tell, 60000)
     const off = onLive((m: any) => {
       if (m.type !== 'studio_scene') return
-      if (m.media) return set({ of: { ...S.of, [m.media]: { ...S.of[m.was], newest: true, stale: false } } })  // its new file is about to take the old one's place
+      if (m.media) return set({ of: { ...S.of, [m.media]: { ...S.of[m.was], newest: true, stale: false, blank: false } } })  // its new file is about to take the old one's place
       if (m.bad) return set({ bad: { ...S.bad, [m.scene]: m.bad } })
       if (!Object.values(S.of).some((x) => x.scene === m.scene && x.newest)) return
-      set({ live: { ...S.live, [m.scene]: m }, bad: drop(S.bad, m.scene) }); clearTimeout(waits[m.scene]); waits[m.scene] = window.setTimeout(() => void settle(m.scene), 1500)
+      set({ live: { ...S.live, [m.scene]: m }, revs: bump(m.scene), bad: drop(S.bad, m.scene) }); clearTimeout(waits[m.scene]); waits[m.scene] = window.setTimeout(() => void settle(m.scene), 1500)
     })
     return () => { on = false; clearInterval(beat); off() }
   }, [key])
@@ -81,7 +92,16 @@ export function useSceneLinks(pid: string, p: { clips: Item[]; overlays?: Item[]
 const changeScene = (sid: string, put: Record<string, any>, was: Record<string, any>) => post(`/api/scenes/${sid}/fields`, { put, was }).then((r) => { dirty.add(sid); return r as Fields })
 
 /** The scene as its code draws it now, over the clip's older file. Hides what lies beside it (connect.css). */
-export function LiveScene({ mid, at, fit = 'cover', on }: { mid?: string; at: number; fit?: string; on: boolean }) {
+export function LiveScene(q: { mid?: string; at: number; fit?: string; on: boolean }) { return <><Drawn {...q} /><Mark {...q} /></> }
+/** A frame around the layer that was chosen in the list. */
+function Mark({ mid, fit = 'cover', on }: { mid?: string; fit?: string; on: boolean }) {
+  const s = useAll(), i = mid ? s.of[mid] : undefined, m = on && i && s.mark?.scene === i.scene ? s.mark : null, box = useRef<HTMLDivElement>(null), [b, setB] = useState([0, 0])
+  useLayoutEffect(() => { const e = box.current; if (!e) return; const o = new ResizeObserver(() => setB([e.clientWidth, e.clientHeight])); o.observe(e); return () => o.disconnect() }, [!!m])
+  if (!m) return null
+  const W = i!.w || b[0] || 1, H = i!.h || b[1] || 1, k = (fit === 'contain' ? Math.min : Math.max)(b[0] / W, b[1] / H), [x, y, w, h] = m.box
+  return <div ref={box} aria-hidden className="absolute inset-0 pointer-events-none"><i className="ly-mark" style={{ left: (b[0] - W * k) / 2 + x * W * k, top: (b[1] - H * k) / 2 + y * H * k, width: w * W * k, height: h * H * k }} /></div>
+}
+function Drawn({ mid, at, fit = 'cover', on }: { mid?: string; at: number; fit?: string; on: boolean }) {
   const s = useAll(), i = mid ? s.of[mid] : undefined, l = i ? s.live[i.scene] : undefined, [up, setUp] = useState<Live | null>(null), box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { const e = box.current?.parentElement; if (e && up && l) e.dataset.live = ''; return () => { if (e) delete e.dataset.live } }, [up, !!l])
   useEffect(() => { if (!l) setUp(null) }, [!l])
@@ -104,7 +124,7 @@ function Page({ x, at, fit, shown, ready }: { x: Live; at: number; fit: string; 
 /** The words, colors, length and pictures of a scene, beside its clip. */
 export function SceneFields({ mid, pid, media }: { mid: string; pid: string; media: Record<string, { name: string; kind: string }> }) {
   const s = useAll(), i = s.of[mid], sid = i?.scene || '', rev = s.live[sid]?.rev
-  const [d, setD] = useState<Fields | null>(null), [mine, setMine] = useState<Record<string, any>>({}), [err, setErr] = useState(''), [code, setCode] = useState<{ file: string; line: number; n: number } | boolean>(false), [found, setFound] = useState<Found[] | null>(null), [looking, setLooking] = useState(false)
+  const [d, setD] = useState<Fields | null>(null), [mine, setMine] = useState<Record<string, any>>({}), [err, setErr] = useState(''), [found, setFound] = useState<Found[] | null>(null), [looking, setLooking] = useState(false)
   const q = useRef<Record<string, any>>({}), timer = useRef(0), run = useRef<Promise<void> | null>(null), last = useRef<Fields | null>(null)
   const take = (r: Fields) => { last.current = r; setD(r) }
   const load = () => api<Fields>(`/api/scenes/${sid}/fields`).then((r) => { if (!run.current && !Object.keys(q.current).length) { take(r); setMine({}) } }).catch((e) => setErr(String(e.message || e)))
@@ -131,40 +151,12 @@ export function SceneFields({ mid, pid, media }: { mid: string; pid: string; med
       {groups.map((g) => <fieldset key={g}><legend>{g}</legend>{d.fields.filter((x) => x.group === g).map((x) => x.type === 'media'
         ? <label className="sc-field" key={x.id}><span>{x.kind === 'image' ? 'Picture' : x.kind === 'video' ? 'Video' : 'Sound'}</span><select className="field" value="" onChange={(e) => change(x.id, e.target.value, 0)}><option value="">{x.label}</option>{Object.entries(media).filter(([, m]) => m.kind === x.kind).map(([id, m]) => <option key={id} value={id}>{m.name}</option>)}</select></label>
         : <Field key={x.id} v={x.uses && x.uses > 1 ? { ...x, label: `${x.label} (${x.uses} places)` } : x} now={mine[x.id] ?? x.value} set={(v) => change(x.id, v)} />)}</fieldset>)}
-      <div className="sc-acts"><button className="btn" aria-expanded={!!code} onClick={() => setCode(!code)}><Code2 size={15} />{code ? 'Close the code' : 'Edit the code'}</button>
+      <div className="sc-acts"><button className="btn" onClick={() => openCode(sid)}><Code2 size={15} />Edit the code</button>
         <button className="btn" disabled={looking} onClick={() => void check()}>{looking ? <Loader2 size={15} className="animate-spin" /> : <ListChecks size={15} />}Check the scene</button></div>
-      {found && (found.length ? <Finds l={found} go={(f) => setCode({ file: f.file || 'index.html', line: f.line || 1, n: Date.now() })} /> : <p className="ca-note" role="status">No mistakes were found.</p>)}
-      {code && <Code sid={sid} rev={rev} react={d.react} to={typeof code === 'object' ? code : undefined} />}</>}
+      {found && (found.length ? <Finds l={found} go={(f) => openCode(sid, f.file || 'index.html', f.line || 1)} /> : <p className="ca-note" role="status">No mistakes were found.</p>)}</>}
   </div>
 }
 
-/** The code itself. What is typed shows in the viewer at once; a line that is wrong leaves the last good picture. */
-function Finds({ l, go }: { l: Found[]; go: (f: Found) => void }) {
+export function Finds({ l, go }: { l: Found[]; go: (f: Found) => void }) {
   return <ul className="sc-finds">{l.map((f, i) => <li key={i}><button type="button" onClick={() => go(f)}><b data-k={f.level}>{f.level === 'error' ? 'Error' : f.level === 'warning' ? 'Look at' : 'Note'}</b><code>{f.file}{f.line ? `:${f.line}` : ''}</code><span>{f.what}</span>{f.fix && <small>{f.fix}</small>}</button></li>)}</ul>
-}
-function Code({ sid, rev, react, to }: { sid: string; rev?: number; react: boolean; to?: { file: string; line: number; n: number } }) {
-  const area = useRef<HTMLTextAreaElement>(null), [quick, setQuick] = useState<Found[]>([]), goal = useRef<{ file: string; line: number } | null>(null)
-  const [files, setFiles] = useState<string[]>([]), [path, setPath] = useState(react ? 'scene.tsx' : 'index.html'), [text, setText] = useState(''), [err, setErr] = useState(''), kept = useRef(''), timer = useRef(0), typed = useRef('')
-  const load = async () => {
-    const r = await api(`/api/scenes/${sid}`); setFiles(Object.keys(r.files).filter((f) => /\.(html|tsx?|jsx|css|js|json|svg)$/.test(f) && !f.startsWith('assets/lib/') && f !== 'scene.js'))
-    const t = path === 'index.html' ? r['index.html'] : (await api(`/api/scenes/${sid}?path=${encodeURIComponent(path)}`)).text
-    if (typed.current === kept.current) { kept.current = typed.current = t; setText(t) }
-  }
-  useEffect(() => { api<{ found: Found[] }>(`/api/scenes/${sid}/lint?quick=1`).then((r) => setQuick(r.found)).catch(() => {}) }, [sid, rev])
-  const jump = () => {
-    const g = goal.current, e = area.current; if (!g || !e || g.file !== path || !e.value) return
-    goal.current = null; const l = e.value.split('\n'), a = l.slice(0, g.line - 1).join('\n').length + (g.line > 1 ? 1 : 0)
-    e.focus(); e.setSelectionRange(a, a + (l[g.line - 1] || '').length); e.scrollTop = Math.max(0, (g.line - 6) * (e.scrollHeight / Math.max(1, l.length))); e.scrollIntoView({ block: 'nearest' })
-  }
-  const goTo = async (f: string, line: number) => { goal.current = { file: f, line }; if (f !== path) { clearTimeout(timer.current); await save(); setPath(f) } else jump() }
-  useEffect(() => { if (to) void goTo(to.file, to.line) }, [to?.n])
-  useEffect(jump, [text])
-  useEffect(() => { typed.current = kept.current = ''; void load().catch((e) => setErr(String(e.message || e))) }, [path])
-  useEffect(() => { if (rev) void load().catch(() => {}) }, [rev])
-  const save = async () => { const t = typed.current; if (t === kept.current) return setErr(''); try { await post(`/api/scenes/${sid}`, { files: { [path]: t }, quick: true }); dirty.add(sid); kept.current = t; setErr('') } catch (e: any) { setErr(String(e.message || e)) } }
-  useFlush(async () => { clearTimeout(timer.current); await save() })
-  return <div className="sc-code"><select className="field" value={path} aria-label="File" onChange={async (e) => { const n = e.target.value; clearTimeout(timer.current); await save(); setPath(n) }}>{files.map((f) => <option key={f}>{f}</option>)}</select>
-    <textarea ref={area} wrap="off" className="field" spellCheck={false} rows={18} aria-label={`Code of ${path}`} value={text} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => { setText(e.target.value); typed.current = e.target.value; clearTimeout(timer.current); timer.current = window.setTimeout(() => void save(), 350) }} />
-    {err && <p className="ca-note is-bad" role="alert">{err}</p>}
-    {quick.length > 0 && <Finds l={quick} go={(f) => void goTo(f.file || 'index.html', f.line || 1)} />}</div>
 }

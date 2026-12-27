@@ -97,7 +97,7 @@ export function goTo(el: HTMLMediaElement, want: number, run = false) {
   const to = run ? want : want + 0.001
   if (Math.abs(el.currentTime - to) > (run ? 0.3 : 0.004)) { try { el.currentTime = to } catch { /* not loaded yet */ } }
 }
-export type Media = { name: string; kind: 'video' | 'audio' | 'image'; duration: number; w: number; h: number; has_audio: boolean; proxy?: '' | 'none' | 'making' | 'ready'; cv?: 0 | unknown[]; /** the file is no longer where it was */ lost?: boolean }
+export type Media = { name: string; kind: 'video' | 'audio' | 'image'; duration: number; w: number; h: number; has_audio: boolean; proxy?: '' | 'none' | 'making' | 'ready'; cv?: 0 | unknown[]; /** the file is no longer where it was */ lost?: boolean; /** holds the place of a scene whose film is still being made */ blank?: string }
 export type Exp = { status?: string; pct?: number; step?: string; output?: string; error?: string; cover?: string; use?: Use; peak?: Use; enc?: string; kept?: number; health?: Health; batch?: { i: number; of: number; files: string[]; aspect?: string } }
 export type Project = { id: string; name: string; w: number; h: number; bg: string; clips: Clip[]; texts: Txt[]; audio: Aud[]; overlays: Ovl[]; adjust?: Adj[]; export: Exp; tracks?: Flags; cover?: number | null; marks?: Mark[]; master?: { lufs?: number }; fps?: number
   /** nodes shared by several clips, clip groups, and the graph that works on the whole timeline */
@@ -430,7 +430,7 @@ export const FLAGS0: Flags = { T: { lock: false, mute: false, hide: false }, O: 
 export type Mode = 'media' | 'photo' | 'cut' | 'edit' | 'effects' | 'color' | 'audio' | 'deliver'
 /** The studio's pages load together the first time one of them opens, so a simple edit stays light. */
 export const Pages = lazy(() => import('../studio/Pages'))
-export type LTab = 'media' | 'audio' | 'text' | 'captions' | 'effects' | 'trans' | 'filters' | 'stickers' | 'cutout' | 'templates' | 'smart'
+export type LTab = 'media' | 'audio' | 'text' | 'captions' | 'effects' | 'trans' | 'filters' | 'stickers' | 'cutout' | 'templates' | 'smart' | 'layers' | 'code'
 export type ITab = 'scene' | 'video' | 'audio' | 'text' | 'color' | 'speed' | 'anim'
 export type VSub = 'basic' | 'cutout' | 'mask' | 'enhance'
 export const MODES: [Mode, string][] = [['media', 'Bins, details, syncing and copies of your files'], ['photo', 'Edit and sort photos'], ['cut', 'Fast first cut'], ['edit', 'The full timeline'],

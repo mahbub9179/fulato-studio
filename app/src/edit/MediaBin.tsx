@@ -107,7 +107,7 @@ export function MediaBin({ media, setMedia, onAdd, onOverlay, onText, onSource, 
     }
     setBusy('')
   }
-  const all = Object.entries(media).filter(([, m]) => !only || m.kind === 'audio')
+  const all = Object.entries(media).filter(([, m]) => !m.blank && (!only || m.kind === 'audio'))
   const fits = (k: string, mid: string, m: Media) => k === 'all' || k === 'mine' || (k === 'fav' ? fav.includes(mid) : m.kind === k)
   const count = (k: string) => all.filter(([mid, m]) => fits(k, mid, m)).length
   const cats: [string, React.ReactNode, number?][] = only

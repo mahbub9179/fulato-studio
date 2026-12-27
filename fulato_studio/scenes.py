@@ -64,7 +64,7 @@ def _save(m: dict) -> dict:
 
 
 def every() -> list[dict]:
-    out = [json.loads(f.read_text(encoding="utf-8")) for f in SCENES.glob("*/scene.json")] if SCENES.is_dir() else []
+    out = [json.loads(f.read_text(encoding="utf-8")) for f in SCENES.glob("*/scene.json") if not f.parent.name.startswith(".")] if SCENES.is_dir() else []
     return sorted(out, key=lambda m: -m.get("updated", 0))
 
 
@@ -346,6 +346,8 @@ def write(a: dict, who: str, sid: str = "", look: bool = True) -> dict:
                     raise Problem(f"In {e.get('path') or 'index.html'} the text to replace is there {t.count(old_t) if old_t else 0} times, it must be there once: “{old_t[:80]}”. Read the file with read_scene.")
                 f.write_text(t.replace(old_t, new_t), encoding="utf-8", newline="\n")
             for rel in a.get("remove") or []:
+                if rel in (REACT, "index.html") and rel not in files:
+                    raise Problem(f"{rel} is the scene itself. Change it, or delete the whole scene.")
                 _place(work, rel).unlink(missing_ok=True)
             used = _use_media(work, a.get("media") or [])
             site = _use_site(work, str(a["site"])) if a.get("site") else []
@@ -623,10 +625,14 @@ def _film(work: Path, m: dict, name: str, quality: str) -> tuple[Path, bool]:
     return out, False
 
 
+_drawing = threading.BoundedSemaphore(2)  # each one uses the whole computer already
+
+
 def _draw(folder: Path, out: Path, m: dict, quality: str) -> None:
     try:
-        r = subprocess.run(studio.engine_cmd("render", folder, "-o", out, "--fps", m.get("fps") or 30, "--quality", quality, *(["--format", "webm", "--alpha"] if m["see_through"] else [])), capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=3600)
+        with _drawing:
+            r = subprocess.run(studio.engine_cmd("render", folder, "-o", out, "--fps", m.get("fps") or 30, "--quality", quality, *(["--format", "webm", "--alpha"] if m["see_through"] else [])), capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", env=studio.engine_env(), creationflags=studio.NO_WINDOW, timeout=3600)
     except subprocess.TimeoutExpired:
         raise Problem("The scene took too long. Make it shorter or simpler, or give it fewer heavy effects.") from None
     if r.returncode or not out.is_file():
@@ -652,6 +658,68 @@ def render(sid: str, quality: str = "looks") -> dict:
         with _lock(sid):
             m = get(sid)
             return _save({**m, "state": state, "media": it["id"], "was": [*m.get("was", []), *([m["media"]] if m.get("media") else [])][-20:]})
+
+
+def begin(sid: str, quality: str = "looks") -> tuple[dict, bool]:
+    """The scene with a file that can go on the timeline at once, and whether that is its real film. The first film of a long scene takes minutes:
+    until then an empty picture of the same size and length holds its place, and the open editor draws the scene from its code."""
+    with _lock(sid):
+        folder, m = _folder(sid), get(sid)
+        have = studio.media().get(m.get("media") or "")
+        have = have if have and Path(studio.media_path(m["media"])).is_file() else None
+        drawn = any((SHOTS / Path(x).name).is_file() for x in _kept().get(_key(folder, m, quality), []))
+        done = have and not have.get("blank") and str(m.get("state")).startswith((_state(folder, m), _state(folder, m, True)))
+    if done or drawn:
+        return render(sid, quality), True
+    if have and (not have.get("blank") or abs(have["duration"] - m["seconds"]) < 0.05):
+        return m, False  # what is there stays until the new film is ready
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^\w -]", " ", m["name"]).strip()[:60] or "Scene"
+    out = SHOTS / f"{safe} {secrets.token_hex(3)}.webm"
+    w, h = max(2, m["w"] // 8 * 2), max(2, m["h"] // 8 * 2)
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=black@0:s={w}x{h}:r=5,format=yuva420p", "-t", str(m["seconds"]), "-c:v", "libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-b:v", "40k", str(out)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=studio.NO_WINDOW, timeout=300)
+    if r.returncode or not out.is_file():
+        return render(sid, quality), True
+    it = studio.add_media(out, "owner")
+    with studio._lock:
+        l = studio.media()
+        l[it["id"]].update({"blank": sid, "w": m["w"], "h": m["h"]})
+        studio._write(studio.MEDIA, l)
+    with _lock(sid):
+        m = get(sid)
+        return _save({**m, "state": "", "media": it["id"], "was": [*m.get("was", []), *([m["media"]] if m.get("media") else [])][-20:]}), False
+
+
+def blanks(m: dict) -> set[str]:
+    """The files that only held the place of this scene."""
+    l = studio.media()
+    return {x for x in [*m.get("was", []), m.get("media")] if (l.get(x) or {}).get("blank")}
+
+
+def _held(pr: dict, l: dict) -> list[str]:
+    """The scenes whose place in this project is held by an empty picture."""
+    ids = dict.fromkeys(b for k in ("clips", "overlays") for x in pr.get(k) or [] if (b := (l.get(x.get("media")) or {}).get("blank")))
+    return [sid for sid in ids if (SCENES / sid / "scene.json").is_file()]  # a scene that was deleted since stays empty
+
+
+def empty(pr: dict) -> list[str]:
+    """The ones of them that have no film yet."""
+    l = studio.media()
+    return [sid for sid in _held(pr, l) if (l.get(get(sid).get("media")) or {"blank": sid}).get("blank")]
+
+
+def whole(pr: dict) -> None:
+    """Before a film is drawn: every scene in it has its real picture. Waits for the ones that are still being made,
+    but never while this thread holds the projects: making a scene's film needs them too."""
+    if need := empty(pr):
+        if studio._lock._is_owned():
+            raise studio.Problem("A scene of this film is still being drawn. Try again in a moment.")
+        for sid in need:
+            render(sid)
+    for sid in _held(pr, studio.media()):
+        m = get(sid)
+        swap(pr, m, blanks(m))
 
 
 def _copy(a: str, b: str) -> str:

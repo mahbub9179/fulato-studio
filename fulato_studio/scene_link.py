@@ -20,11 +20,11 @@ _guard = threading.Lock()
 
 def of(mids: list[str]) -> dict:
     """Which of these files come from a scene, and whether the scene has changed since."""
-    want, out = set(mids), {}
+    want, out, files = set(mids), {}, studio.media()
     for m in scenes.every():
         for mid in want & {m.get("media"), *m.get("was", [])}:
             now = mid == m.get("media")
-            out[mid] = {"scene": m["id"], "name": m["name"], "seconds": m["seconds"], "see": bool(m.get("see_through")), "newest": now,
+            out[mid] = {"scene": m["id"], "name": m["name"], "w": m["w"], "h": m["h"], "seconds": m["seconds"], "see": bool(m.get("see_through")), "newest": now, "blank": bool((files.get(mid) or {}).get("blank")),
                         "stale": not now or not scenes.same(scenes._folder(m["id"]), m)}
     return out
 
@@ -192,17 +192,20 @@ def _sig(folder: Path) -> tuple:
     return tuple(sorted(out))
 
 
-def watch(sid: str, emit) -> dict:
+def watch(sid: str, emit, show: bool = False) -> dict:
     """From now on every change in the code of this scene is told to the open editors, whoever makes it: a field, an AI app, or a code editor."""
     folder = scenes._folder(sid)
     with _guard:
-        x = _live.get(sid)
+        x, new = _live.get(sid), False
         if x:
             x["used"] = time.time()
-            return {"rev": x["rev"]}
-        _live[sid] = x = {"rev": 0, "sig": _sig(folder), "used": time.time(), "job": None, "emit": emit}
-    threading.Thread(target=_look, args=(sid, x), daemon=True).start()
-    return {"rev": 0}
+        else:
+            _live[sid], new = (x := {"rev": 0, "sig": _sig(folder), "used": time.time(), "job": None, "emit": emit}), True
+    if new:
+        threading.Thread(target=_look, args=(sid, x), daemon=True).start()
+    if show:  # it has no film yet: the editor draws it from its code
+        emit("studio_scene", scene=sid, rev=x["rev"], **_open(sid, x))
+    return {"rev": x["rev"]}
 
 
 def _look(sid: str, x: dict) -> None:
@@ -273,8 +276,26 @@ def fresh(app, who: dict, sid: str, pid: str) -> dict:
     from . import ai_tools
     was = scenes.get(sid).get("media")
     m = scenes.render(sid)
-    if m["media"] == was or not was:
+    old = ({was} | scenes.blanks(m)) - {m["media"], None}
+    pr = studio.get(pid, ai_tools.UID, ai_tools.ADMIN)
+    here = [x["media"] for k in ("clips", "overlays", "audio") for x in pr.get(k) or [] if x.get("media") in old]
+    if not here:
         return {"media": m["media"], "ids": []}
-    app.hub.emit("studio_scene", scene=sid, media=m["media"], was=was)
-    pr, ids = ai_tools._change(app, who, pid, f"Scene: {m['name']}", lambda q: scenes.swap(q, m, {was}))
+    app.hub.emit("studio_scene", scene=sid, media=m["media"], was=here[0])
+    pr, ids = ai_tools._change(app, who, pid, f"Scene: {m['name']}", lambda q: scenes.swap(q, m, old))
     return {"media": m["media"], "ids": ids}
+
+
+def later(app, who: dict, sid: str, pid: str) -> None:
+    """The film of a scene that is on the timeline already, made while the person goes on."""
+    def work() -> None:
+        for _ in range(8640):  # a day: a long export comes first
+            try:
+                fresh(app, who, sid, pid)
+                return
+            except (Problem, RuntimeError, OSError) as e:
+                if pid not in studio._renders:  # else: the film is being exported, and brings its own picture
+                    app.hub.emit("studio_scene", scene=sid, bad=str(e)[:400])
+                    return
+                time.sleep(10)
+    threading.Thread(target=work, daemon=True, name="scene-film").start()

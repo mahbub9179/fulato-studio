@@ -159,6 +159,8 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const [dyn, setDyn] = useState(false), dynAt = useRef<number | null>(null)
   // track lock / mute / hide are saved with the project; mute and hide also apply to the export
   const flags: Flags = { ...FLAGS0, ...(p?.tracks || {}) }
+  const toCode = useRef(() => {})  // somebody asks for the code of a scene
+  useEffect(() => { const f = () => toCode.current(); window.addEventListener('fulato-code', f); return () => window.removeEventListener('fulato-code', f) }, [])
   const setFlags = (f: Flags) => { if (p) commit({ ...p, tracks: f }) }
   const [mode, setMode] = useState<Mode>('edit')
   useEffect(() => { if (p) setDesk(p.mix, [...p.clips, ...p.audio, ...p.overlays].map((x) => x.sfx), mode === 'audio') }, [p?.mix, p?.clips, p?.audio, p?.overlays, mode])
@@ -869,6 +871,7 @@ export default function Editor({ pid, onClose, onHome, onOpen, startTab = 'media
   const poolProps = { media, setMedia, onAdd: addMedia, onOverlay: addOverlay, onText: addText, onSource: (id: string) => openSource(id), pid }
   const tear = { scopes: () => <Scopes box={stageBox} t={t} playing={playing} />, pool: () => <MediaBin {...poolProps} />, viewer: () => stageView(true), mixer: slotRef.M }
   const setPanel = (k: string, v: boolean) => { setBig(''); setHides({ ...hides, [mode]: { ...(hides[mode] || {}), [k]: v } }) }
+  toCode.current = () => { setLtab('code'); if (hide.L) setPanel('L', false); if (mob) setSheet('left') }
   const stripC: StripCtx = { mode, hide, setHide: setPanel, ltab, setLtab, mixer: mixOn, setMixer: (v) => setPanel('MX', v) }
   const safe = vw.title || vw.action || vw.app, setSafe = (v: boolean) => setVw({ ...vw, title: v, action: v, app: v })
   const undress = (f: (n: Project, b?: Project) => void) => (n: Project, b?: Project) => (bypass ? f(dress(n, pRef.current!), b && dress(b, pRef.current!)) : f(n, b))

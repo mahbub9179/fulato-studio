@@ -342,7 +342,7 @@ def nest(pid: str, src: str, uid: str, admin: bool) -> dict:
         raise studio.Problem("A project can't be put inside itself.")
     studio.get(pid, uid, admin)  # this project must be yours too
     pr = studio.get(str(src), uid, admin)
-    if not pr.get("clips") and not pr.get("texts"):
+    if not any(pr.get(k) for k in ("clips", "texts", "overlays")):
         raise studio.Problem("That project is empty.")
     tag = secrets.token_hex(4)
     folder = studio.RENDERS / f"nest-{tag}"

@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import reframe, studio, studio_deliver, studio_load, studio_mix
+from . import reframe, scenes, studio, studio_deliver, studio_load, studio_mix
 from .config import DATA as HOME, ROOT
 
 
@@ -143,17 +143,16 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
         pr = studio.get(pid, uid, admin)
         if pid in studio._renders:
             raise studio.Problem("This video is already exporting.")
+        again = (pid, uid, admin, quality, part, opts, aspect, batch, deliver, out_dir)
+        if need := scenes.empty(pr):  # just placed: their own films are made first
+            return _before(pid, pr, batch, aspect, "Drawing the scenes", lambda step: _scenes_first(need, step), again)
         other = studio.SIZES[aspect] if aspect in studio.SIZES and tuple(studio.SIZES[aspect]) != (pr["w"], pr["h"]) else None
         framed = reframe.film(pr, other, studio.media(), look_only=True) if other else None
         if other and framed is None:  # another shape: first see where the subject is in every clip
-            studio._renders[pid] = _NoProc()
-            pr["export"] = {"status": "running", "pct": 0, "step": "Finding the subject", "output": "", "started": time.time(), **({"batch": {**batch, "aspect": aspect}} if batch else {})}
-            studio._write(studio._pp(pid), pr)
-            threading.Thread(target=_frame_first, args=(pid, other, pr, (pid, uid, admin, quality, part, opts, aspect, batch, deliver, out_dir)), daemon=True).start()
-            studio._emit(pr, project=pid, export=pr["export"])
-            return pr["export"]
+            seen = json.loads(json.dumps(pr))
+            return _before(pid, pr, batch, aspect, "Finding the subject", lambda step: reframe.film(seen, other, studio.media(), lambda k: step(f"Finding the subject: {round(k * 100)}%")), again)
         x = studio_deliver.opts(opts) if deliver else {}
-        if not pr["clips"] and not pr["texts"] and not (studio_deliver.is_sound(x) and pr["audio"]):
+        if not pr["clips"] and not pr["texts"] and not pr.get("overlays") and not (studio_deliver.is_sound(x) and pr["audio"]):
             raise studio.Problem("Add a clip or some text first.")
         folder = studio.RENDERS / pid
         shutil.rmtree(folder, ignore_errors=True)
@@ -218,18 +217,47 @@ def export(pid: str, uid: str, admin: bool, quality: str = "looks", part=None, o
     return pr["export"]
 
 
-def _frame_first(pid: str, size: tuple, pr: dict, again: tuple) -> None:
-    """Looks at the clips for an export in another shape, then starts that export."""
+def _before(pid: str, pr: dict, batch, aspect, says: str, work, again: tuple) -> dict:
+    """Something long has to be done before this export can start."""
+    studio._renders[pid] = _NoProc()
+    pr["export"] = {"status": "running", "pct": 0, "step": says, "output": "", "started": time.time(), **({"batch": {**batch, "aspect": aspect}} if batch else {})}
+    studio._write(studio._pp(pid), pr)
+    threading.Thread(target=_do_before, args=(pid, work, again), daemon=True).start()
+    studio._emit(pr, project=pid, export=pr["export"])
+    return pr["export"]
+
+
+def _scenes_first(need: list[str], step) -> None:
+    """Waits for the films of these scenes. When the export is stopped they are still finished, for the next time."""
+    for i, sid in enumerate(need):
+        bad: list = []
+
+        def draw(sid=sid, bad=bad) -> None:
+            try:
+                scenes.render(sid)
+            except Exception as e:
+                bad.append(e)
+        t = threading.Thread(target=draw, daemon=True)
+        t.start()
+        while t.is_alive():
+            step(f"Drawing the scenes: {i + 1} of {len(need)}" if len(need) > 1 else "Drawing the scene")
+            t.join(0.3)
+        if bad:
+            raise studio.Problem(str(bad[0]))
+
+
+def _do_before(pid: str, work, again: tuple) -> None:
+    """Does that work, then starts the export."""
     said = [0.0]
 
-    def step(k: float) -> None:
+    def step(says: str) -> None:
         if pid in studio._stopped:
             raise studio.Problem("Stopped")
         if time.time() - said[0] > 1:
             said[0] = time.time()
-            _update(pid, step=f"Finding the subject: {round(k * 100)}%")
+            _update(pid, step=says)
     try:
-        reframe.film(pr, size, studio.media(), step)
+        work(step)
         studio._renders.pop(pid, None)
         if pid in studio._stopped:
             raise studio.Problem("Stopped")

@@ -1,0 +1,156 @@
+"""What lies inside a scene: its layers, hiding them, and a scene that is on the timeline before its film is made."""
+import json
+import subprocess
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from fulato_studio import scene_layers, scenes, studio
+from fulato_studio.accounts import Problem
+from tests.page import QUIET, Folder, PageTest
+
+PAGE = """<!doctype html>
+<html><head><script src="assets/lib/motion.js"></script><style>
+  html, body { margin: 0; overflow: hidden }
+  h1 { position: absolute; left: 40px; top: 40px; margin: 0; font: 900 60px Inter; color: #ffffff }
+  #card { position: absolute; left: 40px; top: 160px; width: 300px; height: 120px; background: #ff0000 }
+</style></head>
+<body><div id="r" data-composition-id="main" data-start="0" data-width="640" data-height="360" data-duration="2" data-fps="30">
+  <h1 id="title">Big title</h1>
+  <div id="card"><p id="note">Inside the card</p></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {}
+  const tl = motion.timeline({ paused: true })
+  tl.fromTo('#title', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2)
+  tl.to('#card', { x: 60, duration: 1.8, ease: 'none' }, 0)
+  window.__timelines['main'] = tl
+</script></body></html>
+"""
+
+
+def flat(l):
+    for x in l:
+        yield x
+        yield from flat(x.get("layers") or [])
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Folder()
+        self.addCleanup(self.tmp.cleanup)
+        for name in ("SCENES", "SHOTS"):
+            p = mock.patch.object(scenes, name, Path(self.tmp.name) / name.lower())
+            p.start()
+            self.addCleanup(p.stop)
+
+    def make(self, files):
+        return scenes.write({"name": "T", "files": files}, "T", look=False)["scene"]
+
+    def test_layers_and_hiding_one(self):
+        sid = self.make({"index.html": PAGE})
+        l = {x["name"]: x for x in flat(scene_layers.layers(sid)["layers"])}
+        self.assertIn("Big title", l)
+        self.assertEqual((l["Big title"]["kind"], l["Big title"]["file"]), ("text", "index.html"))
+        self.assertEqual(PAGE.splitlines()[l["Big title"]["line"] - 1].strip(), '<h1 id="title">Big title</h1>')
+        inner = next(x for x in flat(scene_layers.layers(sid)["layers"]) if x["name"] == "Inside the card")
+        self.assertGreater(inner["box"][1], l["Big title"]["box"][1])
+        was = (scenes.SCENES / sid / "index.html").read_text(encoding="utf-8")
+        scene_layers.switch(sid, l["Big title"]["id"], True)
+        again = {x["name"]: x for x in flat(scene_layers.layers(sid)["layers"])}
+        self.assertTrue(again["Big title"]["off"])
+        self.assertFalse(again["Inside the card"]["off"])
+        scene_layers.switch(sid, l["Big title"]["id"], False)
+        self.assertEqual((scenes.SCENES / sid / "index.html").read_text(encoding="utf-8"), was)
+
+    def test_a_file_is_taken_out_but_never_the_scene_itself(self):
+        sid = self.make({"index.html": PAGE, "extra.css": "p { color: red }"})
+        scenes.write({"files": {"more.css": "p { color: blue }"}, "remove": ["extra.css"]}, "T", sid, look=False)
+        there = scenes.SCENES / sid
+        self.assertEqual([(there / f).exists() for f in ("extra.css", "more.css")], [False, True])
+        with self.assertRaises(Problem):
+            scenes.write({"remove": ["index.html"]}, "T", sid, look=False)
+        self.assertTrue((there / "index.html").is_file())
+
+    def test_a_copy_that_is_being_drawn_is_no_second_scene(self):
+        sid = self.make({"index.html": PAGE})
+        copy = scenes.SCENES / f".{sid}-film-abc123"
+        copy.mkdir()
+        (copy / "scene.json").write_text(json.dumps(scenes.get(sid)), encoding="utf-8")
+        self.assertEqual([m["id"] for m in scenes.every()], [sid])
+
+    def test_nobody_waits_for_a_deleted_scene_or_with_the_projects_held(self):
+        sid = self.make({"index.html": PAGE})
+        pr = {"overlays": [{"id": "a", "media": "m1", "in": 0, "dur": 2}, {"id": "b", "media": "m2", "in": 0, "dur": 2}]}
+        files = {"m1": {"blank": sid, "duration": 2}, "m2": {"blank": "gone1234", "duration": 2}}
+        with mock.patch.object(studio, "media", lambda: files), mock.patch.object(scenes, "render") as made:
+            self.assertEqual(scenes.empty(pr), [sid])
+            with studio._lock, self.assertRaises(studio.Problem):
+                scenes.whole(pr)
+            made.assert_not_called()
+
+
+class Places(PageTest):
+    """On the timeline at once, in the viewer at once, and never empty in the finished film."""
+
+    def scene(self):
+        return self.api("/api/scenes", {"name": "Card", "files": {"index.html": PAGE}, "see_through": True})["scene"]
+
+    def test_panels(self):
+        sid, pid = self.scene(), self.film([{"media": self.clip()}])
+        r = self.api(f"/api/scenes/{sid}/place", {"project": pid, "start": 0})
+        self.assertEqual(len(r["ids"]), 1)
+        pg = self.page(pid)
+        press = lambda name: self.until(pg, f"(()=>{{const b=[...document.querySelectorAll('.nle-rail button')].find(b=>b.textContent.trim()==={json.dumps(name)});b&&b.click();return !!b}})()")
+        press("Layers")
+        self.until(pg, "(()=>{const b=document.querySelector('button.ly-x');b&&b.click();return !!b})()")
+        self.until(pg, "document.querySelector('.ly-in')?.textContent.includes('Big title')")
+        self.assertIn("Video 1", pg.run("document.querySelector('.ly').textContent"))
+        self.assertTrue(pg.run("(()=>{const b=[...document.querySelectorAll('.ly-in .ly-n')].find(b=>b.textContent.includes('Big title'));b.click();return !!b})()"))
+        # its code, at its line
+        pg.run("[...document.querySelectorAll('.ly-in .ly-r')].find(b=>b.textContent.includes('Big title')).querySelector('.ly-c').click()")
+        self.until(pg, "document.querySelector('.cd-pad textarea')?.value.includes('Big title')")
+        self.until(pg, "!!document.querySelector('.cd-hot')")
+        self.assertEqual(pg.run("getComputedStyle(document.querySelector('.cd-pad textarea')).webkitTextFillColor"), "rgba(0, 0, 0, 0)")  # the colors behind it show
+        self.assertGreater(pg.run("document.querySelectorAll('.cd-pad .k-text').length"), 3)
+        # typed here, saved there
+        pg.run("(()=>{const t=document.querySelector('.cd-pad textarea'),i=t.value.indexOf('Big title');t.focus();t.setSelectionRange(i,i+9);document.execCommand('insertText',false,'New words')})()")
+        end = time.time() + 8
+        while not (done := "New words" in self.api(f"/api/scenes/{sid}")["index.html"]) and time.time() < end:
+            time.sleep(0.1)
+        self.assertTrue(done)
+        self.assertEqual(pg.errors, [])
+
+    def test_its_film_takes_the_place_of_the_empty_one(self):
+        sid, pid = self.scene(), self.film([], w=640, h=360)
+        at = time.time()
+        self.api(f"/api/scenes/{sid}/place", {"project": pid, "start": 0})
+        self.assertLess(time.time() - at, 5)
+        end = time.time() + 50
+        while time.time() < end:
+            p, m = self.api(f"/api/video/studio/projects/{pid}")["project"], self.api("/api/video/studio/media")["media"]
+            if not m[p["overlays"][0]["media"]].get("blank"):
+                break
+            time.sleep(0.2)
+        self.assertFalse(m[p["overlays"][0]["media"]].get("blank"))
+        self.assertAlmostEqual(p["overlays"][0]["dur"], 2, delta=0.1)
+
+    def test_an_export_right_away_shows_the_scene(self):
+        from PIL import Image
+        sid, pid = self.scene(), self.film([], w=640, h=360)
+        self.api(f"/api/scenes/{sid}/place", {"project": pid, "start": 0})
+        self.api(f"/api/video/studio/projects/{pid}/export", {"res": 480})
+        end = time.time() + 60
+        while (e := self.api(f"/api/video/studio/projects/{pid}")["project"]["export"]).get("status") not in ("done", "error") and time.time() < end:
+            time.sleep(0.3)
+        self.assertEqual(e.get("status"), "done", e)
+        shot = self.dir / "shot.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", e["output"], "-frames:v", "1", str(shot)], check=True, **QUIET)
+        with Image.open(shot) as im:
+            r, g, b = im.convert("RGB").getpixel((im.width * 200 // 640, im.height * 260 // 360))
+        self.assertTrue(r > 180 and g < 70 and b < 70, (r, g, b))
+
+
+if __name__ == "__main__":
+    unittest.main()

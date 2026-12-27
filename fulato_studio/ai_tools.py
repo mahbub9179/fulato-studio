@@ -177,7 +177,7 @@ TOOLS = [
     _tool("read_scene", "Read a scene", "The files, values and index.html of a scene, or one other file of it.", {"scene": _SC, "path": _S}, ("scene",), True),
     _tool("view_scene", "Look at a scene", "Real frames of a scene, before it is on the timeline.",
           {"scene": _SC, "times": {"type": "array", "items": _N, "maxItems": 12}, "count": {"type": "integer", "minimum": 1, "maximum": 12}}, ("scene",), True),
-    _tool("place_scene", "Put a scene in the film", "Renders the scene and puts it on the timeline. If the project already shows it, the new version takes its place there. It is also in Media afterwards.",
+    _tool("place_scene", "Put a scene in the film", "Puts the scene on the timeline at once; the editor shows it from its code while its video is made in the background. If the project already shows it, the new version takes its place there. It is also in Media afterwards.",
           {"scene": _SC, "project": _P, "as": {"type": "string", "enum": ["clip", "overlay"], "description": "clip: on the main track (default). overlay: on top of the film, over the whole frame (default for see-through scenes)"},
            "start": {"type": "number", "description": "Seconds on the timeline; a clip without it goes to the end"}, "x": _N, "y": _N, "width": {"type": "number", "description": "Overlay: share of the frame's width, for a scene that should not fill it"},
            "again": {"type": "boolean", "description": "Put it in one more time although it is there already"}, "quality": {"type": "string", "enum": ["draft", "looks", "delivery"]}}, ("scene", "project")),
@@ -682,7 +682,7 @@ def _view_scene(a: dict) -> list:
 
 def _place_scene(app, who, a: dict) -> dict:
     pr = _project(a)
-    m = scenes.render(str(a["scene"]), a.get("quality") or "looks")
+    m, drawn = scenes.begin(str(a["scene"]), a.get("quality") or "looks")
     how = a.get("as") or ("overlay" if m["see_through"] else "clip")
 
     def go(q):
@@ -696,7 +696,10 @@ def _place_scene(app, who, a: dict) -> dict:
             s = {"op": "add_overlay", "media": m["media"], "start": a.get("start") or 0, "duration": m["seconds"], "anim": "none", **({"width": a["width"], "x": a.get("x", 0.5), "y": a.get("y", 0.5)} if a.get("width") else {"fill": True})}
         return ai_edit.step(q, s)
     pr, ids = _change(app, who, pr["id"], f"Scene: {m['name']}", go)
-    return {"ok": True, "ids": ids, "media": m["media"], "timeline": ai_edit.view(pr)}
+    if not drawn:
+        from . import scene_link
+        scene_link.later(app, who, m["id"], pr["id"])
+    return {"ok": True, "ids": ids, "media": m["media"], **({} if drawn else {"note": "It is on the timeline and shows in the editor now. Its video is made in the background; go on with the next step. view_project, check_film and export_video wait for it."}), "timeline": ai_edit.view(pr)}
 
 
 def _versions(a: dict) -> dict:

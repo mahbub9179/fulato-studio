@@ -293,7 +293,7 @@ const bodyOf = (p: any) => Object.fromEntries(PARTS.filter((k) => p[k] !== undef
 const num = (v: any, lo: number, hi: number, d: number) => { const n = Number(v); return v === null || v === undefined || Number.isNaN(n) ? d : Math.max(lo, Math.min(hi, n)) }
 /** Keeps the project as it was: one version every 2 minutes of editing, the last 40. */
 async function snapshot(p: PProject, label = '', force = false) {
-  if (!p.clips.length && !p.texts.length && !p.audio.length) return
+  if (!p.clips.length && !p.texts.length && !p.audio.length && !p.overlays?.length) return
   const list = await versions(p.id)
   if (!force && list[0] && now() - list[0].at < 120) return
   const id = String(Date.now())
@@ -486,7 +486,7 @@ async function projectCall(id: string, act: string | undefined, sub: string | un
   if (act === 'nest') {
     if (b.source === id) throw new Error("A project can't be put inside itself.")
     const q = await getProject(b.source)
-    if (!q.clips.length && !q.texts.length) throw new Error('That project is empty.')
+    if (!q.clips.length && !q.texts.length && !q.overlays?.length) throw new Error('That project is empty.')
     const m = await addMedia(await (await import('./phoneRender')).renderBlob(q), `${q.name.replace(/[<>:"/\\|?*]+/g, '').slice(0, 30) || 'project'} sequence.mp4`, true)
     return { ...asked(m), seq: { id: q.id, name: q.name.slice(0, 40), at: +q.updated.toFixed(3) } }
   }

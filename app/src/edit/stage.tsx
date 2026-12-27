@@ -457,7 +457,7 @@ export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, g
           {[1, 2].map((k) => <div key={'h' + k} className="absolute inset-x-0 h-px bg-[color:rgba(255,255,255,0.35)]" style={{ top: `${(k * 100) / 3}%` }} />)}
           <div className="absolute left-1/2 top-1/2 w-5 h-5 -translate-x-1/2 -translate-y-1/2"><div className="absolute left-1/2 inset-y-0 w-px bg-[color:rgba(129,140,248,0.9)]" /><div className="absolute top-1/2 inset-x-0 h-px bg-[color:rgba(129,140,248,0.9)]" /></div>
         </div>}
-        {!out && !p.clips.length && !p.texts.length && <div className="absolute inset-0 grid place-items-center text-sm text-slate-500 p-6 text-center">{say('Import a video, then double-click it or drag it to the timeline.', 'Open Media, import a video, then tap + on it.')}</div>}
+        {!out && !p.clips.length && !p.texts.length && !p.overlays?.length && <div className="absolute inset-0 grid place-items-center text-sm text-slate-500 p-6 text-center">{say('Import a video, then double-click it or drag it to the timeline.', 'Open Media, import a video, then tap + on it.')}</div>}
       </div>
       {vw && !out && size.w > 0 && <ViewOver p={p} media={media} t={t} playing={playing} sel={sel} vw={vw} W={size.w} H={size.h} setP={setP} commit={commit} />}
       </div>

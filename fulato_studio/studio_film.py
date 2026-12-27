@@ -386,6 +386,8 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
     pr["audio"] = [a for a in pr.get("audio") or [] if not _off(trk, "A", a, "mute")]
     for k in ("overlays", "adjust", "texts", "audio"):
         pr[k] = [x for x in pr[k] if not x.get("off")]
+    from . import scenes
+    scenes.whole(pr)  # a scene that has no film yet gets it now
     (folder / "assets").mkdir(parents=True, exist_ok=True)
     shutil.copy2(studio.MOTION_JS, folder / "assets" / "motion.js")
     m = studio.media()
