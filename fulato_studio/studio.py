@@ -569,6 +569,12 @@ def _kf(v, d: float) -> dict:
     return out
 
 
+def _moves(x: dict, d: float) -> dict:
+    """Keyframes of a text or an overlay: moved, sized, turned and faded on top of its own place."""
+    kf = {k: v for k, v in _kf(x.get("kf"), d).items() if k not in ("fx", "fy")}
+    return {"kf": kf} if kf else {}
+
+
 def _bez(x1: float, y1: float, x2: float, y2: float, u: float) -> float:
     """Cubic Bezier easing, as in the editor (and CSS cubic-bezier)."""
     f = lambda a, b, s: 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3
@@ -679,7 +685,7 @@ def _clean_texts(body: dict, m: dict) -> list:
                       "tfx": t.get("tfx") if t.get("tfx") in TEXTFX else "", **({"dz": t["dz"], **({"big": str(t["big"])[:80]} if t.get("big") else {}), **({"acc": t["acc"]} if re.fullmatch(r"#[0-9a-fA-F]{6}", str(t.get("acc", ""))) else {})} if t.get("dz") in DESIGNS else {}), **({"css": own} if (own := text_css(t.get("css"), _num(t.get("size"), 12, 400, 72))) else {}), **_row(t), **_path(t.get("path")),
                       **({"arc": round(_num(t.get("arc"), -1, 1, 0), 2)} if _num(t.get("arc"), -1, 1, 0) else {}),
                       **({"rd": round(_num(t.get("rd"), 0, 1, 0.3), 2)} if t.get("rd") is not None else {}),
-                      **({"al": t["al"]} if t.get("al") in ("l", "r") else {}), **_tag(t)})
+                      **({"al": t["al"]} if t.get("al") in ("l", "r") else {}), **_moves(t, _num(t.get("dur"), 0.2, 36000, 2)), **_tag(t)})
     return texts
 
 
@@ -714,7 +720,7 @@ def _clean_overlays(body: dict, m: dict) -> list:
                          "opacity": _num(o.get("opacity"), 0, 1, 1), "round": bool(o.get("round")),
                          "anim": o.get("anim") if o.get("anim") in ANIMS else "pop", **({"out": o["out"]} if o.get("out") in ("none", "fade") else {}), "volume": _num(o.get("volume"), 0, 2, 0),
                          "key": o.get("key") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(o.get("key", ""))) else "",
-                         "keyStrength": _num(o.get("keyStrength"), 0.02, 0.6, 0.15), "look": _look(o.get("look")), **_row(o), **_path(o.get("path")), **studio_gfx.of(o, m), **studio_mix.of(o), **_tag(o)})
+                         "keyStrength": _num(o.get("keyStrength"), 0.02, 0.6, 0.15), "look": _look(o.get("look")), **_row(o), **_path(o.get("path")), **studio_gfx.of(o, m), **studio_mix.of(o), **_moves(o, _num(o.get("dur"), 0.2, 36000, 4)), **_tag(o)})
     return overlays
 
 

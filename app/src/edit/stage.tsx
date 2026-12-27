@@ -27,7 +27,7 @@ import { phoneOnly, say, pic, soundUrl, keyedUrl, live } from './files'
 import { starts, total } from './times'
 import { meter, wires, liveVoice, loudAt } from './sound'
 import {
-  cssOf, tfxFill, tfxLetter, tfxShadow, cssStyle, REST, push, stateCss, motionStyle, EfxLayers, graphemes, arcLayout, WORD_MOVES, ovlStyle, ClipAnim,
+  cssOf, tfxFill, tfxLetter, tfxShadow, cssStyle, REST, push, stateCss, motionStyle, keyStyle, EfxLayers, graphemes, arcLayout, WORD_MOVES, ovlStyle, ClipAnim,
 } from './motion'
 import type { Peek } from './library'
 
@@ -233,9 +233,9 @@ function OutOverlay({ o, m, t, sc, W, H }: { o: Ovl; m: Media; t: number; sc: nu
   const [x, y] = posAt(o, t)
   return (
     <div className="absolute" style={{ left: x * W, top: y * H, width: o.w * W, transform: 'translate(-50%,-50%)', opacity: o.opacity, zIndex: 6 }}>
-      <div style={ovlStyle(o, t, sc)}>
+      <div style={keyStyle(o, t - o.start, W, H)}><div style={ovlStyle(o, t, sc)}>
         <Hole x={'ovl:' + o.id} className="block w-full" style={{ aspectRatio: `${m.w || 1} / ${m.h || 1}`, borderRadius: o.round ? 24 * sc : 0, objectFit: 'cover' }} />
-      </div>
+      </div></div>
     </div>)
 }
 /** The whole picture at time t, w x h pixels. */
@@ -274,7 +274,7 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
   return (
     <div onPointerDown={onDown} className={`absolute cursor-move ${selected ? 'outline outline-2 outline-violet-400/80 outline-offset-2' : ''}`}
       style={{ left: posAt(o, t)[0] * W, top: posAt(o, t)[1] * H, width: o.w * W, transform: 'translate(-50%,-50%)', opacity: o.opacity, zIndex: 6, visibility: show ? 'visible' : 'hidden' }}>
-      <div style={ovlStyle(o, t, sc)}>
+      <div style={keyStyle(o, t - o.start, W, H)}><div style={ovlStyle(o, t, sc)}>
         {m?.kind === 'video'
           ? <video ref={v} key={src} src={src} playsInline preload="auto" className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />
           : <img ref={im} src={src} alt="" draggable={false} className="block w-full h-auto" style={{ borderRadius: r, opacity: nodes ? 0 : 1 }} />}
@@ -282,7 +282,7 @@ function OverlayLayer({ o, m, t, playing, sc, W, H, selected, onDown, muted, pro
         {nodes && <GfxCanvas on={show} css={lookCss(o.look, sc)} style={{ borderRadius: r }} src={() => (m?.kind === 'video' ? v.current : im.current)} opts={{ ...ovlOpts(proj, media, o, t, playing && show), view: view.node?.pic === o.id && view.node.m !== 'out' ? view.node : undefined }} />}
         {!!view.tool && show && (view.node ? view.node.pic === o.id : view.tool === 'pick') && <svg data-pic={o.id} aria-hidden className="absolute inset-0 w-full h-full pointer-events-none" />}
         {o.key && phoneOnly() && <KeyedView color={o.key} strength={o.keyStrength} on={show} r={r} />}
-      </div>
+      </div></div>
       {o.key && !phoneOnly() && key !== `${o.key}|${o.keyStrength}` && <span className="absolute -top-5 left-0 text-[11px] text-violet-200 bg-black/70 rounded px-1 whitespace-nowrap">removing background…</span>}
     </div>
   )
@@ -447,8 +447,8 @@ export function Stage({ p, media, t, playing, sel, setSel, setP, commit, scan, g
             className={`absolute cursor-move text-center ${sel?.id === x.id ? 'outline outline-2 outline-cyan-400/80 outline-offset-4' : ''}`}
             style={{ left: posAt(x, t)[0] * size.w, top: posAt(x, t)[1] * size.h, transform: x.al === 'l' ? 'translate(0,-50%)' : x.al === 'r' ? 'translate(-100%,-50%)' : 'translate(-50%,-50%)',
               textAlign: x.al === 'l' ? 'left' : x.al === 'r' ? 'right' : 'center', width: 'max-content', maxWidth: x.dz ? undefined : size.w * 0.9, zIndex: 10, filter: x.dz ? undefined : tfxShadow(x, sc) }}>
-            {x.dz && DESIGNS[x.dz] ? <Designed x={x} t={t - x.start} sc={sc} max={size.w * 0.9} /> : (() => { const mo = motionStyle(x, t - x.start, x.dur, sc); return (
-              <div data-words style={{ ...textStyle(x), ...mo.outer }}><div style={mo.inner}>{x.anim === 'letters' || x.arc ? letters(x) : x.anim === 'words' ? words(x) : x.text}</div></div>) })()}
+            <div style={keyStyle(x, t - x.start, size.w, size.h)}>{x.dz && DESIGNS[x.dz] ? <Designed x={x} t={t - x.start} sc={sc} max={size.w * 0.9} /> : (() => { const mo = motionStyle(x, t - x.start, x.dur, sc); return (
+              <div data-words style={{ ...textStyle(x), ...mo.outer }}><div style={mo.inner}>{x.anim === 'letters' || x.arc ? letters(x) : x.anim === 'words' ? words(x) : x.text}</div></div>) })()}</div>
           </div>
         ))}
         {scan && <Scan label={scan} />}

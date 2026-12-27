@@ -141,7 +141,7 @@
   F.paint = () => new Promise((r) => real.raf(() => real.raf(r)))
 
   // ── films of the studio: only what lies over the clips ──
-  F.onlyTop = () => { const s = document.createElement('style'); s.textContent = 'html,body,#root{background:transparent!important}.wr,.flash{display:none!important}'; document.head.append(s); F.videos = F.videos.filter((x) => !x.el.closest('.wr')) }
+  F.onlyTop = () => { const s = document.createElement('style'); s.textContent = 'html,body,#root{background:transparent!important}.wr,.flash,[data-under]{display:none!important}'; document.head.append(s); F.videos = F.videos.filter((x) => !x.el.closest('.wr,[data-under]')) }
   /** What the look of clip i does to every color, as a table, or '' when it does more than change colors (blur, grain, light at the edges, masks, movement):
       the same colors are drawn in two orders and at five moments, and the answer must always be the same. */
   F.bake = async (i, N) => {

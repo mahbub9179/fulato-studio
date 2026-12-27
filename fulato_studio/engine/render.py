@@ -2,6 +2,7 @@
 
 One encoder gets every frame in order. Where a frame comes from is decided moment by moment:
   base   plain footage, straight from FFmpeg, with or without a short dissolve;
+  under  see-through videos that only stand there, such as scenes: FFmpeg reads them and they are laid over the base;
   page   a picture of the whole page, for moments with effects, moves or blending;
   top    transparent pictures of the titles only, laid over the base. A title that stands still is drawn once.
 Several browser tabs draw different moments at the same time. Nothing is written to disk on the way."""
@@ -35,6 +36,7 @@ FONTS = Path(__file__).resolve().parents[1] / "fonts"
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
         ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf", ".glb": "model/gltf-binary", ".gltf": "model/gltf+json", ".wasm": "application/wasm", ".hdr": "application/octet-stream"}
 MEDIA = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}  # the engine reads these itself, the page never does
+UNDER = 240  # frames of the base in one part while see-through videos lie on it, so that several are mixed at the same time
 CHUNK, CHUNK_VIDEO = 12, 30  # pictures one worker makes in a row: few, so that all end at nearly the same time; more where a video has to be opened again for each part
 FIRST = 15  # seconds until a page that gives no first picture is opened again in another browser
 ENC_STILL, ALL_STILL = 180, 600  # seconds: an encoder that takes no picture for so long, or a film that gets none, is stopped. Nothing waits for ever
@@ -301,6 +303,58 @@ class Job:
         t = self.a + n / self.fps
         return max((2 if m else 1 for x, y, m in self.film["top"] if x - 1e-4 <= t < y - 1e-4), default=0) if self.film else 0
 
+    def unders(self, n: int) -> tuple:
+        """The see-through videos that lie on the clips now, the lowest first."""
+        t = self.a + n / self.fps
+        return tuple(k for k, x in enumerate(self.film.get("under", ())) if x["a"] - 1e-4 <= t < x["b"] - 1e-4) if self.film else ()
+
+    def sheet(self, x: dict, n0: int) -> Feed:
+        """One of them as whole frames, its colors already weakened by how see-through it is."""
+        src = self.file(x["src"])
+        i, W, H = self.probe(src), self.W, self.H
+        w = x["w"] * W / self.w
+        h = w * i["h"] / i["w"]
+        left, up = x["x"] * W / self.w - w / 2, x["y"] * H / self.h - h / 2
+        mat = f":in_color_matrix={i['matrix']}:in_range={'pc' if i['full'] else 'tv'}" if not i["rgb"] else ""
+        vf = f"scale=out_range=pc{mat}:flags=bicubic+accurate_rnd+full_chroma_int,format=gbrap,premultiply=inplace=1"
+        if (i["w"], i["h"]) != (W, H) or max(abs(w - W), abs(h - H), 2 * abs(left), 2 * abs(up)) > max(W, H) * 0.004:  # else it is the frame itself; a hair larger is only there to cover the edges
+            w, h, left, up = max(2, round(w)), max(2, round(h)), round(left), round(up)
+            x0, y0, x1, y1 = max(0, -left), max(0, -up), min(w, W - left), min(h, H - up)
+            if x1 <= x0 or y1 <= y0:  # outside of the picture
+                x0, y0, x1, y1, left, up, vf = 0, 0, 2, 2, 0, 0, vf + ",colorchannelmixer=aa=0:rr=0:gg=0:bb=0"
+            vf += f",scale={w}:{h}:flags=bicubic+accurate_rnd,crop={x1 - x0}:{y1 - y0}:{x0}:{y0}:exact=1,pad={W}:{H}:{left + x0}:{up + y0}:color=black@0"
+        pix = self.pix.name.replace("yuv", "yuva", 1)
+        vf += f",scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format={pix}"
+        return Feed(self, src, i, max(0.0, x["in"] + float(self.a + n0 / self.fps) - x["a"]), 1, vf, pix, self.pix.size + W * H * (2 if self.pix.deep > 8 else 1))
+
+    def lay(self, f: np.ndarray, g: np.ndarray, much: float) -> None:
+        """Lays such a frame over a frame of the film. Few rows at a time, so that the numbers stay in the processor's own fast memory."""
+        p, up = self.pix, self.pix.deep - 8
+        W, H, wide = self.W, self.H, np.uint32 if up else np.uint16
+        al = g[p.size:].view(p.type).reshape(H, W)
+        o, step = round(much * 256), 32
+        planes = list(zip(p.planes(f), p.planes(g[:p.size]), (1, p.sx, p.sx), (1, p.sy, p.sy), (16 << up, 128 << up, 128 << up)))
+        for r in range(0, H, step):
+            a = al[r:r + step]
+            if not a.any():
+                continue
+            a = a.astype(wide)
+            for pl, sr, sx, sy, zero in planes:
+                if sx == 2 and pl is planes[1][0]:  # both color planes use the same smaller mask
+                    a = (a[:, ::2] + a[:, 1::2] + 1) >> 1
+                    if sy == 2:
+                        a = (a[::2] + a[1::2] + 1) >> 1
+                m = a >> up if up else a
+                keep = 256 - (((m + (m >> 7)) * o) >> 8 if o < 256 else m + (m >> 7))  # of 256, how much of what is under it stays
+                q, s = pl[r // sy:(r + step) // sy], sr[r // sy:(r + step) // sy]
+                t = np.clip(q, 1, (256 << up) - 2).astype(wide)  # sums may pass through numbers below zero; they come out right, because the end always fits
+                t -= zero
+                t *= keep.astype(wide)
+                t += (s.astype(wide) - wide(zero)) * wide(o)
+                t += wide((zero << 8) + 128 & np.iinfo(wide).max)
+                t >>= 8
+                q[...] = t
+
     def bake(self) -> None:
         """Looks that only change colors become a color table, so that FFmpeg can do those clips without a browser. The page itself proves that a look is one of these."""
         todo = [c for c in (self.film or {}).get("clips", []) if c["drawn"] and c["simple"] and not c["off"] and c["b"] > self.a and c["a"] < self.b]
@@ -320,7 +374,20 @@ class Job:
                 tab.close()
 
     # ── the parts ──
-    def base(self, r: tuple, n0: int, n1: int, put) -> None:
+    def base(self, r: tuple, n0: int, n1: int, put, over: tuple = ()) -> None:
+        if over:
+            sheets = [(self.film["under"][k], self.sheet(self.film["under"][k], n0)) for k in over]
+
+            def laid(n, f, shared):
+                f = f.copy() if shared else f
+                for x, feed in sheets:
+                    self.lay(f, feed.get(n - n0), x["o"])
+                put(n, f, False)
+            try:
+                return self.base(r, n0, n1, laid)
+            finally:
+                for _, feed in sheets:
+                    feed.close()
         clips = {c["i"]: c for c in self.film["clips"]}
         ids = [i for i in r[1:] if i != "fade"]
         ground = np.empty(self.pix.size, np.uint8)
@@ -449,16 +516,17 @@ class Job:
             self.bake()
         safe, first = self.parts_kept()
         self.kept = first
-        parts = []  # [kind, recipe, first, last]
+        parts = []  # [kind, recipe, first, last, what lies over the base]
         for n in range(first, self.count):
             r = self.recipe(n)
             k = r[0]
-            if parts and parts[-1][1] == r and (k == "base" or n - parts[-1][2] < self.chunk):
+            u = self.unders(n) if k == "base" else ()
+            if parts and parts[-1][1] == r and parts[-1][4] == u and (n - parts[-1][2] < (UNDER if u else self.count) if k == "base" else n - parts[-1][2] < self.chunk):
                 parts[-1][3] = n + 1
             else:
-                parts.append([k, r, n, n + 1])
+                parts.append([k, r, n, n + 1, u])
         over = []
-        for k, _, a, b in parts:
+        for k, _, a, b, _ in parts:
             if k == "base":
                 for n in range(a, b):
                     if self.tops(n):
@@ -561,7 +629,7 @@ class Job:
                         x = bases.popleft() if bases else None
                     if not x:
                         return
-                    self.base(x[1], x[2], x[3], putter(frames))
+                    self.base(x[1], x[2], x[3], putter(frames), x[4])
             except BaseException as e:
                 fail(e)
         self.server = self.server or (serve(self) if drawn else None)
@@ -635,7 +703,7 @@ class Job:
             if self.server:
                 self.server.shutdown()
                 self.server.server_close()
-        return {"frames": self.count, "kept": self.kept, "encoder": self.using, "seconds": round(time.time() - t0, 2), "base": sum(b - a for k, _, a, b in parts if k == "base"), "page": sum(b - a for k, _, a, b in parts if k == "page"), "top": sum(b - a for _, _, a, b in over), "tables": sum(1 for c in (self.film or {}).get("clips", []) if c.get("table")), "drawn": self.took["drawn"]}
+        return {"frames": self.count, "kept": self.kept, "encoder": self.using, "seconds": round(time.time() - t0, 2), "base": sum(b - a for k, _, a, b, _ in parts if k == "base"), "under": sum(b - a for _, _, a, b, u in parts if u), "page": sum(b - a for k, _, a, b, _ in parts if k == "page"), "top": sum(b - a for _, _, a, b in over), "tables": sum(1 for c in (self.film or {}).get("clips", []) if c.get("table")), "drawn": self.took["drawn"]}
 
     def _why(self) -> str:
         try:

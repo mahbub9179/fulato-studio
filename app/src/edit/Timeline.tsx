@@ -5,7 +5,7 @@ import {
   Flag, Copy, Music, Plus, Scissors, Trash2, Type, Layers, Captions, X, Lock, Unlock, Volume2, VolumeX, Eye, EyeOff, Smile, SlidersHorizontal, Film,
   ChevronRight, Crosshair,
 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { toast } from '../api'
 import { sceneOf } from '../studio/scenes'
 import { trim as trimCut } from '../studio/cuts'
@@ -19,6 +19,7 @@ import {
 import { say, live } from './files'
 import { overlapOf, starts, total } from './times'
 import { Waveform } from './sound'
+import { KeyBtn, KeyHeads, KeyLanes, keyItem, keysHeight } from './KeyRows'
 
 export const FREE_KEY = { text: 'texts', overlay: 'overlays', adjust: 'adjust', audio: 'audio' } as const
 /** Overlays and adjustment layers share their tracks. */
@@ -217,6 +218,12 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
   const flip = (lane: Lane, row: number, k: 'lock' | 'mute' | 'hide' | 'collapse') => setFlags(setRowFlags(flags, lane, row, { [k]: !rowFlags(flags, lane, row)[k] }))
   const dim = (lane: Lane, row = 0) => (rowFlags(flags, lane, row).hide ? 'opacity-40' : '')
   const [naming, setNaming] = useState('')
+  // the rows of one item's keyframes, under its track; choosing another item while they are open shows that one's
+  const [keysId, setKeys] = useState(''), shown = keysId ? keyItem(p, keysId) : null, keyLane = shown && laneOf[shown.kind], keyRow = shown && keyLane !== 'V' ? rowOfSel({ kind: shown.kind, id: shown.id }) : 0
+  useEffect(() => { if (keysId && sel && sel.id !== keysId && sel.kind !== 'trans' && keyItem(p, sel.id)) setKeys(sel.id) }, [sel?.id])  // eslint-disable-line react-hooks/exhaustive-deps
+  const keysOf = (k: Lane, r: number) => (shown && keyLane === k && keyRow === r && !rowFlags(flags, k, r).collapse ? shown : null), keysLock = !!shown && rowFlags(flags, keyLane!, keyRow).lock
+  const keyBtn = (kind: 'clip' | 'text' | 'overlay', id: string) => { const it = keyItem(p, id); return it && <KeyBtn it={it} open={keysId === id} show={sel?.id === id} on={() => { if (keysId === id) setKeys(''); else { setSel({ kind, id }); setKeys(id) } }} /> }
+  const keyLanes = (k: Lane, r: number) => { const it = keysOf(k, r); return it && <KeyLanes key={'k' + it.id} p={p} it={it} t={t} zoom={zoom} seek={seek} setP={setP} commit={commit} locked={keysLock} snap={snap} /> }
   // every track, top to bottom: text and overlay tracks with the highest on top (it is drawn above), the main video, then sound tracks.
   // Each kind also has one thin empty track (the next number): drag an item there to make a new track.
   const nRows = (k: RowLane) => Math.min(MAX_ROWS, rowCount(p, k) + 1)
@@ -231,7 +238,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
   const tint = (k: Lane, r: number) => { const c = rowFlags(flags, k, r).color; return c ? { background: c + 'd9', borderColor: c } : {} }
 
   // The main video never leaves the window: it sticks to the top or bottom edge while the other tracks scroll behind it.
-  const place = (k: Lane, r: number) => { let y = 28; for (const [a, b] of rowsList) { const h = rowH(a, b); if (a === k && b === r) return [y + 4, y + 4 + h]; y += h + 4 } return [28, 28] }
+  const place = (k: Lane, r: number) => { let y = 28; for (const [a, b] of rowsList) { const h = rowH(a, b); if (a === k && b === r) return [y + 4, y + 4 + h]; y += h + 4 + keysHeight(keysOf(a, b)) } return [28, 28] }
   useLayoutEffect(() => { const el = scroller.current; if (el) el.scrollTop = Math.max(0, place('A', 0)[1] + 4 - el.clientHeight) }, [])  // start with the first sound track in view  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {  // bring the chosen item's track out from behind the main video
     const el = scroller.current, k = sel && laneOf[sel.kind]
@@ -290,8 +297,9 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
           const f = rowFlags(flags, k, r), id = `${k}${r + 1}`, kind = { T: 'Text', O: 'Overlay', V: 'Video', A: 'Audio' }[k]
           if (spare(k, r)) return <div key={id} className="nle-spare-h" style={{ height: 14, marginTop: 4 }} title={`Drag a ${kind.toLowerCase()} item here to put it on a new track (${id})`}>+ {id}</div>
           const label = f.name || id
-          return (
-            <div key={id} className={`nle-track !gap-0.5 ${k === 'V' ? 'is-main' : ''}`} data-kind={k} style={{ height: rowH(k, r), marginTop: 4, ...(f.color ? { '--trk': f.color } as React.CSSProperties : {}) }} title={`${kind} track ${id}${f.name ? ': ' + f.name : ''}`}>
+          const it = keysOf(k, r)
+          return (<Fragment key={id}>
+            <div className={`nle-track !gap-0.5 ${k === 'V' ? 'is-main' : ''}`} data-kind={k} style={{ height: rowH(k, r), marginTop: 4, ...(f.color ? { '--trk': f.color } as React.CSSProperties : {}) }} title={`${kind} track ${id}${f.name ? ': ' + f.name : ''}`}>
               {k !== 'V' ? <button className="nle-icon !w-4 !h-4 shrink-0" aria-label={f.collapse ? `Expand ${label}` : `Collapse ${label}`} aria-expanded={!f.collapse} onClick={() => flip(k, r, 'collapse')}>
                 <ChevronRight size={11} className={f.collapse ? '' : 'rotate-90'} /></button> : <Film size={12} className="w-4 shrink-0 text-[var(--k-v)]" aria-label="Main video" />}
               {naming === id
@@ -307,7 +315,8 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
                 {k !== 'A' && <button className="nle-icon !w-5 !h-5 shrink-0" aria-pressed={f.hide} title={f.hide ? `Show ${label}` : `Hide ${label} (preview and export)`} onClick={() => flip(k, r, 'hide')}>{f.hide ? <EyeOff size={12} /> : <Eye size={12} />}</button>}
               </>}
             </div>
-          )
+            {it && <KeyHeads p={p} it={it} t={t} seek={seek} commit={commit} locked={keysLock} />}
+          </Fragment>)
         })}
       </div>
       <div ref={tracks} className={`nle-tracks ${cursor}`} style={{ width: Math.max(width + 16, roomW) }} onPointerDownCapture={capture}
@@ -352,7 +361,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
           </div>
           {/* text tracks (highest on top) */}
           {rowsList.filter(([k]) => k === 'T').map(([, r]) => (
-          <div key={r} data-row={`T:${r}`} className={`nle-lane ${dim('T', r)} ${spare('T', r) ? 'is-spare' : ''}`} style={{ height: rowH('T', r) }} {...laneProps('T')}>
+          <Fragment key={r}><div data-row={`T:${r}`} className={`nle-lane ${dim('T', r)} ${spare('T', r) ? 'is-spare' : ''}`} style={{ height: rowH('T', r) }} {...laneProps('T')}>
             {p.texts.filter((x) => rowOf(x) === r).map((x) => (
               <div key={x.id} data-id={x.id} className={`absolute top-0.5 bottom-0.5 nle-item is-text ${ring(x.id)} ${x.off ? 'is-off' : ''}`}
                 style={{ left: 8 + x.start * zoom, width: Math.max(6, x.dur * zoom), ...tint('T', r) }}
@@ -360,14 +369,14 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
                 <Handle side="l" on={(e) => dragging(e, { kind: 'text', id: x.id }, (b, dt) => mapT(b, x.id, (y) => {
                   const s = Math.max(0, Math.min(x.start + x.dur - 0.2, snapTo(x.start + dt, [x.start]))); return { ...y, ...headBy(x, s - x.start), start: s, dur: x.start + x.dur - s }
                 }))} />
-                {x.cap ? <Captions size={12} className="nle-item-ic" /> : <Type size={12} className="nle-item-ic" />}<span className="truncate">{x.text}</span>{mark(x)}
+                {x.cap ? <Captions size={12} className="nle-item-ic" /> : <Type size={12} className="nle-item-ic" />}<span className="truncate">{x.text}</span>{mark(x)}{keyBtn('text', x.id)}
                 <Handle side="r" on={(e) => dragging(e, { kind: 'text', id: x.id }, (b, dt) => mapT(b, x.id, (y) => ({ ...y, dur: Math.max(0.2, snapTo(x.start + x.dur + dt, [x.start + x.dur]) - x.start) })))} />
               </div>
             ))}
-          </div>))}
+          </div>{keyLanes('T', r)}</Fragment>))}
           {/* overlay tracks (highest on top), with adjustment layers */}
           {rowsList.filter(([k]) => k === 'O').map(([, r]) => (
-          <div key={r} data-row={`O:${r}`} className={`nle-lane ${dim('O', r)} ${spare('O', r) ? 'is-spare' : ''}`} style={{ height: rowH('O', r) }} {...laneProps('O')}>
+          <Fragment key={r}><div data-row={`O:${r}`} className={`nle-lane ${dim('O', r)} ${spare('O', r) ? 'is-spare' : ''}`} style={{ height: rowH('O', r) }} {...laneProps('O')}>
             {r === 0 && !ovs.length && !(p.adjust || []).length && !rowFlags(flags, 'O', 0).collapse && <span className="nle-lane-hint">Put a logo, picture or second video on top here</span>}
             {ovs.filter((o) => rowOf(o) === r).map((o) => {
               const m = media[o.media], top = m?.kind === 'video' && !sceneOf(o.media)?.newest ? m.duration : 36000
@@ -379,7 +388,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
                     const d = Math.max(Math.max(-o.start, m?.kind === 'video' ? -o.in : -o.start), Math.min(o.dur - 0.2, dt))
                     return { ...y, ...headBy(o, d), start: o.start + d, dur: o.dur - d, in: m?.kind === 'video' ? o.in + d : o.in }
                   }))} />
-                  {o.key ? <Scissors size={12} className="nle-item-ic" /> : <Layers size={12} className="nle-item-ic" />}<span className="truncate">{m?.name}</span>{mark(o)}
+                  {o.key ? <Scissors size={12} className="nle-item-ic" /> : <Layers size={12} className="nle-item-ic" />}<span className="truncate">{m?.name}</span>{mark(o)}{keyBtn('overlay', o.id)}
                   <Handle side="r" on={(e) => dragging(e, { kind: 'overlay', id: o.id }, (b, dt) => mapO(b, o.id, (y) => ({ ...y, dur: Math.max(0.2, Math.min(top - o.in, o.dur + dt)) })))} />
                 </div>
               )
@@ -394,7 +403,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
                 <SlidersHorizontal size={12} className="nle-item-ic" /><span className="truncate">{j.gfx?.n.find((n) => n.k === 'show')?.name || 'Adjustment'}</span>{mark(j)}
                 <Handle side="r" on={(e) => dragging(e, { kind: 'adjust', id: j.id }, (b, dt) => mapJ(b, j.id, (y) => ({ ...y, dur: Math.max(0.2, j.dur + dt) })))} />
               </div>))}
-          </div>))}
+          </div>{keyLanes('O', r)}</Fragment>))}
           {/* main video lane */}
           <div data-row="V:0" className={`nle-lane is-main ${dim('V')}`} style={{ height: rowH('V', 0) }} {...laneProps('V')}>
             {p.clips.map((c, i) => {
@@ -421,7 +430,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
                     const clips = [...rest]; clips.splice(k, 0, c)
                     return clips.map((y) => y.id).join() === b.clips.map((y) => y.id).join() ? b : { ...b, clips }
                   })}>
-                  <div className="nle-vclip-h">{isGap(c) ? 'Gap' : <>{fx ? 'fx · ' : ''}{c.speed !== 1 ? `${c.speed}× · ` : ''}{m?.name}</>}</div>{mark(c)}
+                  <div className="nle-vclip-h">{isGap(c) ? 'Gap' : <>{fx ? 'fx · ' : ''}{c.speed !== 1 ? `${c.speed}× · ` : ''}{m?.name}</>}</div>{mark(c)}{!isGap(c) && keyBtn('clip', c.id)}
                   <Handle side="l" on={(e) => canStretch(c) ? dragging(e, { kind: 'clip', id: c.id }, (b, dt) => stretch(b, c, i, dt, 'l')) : tool === 'roll' && i > 0 ? dragging(e, { kind: 'clip', id: c.id }, (b, dt) => roll(b, i - 1, dt))
                     : dragging(e, { kind: 'clip', id: c.id }, (b, dt) => mapC(b, c.id, () => startBy(c, still(c), Math.max(still(c) ? -3600 : -c.in / c.speed, Math.min(clipLen(c) - 0.1, dt)))))} />
                   <Handle side="r" on={(e) => canStretch(c) ? dragging(e, { kind: 'clip', id: c.id }, (b, dt) => stretch(b, c, i, dt, 'r')) : tool === 'roll' && i < p.clips.length - 1 ? dragging(e, { kind: 'clip', id: c.id }, (b, dt) => roll(b, i, dt))
@@ -444,7 +453,7 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
                 </button>
               )
             })}
-          </div>
+          </div>{keyLanes('V', 0)}
           {/* sound tracks */}
           {rowsList.filter(([k]) => k === 'A').map(([, r]) => (
           <div key={r} data-row={`A:${r}`} className={`nle-lane ${rowFlags(flags, 'A', r).mute ? 'opacity-50' : ''} ${spare('A', r) ? 'is-spare' : ''}`} style={{ height: rowH('A', r) }} {...laneProps('A')}>
@@ -473,6 +482,6 @@ export function Timeline({ p, media, t, zoom, sel, setSel, seek, setP, commit, m
         </div>
       </div>
     </div></div>
-  ), [p, media, zoom, sel, flags, snap, tool, height, roomW, marks.join(','), naming, playing ? -1 : t, ids, vw, band])  // eslint-disable-line react-hooks/exhaustive-deps
+  ), [p, media, zoom, sel, flags, snap, tool, height, roomW, marks.join(','), naming, keysId, playing ? -1 : t, ids, vw, band])  // eslint-disable-line react-hooks/exhaustive-deps
   return view
 }

@@ -178,6 +178,8 @@ def _free_parts(kind: str, x: dict, at: float) -> tuple[dict, dict]:
             b["in"] = (x.get("in") or 0) + at
         if kind in ("texts", "overlays"):
             a["out"], b["anim"] = "none", "none"
+            if x.get("kf"):
+                a["kf"], b["kf"] = _kf_cut(x["kf"], at, True), _kf_cut(x["kf"], at, False)
     return a, b
 
 
@@ -370,11 +372,11 @@ def values(kind: str, x: dict, o: dict) -> dict:
                 raise Problem("transform is an object: scale, x, y, rotate, opacity, flip_h, flip_v, crop.")
             names = {"scale": "s", "rotate": "r", "opacity": "op", "flip_h": "fh", "flip_v": "fv"}
             x["tf"] = {**(x.get("tf") or {}), **{names.get(q, q): w for q, w in v.items()}}
-        elif kind == "clips" and k == "keyframes":
+        elif kind in ("clips", "texts", "overlays") and k == "keyframes":
             names = {"scale": "s", "rotate": "r", "opacity": "op"}
             x["kf"] = {names.get(q, q): w for q, w in (v or {}).items()}
         elif k not in KEYS[kind]:
-            raise Problem(f"“{k}” can't be set on this item. It takes: {', '.join(sorted(KEYS[kind] | (set(LOOKS) if kind in ('clips', 'overlays') else set()) | ({'effects', 'animation', 'transform', 'keyframes'} if kind == 'clips' else set())))}.")
+            raise Problem(f"“{k}” can't be set on this item. It takes: {', '.join(sorted(KEYS[kind] | (set(LOOKS) if kind in ('clips', 'overlays') else set()) | ({'effects', 'animation', 'transform', 'keyframes'} if kind == 'clips' else {'keyframes'} if kind in ('texts', 'overlays') else set())))}.")
         else:
             if kind == "texts" and k == "css":
                 v = _own_style(v)
@@ -686,9 +688,10 @@ def view(pr: dict, full: bool = False) -> dict:
         clips.append(v)
     caps = [x for x in pr["texts"] if x.get("cap")]
     texts = [x for x in pr["texts"] if full or not x.get("cap")]
-    row = lambda k, keys: [{"id": x["id"], **({"media": x["media"], "file": name(x["media"])} if "media" in x else {}), **slim(x, sorted(keys))} for x in pr.get(k) or []]  # noqa: E731
+    moves = lambda x: {"keyframes": x["kf"] if full else sorted(x["kf"])} if x.get("kf") else {}  # noqa: E731
+    row = lambda k, keys: [{"id": x["id"], **({"media": x["media"], "file": name(x["media"])} if "media" in x else {}), **slim(x, sorted(keys)), **moves(x)} for x in pr.get(k) or []]  # noqa: E731
     out = {"id": pr["id"], "name": pr["name"], "size": f"{pr['w']}x{pr['h']}", "fps": pr.get("fps", 30), "duration": studio.duration(pr), "clips": clips,
-           "texts": [{"id": x["id"], **slim(x, sorted(TEXT)), **({"caption": True} if x.get("cap") else {})} for x in texts],
+           "texts": [{"id": x["id"], **slim(x, sorted(TEXT)), **({"caption": True} if x.get("cap") else {}), **moves(x)} for x in texts],
            "audio": row("audio", AUDIO - {"voice"}), "overlays": row("overlays", OVER), "adjustments": row("adjust", ADJ), "markers": row("marks", MARK)}
     if caps and not full:
         out["captions"] = {"count": len(caps), "first": caps[0]["text"], "last_ends": _short(max(x["start"] + x["dur"] for x in caps)), "note": "Ask for detail=full to see each one."}

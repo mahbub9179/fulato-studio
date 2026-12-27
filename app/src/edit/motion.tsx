@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import TEXTFX_DATA from '../../../fulato_studio/textfx.json'
 import { tr } from '../studio/menu/i18n'
-import { type Clip, type Ovl, type Txt, clipLen, thumb, type MState, MOTION, easeOf, type Efx, type EfxLoop, type EfxDef, EFX_ALL, EFX } from './model'
+import { kfAt } from '../gfx/graph'
+import { type KF, type Clip, type Ovl, type Txt, clipLen, thumb, type MState, MOTION, easeOf, type Efx, type EfxLoop, type EfxDef, EFX_ALL, EFX } from './model'
 
 type TfxDef = { name: string; cat: string; css: Record<string, string> }
 const TFX_ALL = TEXTFX_DATA as unknown as Record<string, any>
@@ -58,6 +59,11 @@ export function push(cur: Required<MState>, st: MState | undefined, k: number) {
 export function stateCss(c: Required<MState>, sc: number): React.CSSProperties {
   const tr = `${c.rx || c.ry ? `perspective(${Math.max(90, 600 * sc)}px) ` : ''}translate(${c.x * sc}px,${c.y * sc}px) rotate(${c.r}deg)${c.ry ? ` rotateY(${c.ry}deg)` : ''}${c.rx ? ` rotateX(${c.rx}deg)` : ''}${c.sk ? ` skewX(${c.sk}deg)` : ''} scale(${c.s * c.sx},${c.s * c.sy})`
   return { opacity: Math.max(0, Math.min(1, c.o)), transform: tr, filter: [c.b > 0.05 ? `blur(${c.b * sc}px)` : '', Math.abs(c.br - 1) > 0.005 ? `brightness(${c.br})` : ''].filter(Boolean).join(' ') || undefined, clipPath: c.clip.some(Boolean) ? `inset(${c.clip.map((v) => `${v}%`).join(' ')})` : undefined }
+}
+/** The keyframes of a text or an overlay at this moment, as one box around it (studio_film._moves does the same in the export). */
+export function keyStyle(x: { kf?: KF }, local: number, W: number, H: number): React.CSSProperties | undefined {
+  const k = x.kf; if (!k || !Object.keys(k).length) return undefined
+  return { transform: `translate(${kfAt(k.x, local, 0) * W}px,${kfAt(k.y, local, 0) * H}px) rotate(${kfAt(k.r, local, 0)}deg) scale(${kfAt(k.s, local, 1)})`, opacity: kfAt(k.op, local, 1) }
 }
 /** In and out on the outer box, loop on the inner one: the same split as the export (#t{i}i / #t{i}l). */
 export function motionStyle(m: { anim: string; out?: string; loop?: string; lo?: number; li?: number }, local: number, dur: number, sc = 1): { outer: React.CSSProperties; inner: React.CSSProperties } {

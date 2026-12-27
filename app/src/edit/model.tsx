@@ -50,12 +50,16 @@ export type Ovl = {
   /** motion tracking: [seconds after its start, x, y] (share of the frame) */
   path?: [number, number, number][]
   gfx?: Graph; lt?: number; li?: number; le?: number; out?: string
+  /** moves, size, turn and opacity over time, on top of its own place */
+  kf?: KF
   col?: string; flag?: string; lk?: string; off?: boolean
 }
 export type Txt = {
   id: string; text: string; start: number; dur: number; x: number; y: number; size: number; color: string; bg: string
   /** motion tracking: [seconds after its start, x, y] (share of the frame) */
   path?: [number, number, number][]
+  /** moves, size, turn and opacity over time, on top of its own place */
+  kf?: KF
   font: string; anim: string; stroke: boolean; cap?: boolean; out?: string; loop?: string; lo?: number
   /** a caption's second, translated line (bilingual captions) */
   tr?: boolean

@@ -370,6 +370,60 @@ def _follow(sel: str, it: dict, w: int, h: int) -> list:
     return out
 
 
+def _kf_at(pts, t: float, d0: float) -> float:
+    if not pts:
+        return d0
+    if t <= pts[0][0]:
+        return pts[0][1]
+    for a, b in zip(pts, pts[1:]):
+        if t <= b[0]:
+            return a[1] + (b[1] - a[1]) * studio._kf_ease(a, (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 1)
+    return pts[-1][1]
+
+
+def _kf_times(kf: dict, d: float, fps: float) -> list[float]:
+    """The moments between which it moves in a straight line. An eased or held move has one for every frame, so that the export matches the preview."""
+    times = {q[0] for pts in kf.values() for q in pts if 0 < q[0] <= d}
+    for pts in kf.values():
+        for a, b in zip(pts, pts[1:]):
+            if len(a) > 2 and b[0] > a[0]:
+                n = max(1, min(1800, math.ceil((b[0] - a[0]) * max(30, min(60, fps)))))
+                times |= {round(a[0] + (b[0] - a[0]) * j / n, 4) for j in range(1, n)}
+                if a[2] == -1:
+                    times.add(round(max(a[0], b[0] - 0.001), 4))
+    return sorted(t for t in times if 0 < t <= d)
+
+
+def _moves(sel: str, x: dict, w: int, h: int, fps: float) -> tuple[str, list]:
+    """The keyframes of a text or an overlay: how the box around it stands at first, and how it moves (keyStyle in app/src/edit/motion.tsx)."""
+    kf = x.get("kf") or {}
+
+    def at(t):
+        return {"x": round(_kf_at(kf.get("x"), t, 0) * w, 2), "y": round(_kf_at(kf.get("y"), t, 0) * h, 2), "rotation": round(_kf_at(kf.get("r"), t, 0), 3), "scale": round(_kf_at(kf.get("s"), t, 1), 4), "opacity": round(_kf_at(kf.get("op"), t, 1), 4)}
+    v, out, prev = at(0), [], 0.0
+    for t in _kf_times(kf, x["dur"], fps):
+        out.append(f'tl.fromTo("{sel}",{json.dumps(at(prev))},{{...{json.dumps(at(t))},duration:{round(t - prev, 4)},ease:"none"}},{round(x["start"] + prev, 4)});')
+        prev = t
+    return f'transform:translate({v["x"]}px,{v["y"]}px) rotate({v["rotation"]}deg) scale({v["scale"]});opacity:{v["opacity"]}', out
+
+
+def _under(pr: dict, m: dict) -> set[int]:
+    """The overlays an export can lay over the clips without a browser: videos that only stand there, with nothing under them that the browser has to draw."""
+    out, others = set(), []
+    for i, o in enumerate(pr.get("overlays") or []):
+        it = m.get(o["media"])
+        if not it:
+            continue
+        a, b = o["start"], o["start"] + o["dur"]
+        plain = (it["kind"] == "video" and not it.get("hdr") and o["anim"] == "none" and (o.get("out") or "none") != "fade" and not (o.get("round") or o.get("path") or o.get("key") or o.get("kf"))
+                 and not studio_gfx.alive(o.get("gfx")) and not studio._look(o.get("look")))
+        if plain and not any(x < b and a < y for x, y in others):
+            out.add(i)
+        else:
+            others.append((a, b))
+    return out
+
+
 def composition(pr: dict, folder: Path, side: float = 0) -> Path:
     """Write the project as a web page in `folder`; returns index.html. `side`: lines on the short side of the export, when it is larger than the project."""
     trk = _tracks(pr.get("tracks"))
@@ -419,7 +473,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
     plan = []  # every sound of the film, for the mixer
     clips = [c for c in pr["clips"] if c["media"] in m]
     st = studio.clip_starts(clips)
-    film = {"w": w, "h": h, "total": total, "bg": pr["bg"], "clips": [], "page": [], "top": []}  # what the engine can do without a browser
+    film = {"w": w, "h": h, "total": total, "bg": pr["bg"], "clips": [], "page": [], "top": [], "under": []}  # what the engine can do without a browser
 
     def loudness() -> list:  # for settings that move with the sound
         src = [(m[c["media"]]["path"], st[k], c["in"], c["out"], c["speed"], c["volume"]) for k, c in enumerate(clips)
@@ -470,15 +524,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         kf = {k: v for k, v in (c.get("kf") or {}).items() if k not in ("fx", "fy")}
 
         def at(k, t, d0):
-            pts = (c.get("kf") or {}).get(k)
-            if not pts:
-                return d0
-            if t <= pts[0][0]:
-                return pts[0][1]
-            for a, b in zip(pts, pts[1:]):
-                if t <= b[0]:
-                    return a[1] + (b[1] - a[1]) * studio._kf_ease(a, (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 1)
-            return pts[-1][1]
+            return _kf_at((c.get("kf") or {}).get(k), t, d0)
 
         def tfv(t):
             sc = at("s", t, tf["s"])
@@ -495,15 +541,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
             tl.append(f'tl.set("#v{i}",{{objectPosition:"{spot(0)}"}},{t0});')
             for a, b in zip(ts, ts[1:]):
                 tl.append(f'tl.fromTo("#v{i}",{{objectPosition:"{spot(a)}"}},{{objectPosition:"{spot(b)}",duration:{round(b - a, 4)},ease:"none"}},{round(t0 + a, 4)});')
-        times = {q[0] for pts in kf.values() for q in pts if 0 < q[0] <= d}
-        for pts in kf.values():  # an eased or held move: a point for every frame, so the export matches the preview
-            for a, b in zip(pts, pts[1:]):
-                if len(a) > 2 and b[0] > a[0]:
-                    n = max(1, min(1800, math.ceil((b[0] - a[0]) * max(30, min(60, pr.get("fps") or 30)))))
-                    times |= {round(a[0] + (b[0] - a[0]) * j / n, 4) for j in range(1, n)}
-                    if a[2] == -1:
-                        times.add(round(max(a[0], b[0] - 0.001), 4))
-        times = sorted(t for t in times if 0 < t <= d)
+        times = _kf_times(kf, d, pr.get("fps") or 30)
         prev = 0.0
         for t in times:  # move between keyframes in straight lines
             tl.append(f'tl.fromTo("#x{i}",{json.dumps(tfv(prev))},{{...{json.dumps(tfv(t))},duration:{round(t - prev, 4)},ease:"none"}},{round(t0 + prev, 4)});')
@@ -583,6 +621,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         css = adj_css(x)
         els.append(f'<div id="j{i}" class="clip" data-start="{x["start"]}" data-duration="{x["dur"]}" data-track-index="{30 + i}" '
                    f'style="position:absolute;inset:0;z-index:{len(clips) + 10 + i};backdrop-filter:{css};-webkit-backdrop-filter:{css}"></div>')
+    under = _under(pr, m)
     for i, o in enumerate(pr.get("overlays", [])):
         it = m.get(o["media"])
         if not it:
@@ -604,8 +643,14 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
             ow = round(o["w"] * w)
             oh = max(2, round(ow * (it.get("h") or 1) / (it.get("w") or 1)))
             el = f'<div style="position:relative;overflow:hidden;{rnd}">{el}{gfx.item(f"o{i}", og, o["start"], o["dur"], ow, oh, "stretch", 0.5, 0.5, studio._look(o.get("look")))}</div>'
-        els.append(f'<div id="ov{i}" class="ov" style="left:{round(o["x"] * w)}px;top:{round(o["y"] * h)}px;width:{round(o["w"] * w)}px;'
-                   f'z-index:{oz + i};opacity:{o["opacity"]}"><div id="o{i}i" class="ovi">{el}</div></div>')
+        box = ("", "")
+        if o.get("kf"):
+            css, lines = _moves(f"#o{i}k", o, w, h, pr.get("fps") or 30)
+            box, tl = (f'<div id="o{i}k" style="{css}">', "</div>"), tl + lines
+        if i in under:
+            film["under"].append({"i": i, "src": src, "a": o["start"], "b": round(o["start"] + o["dur"], 4), "in": o["in"], "x": round(o["x"] * w), "y": round(o["y"] * h), "w": round(o["w"] * w), "o": o["opacity"]})
+        els.append(f'<div id="ov{i}" class="ov"{" data-under" if i in under else ""} style="left:{round(o["x"] * w)}px;top:{round(o["y"] * h)}px;width:{round(o["w"] * w)}px;'
+                   f'z-index:{oz + i};opacity:{o["opacity"]}">{box[0]}<div id="o{i}i" class="ovi">{el}</div>{box[1]}</div>')
         tl += _follow(f"#ov{i}", o, w, h)
         tl += _anim_in(f'"#o{i}i"', o["anim"] if o["anim"] != "words" else "pop", o["start"])
         if (o.get("out") or ("fade" if o["anim"] != "none" else "none")) == "fade" and o["dur"] + o.get("li", 0) > 0.8:
@@ -613,9 +658,13 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
     designed = any(x.get("dz") in studio.DESIGNS for x in pr["texts"])
     dfonts, dscript = studio._design_kit(folder) if designed else (studio._own_fonts(folder) if pr["texts"] and os.name != "nt" else "", "")
     for i, x in enumerate(pr["texts"]):
+        box = ("", "")
+        if x.get("kf"):
+            css, lines = _moves(f"#t{i}k", x, w, h, pr.get("fps") or 30)
+            box, tl = (f'<div id="t{i}k" style="{css}">', "</div>"), tl + lines
         if x.get("dz") in studio.DESIGNS:  # a whole design: the engine makes the words, shapes and movement
             els.append(f'<div id="t{i}" class="clip txt" data-start="{x["start"]}" data-duration="{x["dur"]}" data-track-index="{10 + i}" style="max-width:none;left:{round(x["x"] * w)}px;top:{round(x["y"] * h)}px;'
-                       f'z-index:{tz + i}{studio.ANCHOR.get(x.get("al"), "")}"><div id="t{i}d"></div></div>')
+                       f'z-index:{tz + i}{studio.ANCHOR.get(x.get("al"), "")}">{box[0]}<div id="t{i}d"></div>{box[1]}</div>')
             tl += _follow(f"#t{i}", x, w, h)
             spec = {"text": x["text"], "design": studio.DESIGNS[x["dz"]], "dur": x["dur"], "size": x["size"], "max": round(w * 0.9), "color": x["color"], "accent": x.get("acc") or "", "key": x.get("big") or "",
                     "font": "" if x["font"] in studio.FONTS else x["font"], "align": x.get("al") or ""}
@@ -660,7 +709,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
         arca = f' data-arc="{x["arc"]}"' if x.get("arc") else ""
         els.append(pre + f'<div id="t{i}" class="clip txt" data-start="{x["start"]}" data-duration="{x["dur"]}" data-track-index="{10 + i}" '
                    f'style="left:{round(x["x"] * w)}px;top:{round(x["y"] * h)}px;z-index:{tz + i}{studio.ANCHOR.get(x.get("al"), "")};{studio._tfx_shadow(css, x["color"], x["size"])}">'
-                   f'<div id="t{i}i" class="ti" style="{sty}"><div id="t{i}l"{arca}>{body}</div></div></div>')
+                   f'{box[0]}<div id="t{i}i" class="ti" style="{sty}"><div id="t{i}l"{arca}>{body}</div></div>{box[1]}</div>')
         s0, e = x["start"], x["start"] + x["dur"]
         tl += _follow(f"#t{i}", x, w, h)
         spans = k == "letters" or bool(x.get("arc"))
@@ -710,7 +759,7 @@ def composition(pr: dict, folder: Path, side: float = 0) -> Path:
             tl += _anim_loop(f'"#t{i}l"', x["loop"], round(s0 + a_in, 3), x["dur"] - a_in, x.get("lo", 0))
 
     film["page"] += [[x["start"], x["start"] + x["dur"]] for x in pr["adjust"]]
-    film["top"] = [[x["start"], x["start"] + x["dur"], False] for x in pr["texts"]] + [[o["start"], o["start"] + o["dur"], m[o["media"]]["kind"] != "image" or studio_gfx.alive(o.get("gfx")) or bool(studio._look(o.get("look")))] for o in pr["overlays"] if o["media"] in m]
+    film["top"] = [[x["start"], x["start"] + x["dur"], False] for x in pr["texts"]] + [[o["start"], o["start"] + o["dur"], m[o["media"]]["kind"] != "image" or studio_gfx.alive(o.get("gfx")) or bool(studio._look(o.get("look")))] for i, o in enumerate(pr["overlays"]) if o["media"] in m and i not in under]
     if trk["V"]["hide"]:
         for c in film["clips"]:
             c["off"] = True

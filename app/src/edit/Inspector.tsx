@@ -1,4 +1,5 @@
 /** The inspector: everything that can be set for the chosen clip, text, overlay or sound. */
+import { KeyMoves } from './KeyRows'
 import { LutChoices, type Lut as LutFile } from '../studio/lutpics'
 import {
   Crosshair, Gauge, Copy, Music, Plus, Scissors, Search, Trash2, Type, Layers, X, FlipHorizontal2, FlipVertical2, Maximize, Diamond, RotateCw, SlidersHorizontal,
@@ -558,6 +559,7 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
   const cur: ITab = avail.includes(tab) ? tab : avail[0]
   const LABEL: Record<ITab, string> = { scene: 'Scene', video: sel?.kind === 'trans' ? 'Transition' : sel?.kind === 'adjust' ? jg?.name || 'Adjustment' : 'Video', audio: 'Audio', text: 'Text', color: 'Color', speed: 'Speed', anim: 'Animation' }
   const H = ({ children }: { children: React.ReactNode }) => <div className="text-[13px] font-semibold pt-1">{children}</div>
+  const free = x || o, moves = free && <Section key={'mv' + free.id} title="Move over time" open={!simple || !!free.kf} onReset={free.kf ? () => upd(x ? 'texts' : 'overlays', free.id, { kf: undefined }, true) : undefined}><KeyMoves p={p} sel={sel} t={t} upd={(kf, now) => upd(x ? 'texts' : 'overlays', free.id, { kf }, now)} done={done} Slider={Slider} /></Section>
 
   let body: React.ReactNode
   if (cur === 'scene' && (c || o)) body = <SceneFields key={link?.scene} mid={(c || o)!.media} pid={p.id} media={media} />
@@ -801,6 +803,7 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
       {slider('Position Y', o.y, `${Math.round(o.y * 100)}`, 0, 1, 0.005, (v) => upd('overlays', o.id, { y: v }), 0.5)}</>}
       <H>Track motion</H>
       <TrackBox on={!!o.path} busy={!!busy} onTrack={(face) => onTrack?.('overlay', o.id, face)} onClear={() => upd('overlays', o.id, { path: undefined }, true)} />
+      {moves}
       {slider('Opacity', o.opacity, `${Math.round(o.opacity * 100)}%`, 0, 1, 0.01, (v) => upd('overlays', o.id, { opacity: v }), 1)}
       <label className="flex items-center gap-2 text-[12px] text-[var(--nle-t2)]"><input type="checkbox" checked={o.round} onChange={(e) => upd('overlays', o.id, { round: e.target.checked }, true)} />Rounded corners</label>
       <H>Animation</H>
@@ -821,7 +824,7 @@ export function Inspector({ p, media, sel, setP, commit, onSplit, onDelete, onDu
   } else if (x) {
     const STY = ['color', 'bg', 'stroke', 'font', 'size', 'anim', 'y'] as const
     body = <TextBody x={x} set={(ch, now) => upd('texts', x.id, ch, now)} done={done} tools={tools()}
-      track={<TrackBox on={!!x.path} busy={!!busy} onTrack={(face) => onTrack?.('text', x.id, face)} onClear={() => upd('texts', x.id, { path: undefined }, true)} />}
+      track={<>{moves}<TrackBox on={!!x.path} busy={!!busy} onTrack={(face) => onTrack?.('text', x.id, face)} onClear={() => upd('texts', x.id, { path: undefined }, true)} /></>}
       onAllCaps={() => commit({ ...p, texts: p.texts.map((y) => (y.cap ? { ...y, ...Object.fromEntries(STY.map((q) => [q, x[q]])) } : y)) })} />
   } else if (a) {
     body = <>

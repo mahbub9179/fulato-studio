@@ -2063,3 +2063,19 @@ html body .nle [data-lost].nle-clip-sel { box-shadow: 0 0 0 2px #fff !important;
 /* notices inside the video editor use its dark panel, not the page's light theme */
 html body:has(.nle) [data-toast] { background: #1d2027f5 !important; border-color: #3b3f4b !important; color: #eceef3 !important; box-shadow: inset 3px 0 0 #3fb68b, 0 12px 32px #000a !important; }
 html body:has(.nle) [data-toast="error"] { box-shadow: inset 3px 0 0 #e0565b, 0 12px 32px #000a !important; }
+
+/* keyframes on the timeline: a button on the item, and a row for each thing that moves under its track */
+.nle .kr-b { flex: none; margin-left: 8px; z-index: 11; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; color: #fff; background: rgba(0,0,0,.42); }
+.nle .kr-b:hover, .nle .kr-b[aria-expanded=true] { background: #0c0e14; box-shadow: 0 0 0 1px #ffc46b; color: #ffc46b; } .nle .kr-b[data-has] { color: #ffc46b; }
+.nle .nle-vclip .kr-b { position: absolute; left: 6px; bottom: 5px; margin: 0; }
+@container (max-width: 44px) { .nle .kr-b:not([aria-expanded=true]) { display: none; } }
+.nle .kr-h, .nle .kr-l { background: #11141c; } .nle .kr-h { border-radius: 8px 0 0 8px; box-shadow: inset 2px 0 0 #ffc46b; } .nle .kr-l { position: relative; }
+.nle .kr-h > div { display: flex; align-items: center; padding: 0 4px 0 10px; } .nle .kr-h span { flex: 1; min-width: 0; font-size: 11.5px; color: #969cab; overflow: hidden; text-overflow: ellipsis; } .nle .kr-h span[data-has] { color: #e6e8ee; }
+html body .nle .nle-heads .kr-h .nle-icon { width: 20px; height: 20px; } .nle .kr-h .nle-icon:disabled { opacity: .25; } html body .nle .nle-heads .kr-h .nle-icon[aria-pressed=true] { color: #ffc46b; background: none; }
+.nle .kr-r { position: relative; box-shadow: inset 0 -1px 0 rgba(255,255,255,.045); }
+.nle .kr-s { position: absolute; top: 3px; bottom: 4px; border-radius: 4px; background: rgba(255,255,255,.055); }
+.nle .kr-m { position: absolute; top: 50%; height: 2px; margin-top: -1.5px; background: rgba(255,196,107,.5); pointer-events: none; } .nle .kr-m[data-hold] { background: repeating-linear-gradient(90deg, rgba(255,196,107,.5) 0 4px, transparent 4px 8px); }
+.nle .kr-d { position: absolute; top: 0; width: 20px; height: 100%; margin-left: -10px; display: grid; place-items: center; color: #ffc46b; cursor: ew-resize; touch-action: none; outline: 0; z-index: 2; } .nle .kr-d svg { stroke: #11141c; stroke-width: 1.5; }
+.nle .kr-d:hover, .nle .kr-d[data-now] { color: #fff; } .nle .kr-d[data-on] svg { stroke: #fff; } .nle .kr-d:focus-visible svg { outline: 2px solid var(--nle-acc-hi); outline-offset: 1px; border-radius: 3px; } .nle .kr-d[data-ease] svg { border-radius: 50%; stroke-dasharray: 2 1.5; stroke: #fff; }
+.kr-menu { position: fixed; z-index: 900; width: 170px; padding: 6px; border-radius: 10px; background: #181b24; border: 1px solid #2c3140; box-shadow: 0 14px 40px rgba(0,0,0,.5); display: grid; } .kr-menu b { padding: 4px 8px 6px; font-size: 11px; font-weight: 500; color: #969cab; }
+.kr-menu button { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; color: #e6e8ee; text-align: left; } .kr-menu button:hover, .kr-menu button:focus-visible { background: #262b38; outline: 0; } .kr-menu button[aria-checked=true] { color: #ffc46b; } .kr-menu .is-bad { color: #ff9c9c; margin-top: 4px; }
