@@ -1,11 +1,13 @@
-"""Films are drawn by whichever browser a computer has. Each one that is installed here has to draw, two pages at once, in the size that was asked for."""
+"""Films are drawn by whichever browser a computer has. Each one that is installed here has to draw, two pages at once, in the size that was asked for, and to make a whole film."""
 import io
 import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from fulato_studio.engine import browser
+from fulato_studio.engine import browser, render
 
 
 def installed() -> dict[str, str]:
@@ -39,6 +41,21 @@ class EveryBrowser(unittest.TestCase):
                         self.assertLess(max(abs(a - z) for a, z in zip(im.getpixel((pg.w - 5, pg.h - 5)), c)), 6)
                 finally:
                     b.close()
+
+    def test_a_film_with_footage(self):
+        """Several pages draw at the same time, some hidden behind the others."""
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=30:d=3", "-c:v", "libx264", "-preset", "ultrafast", str(f / "v.mp4")], check=True, creationflags=browser.NO_WINDOW)
+            (f / "index.html").write_text("""<html><body style="margin:0"><div data-composition-id="main" data-start="0" data-duration="3" data-width="640" data-height="360" data-fps="30">
+<video id="v0" src="v.mp4" data-start="0" data-duration="3" data-media-start="0" style="width:640px;height:360px" muted></video></div></body></html>""", encoding="utf-8")
+            for i, (name, exe) in enumerate(installed().items()):
+                with self.subTest(name), mock.patch.dict(os.environ, {"FULATO_BROWSER": exe}), mock.patch.object(render, "FIRST", 8):
+                    job = render.Job(f, f / f"{i}.mp4", fps=30)
+                    job.run()
+                    n = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", str(f / f"{i}.mp4")], capture_output=True, text=True, creationflags=browser.NO_WINDOW).stdout
+                    self.assertEqual(n.strip().strip(","), "90")
+                    self.assertFalse(job.again, "a page gave no picture")
 
 
 if __name__ == "__main__":
