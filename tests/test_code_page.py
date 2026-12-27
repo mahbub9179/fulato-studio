@@ -111,6 +111,7 @@ class Hand(Asks):
         self.until(pg, "T().value.includes('useCurrentFrame()\\n  \\n')")
         pg.run("type('const x = interpo');1")
         self.until(pg, "document.querySelector('.cd-tips [aria-selected=true]')?.textContent.includes('interpolate')")
+        pg.run("new Promise(r=>setTimeout(r,1500))")  # a pause in the middle of the word
         pg.run("K('Enter');1")
         self.until(pg, "T().value.includes('const x = interpolate(frame, [0, 20], [0, 1]') && T().value.includes('useCurrentFrame, interpolate }')")
         self.assertEqual(pg.run("T().value.slice(T().selectionStart,T().selectionEnd)"), "frame")
@@ -158,7 +159,8 @@ class Hand(Asks):
         pg.run("[...document.querySelectorAll('.cd-vers button')].find(b=>b.textContent==='Bring this version back').click();1")
         self.until(pg, "document.querySelector('.cd textarea')?.value.includes('>Hello<')")
         self.assertEqual(self.api(f"/api/scenes/{sid}?path=scene.tsx")["text"], TSX)
-        self.assertEqual(pg.errors, [])
+        # the viewer follows the typing: a slow computer also shows the word that is only half there
+        self.assertEqual([e for e in pg.errors if "interpo is not defined" not in e], [])
 
     def test_the_whole_film_by_hand(self):
         pid = self.film([{"media": self.clip()}], texts=[{"id": "t1", "text": "Before", "start": 0, "dur": 2}])
