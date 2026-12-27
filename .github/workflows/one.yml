@@ -1,0 +1,56 @@
+name: Some tests on one system
+
+# A quick look at a few test files on one kind of computer, instead of all of them on all. Started by a push to the branch "one":
+# then the last commit message says which, such as "windows-2025: test_viewer test_keys x3" (x3: three times).
+on:
+  push:
+    branches: [one]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: Look
+    runs-on: ${{ startsWith(github.event.head_commit.message, 'macos-15') && 'macos-15' || startsWith(github.event.head_commit.message, 'macos-26') && 'macos-26' || startsWith(github.event.head_commit.message, 'ubuntu') && 'ubuntu-24.04' || 'windows-2025' }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: brew install git uv node ffmpeg-full
+        if: runner.os == 'macOS'
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q git curl ffmpeg libportaudio2
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - if: runner.os == 'Windows'
+        run: |
+          choco install -y --no-progress ffmpeg
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+          echo "$USERPROFILE\\.local\\bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        if: runner.os != 'macOS'
+        with:
+          node-version: 22
+      - run: if [ "$RUNNER_OS" = Windows ]; then uv run --no-project --python 3.11 install.py; else .github/setup.sh; fi
+      - env:
+          PYTHONUTF8: 1
+          SAID: ${{ github.event.head_commit.message }}
+        run: |
+          python=./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python
+          times=$(grep -oE ' x[0-9]+' <<< "$SAID" | tr -dc 0-9 || true); bad=0
+          for i in $(seq "${times:-1}"); do for n in $(grep -oE 'test_[a-z_]+(\.[A-Za-z_.]+)?' <<< "$SAID"); do
+            if "$python" -m unittest "tests.$n" > out.log 2>&1; then echo "ok     $i  $n"; else bad=1; echo "WRONG  $i  $n"; tail -c 6000 out.log
+              echo "::error title=$n::$(grep -E '^(ERROR|FAIL|[A-Za-z.]*(Error|Problem|Exception)):' out.log | head -8 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0, 1, 260)}')"; fi
+          done; done
+          exit $bad

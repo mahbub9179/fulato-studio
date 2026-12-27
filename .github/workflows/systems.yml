@@ -20,11 +20,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macOS 15, os: macos-15 }
-          - { name: macOS 26, os: macos-26 }
-          - { name: Ubuntu 24.04, os: ubuntu-24.04 }
-          - { name: Windows, os: windows-2025 }
-    name: ${{ matrix.name }}
+          - { name: macOS 15, os: macos-15, part: 1, of: 2 }
+          - { name: macOS 15, os: macos-15, part: 2, of: 2 }
+          - { name: macOS 26, os: macos-26, part: 1, of: 2 }
+          - { name: macOS 26, os: macos-26, part: 2, of: 2 }
+          - { name: Ubuntu 24.04, os: ubuntu-24.04, part: 1, of: 2 }
+          - { name: Ubuntu 24.04, os: ubuntu-24.04, part: 2, of: 2 }
+          - { name: Windows, os: windows-2025, part: 1, of: 5 }
+          - { name: Windows, os: windows-2025, part: 2, of: 5 }
+          - { name: Windows, os: windows-2025, part: 3, of: 5 }
+          - { name: Windows, os: windows-2025, part: 4, of: 5 }
+          - { name: Windows, os: windows-2025, part: 5, of: 5 }
+    name: ${{ matrix.name }} (${{ matrix.part }} of ${{ matrix.of }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -63,15 +70,15 @@ jobs:
         run: ./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python -c "import socket, time; t = time.time(); print(socket.getfqdn('127.0.0.1'), round(time.time() - t, 2), 's')"
       - name: Use it like an AI app
         id: use
-        if: success()
+        if: matrix.part == 1
         continue-on-error: true
         run: ./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python tools/tryout.py --speech
       - name: Tests
         run: |
           python=./.venv/${{ runner.os == 'Windows' && 'Scripts' || 'bin' }}/python
           failed=""
-          for f in tests/test_*.py; do
-            n=$(basename "$f" .py); t=$SECONDS
+          for n in $("$python" .github/part.py ${{ matrix.part }} ${{ matrix.of }} | tr -d '\r'); do
+            t=$SECONDS
             if "$python" -c "$WATCHED" "$n" > "$n.log" 2>&1; then echo "ok     $n  $((SECONDS - t)) s  $(grep -E "^OK" "$n.log" | tail -1)"; grep -E '^ *[0-9.]+(%| minutes)' "$n.log" || true
             else failed="$failed $n"; echo "WRONG  $n  $((SECONDS - t)) s"; tail -c 6000 "$n.log"
               echo "::error title=${{ matrix.name }} $n::$(grep -E '^(ERROR|FAIL|[A-Za-z.]*(Error|Problem|Exception)):' "$n.log" | head -12 | sed 's/%/%25/g' | awk '{printf "%s%%0A", substr($0, 1, 260)}')"; fi

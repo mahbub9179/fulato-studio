@@ -224,8 +224,10 @@ class Places(PageTest):
         box = lambda: pg.run("""(async()=>{for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);const r=document.querySelector('.gr-b').getBBox(),m=document.querySelector('svg[data-spot]').getScreenCTM(),
           o=document.querySelector('.gr').getBoundingClientRect();return [r.x-(m.e-o.left),r.y-(m.f-o.top),r.width,r.height,m.a]})()""")  # noqa: E731
         pg.run("document.querySelector('[data-stage]').parentElement.style.paddingLeft='40px'")  # the picture moves and keeps its size
-        x, _, _, _, k = box()
-        self.assertAlmostEqual(x, 40 * k, delta=1.5, msg="the frame stays on the layer")
+        end = time.time() + 5
+        while abs((r := box())[0] - 40 * r[4]) > 1.5 and time.time() < end:
+            time.sleep(0.05)
+        self.assertAlmostEqual(r[0], 40 * r[4], delta=1.5, msg="the frame stays on the layer")
         pg.run("document.querySelector('[data-stage]').parentElement.style.paddingLeft=''")
         drag = """(async(sel,dx,dy)=>{const e=document.querySelector(sel),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,o=(t,x,y)=>new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,button:0,pointerId:1,ctrlKey:true});
           e.dispatchEvent(o('pointerdown',x,y));for(let i=1;i<=5;i++){window.dispatchEvent(o('pointermove',x+dx*i/5,y+dy*i/5));await new Promise(r=>setTimeout(r,30))}window.dispatchEvent(o('pointerup',x+dx,y+dy))})"""

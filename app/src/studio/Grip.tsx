@@ -1,6 +1,7 @@
 /** A layer inside a scene, held in the viewer: drag it, pull a corner, turn it. What was done is written into the page of the scene. */
 import { Code2, RotateCcw, Undo2 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { api, post, toast } from '../api'
 import type { SceneLayer } from '../edit/Layers'
 import { asked, framesOf, noteScene, openCode, setMark, useMark } from './scenes'
@@ -45,16 +46,16 @@ export function Grip({ stage }: { stage: React.RefObject<HTMLElement | null> }) 
     return () => { removeEventListener('message', h); f.win.postMessage({ sel: '' }, f.origin) }
   }, [url, sid, x?.id, free])
   useEffect(() => { if (!sid) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMark(null) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [sid])
-  const place = () => {
+  const place = (now = false) => {
     const s = sid && stage.current ? spotOf(sid, stage.current) : null, q = s?.getScreenCTM(), o = svg.current?.getBoundingClientRect()
     if (!q || !o) { if (m) setM(null); return }
     const n = { a: q.a, b: q.b, c: q.c, d: q.d, e: q.e - o.left, f: q.f - o.top }
-    if (!m || (Object.keys(n) as (keyof M)[]).some((i) => Math.abs(m[i] - n[i]) > 0.01)) setM(n)
+    if (!m || (Object.keys(n) as (keyof M)[]).some((i) => Math.abs(m[i] - n[i]) > 0.01)) { if (now) flushSync(() => setM(n)); else setM(n) }
   }, follow = useRef(place)
   useLayoutEffect(() => { follow.current = place; place() })
   useEffect(() => {  // the picture can move without anything here being drawn anew, such as when a panel beside it gets wider
     if (!x) return
-    let h = requestAnimationFrame(function on() { follow.current(); h = requestAnimationFrame(on) })
+    let h = requestAnimationFrame(function on() { follow.current(true); h = requestAnimationFrame(on) })
     return () => cancelAnimationFrame(h)
   }, [x?.id, sid])
   const of = Object.assign({ w: 1, h: 1 }, stageSize(sid, stage.current))
