@@ -79,8 +79,8 @@ jobs:
           [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
         env:
           PYTHONUTF8: 1
-          # a test that stands still ends after 25 minutes and says where; the film of 20 minutes may take an hour
-          WATCHED: "import faulthandler, sys, unittest; faulthandler.dump_traceback_later(3600 if sys.argv[1] == 'test_stress' else 1500, exit=True); unittest.main(None, argv=['tests', 'tests.' + sys.argv[1]])"
+          # a test that stands still ends after 25 minutes and says where
+          WATCHED: "import faulthandler, sys, unittest; faulthandler.dump_traceback_later(1500, exit=True); unittest.main(None, argv=['tests', 'tests.' + sys.argv[1]])"
       - name: The way an AI app uses it
         if: always() && steps.use.outcome == 'failure'
         run: exit 1

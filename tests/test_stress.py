@@ -1,6 +1,7 @@
-"""A long film with much in it: 20 minutes, 120 clips with transitions, looks and effects, pictures on top, 400 captions and three sound tracks.
-Memory has to stay level from the first minute to the last, and nothing may keep running afterwards, also when the export is stopped.
-Normally the picture is small, so that this takes minutes. FULATO_STRESS=1080 renders it in full HD at 30 pictures a second."""
+"""A film with much in it: clips with transitions, looks and effects, pictures on top, captions and three sound tracks. It is stopped in the
+middle and goes on, and nothing may keep running afterwards. Four minutes with a small picture, so that every check of a change stays short.
+FULATO_STRESS=long makes it 20 minutes with 120 clips and 400 captions: memory has to stay level from the first minute to the last. Run that
+one before a release. FULATO_STRESS=1080 does the same in full HD at 30 pictures a second."""
 import json
 import os
 import shutil
@@ -20,7 +21,8 @@ from tests.test_encoders import frames
 from tests.test_engine import has_browser
 
 FULL = os.environ.get("FULATO_STRESS") == "1080"
-MINUTES, SIDE, FPS = 20, 1080 if FULL else 270, 30 if FULL else 10
+LONG = FULL or os.environ.get("FULATO_STRESS") == "long"
+MINUTES, SIDE, FPS = 20 if LONG else 4, 1080 if FULL else 270, 30 if FULL else 10
 GB = 1 << 30
 QUIET = {"creationflags": studio.NO_WINDOW}
 
@@ -91,12 +93,12 @@ class Long(unittest.TestCase):
         ff("-f", "lavfi", "-i", "sine=f=330:d=6", voice)
         logo, music, voice = (studio.add_media(f, "admin")["id"] for f in (logo, music, voice))
         secs, kinds = MINUTES * 60, ("fade", "none", "wipe", "none")
-        body = {"name": "Long", "aspect": "16:9", "adjust": [{"id": "ad", "start": 60, "dur": 300, "contrast": 1.1}], "marks": [],
+        body = {"name": "Long", "aspect": "16:9", "adjust": [{"id": "ad", "start": 60, "dur": MINUTES * 15, "contrast": 1.1}], "marks": [],
                 "clips": [{"id": f"c{i}", "media": ids[i % 3], "in": i % 7, "out": i % 7 + 10.5, "speed": 1, "volume": 0.5, "trans": {"kind": kinds[i % 4], "dur": 0.5}, "look": {"adjust": {"contrast": (i % 5) / 10}},
-                           "motion": ("none", "zoomin")[i % 2], "bgblur": i % 9 == 0} for i in range(120)],
+                           "motion": ("none", "zoomin")[i % 2], "bgblur": i % 9 == 0} for i in range(MINUTES * 6)],
                 "texts": [{"id": f"t{i}", "text": f"Caption number {i} of the long film", "start": i * 3.0, "dur": 2.8, "x": 0.5, "y": 0.85, "size": 40} for i in range(secs // 3)],
-                "overlays": [{"id": f"o{i}", "media": logo if i % 2 else ids[i % 3], "start": i * 40.0, "dur": 12, "in": 0, "x": 0.8, "y": 0.2, "w": 0.25, "volume": 0} for i in range(30)],
-                "audio": [*({"id": f"m{i}", "media": music, "start": i * 120.0, "in": 0, "out": 120, "volume": 0.3} for i in range(10)), *({"id": f"v{i}", "media": voice, "start": i * 20.0 + 2, "in": 0, "out": 6, "volume": 1} for i in range(60))]}
+                "overlays": [{"id": f"o{i}", "media": logo if i % 2 else ids[i % 3], "start": i * 40.0, "dur": 12, "in": 0, "x": 0.8, "y": 0.2, "w": 0.25, "volume": 0} for i in range(MINUTES * 3 // 2)],
+                "audio": [*({"id": f"m{i}", "media": music, "start": i * 120.0, "in": 0, "out": 120, "volume": 0.3} for i in range(MINUTES // 2)), *({"id": f"v{i}", "media": voice, "start": i * 20.0 + 2, "in": 0, "out": 6, "volume": 1} for i in range(MINUTES * 3))]}
         pid = studio.create("admin", "Long", "16:9")["id"]
         cls.pr = studio.save(pid, body, "admin", True)
         cls.secs = studio.duration(cls.pr)
@@ -114,7 +116,7 @@ class Long(unittest.TestCase):
         return p, w
 
     def test_1_everything_is_in_it(self):
-        self.assertEqual([len(self.pr[k]) for k in ("clips", "texts", "overlays", "audio", "adjust")], [120, 400, 30, 70, 1])
+        self.assertEqual([len(self.pr[k]) for k in ("clips", "texts", "overlays", "audio", "adjust")], [MINUTES * 6, MINUTES * 20, MINUTES * 3 // 2, MINUTES * 7 // 2, 1])
         self.assertGreater(self.secs, MINUTES * 60 * 0.97)
         self.assertLess(self.made, 60)
 
@@ -152,7 +154,8 @@ class Long(unittest.TestCase):
         for i in range(10 if most else 0):  # which program has the memory, ten times on the way
             _, x, by = max(w.use[n * i // 10:n * (i + 1) // 10] or w.use[-1:], key=lambda u: u[1])
             print(f"  {i * 10:2}%  {x / GB:.2f} GB  " + ", ".join(f"{k} {v / GB:.2f}" for k, v in sorted(by.items(), key=lambda b: -b[1])[:6]), flush=True)
-        self.assertLess(late, early * 1.35 + 0.3 * GB, "memory grows with the length of the film")
+        if LONG:  # a short film is over before its memory says anything
+            self.assertLess(late, early * 1.35 + 0.3 * GB, "memory grows with the length of the film")
         self.assertLess(most, (10 if FULL else 6) * GB)
 
 
