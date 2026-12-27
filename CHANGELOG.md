@@ -2,6 +2,10 @@
 
 What each release brings. The studio installs only releases, never single changes.
 
+## 1.4.1
+
+- **Exports work again with the newest Chrome and Edge (159).** A computer where the studio draws with one of these could not make films any more.
+
 ## 1.4.0
 
 - **The flower does the work.** While an AI edits, the flower of the studio flies to the item that is being changed, dances there and says what is done. It sways when the AI thinks. The large box in the middle is gone; a small bar at the top shows the app, the time and **Stop**.
