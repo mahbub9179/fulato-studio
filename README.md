@@ -164,33 +164,41 @@ More in the [connection guide](docs/connect.md).
 
 ## Compare
 
-### With Remotion
+Most video tools force a trade-off: **code-only renderers** (HyperFrames, Remotion) for programmable motion graphics, or **manual commercial NLEs** (DaVinci Resolve, Premiere Pro, CapCut) for real footage. Fulato Studio brings real-footage editing, a built-in HTML/React Code Studio, pro color/VFX/audio post-production, and **48 native MCP tools** into one free, MIT-licensed desktop studio.
 
-Both make video from code, and both work with AI agents. They are made for different jobs.
+![Positioning map comparing Fulato Studio with HyperFrames, Remotion, DaVinci Resolve + MCP, Premiere Pro + MCP, CapCut / VectCutAPI, MakeMyClip, Cloud Video APIs, and FFmpeg MCP](assets/compare-map.svg)
 
-| | **Fulato Studio** | **Remotion** |
-| --- | --- | --- |
-| Best at | Editing any video with your own AI and your own hands | Video inside a React codebase |
-| Scenes from code | HTML, and React | React |
-| Editor | Included: eight pages, from media to export | Preview studio; an editor template is sold separately |
-| Account | None | None |
-| Cloud rendering | No | Yes |
-| License | MIT | Its own license, free for individuals and companies of up to three people |
+### Side-by-side at a glance
 
-**Choose Remotion** to build video into a React product or to render at scale. **Choose Fulato Studio** when you want one place where your AI edits and you keep a full editor.
+<sub>Legend: ✅ Native · ◐ Partial / Paid / Add-on · — Not built in</sub>
 
-### With other MCP servers for video
+| Capability | **Fulato Studio** | **HyperFrames** | **Remotion** | **MakeMyClip** | **Resolve + MCP** | **Premiere + MCP** | **CapCut / VectCut** | **FFmpeg MCP** |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **License & Cost** | ✅ MIT Free | ◐ Free CLI / Cloud | ◐ Free (≤3) / Paid | ✅ MIT Free | ◐ Free / $295 AI | ◐ Paid CC Sub | ◐ Freemium / Pro | ✅ OSS |
+| **Native MCP Server** | ✅ 48 Tools | ◐ CLI / Skills | — Code API | ✅ Built-in | ◐ Studio ($295) | ◐ Community bridge | ◐ Draft JSON | ✅ CLI ops |
+| **Built-In Code Studio** | ✅ `film.json` + HTML/React | ✅ File tree + lint | ◐ External IDE | — No | — No | — No | — No | — No |
+| **Layers & Canvas Grips** | ✅ Unlimited + Drag/Rotate | ✅ DOM + Inspector | ◐ Code JSX | ◐ Basic | ✅ Pro NLE | ✅ Pro NLE | ✅ Multi-track | — None |
+| **Real Footage & GPU 4K** | ✅ FFmpeg + Browserless FX | ◐ Browser cap | ◐ Browser cap | ✅ FFmpeg | ✅ Native GPU | ✅ Native GPU | ✅ Native | ✅ FFmpeg |
+| **Color, VFX & Audio** | ✅ Wheels, 50 LUTs, 121 Nodes, Mixer | — CSS only | — CSS / Three.js | — None | ✅ Best-in-class | ✅ Lumetri / FX | ◐ Presets | ◐ CLI |
+| **Creator AI & QA** | ✅ Storyboard, Beat-Sync, Reframe, QA | ◐ Lint only | ◐ TS check | ◐ Cuts | ◐ Paid AI | ◐ Partial | ◐ Cloud Pro | — No |
+| **NLE Handoff & Batch** | ✅ FCPXML/EDL/OTIO + Table Batch | ✅ CLI | ✅ Lambda | ✅ NLE XML | ◐ Python API | — No | — No | ✅ CLI |
 
-| | What the AI works on | What you also need | Color, mixing and effects | Finish by hand |
-| --- | --- | --- | --- | --- |
-| **Fulato Studio** | Its own timeline, scenes and media | Nothing else | Included | In the same editor |
-| [MakeMyClip Editor](https://github.com/MakeMyClip/editor) | Its own timeline | Nothing else | Not its purpose, by its own description | In its editor, or in Final Cut, Resolve or Premiere |
-| DaVinci Resolve, [built in](https://www.blackmagicdesign.com/products/davinciresolve) or through a [community server](https://github.com/samuelgursky/davinci-resolve-mcp) | Your Resolve project | DaVinci Resolve Studio, US$295 once | Among the best there is | In Resolve |
-| [Premiere Pro community server](https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP) | Your Premiere project | A Premiere Pro subscription | Through Premiere | In Premiere |
-| [VectCutAPI](https://github.com/sun-guannan/VectCutAPI) | CapCut and Jianying drafts | CapCut or Jianying, or its cloud | Through CapCut | In CapCut |
-| [FFmpeg servers](https://github.com/misbahsy/video-audio-mcp) | Files, one command at a time | FFmpeg | Basic | No timeline |
+### 3-year cost (AI-enabled single creator / small studio)
 
-If you already work in Resolve or Premiere every day, their servers fit you better. If you want a free editor that comes with the AI connection, this is it. The [full comparison](docs/compare.md) says where each one is ahead of us.
+| **Fulato Studio** | **DaVinci Resolve Studio** | **Premiere Pro CC** | **Remotion (Co.) / Cloud APIs** |
+| :---: | :---: | :---: | :---: |
+| **$0** | **$295** | **$828+** | **$1,800+** |
+| MIT forever · Local GPU · All 48 MCP tools free | One-time Studio license required for AI & MCP | ~$22.99/mo × 36 mo (single app) + bridge | Company license (>3 people) or per-min cloud fees |
+
+### When to choose another tool
+
+- **Choose [HyperFrames](https://github.com/search?q=HyperFrames&type=repositories)** if you want a dedicated pure-HTML web-ad file-tree workflow.
+- **Choose [Remotion](https://www.remotion.dev)** if you need an embeddable React `<Player>` inside a SaaS product or serverless AWS Lambda render farms at scale.
+- **Choose [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve)** for cinema color science, Fairlight audio post-production, or multi-editor cloud collaboration.
+- **Choose [Premiere Pro](https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP)** if your team already runs on After Effects Dynamic Link and Frame.io.
+- **Choose [MakeMyClip Editor](https://github.com/MakeMyClip/editor)** or **[FFmpeg MCP](https://github.com/misbahsy/video-audio-mcp)** if you only want a tiny footprint for quick rough cuts or single CLI commands.
+
+See the **[full 9-platform × 16-capability comparison and head-to-head deep dives](docs/compare.md)** for complete details, verified stress-test numbers (20-min Full HD at 5.3 GB peak RAM), and our honest trade-offs.
 
 *Checked in December 2026. Something out of date? Please [open an issue](https://github.com/mahbub9179/fulato-studio/issues/new/choose).*
 

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-label="Positioning map comparing AI video editors and MCP servers across AI-Native MCP and Code-to-Video Power versus Real-Footage NLE, Color, Audio and Post-Production Depth. Fulato Studio sits in the top-right Unified AI, Code and Pro NLE quadrant.">
+  <style>
+    text { font-family: Inter, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+    .title { font-size: 24px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 14px; fill: #94a3b8; }
+    .quad-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+    .axis { font-size: 13px; font-weight: 600; fill: #cbd5e1; text-anchor: middle; }
+    .node-name { font-size: 14px; font-weight: 600; fill: #e2e8f0; }
+    .node-sub { font-size: 11.5px; fill: #94a3b8; }
+    .hero-name { font-size: 17px; font-weight: 700; fill: #f8fafc; }
+    .hero-sub { font-size: 12.5px; font-weight: 500; fill: #99f6e4; }
+    .pill-txt { font-size: 11px; font-weight: 700; fill: #0f131b; }
+  </style>
+
+  <!-- Outer frame -->
+  <rect width="1200" height="620" rx="24" fill="#0f131b"/>
+  <rect x="1" y="1" width="1198" height="618" rx="23" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Header -->
+  <text class="title" x="56" y="54">Where Fulato Studio Fits in the Ecosystem</text>
+  <text class="subtitle" x="56" y="78">Most tools specialize in either code-driven rendering (top-left) or manual pro NLEs (bottom-right). Fulato Studio unites both with native MCP.</text>
+
+  <!-- Chart area: x=96..1144 (w=1048), y=108..548 (h=440), center=(620, 328) -->
+  <!-- Quadrant backgrounds -->
+  <rect x="96" y="108" width="524" height="220" rx="14" fill="#131b2b"/>
+  <rect x="620" y="108" width="524" height="220" rx="14" fill="#102728"/>
+  <rect x="96" y="328" width="524" height="220" rx="14" fill="#111622"/>
+  <rect x="620" y="328" width="524" height="220" rx="14" fill="#1b1817"/>
+
+  <!-- Outer chart border & crosshair -->
+  <rect x="96" y="108" width="1048" height="440" rx="14" fill="none" stroke="#283548" stroke-width="1.5"/>
+  <line x1="620" y1="108" x2="620" y2="548" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <line x1="96" y1="328" x2="1144" y2="328" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+  <!-- Quadrant headings -->
+  <text class="quad-label" x="118" y="134" fill="#93c5fd">CODE-FIRST &amp; AI AUTOMATION</text>
+  <text class="quad-label" x="1122" y="134" fill="#2dd4bf" text-anchor="end">UNIFIED AI + CODE + PRO NLE</text>
+  <text class="quad-label" x="118" y="532" fill="#94a3b8">CLI &amp; DRAFT UTILITIES</text>
+  <text class="quad-label" x="1122" y="532" fill="#f2c26b" text-anchor="end">MANUAL PRO NLEs (+ BRIDGES)</text>
+
+  <!-- Axes labels -->
+  <text class="axis" x="620" y="584">Real-Footage NLE, Color, Audio &amp; Post-Production Depth  &#8594;</text>
+  <text class="axis" transform="translate(46 328) rotate(-90)">AI-Native MCP &amp; Code-to-Video Power  &#8594;</text>
+
+  <!-- Subtle glow behind Fulato Studio -->
+  <circle cx="1032" cy="186" r="46" fill="#2dd4bf" fill-opacity="0.14"/>
+  <circle cx="1032" cy="186" r="24" fill="#2dd4bf" fill-opacity="0.22"/>
+
+  <!-- Fulato Studio Hero Card + Dot -->
+  <rect x="706" y="152" width="296" height="70" rx="14" fill="#14312f" stroke="#2dd4bf" stroke-width="2"/>
+  <rect x="722" y="164" width="76" height="20" rx="10" fill="#2dd4bf"/>
+  <text class="pill-txt" x="760" y="178" text-anchor="middle">MIT · FREE</text>
+  <text class="hero-name" x="808" y="180">Fulato Studio</text>
+  <text class="hero-sub" x="722" y="206">48 MCP tools · Code Studio · 8-page NLE</text>
+  <circle cx="1032" cy="186" r="12" fill="#2dd4bf" stroke="#0f131b" stroke-width="3"/>
+
+  <!-- Top-Left: Code-First & AI Automation -->
+  <!-- HyperFrames -->
+  <circle cx="272" cy="176" r="9" fill="#60a5fa" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="288" y="173">HyperFrames</text>
+  <text class="node-sub" x="288" y="190">HTML / GSAP code-to-video</text>
+
+  <!-- Remotion -->
+  <circle cx="242" cy="232" r="9" fill="#3b82f6" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="258" y="229">Remotion</text>
+  <text class="node-sub" x="258" y="246">React programmatic video SDK</text>
+
+  <!-- MakeMyClip Editor -->
+  <circle cx="448" cy="264" r="8.5" fill="#34d399" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="464" y="261">MakeMyClip</text>
+  <text class="node-sub" x="464" y="278">Lightweight MIT local AI editor</text>
+
+  <!-- Cloud Video APIs -->
+  <circle cx="304" cy="296" r="8" fill="#a78bfa" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="320" y="293">Cloud Video APIs</text>
+  <text class="node-sub" x="320" y="310">Shotstack / Creatomate / Editly</text>
+
+  <!-- Bottom-Left: CLI / Draft Utilities -->
+  <!-- FFmpeg MCP -->
+  <circle cx="226" cy="422" r="8.5" fill="#94a3b8" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="242" y="419">FFmpeg MCP Servers</text>
+  <text class="node-sub" x="242" y="436">Headless CLI single-command ops</text>
+
+  <!-- Bottom-Right: Manual Pro NLEs -->
+  <!-- DaVinci Resolve + MCP -->
+  <circle cx="1064" cy="396" r="10" fill="#f59e0b" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="1048" y="393" text-anchor="end">DaVinci Resolve + MCP</text>
+  <text class="node-sub" x="1048" y="410" text-anchor="end">Cinema NLE · $295 Studio for AI/MCP</text>
+
+  <!-- Premiere Pro + MCP -->
+  <circle cx="1012" cy="456" r="9.5" fill="#8b5cf6" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="996" y="453" text-anchor="end">Premiere Pro + MCP</text>
+  <text class="node-sub" x="996" y="470" text-anchor="end">Enterprise Adobe NLE + community bridge</text>
+
+  <!-- CapCut / VectCutAPI -->
+  <circle cx="776" cy="462" r="9" fill="#ec4899" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="760" y="459" text-anchor="end">CapCut / VectCutAPI</text>
+  <text class="node-sub" x="760" y="476" text-anchor="end">Consumer app + draft writer</text>
+
+  <!-- Footer note -->
+  <text class="subtitle" x="1144" y="600" text-anchor="end">Qualitative positioning based on documented capabilities (December 2026) · github.com/mahbub9179/fulato-studio</text>
+</svg>
