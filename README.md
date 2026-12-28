@@ -170,18 +170,18 @@ Most video tools force a trade-off: **code-only renderers** (HyperFrames, Remoti
 
 ### Side-by-side at a glance
 
-<sub>Legend: ✅ Native · ◐ Partial / Paid / Add-on · — Not built in</sub>
+<sub>Legend: ✅ Native · ◐ Partial / Paid / Add-on · — Not built in · <a href="docs/compare.md">Full 9-platform × 16-row matrix →</a></sub>
 
-| Capability | **Fulato Studio** | **HyperFrames** | **Remotion** | **MakeMyClip** | **Resolve + MCP** | **Premiere + MCP** | **CapCut / VectCut** | **FFmpeg MCP** |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **License & Cost** | ✅ MIT Free | ◐ Free CLI / Cloud | ◐ Free (≤3) / Paid | ✅ MIT Free | ◐ Free / $295 AI | ◐ Paid CC Sub | ◐ Freemium / Pro | ✅ OSS |
-| **Native MCP Server** | ✅ 48 Tools | ◐ CLI / Skills | — Code API | ✅ Built-in | ◐ Studio ($295) | ◐ Community bridge | ◐ Draft JSON | ✅ CLI ops |
-| **Built-In Code Studio** | ✅ `film.json` + HTML/React | ✅ File tree + lint | ◐ External IDE | — No | — No | — No | — No | — No |
-| **Layers & Canvas Grips** | ✅ Unlimited + Drag/Rotate | ✅ DOM + Inspector | ◐ Code JSX | ◐ Basic | ✅ Pro NLE | ✅ Pro NLE | ✅ Multi-track | — None |
-| **Real Footage & GPU 4K** | ✅ FFmpeg + Browserless FX | ◐ Browser cap | ◐ Browser cap | ✅ FFmpeg | ✅ Native GPU | ✅ Native GPU | ✅ Native | ✅ FFmpeg |
-| **Color, VFX & Audio** | ✅ Wheels, 50 LUTs, 121 Nodes, Mixer | — CSS only | — CSS / Three.js | — None | ✅ Best-in-class | ✅ Lumetri / FX | ◐ Presets | ◐ CLI |
-| **Creator AI & QA** | ✅ Storyboard, Beat-Sync, Reframe, QA | ◐ Lint only | ◐ TS check | ◐ Cuts | ◐ Paid AI | ◐ Partial | ◐ Cloud Pro | — No |
-| **NLE Handoff & Batch** | ✅ FCPXML/EDL/OTIO + Table Batch | ✅ CLI | ✅ Lambda | ✅ NLE XML | ◐ Python API | — No | — No | ✅ CLI |
+| Capability | **Fulato Studio** | **HyperFrames** | **Remotion** | **Resolve / Premiere + MCP** | **CapCut / MakeMyClip / FFmpeg** |
+| --- | --- | --- | --- | --- | --- |
+| **License & Cost** | ✅ MIT Free | ◐ Free CLI / Cloud | ◐ Free (≤3) / Paid | ◐ $295 Studio / CC Sub | ◐ Freemium / MIT / OSS |
+| **Native MCP Server** | ✅ 48 Tools | ◐ CLI / Skills | — Code API | ◐ Paid Studio / Bridge | ◐ Draft JSON / Built-in / CLI |
+| **Built-In Code Studio** | ✅ `film.json` + HTML/React | ✅ File tree + lint | ◐ External IDE | — No | — No |
+| **Layers & Canvas Grips** | ✅ Unlimited + Drag/Rotate | ✅ DOM + Inspector | ◐ Code JSX | ✅ Pro NLE | ◐ Multi-track / Basic / None |
+| **Real Footage & GPU 4K** | ✅ FFmpeg + Browserless FX | ◐ Browser cap | ◐ Browser cap | ✅ Native GPU | ✅ Native / FFmpeg |
+| **Color, VFX & Audio** | ✅ Wheels, 50 LUTs, 121 Nodes, Mixer | — CSS only | — CSS / Three.js | ✅ Cinema / Fairlight / Lumetri | ◐ Presets / None / CLI |
+| **Creator AI & QA** | ✅ Storyboard, Beat-Sync, Reframe, QA | ◐ Lint only | ◐ TS check | ◐ Paid AI | ◐ Cloud Pro / Cuts / None |
+| **NLE Handoff & Batch** | ✅ FCPXML/EDL/OTIO + Table Batch | ✅ CLI | ✅ Lambda | ◐ Python API | ◐ None / NLE XML / CLI |
 
 ### 3-year cost (AI-enabled single creator / small studio)
 

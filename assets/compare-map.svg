@@ -39,7 +39,7 @@
   <text class="quad-label" x="1122" y="532" fill="#f2c26b" text-anchor="end">MANUAL PRO NLEs (+ BRIDGES)</text>
 
   <!-- Axes labels -->
-  <text class="axis" x="620" y="584">Real-Footage NLE, Color, Audio &amp; Post-Production Depth  &#8594;</text>
+  <text class="axis" x="620" y="576">Real-Footage NLE, Color, Audio &amp; Post-Production Depth  &#8594;</text>
   <text class="axis" transform="translate(46 328) rotate(-90)">AI-Native MCP &amp; Code-to-Video Power  &#8594;</text>
 
   <!-- Subtle glow behind Fulato Studio -->
@@ -56,47 +56,47 @@
 
   <!-- Top-Left: Code-First & AI Automation -->
   <!-- HyperFrames -->
-  <circle cx="272" cy="176" r="9" fill="#60a5fa" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="288" y="173">HyperFrames</text>
-  <text class="node-sub" x="288" y="190">HTML / GSAP code-to-video</text>
+  <circle cx="246" cy="174" r="9" fill="#60a5fa" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="262" y="171">HyperFrames</text>
+  <text class="node-sub" x="262" y="188">HTML / GSAP code-to-video</text>
 
   <!-- Remotion -->
-  <circle cx="242" cy="232" r="9" fill="#3b82f6" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="258" y="229">Remotion</text>
-  <text class="node-sub" x="258" y="246">React programmatic video SDK</text>
+  <circle cx="218" cy="228" r="9" fill="#3b82f6" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="234" y="225">Remotion</text>
+  <text class="node-sub" x="234" y="242">React programmatic video SDK</text>
 
   <!-- MakeMyClip Editor -->
-  <circle cx="448" cy="264" r="8.5" fill="#34d399" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="464" y="261">MakeMyClip</text>
-  <text class="node-sub" x="464" y="278">Lightweight MIT local AI editor</text>
+  <circle cx="432" cy="264" r="8.5" fill="#34d399" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="448" y="261">MakeMyClip</text>
+  <text class="node-sub" x="448" y="278">MIT local AI editor</text>
 
   <!-- Cloud Video APIs -->
-  <circle cx="304" cy="296" r="8" fill="#a78bfa" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="320" y="293">Cloud Video APIs</text>
-  <text class="node-sub" x="320" y="310">Shotstack / Creatomate / Editly</text>
+  <circle cx="268" cy="296" r="8" fill="#a78bfa" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="284" y="293">Cloud Video APIs</text>
+  <text class="node-sub" x="284" y="310">Shotstack / Creatomate</text>
 
   <!-- Bottom-Left: CLI / Draft Utilities -->
   <!-- FFmpeg MCP -->
-  <circle cx="226" cy="422" r="8.5" fill="#94a3b8" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="242" y="419">FFmpeg MCP Servers</text>
-  <text class="node-sub" x="242" y="436">Headless CLI single-command ops</text>
+  <circle cx="218" cy="424" r="8.5" fill="#94a3b8" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="234" y="421">FFmpeg MCP Servers</text>
+  <text class="node-sub" x="234" y="438">Headless CLI single-command ops</text>
 
   <!-- Bottom-Right: Manual Pro NLEs -->
   <!-- DaVinci Resolve + MCP -->
-  <circle cx="1064" cy="396" r="10" fill="#f59e0b" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="1048" y="393" text-anchor="end">DaVinci Resolve + MCP</text>
-  <text class="node-sub" x="1048" y="410" text-anchor="end">Cinema NLE · $295 Studio for AI/MCP</text>
+  <circle cx="1078" cy="378" r="10" fill="#f59e0b" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="1062" y="375" text-anchor="end">DaVinci Resolve + MCP</text>
+  <text class="node-sub" x="1062" y="392" text-anchor="end">Cinema NLE · $295 Studio for AI/MCP</text>
 
   <!-- Premiere Pro + MCP -->
-  <circle cx="1012" cy="456" r="9.5" fill="#8b5cf6" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="996" y="453" text-anchor="end">Premiere Pro + MCP</text>
-  <text class="node-sub" x="996" y="470" text-anchor="end">Enterprise Adobe NLE + community bridge</text>
+  <circle cx="1036" cy="432" r="9.5" fill="#8b5cf6" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="1020" y="429" text-anchor="end">Premiere Pro + MCP</text>
+  <text class="node-sub" x="1020" y="446" text-anchor="end">Adobe NLE + community bridge</text>
 
   <!-- CapCut / VectCutAPI -->
-  <circle cx="776" cy="462" r="9" fill="#ec4899" stroke="#0f131b" stroke-width="2.5"/>
-  <text class="node-name" x="760" y="459" text-anchor="end">CapCut / VectCutAPI</text>
-  <text class="node-sub" x="760" y="476" text-anchor="end">Consumer app + draft writer</text>
+  <circle cx="826" cy="484" r="9" fill="#ec4899" stroke="#0f131b" stroke-width="2.5"/>
+  <text class="node-name" x="810" y="481" text-anchor="end">CapCut / VectCutAPI</text>
+  <text class="node-sub" x="810" y="498" text-anchor="end">Consumer app + draft writer</text>
 
   <!-- Footer note -->
-  <text class="subtitle" x="1144" y="600" text-anchor="end">Qualitative positioning based on documented capabilities (December 2026) · github.com/mahbub9179/fulato-studio</text>
+  <text class="subtitle" x="1144" y="604" text-anchor="end">Qualitative positioning based on documented capabilities (December 2026) · github.com/mahbub9179/fulato-studio</text>
 </svg>
